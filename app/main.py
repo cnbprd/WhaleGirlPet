@@ -536,10 +536,17 @@ class Controller:
 
     # ================= 语音 / 情绪 =================
     def _on_speech_started(self):
+        # Continuous ASR must not transcribe the pet's own TTS.
+        asr = getattr(self, "asr", None)
+        if asr is not None:
+            asr.set_paused(True)
         self.emotion_bridge.tts_active(True)
         self._speech_level_timer.start()
 
     def _on_speech_finished(self):
+        asr = getattr(self, "asr", None)
+        if asr is not None:
+            asr.set_paused(False)
         self._speech_level_timer.stop()
         self.emotion_bridge.tts_active(False)
         # P_LLM 在结束/打断后只续 4 s；到点补一条 P_AUTO，让脸回到当前心情，
@@ -2176,6 +2183,32 @@ class Controller:
         except Exception as e:  # noqa: BLE001
             self.pet.bubble.show_text("语音模块起不来：" + str(e)[:40], 3500)
 
+    def voice_listen_continuous(self):
+        """Ctrl+Alt+C：开/关 VAD 连续听（一句接一句，不是流式逐字）。"""
+        if self.asr.is_continuous():
+            self.asr.stop_continuous()
+            self.pet.bubble.show_text("连续听已关闭。", 2200)
+            return
+        if self.asr.is_listening():
+            return
+        if self._chat_busy():
+            self.pet.bubble.show_text("等我把这句说完再开连续听。", 2500)
+            return
+        if not self.config.get("voice_on", True):
+            self.pet.bubble.show_text("语音输入已在设置里关闭。", 3000)
+            return
+        try:
+            self.asr.arm_once()
+            res = self.asr.listen_continuous(wait_s=2.5, timeout_s=12.0)
+        except Exception as e:  # noqa: BLE001
+            res = {"started": False, "reason": f"{type(e).__name__}:{e}"}
+        if not res.get("started"):
+            self.pet.bubble.show_text(
+                "连续听没起来：" + str(res.get("reason") or "unknown")[:40], 3200)
+            return
+        self.pet.bubble.show_text("连续听中：说一句停一下；再按 Ctrl+Alt+C 停止。", 5000)
+        self.pet.set_expression("curious", 4500)
+
     def _on_voice(self, res: dict):
         self._last_voice = res or {}
         text = str((res or {}).get("text") or "").strip()
@@ -3577,6 +3610,10 @@ class Controller:
         scv = QShortcut(QKeySequence("Ctrl+Alt+V"), self.app)
         scv.setContext(Qt.ApplicationShortcut)
         scv.activated.connect(self.voice_listen)
+        # Ctrl+Alt+C：开/关连续听（VAD 一句接一句）
+        scc = QShortcut(QKeySequence("Ctrl+Alt+C"), self.app)
+        scc.setContext(Qt.ApplicationShortcut)
+        scc.activated.connect(self.voice_listen_continuous)
 
     def show_pet(self):
         """启动屏结束后统一露脸（v2.9.5）：位置在构造时已 clamp，直接 show 再置顶。"""

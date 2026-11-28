@@ -2,8 +2,9 @@
 """ASR 输入层（v3.2.1）
 
 默认关闭：构造后不录音；只有显式 `arm_once()` / `set_enabled(True)` 后
-`listen()` 才会创建后台识别 worker。一次识别结束自动回到关闭态，
-不做常驻监听。
+`listen()` 才会创建后台识别 worker。单句模式一次识别结束自动回到关闭态；
+`listen_continuous()` 是显式开启的 VAD 按轮连续听，每句识别成功后仍保持
+开启，直到 `stop_continuous()` 或被关闭，不做常驻离线监听。
 
 后端选择：
 - 默认 `faster-whisper`：16 kHz 麦克风录音 + CPU int8 识别（见 asr_whisper.py）
@@ -16,6 +17,7 @@
 from __future__ import annotations
 
 import os
+import threading
 from typing import Any, Optional
 
 from PySide6.QtCore import QObject, Signal
@@ -51,6 +53,8 @@ class AsrService(QObject):
             self._backend, self.backend_name, self.backend_note = _pick_backend()
         self._enabled = False
         self._worker = None
+        self._continuous_worker = None
+        self._pause_event = threading.Event()
         self.last_result = {}
 
     @property
@@ -62,7 +66,21 @@ class AsrService(QObject):
         return self._worker
 
     def is_listening(self) -> bool:
-        return bool(self._worker is not None and self._worker.isRunning())
+        return bool(
+            (self._worker is not None and self._worker.isRunning()) or
+            (self._continuous_worker is not None and self._continuous_worker.isRunning())
+        )
+
+    def is_continuous(self) -> bool:
+        return bool(self._continuous_worker is not None and
+                    self._continuous_worker.isRunning())
+
+    def set_paused(self, paused: bool):
+        """Audio layer calls this while TTS is audible to avoid self-hearing."""
+        if paused:
+            self._pause_event.set()
+        else:
+            self._pause_event.clear()
 
     def mic_available(self) -> bool:
         try:
@@ -71,8 +89,10 @@ class AsrService(QObject):
             return bool(voice_cmd.has_microphone())
 
     def set_enabled(self, on: bool):
-        """显式开关；关闭时只影响下一次 listen，不伪造录音。"""
+        """显式开关；关闭时停止连续监听，但不会伪造录音。"""
         self._enabled = bool(on)
+        if not self._enabled:
+            self._stop_continuous_worker()
         self.state_changed.emit(self._enabled)
 
     def arm_once(self):
@@ -102,6 +122,55 @@ class AsrService(QObject):
             return {"started": False, **res}
         return {"started": True, "ok": True, "text": "", "conf": 0.0, "reason": ""}
 
+    def listen_continuous(self, wait_s: float = 3.0, timeout_s: float = 12.0,
+                          wav_paths=None) -> dict:
+        """Start a VAD turn-taking loop; each recognized utterance keeps it open.
+
+        Only the faster-whisper backend implements this. A one-shot SAPI worker
+        has no continuous loop, so callers get ``unsupported`` instead of a
+        pretend session.
+        """
+        if not self._enabled:
+            return {"started": False, "ok": False, "text": "", "conf": 0.0,
+                    "reason": "disabled"}
+        if self.is_listening():
+            return {"started": False, "ok": False, "text": "", "conf": 0.0,
+                    "reason": "busy"}
+        worker_cls = getattr(self._backend, "ContinuousVoiceWorker", None)
+        if worker_cls is None:
+            return {"started": False, "ok": False, "text": "", "conf": 0.0,
+                    "reason": "unsupported"}
+        try:
+            self._continuous_worker = worker_cls(
+                wait_s=wait_s, timeout_s=timeout_s, wav_paths=wav_paths,
+                pause_event=self._pause_event)
+            self._continuous_worker.text.connect(self._on_continuous_text)
+            self._continuous_worker.failed.connect(self._on_continuous_failed)
+            self._continuous_worker.ended.connect(self._on_continuous_ended)
+            self._continuous_worker.start()
+        except Exception as e:  # noqa: BLE001
+            self._continuous_worker = None
+            self._enabled = False
+            res = {"ok": False, "text": "", "conf": 0.0,
+                   "reason": f"continuous_spawn:{str(e)[:80]}",
+                   "backend": self.backend_name}
+            self._emit(res)
+            return {"started": False, **res}
+        return {"started": True, "ok": True, "text": "", "conf": 0.0, "reason": ""}
+
+    def _stop_continuous_worker(self):
+        w = self._continuous_worker
+        if w is not None:
+            try:
+                w.stop()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def stop_continuous(self):
+        self._stop_continuous_worker()
+        self._enabled = False
+        self.state_changed.emit(False)
+
     def recognize_file(self, wav_path: str, wait_s: int = 1,
                        timeout_s: int = 20) -> dict:
         """同步识别 WAV，供验收/自测；也必须先显式开启。"""
@@ -128,3 +197,20 @@ class AsrService(QObject):
     def _on_done(self, res: dict):
         self._worker = None
         self._emit(res, close=True)
+
+    def _on_continuous_text(self, res: dict):
+        self.last_result = dict(res or {})
+        self.last_result.setdefault("backend", self.backend_name)
+        self.result_ready.emit(self.last_result)
+        if self.last_result.get("ok") and self.last_result.get("text"):
+            self.text_ready.emit(self.last_result)
+
+    def _on_continuous_failed(self, res: dict):
+        self.last_result = dict(res or {})
+        self.last_result.setdefault("backend", self.backend_name)
+        self.result_ready.emit(self.last_result)
+
+    def _on_continuous_ended(self):
+        self._continuous_worker = None
+        self._enabled = False
+        self.state_changed.emit(False)

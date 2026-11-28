@@ -553,6 +553,77 @@ class VoiceWorker(QThread):
                             "reason": f"worker:{type(e).__name__}:{str(e)[:80]}"})
 
 
+class ContinuousVoiceWorker(QThread):
+    """VAD turn-taking loop: one mic open/transcribe cycle per utterance.
+
+    This is continuous *turn* recognition, not streaming word-by-word ASR.
+    The microphone is re-opened for each utterance, which keeps the proven
+    one-shot ``recognize`` path and its SAPI fallback unchanged. ``wav_paths``
+    exists for offline acceptance; production leaves it empty and listens to
+    the default microphone.
+
+    ``pause_event`` is set by the audio layer while TTS is playing, so the
+    worker does not transcribe the pet's own voice into a feedback loop.
+    """
+    text = Signal(dict)
+    failed = Signal(dict)
+    ended = Signal()
+
+    def __init__(self, wait_s: float = 3.0, timeout_s: float = 12.0,
+                 phrases=None, wav_paths=None, pause_event=None,
+                 gap_s: float = 0.25):
+        super().__init__()
+        self.wait_s = wait_s
+        self.timeout_s = timeout_s
+        self.phrases = phrases
+        self.wav_paths = list(wav_paths or [])
+        self.pause_event = pause_event
+        self.gap_s = max(0.05, float(gap_s))
+        self._stop = threading.Event()
+
+    def stop(self):
+        self._stop.set()
+
+    def _stopped(self) -> bool:
+        return self._stop.is_set()
+
+    def run(self):
+        idx = 0
+        try:
+            while not self._stopped():
+                if self.pause_event is not None and self.pause_event.is_set():
+                    time.sleep(0.10)
+                    continue
+                if self.wav_paths:
+                    if idx >= len(self.wav_paths):
+                        break
+                    path = self.wav_paths[idx]
+                else:
+                    path = ""
+                idx += 1
+                try:
+                    res = recognize(path, self.wait_s, self.timeout_s, self.phrases)
+                except Exception as e:  # noqa: BLE001
+                    res = {"ok": False, "text": "", "conf": 0.0,
+                           "reason": f"worker:{type(e).__name__}:{str(e)[:80]}"}
+                if res.get("ok") and str(res.get("text") or "").strip():
+                    self.text.emit(res)
+                else:
+                    reason = str(res.get("reason") or "")
+                    if reason not in ("no_speech", "timeout"):
+                        self.failed.emit(res)
+                    # A missing mic or a broken decoder will not heal by
+                    # looping forever; end the session and let the UI say why.
+                    if reason == "no_mic" or reason.startswith(
+                            ("mic:", "sapi_unavailable", "model_")):
+                        break
+                if self._stopped():
+                    break
+                time.sleep(self.gap_s)
+        finally:
+            self.ended.emit()
+
+
 if __name__ == "__main__":
     import sys
     p = sys.argv[1] if len(sys.argv) > 1 else ""

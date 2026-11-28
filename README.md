@@ -71,7 +71,7 @@
 | 头发/尾巴二次动力学 | 已通；窗口位移惯性输入，`WHALE3D_SPRING=0` 可关闭 |
 | 情绪参数总线 | v3.2 step 1/1b/4/5 已通；本机 UDP `127.0.0.1:47832`；`happy 0.8` 是 80% 的笑，`curve.attack_ms/release_ms` 控制进出包络；可选 `gaze/lean` 转 head/neck、倾 spine/chest，见 `docs/3d-emotion-bus.md` |
 | 姿态层 | v3.2 step 5 已通；可选 `gaze` / `lean` 小角度骨旋转，180/420 ms 平滑/回正；只是“转头”不是眼骨/BlendShape，见 `docs/3d-emotion-bus.md` |
-| 认知层 | Python 侧已接情绪桥：内部 `P_USER / P_LLM / P_AUTO` 仲裁，线上 `source=user/llm/agent` 发本机 UDP；ASR 单句输入已接 `faster-whisper`（SAPI 兜底），不直接进 3D 渲染；TTS 播放期延长 `llm` TTL，并驱动 3D `speaking`/`level` |
+| 认知层 | Python 侧已接情绪桥：内部 `P_USER / P_LLM / P_AUTO` 仲裁，线上 `source=user/llm/agent` 发本机 UDP；ASR 已接 `faster-whisper`（SAPI 兜底），支持单句和热键连续按轮听，不直接进 3D 渲染；TTS 播放期延长 `llm` TTL，并驱动 3D `speaking`/`level` |
 | 情绪桥 | v3.2 step 3 已通；聊天发送/回复/情绪衰减三路接入，TTS 实际播放期间延长 `llm`，3D 端日志可看到 `source=user/llm`，见 `docs/3d-emotion-bus.md` |
 | 说话粗口型 | v3.3 已通；TTS 播放时 `speaking=true` 驱动 face 帧 0↔专用嘴部帧 3，可选 `level` 按音量缩放开合幅度；眼睛不再跟嘴动，但仍不是 BlendShape/音素口型，见 `docs/3d-emotion-bus.md` |
 | 2D 卡面层 | v3.2 sprite 已接 3D 主循环；17 张 `expression/*` / `action/*` 卡通过 UDP `card` + `card_ttl_ms` 触发，TTL 淡入淡出，右下角绘制；设计上只扩窗口 region、不进入 `hitTest`，真实点击穿透仍待采样；见 `docs/sprite-layer.md` |
@@ -170,7 +170,7 @@ WhaleGirlPet/
 │   ├── pet_window.py    # 桌宠窗口：绘制、动作、拖拽、右键菜单
 │   ├── panel.py         # 控制面板：10 个页面 + 侧边栏
 │   ├── panel_v2.py      # 音频库 / 自定义模型 / 安全 / 账号 / 定时任务（记忆页已不挂载）
-│   ├── asr_service.py   # 语音输入服务：默认关闭，一次热键一句
+│   ├── asr_service.py   # 语音输入服务：默认关闭，热键单句/连续按轮听
 │   ├── asr_whisper.py   # 麦克风录音 + faster-whisper；SAPI 兜底
 │   ├── tts.py           # Edge TTS 封装 + 音色档位
 │   ├── voice_profile.py  # 真人音色提炼映射（基频 → pitch 反查）
@@ -218,6 +218,7 @@ WhaleGirlPet/
 |---|---|
 | `Alt+Shift+F` | 显示 / 隐藏桌宠 |
 | `Ctrl+Alt+V` | 语音说一句（先说唤醒词再说话可连续对话） |
+| `Ctrl+Alt+C` | 开/关连续听（VAD 一句接一句；说一句停一下，再按一次停止） |
 
 托盘图标：左键单击切换显示，右键出菜单（面板 / 显示隐藏 / 自主行动 / 静音 / 主题 / 退出）。
 
@@ -228,7 +229,7 @@ WhaleGirlPet/
 - 立绘放大到 0.7 倍时素材 alpha 边缘会有台阶（非蒙版造成），需要 2 倍超采样才能彻底平掉。
 - 摔跤类 60°+ 翻转贴到屏幕最边缘时，仍可能轻微出界。
 - 不同皮肤立绘来自不同批次的生成，脸与服装细节不完全一致（正在统一重绘）。
-- 语音唤醒需要先按 `Ctrl+Alt+V`，不是常驻离线监听。
+- 语音不是常驻离线监听：单句要先按 `Ctrl+Alt+V`；连续听要先按 `Ctrl+Alt+C`，再按一次停止。连续听仍是“一句一录一识别”的按轮模式，不是流式逐字 ASR。
 - 仅支持 Windows（依赖 `winreg`、DWM、`GetSystemPowerStatus`）。
 
 ---

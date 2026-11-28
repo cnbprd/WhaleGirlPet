@@ -17,8 +17,8 @@
 | :--- | :--- | :--- | :--- |
 | 0 3D 壳 | 透明/置顶/穿透/托盘/in-place 换模已在 v3.0.28 | 未改 | 无 |
 | 1A 表现接收端 | v3.2.0-sprite：UDP + 17 张卡 + 卡面 TTL | 未改 | 无 |
-| 1B 认知闭环 | SAPI ASR、聊天、edge-tts、情绪桥已在；ASR 不是 Whisper | 新增 `app/asr_whisper.py`；`AsrService` 默认 Whisper，SAPI 兜底；`source` 收口为 `user/llm/agent` | 真人单句已验收；连续识别/流式未做 |
-| 1C 3D 身体 | **已有最小 VRM 1.0 + 28 关节 + ozz idle/walk + 4 条 SpringBone + 三帧脸图集** | 加了一层可关的呼吸/重心摆动；补待机 A/B GIF | 不是“从零补身体”；缺 BlendShape/口型深度融合和更完整的美术；呼吸层让待机帧差变大，但仍不是“像活的” |
+| 1B 认知闭环 | SAPI ASR、聊天、edge-tts、情绪桥已在；ASR 不是 Whisper | 新增 `app/asr_whisper.py`；`AsrService` 默认 Whisper，SAPI 兜底；`source` 收口为 `user/llm/agent`；新增 `ContinuousVoiceWorker` 与 `AsrService.listen_continuous` | 真人单句已验收；连续按轮听已实现并离线验收；流式逐字 ASR 未做，不能说成全双工 |
+| 1C 3D 身体 | **已有最小 VRM 1.0 + 28 关节 + ozz idle/walk + 4 条 SpringBone + 四帧脸图集（含专用嘴部帧 3）** | 加了一层可关的呼吸/重心摆动；补待机 A/B GIF | 不是“从零补身体”；缺 BlendShape/口型深度融合和更完整的美术；呼吸层让待机帧差变大，但仍不是“像活的” |
 | 2 Agentic | 未开始 | 不启动 | 工具注册表、8 轮循环、权限门 |
 | 3 记忆/主动 | 2D 雏形，未与 3D 决策合并 | 不启动 | SQLite/向量记忆、桌面事件总线、打扰预算 |
 | 4 系统级 | 远期 | 不启动 | MCP 工具层、端云分工、可撤销副作用 |
@@ -40,6 +40,7 @@
 - 真实 `whale3d.exe` 日志：`source=user face=smile card=expression/happy`、`source=llm face=smile card=expression/happy`，两次 `Sprite card`。
 - 文字版全链路：本地 LLM 回复 → `tts.speak_count=1` → 3D 收到 `source=llm` 和表情卡（`build/fullchain3d.log`）。
 - `tools/test_asr.py`、`build/test_asr_ui.py`、`build/test_whisper_controller.py`、`tools/test_emotion_bridge.py` 10/10 通过。
+- 连续按轮听（2026-11-28）：`ContinuousVoiceWorker` 循环走同一条 `record_utterance→Whisper` 路径，连续发文本事件，不因一句识别成功而关闭；`AsrService.listen_continuous()` 在 `Ctrl+Alt+C` 开/关，TTS 播放期间用 `pause_event` 暂停，避免把鲸鱼娘自己的声音再录进来。离线验收 `build/test_asr_continuous.py` 用两段真人 WAV：`build/human_mic_live.wav` → `大肥鱼,给我讲一个冷笑话。`（`conf=0.878`），`build/human_mic_12s.wav` → `你好大肥鱼,给我讲一个笑话。你好大肥鱼,给我讲一个冷笑话。`（`conf=0.914`），2 个文本事件、耗时 6.78 s；`build/test_asr_service_continuous.py` 验证服务层 `states=[true,false]`、两个结果后自动收束。证据 `build/asr_continuous.log`、`build/asr_service_continuous.log`、`build/asr_service_continuous_result.json`。边界：这是“一句一录一识别”的连续按轮，不是流式逐字，也没有做真人连续两轮的现场复测。
 - 语音全链路（麦克风录制，非真人）：`build/asr_joke.wav` 在 USB 扬声器（device 19，48 kHz，3×）播放，Realtek 麦克风录到 4.45 s、RMS `0.245`；Whisper 识别 `你把大肥鱼给我讲个冷笑话。`，`conf=0.757`。这段 `last_utterance.wav` 进 Controller 后，本地 LLM 回复、`tts_speak_count=1`，3D 日志出现 `source=llm face=smile card=expression/happy`。这证明麦克风→Whisper→LLM→TTS→3D 的链路已通。
 - 真人麦克风验收（2026-11-28，已完成）：Realtek 板载麦克风（device 1）固定 12 秒窗口 `build/human_mic_12s.wav` 实录 11.84 s、RMS `0.1185`、峰值 `1.000`；Whisper 识别 `你好大肥鱼,给我讲一个笑话。你好大肥鱼,给我讲一个冷笑话。`，`conf=0.914`。实时 VAD 路径（`build/mic_live_gui.py`，即 app 的 `record_utterance→Whisper`）同一真人录到 2.95 s、RMS `0.0945`，识别 `大肥鱼,给我讲一个冷笑话。`，`conf=0.878`，录音 `build/human_mic_live.wav`。这是用户本人发声，不是扬声器回放。
 - 真人录音全链路：`build/human_mic_live.wav` 进 Controller 后本地 LLM 回复、`tts_speak_count=1`，3D 日志 `source=llm face=smile card=expression/happy`；证据 `build/human_live_chain.log`。
@@ -64,7 +65,7 @@
 
 ## 下一步顺序
 
-1. 真人麦克风验收：已完成。Realtek 固定 12 s 与实时 VAD 两条都通过；旧 `no_speech` 的根因是高底噪把旧 VAD 阈值抬到 0.27，不是权限/静音。后续只需要补连续识别/流式，不要把这次单句验收说成“全双工语音”。
-2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-speaking.png`）已落地；下一步评估 BlendShape/音量驱动嘴型或更高质量身体，而不是重复搭 ozz/SpringBone，也不把粗口型说成音素级 lip-sync。
+1. 真人麦克风验收：已完成。Realtek 固定 12 s 与实时 VAD 两条都通过；旧 `no_speech` 的根因是高底噪把旧 VAD 阈值抬到 0.27，不是权限/静音。连续按轮听（`Ctrl+Alt+C`）已实现并用两段真人 WAV 离线验收；流式逐字 ASR 仍未做，不要把连续按轮说成“全双工语音”。
+2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-frame3.png`）已落地；下一步评估 BlendShape/音素级嘴型或更高质量身体，而不是重复搭 ozz/SpringBone，也不把“专用嘴部帧 + 音量开合”说成音素级 lip-sync。
 3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
 4. 阶段 2 工具注册表等 1B 总线稳定后再开。
