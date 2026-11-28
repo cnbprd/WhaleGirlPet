@@ -45,7 +45,9 @@
 - 真人麦克风验收（2026-11-28，已完成）：Realtek 板载麦克风（device 1）固定 12 秒窗口 `build/human_mic_12s.wav` 实录 11.84 s、RMS `0.1185`、峰值 `1.000`；Whisper 识别 `你好大肥鱼,给我讲一个笑话。你好大肥鱼,给我讲一个冷笑话。`，`conf=0.914`。实时 VAD 路径（`build/mic_live_gui.py`，即 app 的 `record_utterance→Whisper`）同一真人录到 2.95 s、RMS `0.0945`，识别 `大肥鱼,给我讲一个冷笑话。`，`conf=0.878`，录音 `build/human_mic_live.wav`。这是用户本人发声，不是扬声器回放。
 - 真人录音全链路：`build/human_mic_live.wav` 进 Controller 后本地 LLM 回复、`tts_speak_count=1`，3D 日志 `source=llm face=smile card=expression/happy`；证据 `build/human_live_chain.log`。
 - 真人连续两轮现场验收（2026-11-29，app16）：`build/voice_trace_app16_retest.log` 记录第一句 `大肥鱼给我讲个冷笑话。`（`conf=0.874`，录音 3.0 s，整轮 11.0 s）和第二句 `大肥鱼,打开面吧。`（`conf=0.874`，录音 2.6 s，整轮 8.2 s，归一成 `打开面板`，`command` 事件已落盘）。面板窗口实际创建并显示（`设置`，rect `1088,122–1764,1031`），证据 `build/live_retest_app16_panel_clear.png`；用户现场确认 TTS 有出声。另一轮重复 `大肥鱼有我讲个冷笑话。` `0.835` / `大肥鱼打开面板。` `0.837` 也成功。TTS 播放期间说命令仍会排到 TTS 结束后，trace 可出现 20 秒级整轮耗时；这不是识别失败。1B 已补唤醒词打断代码（见下条），真人现场仍待复测。
-- TTS 唤醒词打断（2026-11-29，代码已接，离线验证）：`WakeBargeWorker` 在 TTS 播放期按 1.3 s 固定窗采麦，专用 `base` Whisper（约 1.0–1.2 s 解码，不占主 `small` 模型）；只接受以 `大肥鱼`/`大肥魚`/`鲸鱼娘` 开头、`conf>=0.45` 的文本。`AudioManager` 把 TTS 输出 duck 到 0.30，命中后 `TTSService.interrupt()` 清空合成队列并停播，`AsrService` 立即解除 pause，不再等 600 ms 尾巴。离线混音 `build/mix_wake_30.wav`（TTS 0.30 + 真人 `大肥鱼给我讲一个冷笑话。`）识别为 `大肥鱼给我讲一个冷笑话。` `conf=0.762`，TTS-only `我在呢,今天天气不错。` 不触发；`build/test_wake_barge.py`、`build/test_barge_service.py`、`build/test_main_barge.py` PASS，覆盖唤醒命中、服务信号和非阻塞停止。边界：这是“唤醒词打断”，不是全双工；只在连续听模式启用，TTS 文本本身含唤醒词时整句跳过；真实扬声器→麦克风回放只得到 `鱼娘。`/`大肥鱼４`（conf 0.453），不能当真人现场证据，仍需用户本人复测。
+- TTS 唤醒词打断（2026-11-29，代码已接，离线验证）：`WakeBargeWorker` 在 TTS 播放期按 1.3 s 固定窗采麦，专用 `base` Whisper（约 1.0–1.2 s 解码，不占主 `small` 模型）；只接受以 `大肥鱼`/`大肥魚`/`鲸鱼娘` 开头、`conf>=0.45` 的文本。`AudioManager` 把 TTS 输出 duck 到 0.30，命中后 `TTSService.interrupt()` 清空合成队列并停播，`AsrService` 立即解除 pause，不再等 600 ms 尾巴。离线混音 `build/mix_wake_30.wav`（TTS 0.30 + 真人 `大肥鱼给我讲一个冷笑话。`）识别为 `大肥鱼给我讲一个冷笑话。` `conf=0.762`，TTS-only `我在呢,今天天气不错。` 不触发；`build/test_wake_barge.py`、`build/test_barge_service.py`、`build/test_main_barge.py` PASS，覆盖唤醒命中、服务信号和非阻塞停止。边界：这是“唤醒词打断”，不是全双工；只在连续听模式启用，TTS 文本本身含唤醒词时整句跳过；真人现场仍待复测。
+- 实时并发声学探针（2026-11-29，非真人）：`build/test_barge_acoustic.py` 用 `AudioManager` 的真实 `QMediaPlayer` 播放 8.4 s TTS（`duck=0.30`），同时把 `build/human_mic_live.wav` 从 USB 输出播放，Realtek 麦克风录音；`WakeBargeWorker` 两次都命中 `大肥鱼`，`conf=0.528/0.550`，单窗解码 `1.049/1.424 s`，命中后 TTS 停止、输出音量恢复 `0.8`；日志 `build/barge_acoustic_usb.log`、`build/barge_acoustic_usb2.log`。这证明 **实际播放链路 + duck + 实时短窗监听** 能工作，但人声仍是预录回放，不是用户本人现场发声；真人近距离复测仍需做。
+- 早期失败对照：把 TTS 0.30+真人混成单文件后从扬声器播放、再用麦克风录，Whisper 只得 `鱼娘。鱼娘。` 或 `大肥鱼４`（`conf=0.453`），所以不能拿单文件回放当现场证据。实时并发探针改用 Qt 实际播放 + 独立 USB 人声播放后通过，说明失败根因主要是单文件回放的声学链失真，而不是 worker 逻辑。
 - 唤醒模型路径修正：`_local_model_path(root, size)` 之前会无条件返回 `WHALE_ASR_MODEL_PATH`，导致 `base` 唤醒模型实际加载成主 `small`，窗口解码 3.3 s；现改为 `use_explicit` 只对主模型启用。修正后 `base` 实际从 `runtime/models/asr` 的本地 snapshot 加载，1.2–1.5 s 窗口解码约 1.0–1.2 s。
 - 失败根因已修：Realtek 底噪 RMS≈0.083 时旧 VAD 阈值 `floor*3.2≈0.27` 高于真人语音的 0.09–0.12 RMS；现改为 `max(base, min(floor*2.0, floor+0.03))`，并默认开启 raw 窗口兜底（`WHALE_ASR_RAW_FALLBACK=0` 关闭）。
 
@@ -85,7 +87,7 @@
 
 ## 下一步顺序
 
-1. 真人麦克风验收：已完成。Realtek 固定 12 s 与实时 VAD 两条都通过；旧 `no_speech` 的根因是高底噪把旧 VAD 阈值抬到 0.27，不是权限/静音。连续按轮听（`Ctrl+Alt+C`）已实现并用两段真人 WAV 离线验收，TTS 开始时会中止当前半截录音（`build/test_asr_continuous_pause.py`）；唤醒词打断代码已接、离线混音 PASS，但真人现场还没复测；流式逐字 ASR 仍未做，不要把连续按轮说成“全双工语音”。
+1. 真人麦克风验收：已完成。Realtek 固定 12 s 与实时 VAD 两条都通过；旧 `no_speech` 的根因是高底噪把旧 VAD 阈值抬到 0.27，不是权限/静音。连续按轮听（`Ctrl+Alt+C`）已实现并用两段真人 WAV 离线验收，TTS 开始时会中止当前半截录音（`build/test_asr_continuous_pause.py`）；唤醒词打断代码已接、离线混音与实时并发声学探针均 PASS，但真人现场还没复测；流式逐字 ASR 仍未做，不要把连续按轮说成“全双工语音”。
 2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-level.png`）已落地；下一步评估 BlendShape/音素级嘴型或更高质量身体，而不是重复搭 ozz/SpringBone，也不把“专用嘴部帧 + 音量开合”说成音素级 lip-sync。
 3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
 4. 阶段 2 工具注册表等 1B 总线稳定后再开。
