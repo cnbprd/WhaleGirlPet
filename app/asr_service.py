@@ -1,20 +1,39 @@
 # -*- coding: utf-8 -*-
-"""ASR 输入层（v3.2 最后一项）
+"""ASR 输入层（v3.2.1）
 
 默认关闭：构造后不录音；只有显式 `arm_once()` / `set_enabled(True)` 后
-`listen()` 才会创建 SAPI `VoiceWorker`。一次识别结束自动回到关闭态，
+`listen()` 才会创建后台识别 worker。一次识别结束自动回到关闭态，
 不做常驻监听。
 
-后端仍是 `voice_cmd.py` 的 Windows 离线 SAPI，不引入外部模型，也不上传音频。
+后端选择：
+- 默认 `faster-whisper`：16 kHz 麦克风录音 + CPU int8 识别（见 asr_whisper.py）
+- `voice_cmd.py` 的 Windows 离线 SAPI 作为回退：Whisper 依赖缺失、模型下载
+  失败、解码失败时自动用同一段录音再试 SAPI
+- 环境变量 `WHALE_ASR_BACKEND=sapi` 可强制回到旧路径
+
 识别结果只作为文本事件交给 `main._on_voice()`，不直接碰 3D 渲染。
 """
 from __future__ import annotations
 
+import os
 from typing import Any, Optional
 
 from PySide6.QtCore import QObject, Signal
 
 import voice_cmd
+
+
+def _pick_backend() -> tuple[Any, str, str]:
+    forced = (os.environ.get("WHALE_ASR_BACKEND") or "").strip().lower()
+    if forced == "sapi":
+        return voice_cmd, "sapi", ""
+    try:
+        import asr_whisper
+        if asr_whisper.available():
+            return asr_whisper, "faster-whisper", ""
+        return voice_cmd, "sapi", "faster-whisper/sounddevice 未安装"
+    except Exception as e:  # noqa: BLE001
+        return voice_cmd, "sapi", f"asr_whisper 导入失败: {type(e).__name__}: {e}"
 
 
 class AsrService(QObject):
@@ -24,7 +43,12 @@ class AsrService(QObject):
 
     def __init__(self, parent=None, backend: Any = None):
         super().__init__(parent)
-        self._backend = backend or voice_cmd
+        if backend is not None:
+            self._backend = backend
+            self.backend_name = getattr(backend, "__name__", "custom")
+            self.backend_note = ""
+        else:
+            self._backend, self.backend_name, self.backend_note = _pick_backend()
         self._enabled = False
         self._worker = None
         self.last_result = {}
@@ -39,6 +63,12 @@ class AsrService(QObject):
 
     def is_listening(self) -> bool:
         return bool(self._worker is not None and self._worker.isRunning())
+
+    def mic_available(self) -> bool:
+        try:
+            return bool(self._backend.has_microphone())
+        except Exception:  # noqa: BLE001
+            return bool(voice_cmd.has_microphone())
 
     def set_enabled(self, on: bool):
         """显式开关；关闭时只影响下一次 listen，不伪造录音。"""
@@ -66,7 +96,8 @@ class AsrService(QObject):
             self._worker = None
             self._enabled = False
             res = {"ok": False, "text": "", "conf": 0.0,
-                   "reason": f"spawn:{str(e)[:80]}"}
+                   "reason": f"spawn:{str(e)[:80]}",
+                   "backend": self.backend_name}
             self._emit(res)
             return {"started": False, **res}
         return {"started": True, "ok": True, "text": "", "conf": 0.0, "reason": ""}
@@ -86,6 +117,7 @@ class AsrService(QObject):
 
     def _emit(self, res: dict, close: bool = True):
         self.last_result = dict(res or {})
+        self.last_result.setdefault("backend", self.backend_name)
         if close:
             self._enabled = False
             self.state_changed.emit(False)

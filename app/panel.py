@@ -2275,11 +2275,12 @@ class ControlPanel(QWidget):
         # 语音命令入口
         try:
             if hasattr(self, "lbl_voice"):
-                import voice_cmd
-                has = voice_cmd.has_microphone()
+                has = self.ctl.asr.mic_available() if getattr(self.ctl, "asr", None) else False
+                backend = getattr(getattr(self.ctl, "asr", None), "backend_name", "sapi")
                 self.lbl_voice.setText(
-                    "麦克风：" + ("已检测到，按 Ctrl+Alt+V 或点按钮说一句"
-                                if has else "没检测到，检查设备或系统麦克风权限"))
+                    ("麦克风：已检测到，按 Ctrl+Alt+V 或点按钮说一句"
+                     if has else "麦克风：没检测到，检查设备或系统麦克风权限")
+                    + f"（识别后端：{backend}）")
         except Exception:  # noqa: BLE001
             pass
         # 记忆与知识库：面板不再展示，只在托盘「打开数据目录」里本地查看，这里跳过
@@ -2951,9 +2952,11 @@ class ControlPanel(QWidget):
 
     def _refresh_voice(self):
         try:
-            import voice_cmd
-            has = voice_cmd.has_microphone()
-            self.lbl_voice.setText("麦克风：" + ("已检测到" if has else "没检测到，检查设备或系统权限"))
+            has = self.ctl.asr.mic_available() if getattr(self.ctl, "asr", None) else False
+            backend = getattr(getattr(self.ctl, "asr", None), "backend_name", "sapi")
+            self.lbl_voice.setText(
+                ("麦克风：已检测到" if has else "麦克风：没检测到，检查设备或系统权限")
+                + f"（识别后端：{backend}）")
         except Exception as e:  # noqa: BLE001
             self.lbl_voice.setText("语音模块不可用：" + str(e)[:50])
 

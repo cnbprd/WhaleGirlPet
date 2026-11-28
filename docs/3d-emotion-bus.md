@@ -1,6 +1,8 @@
 # 3D 情绪总线 v3.2（step 1 + step 1b + step 2 + step 3 + step 4 + step 5）
 
-日期：2026-11-26（step 1–3）/ 2026-11-27（step 4/5）
+日期：2026-11-26（step 1–3）/ 2026-11-27（step 4/5）/ 2026-11-28（source 语义收口）
+
+> 历史段落里的 `P_USER` / `P_LLM` / `P_AUTO` 是 Python 仲裁器的内部优先级标签；线上 UDP `source` 已统一为 `user` / `llm` / `agent`。
 
 ## 当前状态
 
@@ -15,19 +17,20 @@ v3.2.x 的第一步已经接进 3D 壳：**本机 UDP 情绪参数总线**。它
 - v3.2 step 5：新增可选 `gaze` / `lean` 姿态层。`gaze` 转 head/neck，`lean` 倾 spine/chest；不带这两个对象的新包会把权重读成 0，等于回正。当前模型没有眼骨/BlendShape，因此 `gaze` 是“转头”而不是“独立转眼”。
 - `3d/tools/send_emotion.py` 是手工注入工具，支持 `--attack-ms` / `--release-ms` 以及 `--gaze-*` / `--lean-*`；`3d/tools/emotion_accept.py` 是带截图的黑盒验收，并额外抓 60 ms / 释放阶段画面。
 
-## v3.2 step 2：Python 侧标签与 P_USER / P_LLM / P_AUTO 仲裁
+## v3.2 step 2：Python 侧标签与内部优先级仲裁
 
 这一段把“手工注入”推进到“聊天时自动发情绪”。渲染进程仍然只收 UDP，不引入 Python 进程或模型运行时。
 
 - `app/emotion_bridge.py` 负责产生信号、按优先级仲裁，并只在当前有效信号变化时发一个 UDP 包。
-- 优先级：`P_USER(3) > P_LLM(2) > P_AUTO(1)`。高优先级信号未过期时，低优先级包不会覆盖当前表情。
-- `P_USER`：显式说法，例如“笑一个”“别难过”“冷静点”；TTL 8 秒，强度 0.75–0.90。
-- `P_LLM`：优先读模型回复里的隐藏标签 `[[emo:happy:0.7]]`；模型没给标签时，从回复文本做保守词表兜底；TTL 4 秒。
-- `P_AUTO`：沿用 `EmotionState.expression_hint()` 和 `mood_score()`；TTL 12 秒，强度 0.15–0.85。
-- `main.py` 在用户发话时提交 `P_USER`，在 `_finish_reply()` 提交 `P_LLM`，在 5 分钟情绪衰减定时器里提交 `P_AUTO`。
+- 内部优先级：`P_USER(3) > P_LLM(2) > P_AUTO(1)`。高优先级信号未过期时，低优先级包不会覆盖当前表情。
+- 线上 `source` 字段固定为 `user` / `llm` / `agent`，作为阶段 2 工具进度反馈的共用标识；优先级不写进 `source`，只留在 Python 仲裁器内部。
+- `user`：显式说法，例如“笑一个”“别难过”“冷静点”；TTL 8 秒，强度 0.75–0.90。
+- `llm`：优先读模型回复里的隐藏标签 `[[emo:happy:0.7]]`；模型没给标签时，从回复文本做保守词表兜底；TTL 4 秒。
+- `agent`：沿用 `EmotionState.expression_hint()` 和 `mood_score()`；TTL 12 秒，强度 0.15–0.85。
+- `main.py` 在用户发话时提交 `user`，在 `_finish_reply()` 提交 `llm`，在 5 分钟情绪衰减定时器里提交 `agent`。
 - 系统提示只在 3D bridge 开启时要求模型在末尾附一个隐藏标签；`_polish_reply()` 会在气泡/TTS 前移除标签，用户看不到。
 
-实测：`tools/test_emotion_bridge.py` 6 项单元测试通过；启动 3.1.1 的 `whale3d.exe` 后，`P_USER` 日志为 `Emotion: happy intensity=0.90 source=P_USER face=smile`，`P_LLM` 日志为 `Emotion: sad intensity=0.65 source=P_LLM face=open`。这两条只是本机回环验收，不代表真实 LLM 每次都会输出标签。
+实测：`tools/test_emotion_bridge.py` 6 项单元测试通过；启动 3.1.1 的 `whale3d.exe` 后，`user` 日志为 `Emotion: happy intensity=0.90 source=user face=smile`，`llm` 日志为 `Emotion: sad intensity=0.65 source=llm face=open`。这两条只是本机回环验收，不代表真实 LLM 每次都会输出标签。
 
 ## v3.2 step 3：TTS 播放期间保持回复情绪
 
@@ -38,7 +41,7 @@ v3.2.x 的第一步已经接进 3D 壳：**本机 UDP 情绪参数总线**。它
 - 开始播放时，把最近一条 `P_LLM` 信号延长到 30 秒；播放结束/被打断时，恢复为 4 秒 TTL，之后照常衰减到 `P_AUTO`。
 - 这不是新的优先级：`P_USER` 仍然压过 `P_LLM`；只是让回复情绪覆盖整段语音。
 
-实测：`tools/test_emotion_bridge.py` 当时 7/7 通过（step 4 后 8/8），包含 `P_LLM` 5 秒过期后由 `tts_active(True)` 重新拉起、20 秒仍保持、结束后 5 秒释放的用例；`py_compile` 通过。音频层先用 0.5 秒 WAV 走了一遍 `speech=True`：`play_file=True started=1 finished=1`。之后用 **真实 Edge TTS 11.544 秒 MP3** 跑完整链路：音频 `speechStarted/Finished` 各 1 次，播放中段 `P_LLM` 仍为 `ttl=30.0`，结束后 4 秒由 `main._release_tts_emotion()` 补一条 `P_AUTO`；3D 日志出现两次 `Emotion: happy intensity=0.90 source=P_LLM face=smile`（初始 + 播放拉起），中段截图 `docs/_3d_tts_sync_app_mid.png`。
+实测：`tools/test_emotion_bridge.py` 当时 7/7 通过（step 4 后 8/8），包含 `llm` 5 秒过期后由 `tts_active(True)` 重新拉起、20 秒仍保持、结束后 5 秒释放的用例；`py_compile` 通过。音频层先用 0.5 秒 WAV 走了一遍 `speech=True`：`play_file=True started=1 finished=1`。之后用 **真实 Edge TTS 11.544 秒 MP3** 跑完整链路：音频 `speechStarted/Finished` 各 1 次，播放中段 `llm` 仍为 `ttl=30.0`，结束后 4 秒由 `main._release_tts_emotion()` 补一条 `agent`；3D 日志出现两次 `Emotion: happy intensity=0.90 source=llm face=smile`（初始 + 播放拉起），中段截图 `docs/_3d_tts_sync_app_mid.png`。
 
 ## v3.2 step 4：intensity 包络
 
@@ -180,20 +183,23 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 - `buildOzz()` 用节点名记录 `head/neck/spine/chest` 索引并写 `Pose bones` 日志；`main.cpp` 收到包后调用 `applyGazeLean()`，日志增加 `gaze=(...)@... lean=(...)@...`。
 - 每个新包不带 `gaze`/`lean` 时，`Frame` 的 weight 默认 0；因此空包会回正，不保留上一次姿态。
 
-## ASR 输入层（2026-11-27）
+## ASR 输入层（2026-11-27 SAPI / 2026-11-28 Whisper）
 
 - `app/asr_service.py` 默认关闭；构造后不录音，按钮/热键显式 `arm_once()` 后才启动一次 `VoiceWorker`，结束自动关闭。
-- 后端仍是 Windows 离线 SAPI；`voice_cmd.recognize(min_conf=0.30)` 拒绝低置信度假词，返回空文本而不是伪造指令。
-- 识别文本仍走 `main._on_voice()` → `send_chat()` → `emotion_bridge.user_text()`；`P_USER` 优先级不变，3D 只收情绪包。
-- 真实验收：`3d/tools/asr_accept.py` 识别“别难过，笑一个”（实际文本“别难过小一个”，conf 0.494）→ `P_USER happy 0.9` → 3D 全窗 RGB 差 **0.527**（3.2.0.0 重建后复测）；截图 `docs/_3d_asr_neutral.png`、`_3d_asr_happy.png`。
+- v3.2.1 默认后端改为 `app/asr_whisper.py`：`sounddevice` 16 kHz 单声道录音 + 能量 VAD + faster-whisper `base` CPU int8。模型优先从 `runtime/models/asr` 的本地快照加载，不再每次启动都联网校验。
+- 依赖缺失、模型下载失败或解码失败时，同一段录音自动交给 `voice_cmd.recognize(min_conf=0.30)` 的 Windows SAPI 兜底；`WHALE_ASR_BACKEND=sapi` 可强制旧路径。低置信度假词仍返回空文本，不伪造指令。
+- 识别文本仍走 `main._on_voice()` → `send_chat()` → `emotion_bridge.user_text()`；线上 `source=user`，3D 只收情绪包。
+- 文件级闭环实测（`build/test_whisper_e2e.py`）：`别难过，笑一个。` → Whisper `conf=0.858` → `user happy 0.9` → 8 秒 TTL 后被 `llm happy 0.9` 接替；UDP 抓到两包，`curve` 完整；Edge TTS 合成 16,848 B MP3。
+- 3D 接收实测：同一 `whale3d.exe` 日志出现 `source=user face=smile card=expression/happy` 与 `source=llm face=smile card=expression/happy`，两次 `Sprite card: expression/happy`。
+- 限制：本机 Realtek 麦克风当前没有可用输入电平，真实“对着麦克风说一句”的硬件验收未完成；文件路径、3D 接收和 TTS 合成已验证。麦克风可用后跑 `build/test_whisper_live.py`。
 
 ## 还没做的
 
 step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅度和时间曲线、头和身体能做小角度姿态”。以下仍属于 v3.2.x 后续：
 
 1. **姿态层限制**：`gaze` 目前只转 head/neck 骨，没有眼骨或 BlendShape，视觉上接近“转头”而不是严格“转眼”；11g 已加 180/420 ms 平滑/回正包络；10 分钟 soak 覆盖 idle + 自动眨眼 + 周期姿态，仍不是 24 小时浸泡。
-2. **ASR/TTS 闭环**：ASR 的显式单句输入已在 `app/asr_service.py` 接到 `voice_cmd`，识别文本走 `main.send_chat` → `emotion_bridge.user_text`，因此能产生 `P_USER`；但还没有连续识别、音素级口型，TTS 侧只做到播放期延长 `P_LLM` TTL。
-3. **标签可靠性**：`P_LLM` 的隐藏标签依赖模型遵循提示；小模型可能不输出，当前用回复词表兜底。跨云端/本地/Ollama 三后端的实际命中率还没有统计。
+2. **ASR/TTS 闭环**：显式单句输入已从 SAPI 扩展到 faster-whisper；识别文本走 `main.send_chat` → `emotion_bridge.user_text`，因此能产生 `user`。仍没有连续识别、流式识别和音素级口型；TTS 侧只做到播放期延长 `llm` TTL。真实麦克风电平问题解决前，不宣称“对着麦克风说话”已验收。
+3. **标签可靠性**：`llm` 的隐藏标签依赖模型遵循提示；小模型可能不输出，当前用回复词表兜底。跨云端/本地/Ollama 三后端的实际命中率还没有统计。
 4. **仲裁边界**：当前是固定优先级 + TTL，不是“打扰预算”；用户连续说话时不会主动降频，后续可按会话强度再加节流。
 
 ## 体积与安全

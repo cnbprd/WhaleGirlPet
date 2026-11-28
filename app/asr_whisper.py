@@ -1,0 +1,491 @@
+# -*- coding: utf-8 -*-
+"""ASR backend: 16 kHz mic capture + faster-whisper transcription (CPU int8).
+
+Why this file exists
+--------------------
+``voice_cmd.py`` is the old Windows SAPI path: zero extra model, but it needs
+PowerShell, has a command-word grammar that does not work on every Chinese
+recognizer, and is weak on free-form chat.  v3.2.1 keeps SAPI as a fallback but
+makes Whisper the default when its dependencies are present.
+
+Design constraints (same as the 3D route)
+-----------------------------------------
+- ASR stays in the Python side.  It never enters ``whale3d.exe``.
+- One utterance per hotkey, same ``arm_once`` -> ``listen`` lifecycle as SAPI.
+- The model is loaded once per process; first use pays the load cost after the
+  user has finished speaking, not before the mic opens.
+- If Whisper, sounddevice, the model or the decoder fails, the recorded WAV is
+  handed to SAPI so the existing voice path still works.
+- No audio is uploaded.  Model download uses Hugging Face / hf-mirror only once.
+
+Tuning knobs (environment variables)
+------------------------------------
+``WHALE_ASR_BACKEND=sapi``       force old path
+``WHALE_ASR_MODEL=base``         tiny/base/small/medium, default base
+``WHALE_ASR_DEVICE=cpu``         cpu or cuda
+``WHALE_ASR_COMPUTE=int8``       int8 / int8_float16 / float16 / float32
+``WHALE_ASR_MODEL_DIR=...``      model cache directory
+``WHALE_ASR_PROMPT=...``         initial prompt; defaults to wake words
+``WHALE_ASR_DEVICE_INDEX=1``     sounddevice input index; default system input
+"""
+from __future__ import annotations
+
+import math
+import os
+import queue
+import threading
+import time
+import wave
+from typing import Optional
+
+import numpy as np
+from PySide6.QtCore import QThread, Signal
+
+try:  # SAPI fallback must never prevent the module from importing
+    import voice_cmd
+except Exception:  # noqa: BLE001
+    voice_cmd = None
+
+SAMPLE_RATE = 16000
+BLOCK_SECONDS = 0.05
+MIN_SPEECH_SECONDS = 0.28
+END_SILENCE_SECONDS = 0.80
+DEFAULT_PROMPT = "大肥鱼，鲸鱼娘。以下是普通话句子。"
+
+_MODEL_LOCK = threading.Lock()
+_MODEL_CACHE: dict[tuple, object] = {}
+_MODEL_ERROR = ""
+
+
+def _env(name: str, default: str = "") -> str:
+    return (os.environ.get(name) or default).strip()
+
+
+def _model_dir() -> str:
+    """Prefer an explicit dir, then runtime/models/asr, then per-user data."""
+    explicit = _env("WHALE_ASR_MODEL_DIR")
+    if explicit:
+        return explicit
+    try:
+        import paths
+        runtime = os.path.join(paths.runtime_dir(), "models", "asr")
+        # In a source checkout runtime/ is writable.  In an installed app it
+        # usually is too; if not, fall back to the roaming account dir.
+        try:
+            os.makedirs(runtime, exist_ok=True)
+            probe = os.path.join(runtime, ".write_probe")
+            with open(probe, "w", encoding="utf-8") as fh:
+                fh.write("1")
+            os.remove(probe)
+            return runtime
+        except OSError:
+            pass
+        return os.path.join(paths.account_dir(), "asr_models")
+    except Exception:  # noqa: BLE001
+        return os.path.join(os.path.expanduser("~"), ".whalegirl", "asr_models")
+
+
+def _asr_scratch_dir() -> str:
+    d = os.path.join(_model_dir(), "..", "scratch")
+    try:
+        os.makedirs(d, exist_ok=True)
+    except OSError:
+        d = os.environ.get("TEMP") or os.path.expanduser("~")
+    return os.path.abspath(d)
+
+
+def available() -> bool:
+    """Cheap dependency probe; does not load a model or open the mic."""
+    try:
+        import sounddevice  # noqa: F401
+        import faster_whisper  # noqa: F401
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
+def backend_label() -> str:
+    if _env("WHALE_ASR_BACKEND").lower() == "sapi":
+        return "sapi"
+    return "faster-whisper" if available() else "sapi"
+
+
+def has_microphone() -> bool:
+    try:
+        import sounddevice as sd
+        for dev in sd.query_devices():
+            if int(dev.get("max_input_channels", 0)) > 0:
+                return True
+    except Exception:  # noqa: BLE001
+        pass
+    return bool(voice_cmd and voice_cmd.has_microphone())
+
+
+def _local_model_path(root: str, size: str) -> str:
+    """Find an already downloaded CTranslate2 snapshot, if any.
+
+    Passing a local directory to WhisperModel avoids a Hugging Face metadata
+    check on every process start; on a blocked network that check otherwise
+    burns 40+ seconds even though the model is already on disk.
+    """
+    explicit = _env("WHALE_ASR_MODEL_PATH")
+    if explicit and os.path.isdir(explicit):
+        return explicit
+    repo = f"models--Systran--faster-whisper-{size}"
+    snap = os.path.join(root, repo, "snapshots")
+    if not os.path.isdir(snap):
+        return ""
+    candidates = []
+    for name in os.listdir(snap):
+        d = os.path.join(snap, name)
+        if (os.path.isfile(os.path.join(d, "model.bin"))
+                and os.path.isfile(os.path.join(d, "config.json"))):
+            candidates.append((os.path.getmtime(d), d))
+    return sorted(candidates)[-1][1] if candidates else ""
+
+
+def _load_model():
+    """Return a cached WhisperModel.  Concurrent callers share one load."""
+    global _MODEL_ERROR
+    size = _env("WHALE_ASR_MODEL", "base").lower() or "base"
+    device = _env("WHALE_ASR_DEVICE", "cpu").lower() or "cpu"
+    compute = _env("WHALE_ASR_COMPUTE", "int8").lower() or "int8"
+    root = _model_dir()
+    key = (size, device, compute, root)
+    with _MODEL_LOCK:
+        if key in _MODEL_CACHE:
+            return _MODEL_CACHE[key]
+        try:
+            from faster_whisper import WhisperModel
+            os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+            local = _local_model_path(root, size)
+            t0 = time.monotonic()
+            if local:
+                model = WhisperModel(local, device=device, compute_type=compute)
+            else:
+                # First run only: download to the explicit root.  A mainland
+                # mirror avoids a long hang when huggingface.co is blocked;
+                # users can override with HF_ENDPOINT.
+                os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
+                model = WhisperModel(size, device=device, compute_type=compute,
+                                     download_root=root)
+            _MODEL_ERROR = ""
+            _MODEL_CACHE[key] = model
+            print(f"[asr] whisper {size} {device}/{compute} loaded from "
+                  f"{'local' if local else 'download'} in "
+                  f"{time.monotonic() - t0:.1f}s", flush=True)
+            return model
+        except Exception as e:  # noqa: BLE001
+            _MODEL_ERROR = f"{type(e).__name__}: {str(e)[:160]}"
+            raise
+
+
+def preload() -> bool:
+    """Load the model in the current thread; caller may put this in a daemon."""
+    try:
+        _load_model()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def preload_async() -> None:
+    """Warm the model without blocking the Qt event loop."""
+
+    def _run():
+        preload()
+
+    try:
+        t = threading.Thread(target=_run, name="whisper-preload", daemon=True)
+        t.start()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _write_wav(path: str, samples: np.ndarray):
+    data = np.clip(np.asarray(samples, dtype=np.float32).reshape(-1), -1.0, 1.0)
+    pcm = (data * 32767.0).astype(np.int16)
+    with wave.open(path, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(SAMPLE_RATE)
+        wf.writeframes(pcm.tobytes())
+
+
+def record_utterance(path: str, wait_s: float = 4.0,
+                     timeout_s: float = 14.0,
+                     device: Optional[int] = None) -> dict:
+    """Record one utterance with a small energy VAD.
+
+    ``wait_s`` is the maximum initial silence, ``timeout_s`` the hard cap.
+    Recording starts immediately (so the first syllable is not lost), then
+    leading silence is trimmed to 0.25 s before the detected speech onset.
+    """
+    import sounddevice as sd
+
+    if device is None:
+        idx = _env("WHALE_ASR_DEVICE_INDEX")
+        try:
+            device = int(idx) if idx else None
+        except ValueError:
+            device = None
+
+    q: "queue.Queue[np.ndarray]" = queue.Queue()
+    block = max(1, int(SAMPLE_RATE * BLOCK_SECONDS))
+    status = {"overflow": 0}
+    try:
+        threshold = max(0.006, float(_env("WHALE_ASR_RMS", "0.006")))
+    except ValueError:
+        threshold = 0.006
+
+    def _callback(indata, frames, _time_info, status_info):  # noqa: ANN001
+        if status_info:
+            status["overflow"] += 1
+        q.put(indata[:, 0].copy())
+
+    chunks: list[np.ndarray] = []
+    speech_start = -1
+    last_voice = 0.0
+    noise_samples: list[float] = []
+    base_threshold = threshold
+    reason = "ok"
+    started = time.monotonic()
+
+    stream = None
+    try:
+        stream = sd.InputStream(samplerate=SAMPLE_RATE, channels=1,
+                                dtype="float32", blocksize=block,
+                                callback=_callback, device=device)
+        stream.start()
+        while True:
+            elapsed = time.monotonic() - started
+            if elapsed > float(timeout_s):
+                reason = "timeout" if speech_start >= 0 else "no_speech"
+                break
+            try:
+                chunk = q.get(timeout=0.10)
+            except queue.Empty:
+                continue
+            chunks.append(chunk)
+            rms = float(np.sqrt(np.mean(np.square(chunk, dtype=np.float64))))
+            now = time.monotonic() - started
+            if speech_start < 0:
+                # calibrate on the first 0.35 s; the mic may be quiet/noisy
+                if now < 0.35:
+                    noise_samples.append(rms)
+                    if len(noise_samples) >= 4:
+                        floor = float(np.median(noise_samples))
+                        threshold = max(base_threshold, floor * 3.2)
+                    continue
+                if rms > threshold:
+                    speech_start = max(0, len(chunks) - 1)
+                    last_voice = now
+                elif now >= float(wait_s):
+                    reason = "no_speech"
+                    break
+            else:
+                if rms > threshold * 0.65:
+                    last_voice = now
+                elif now - last_voice >= END_SILENCE_SECONDS:
+                    break
+    except Exception as e:  # noqa: BLE001
+        try:
+            if stream is not None:
+                stream.stop()
+                stream.close()
+        except Exception:  # noqa: BLE001
+            pass
+        return {"ok": False, "wav": "", "reason": f"mic:{type(e).__name__}:{str(e)[:80]}",
+                "rms": 0.0, "seconds": 0.0}
+    finally:
+        try:
+            if stream is not None:
+                stream.stop()
+                stream.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+    if speech_start < 0 or not chunks:
+        return {"ok": False, "wav": "", "reason": reason or "no_speech",
+                "rms": 0.0, "seconds": 0.0}
+
+    # 0.25 s pre-roll before detected onset, and the trailing silence kept
+    # for Whisper context; trim only if it is very long.
+    pre = max(0, speech_start - int(0.25 / BLOCK_SECONDS))
+    data = np.concatenate(chunks[pre:]).astype(np.float32, copy=False)
+    if len(data) < int(MIN_SPEECH_SECONDS * SAMPLE_RATE):
+        return {"ok": False, "wav": "", "reason": "too_short",
+                "rms": 0.0, "seconds": len(data) / SAMPLE_RATE}
+    rms = float(np.sqrt(np.mean(np.square(data, dtype=np.float64))))
+    try:
+        _write_wav(path, data)
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "wav": "", "reason": f"write:{str(e)[:80]}",
+                "rms": rms, "seconds": len(data) / SAMPLE_RATE}
+    return {"ok": True, "wav": path, "reason": "", "rms": rms,
+            "seconds": len(data) / SAMPLE_RATE,
+            "overflow": status["overflow"]}
+
+
+def _clean_text(text: str) -> str:
+    t = (text or "").strip()
+    for junk in ("[BLANK_AUDIO]", "(blank audio)", "字幕由", "请不吝点赞"):
+        if t.lower().startswith(junk.lower()):
+            return ""
+    return t
+
+
+def transcribe_wav(wav_path: str, model=None, language: str = "zh",
+                   prompt: Optional[str] = None) -> dict:
+    """Synchronous Whisper transcription of a 16 kHz mono WAV/MP3."""
+    if model is None:
+        model = _load_model()
+    prompt = prompt if prompt is not None else (
+        _env("WHALE_ASR_PROMPT") or DEFAULT_PROMPT)
+    t0 = time.monotonic()
+    segments, info = model.transcribe(
+        wav_path,
+        language=language or "zh",
+        beam_size=5,
+        best_of=5,
+        temperature=0.0,
+        vad_filter=True,
+        vad_parameters={"min_silence_duration_ms": 500},
+        condition_on_previous_text=False,
+        without_timestamps=True,
+        initial_prompt=prompt,
+        no_speech_threshold=0.60,
+        log_prob_threshold=-1.0,
+    )
+    segs = list(segments)
+    text = _clean_text("".join(getattr(s, "text", "") for s in segs))
+    if not segs:
+        return {"ok": False, "text": "", "conf": 0.0, "reason": "no_speech",
+                "elapsed_ms": int((time.monotonic() - t0) * 1000),
+                "language": getattr(info, "language", ""),
+                "language_prob": float(getattr(info, "language_probability", 0.0))}
+    if not text:
+        return {"ok": False, "text": "", "conf": 0.0, "reason": "empty_text",
+                "elapsed_ms": int((time.monotonic() - t0) * 1000),
+                "language": getattr(info, "language", ""),
+                "language_prob": float(getattr(info, "language_probability", 0.0))}
+    avg_logprob = sum(float(getattr(s, "avg_logprob", -1.0)) for s in segs) / len(segs)
+    # exp(avg_logprob) is not a calibrated probability, but it is a useful
+    # relative gate: base Chinese chat usually lands around 0.6-0.9.
+    conf = max(0.0, min(1.0, math.exp(avg_logprob)))
+    no_speech = max(float(getattr(s, "no_speech_prob", 0.0)) for s in segs)
+    # A real utterance can still have a high no_speech_prob on short clips;
+    # only reject when the text itself is short and the model is unsure.
+    if no_speech > 0.75 and len(text) <= 4:
+        return {"ok": False, "text": "", "conf": conf, "reason": "no_speech",
+                "elapsed_ms": int((time.monotonic() - t0) * 1000),
+                "language": getattr(info, "language", ""),
+                "language_prob": float(getattr(info, "language_probability", 0.0))}
+    return {"ok": True, "text": text, "conf": round(conf, 3), "reason": "",
+            "avg_logprob": round(avg_logprob, 3), "no_speech_prob": round(no_speech, 3),
+            "elapsed_ms": int((time.monotonic() - t0) * 1000),
+            "language": getattr(info, "language", ""),
+            "language_prob": round(float(getattr(info, "language_probability", 0.0)), 3)}
+
+
+def _sapi_fallback(wav_path: str, wait_s: float, timeout_s: float,
+                   min_conf: float = 0.30) -> dict:
+    if not voice_cmd:
+        return {"ok": False, "text": "", "conf": 0.0, "reason": "sapi_unavailable"}
+    try:
+        res = voice_cmd.recognize(wav_path=wav_path, wait_s=wait_s,
+                                  timeout_s=timeout_s, min_conf=min_conf)
+        res = dict(res or {})
+        res["backend"] = "sapi-fallback"
+        res.setdefault("fallback_from", "faster-whisper")
+        return res
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "text": "", "conf": 0.0,
+                "reason": f"sapi:{type(e).__name__}:{str(e)[:80]}",
+                "backend": "sapi-fallback"}
+
+
+def recognize(wav_path: str = "", wait_s: float = 5, timeout_s: float = 15,
+              phrases=None, min_conf: float = 0.30) -> dict:
+    """Same return contract as ``voice_cmd.recognize``.
+
+    ``wav_path`` is used by tests and by the SAPI fallback; without it the
+    default microphone is recorded for one utterance.
+    """
+    if _env("WHALE_ASR_BACKEND").lower() == "sapi" or not available():
+        if wav_path:
+            return _sapi_fallback(str(wav_path), wait_s, timeout_s, min_conf)
+        return (voice_cmd.recognize(wav_path="", wait_s=wait_s, timeout_s=timeout_s,
+                                    phrases=phrases, min_conf=min_conf)
+                if voice_cmd else {"ok": False, "text": "", "conf": 0.0,
+                                   "reason": "sapi_unavailable"})
+
+    t0 = time.monotonic()
+    wav = str(wav_path or "")
+    rec = {"ok": True, "wav": wav, "reason": "", "rms": 0.0, "seconds": 0.0}
+    if not wav:
+        wav = os.path.join(_asr_scratch_dir(), "last_utterance.wav")
+        # Load the model while the user is speaking instead of after the
+        # recording ends; the first turn then pays one latency, not two.
+        preload_async()
+        rec = record_utterance(wav, wait_s=wait_s, timeout_s=timeout_s)
+        if not rec.get("ok"):
+            return {"ok": False, "text": "", "conf": 0.0, "reason": rec.get("reason", "no_speech"),
+                    "backend": "faster-whisper", "record": rec,
+                    "elapsed_ms": int((time.monotonic() - t0) * 1000)}
+    try:
+        res = transcribe_wav(wav)
+    except Exception as e:  # noqa: BLE001
+        # Model missing/unloadable, av/ctranslate2 mismatch, bad WAV: keep the
+        # user's voice path alive through SAPI on the same recorded file.
+        res = {"ok": False, "text": "", "conf": 0.0,
+               "reason": f"whisper:{type(e).__name__}:{str(e)[:100]}"}
+        fb = _sapi_fallback(wav, wait_s, timeout_s, min_conf)
+        fb["whisper_reason"] = res["reason"]
+        fb["backend"] = "sapi-fallback"
+        fb["record"] = rec
+        fb["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+        return fb
+    res = dict(res or {})
+    res["backend"] = "faster-whisper"
+    res["record"] = rec
+    res["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+    if res.get("ok") and float(res.get("conf") or 0.0) < float(min_conf):
+        res["ok"] = False
+        res["reason"] = "low_conf"
+    if not res.get("ok") and res.get("reason") not in ("no_speech", "empty_text", "too_short"):
+        # A decode error on a real recording should not silently lose the turn.
+        fb = _sapi_fallback(wav, wait_s, timeout_s, min_conf)
+        fb["whisper_reason"] = res.get("reason", "")
+        fb["record"] = rec
+        fb["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+        if fb.get("ok"):
+            return fb
+    return res
+
+
+class VoiceWorker(QThread):
+    """Background one-shot listen; same signal as voice_cmd.VoiceWorker."""
+    done = Signal(dict)
+
+    def __init__(self, wav_path: str = "", wait_s: float = 5,
+                 timeout_s: float = 15, phrases=None):
+        super().__init__()
+        self.wav_path = wav_path
+        self.wait_s = wait_s
+        self.timeout_s = timeout_s
+        self.phrases = phrases
+
+    def run(self):
+        try:
+            self.done.emit(recognize(self.wav_path, self.wait_s, self.timeout_s,
+                                     self.phrases))
+        except Exception as e:  # noqa: BLE001
+            self.done.emit({"ok": False, "text": "", "conf": 0.0,
+                            "reason": f"worker:{type(e).__name__}:{str(e)[:80]}"})
+
+
+if __name__ == "__main__":
+    import sys
+    p = sys.argv[1] if len(sys.argv) > 1 else ""
+    print(recognize(wav_path=p))

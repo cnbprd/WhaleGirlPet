@@ -23,7 +23,7 @@
 | :--- | :--- | :---: | :--- |
 | `emotion` | string | 是 | 兼容旧渲染器：`happy` / `angry` / `curious` / `shy` / `tired` / `neutral` 等 |
 | `intensity` | 0..1 | 否 | 默认 1；卡面动作可给 0.7 |
-| `source` | string | 否 | `P_USER` / `P_LLM` / `P_AUTO` / `P_2D` |
+| `source` | string | 否 | `user` / `llm` / `agent`；2D 旧动作层仍用 `P_2D` |
 | `curve` | object | 否 | `{"attack_ms":180,"release_ms":420}`；3D 也接受顶层 `attack_ms` / `release_ms` |
 | `gaze` | object | 否 | `{"x":..,"y":..,"weight":..}`，沿用 v3.2 |
 | `lean` | object | 否 | `{"x":..,"y":..,"weight":..}`，沿用 v3.2 |

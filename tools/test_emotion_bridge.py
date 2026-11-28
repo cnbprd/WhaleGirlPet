@@ -44,16 +44,16 @@ class BridgeTests(unittest.TestCase):
     def test_priority_user_masks_auto(self):
         self.bridge.auto_state(DummyState("happy", 80))
         self.bridge.user_text("别难过，笑一个")
-        self.assertEqual(self.bridge.arbiter.current().source, "P_USER")
+        self.assertEqual(self.bridge.arbiter.current().source, "user")
         self.assertEqual(self.bridge.arbiter.current().emotion, "happy")
 
     def test_lower_priority_does_not_overwrite_user_until_expiry(self):
         self.bridge.user_text("笑一个")
         self.bridge.auto_state(DummyState("sleepy", 10))
-        self.assertEqual(self.bridge.arbiter.current().source, "P_USER")
+        self.assertEqual(self.bridge.arbiter.current().source, "user")
         self.clock.t += 9.0
         self.bridge.auto_state(DummyState("sleepy", 10))
-        self.assertEqual(self.bridge.arbiter.current().source, "P_AUTO")
+        self.assertEqual(self.bridge.arbiter.current().source, "agent")
         self.assertEqual(self.bridge.arbiter.current().emotion, "tired")
 
     def test_llm_tag_and_strip(self):
@@ -61,7 +61,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(eb.parse_tag(text), ("happy", 0.8))
         self.assertEqual(eb.strip_tag(text), "好呀，我最喜欢你了。")
         self.bridge.llm_reply(text)
-        self.assertEqual(self.bridge.last_emitted.source, "P_LLM")
+        self.assertEqual(self.bridge.last_emitted.source, "llm")
         self.assertEqual(self.bridge.last_emitted.emotion, "happy")
 
     def test_unknown_tag_is_ignored(self):
@@ -74,10 +74,10 @@ class BridgeTests(unittest.TestCase):
         self.assertGreaterEqual(self.bridge.last_emitted.intensity, 0.15)
 
     def test_unknown_render_emotion_rejected(self):
-        self.assertIsNone(self.bridge._submit_and_emit("not-an-emotion", 0.5, "P_USER", 3, 8))
+        self.assertIsNone(self.bridge._submit_and_emit("not-an-emotion", 0.5, "user", 3, 8))
 
     def test_wire_payload_carries_intensity_curve(self):
-        sig = eb.Signal("happy", 0.8, "P_LLM", 2, 4.0, self.clock())
+        sig = eb.Signal("happy", 0.8, "llm", 2, 4.0, self.clock())
         payload = eb.payload_for(sig)
         self.assertEqual(payload["curve"], {"attack_ms": 180, "release_ms": 420})
         self.assertEqual(payload["intensity"], 0.8)
@@ -103,9 +103,9 @@ class BridgeTests(unittest.TestCase):
         self.clock.t += 5.0
         self.assertIsNone(self.bridge.arbiter.current())
         self.bridge.tts_active(True)
-        self.assertEqual(self.bridge.arbiter.current().source, "P_LLM")
+        self.assertEqual(self.bridge.arbiter.current().source, "llm")
         self.clock.t += 20.0
-        self.assertEqual(self.bridge.arbiter.current().source, "P_LLM")
+        self.assertEqual(self.bridge.arbiter.current().source, "llm")
         self.bridge.tts_active(False)
         self.clock.t += 5.0
         self.assertIsNone(self.bridge.arbiter.current())
@@ -113,3 +113,4 @@ class BridgeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+

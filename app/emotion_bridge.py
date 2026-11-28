@@ -29,6 +29,13 @@ P_USER = 3
 P_LLM = 2
 P_AUTO = 1
 
+# Wire-level origin. Priority stays internal (P_USER/P_LLM/P_AUTO); the
+# `source` field is the stable, cross-stage identifier required by the
+# phase-2 tool feedback bus.
+SOURCE_USER = "user"
+SOURCE_LLM = "llm"
+SOURCE_AGENT = "agent"
+
 DEFAULT_PORT = 47832
 DEFAULT_HOST = "127.0.0.1"
 # v3.2 step 4: renderer-side intensity envelope. Python only sends the
@@ -288,7 +295,7 @@ class EmotionBridge:
         found = infer_user(text)
         if found is None:
             return None
-        return self._submit_and_emit(found[0], found[1], "P_USER", P_USER, 8.0)
+        return self._submit_and_emit(found[0], found[1], SOURCE_USER, P_USER, 8.0)
 
     def llm_reply(self, text: str) -> Optional[Signal]:
         """Model tag first; fallback to reply text -> P_LLM, 4 s."""
@@ -297,7 +304,7 @@ class EmotionBridge:
             found = infer_from_text(text)
         if found is None:
             return None
-        signal = self._submit_and_emit(found[0], found[1], "P_LLM", P_LLM, 4.0)
+        signal = self._submit_and_emit(found[0], found[1], SOURCE_LLM, P_LLM, 4.0)
         if signal is not None:
             self.last_llm = signal
         return signal
@@ -314,7 +321,7 @@ class EmotionBridge:
             return None
         ttl = 30.0 if active else 4.0
         return self._submit_and_emit(
-            self.last_llm.emotion, self.last_llm.intensity, "P_LLM", P_LLM, ttl)
+            self.last_llm.emotion, self.last_llm.intensity, SOURCE_LLM, P_LLM, ttl)
 
     def auto_state(self, emotion_state) -> Optional[Signal]:
         """Existing expression hint -> P_AUTO, 12 s."""
@@ -329,4 +336,4 @@ class EmotionBridge:
         if emotion is None:
             return None
         intensity = max(0.15, min(0.85, 0.25 + mood / 100.0 * 0.5))
-        return self._submit_and_emit(emotion, intensity, "P_AUTO", P_AUTO, 12.0)
+        return self._submit_and_emit(emotion, intensity, SOURCE_AGENT, P_AUTO, 12.0)

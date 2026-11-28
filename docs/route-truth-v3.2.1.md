@@ -1,0 +1,55 @@
+# v3.2.1 路线现状（2026-11-28）
+
+这份文档只回答一个问题：**当前代码实际站在哪里，哪些是“没开始”，哪些是“已经跑通但没写进发布说明”**。不把计划当完成，也不把旧发布文案当事实。
+
+## 两条线
+
+```text
+认知线：ASR -> LLM/意图 -> TTS/工具 -> 情绪/意图 UDP 总线
+表现线：3D 主窗口 + 2D 表情卡 -> 3D 身体(VRM/ozz/SpringBone) -> 表情/口型
+```
+
+两条线通过 `127.0.0.1:47832` 的 UDP JSON 解耦。Python 侧不进入 `whale3d.exe`；3D 进程只消费包。
+
+## 阶段坐标
+
+| 阶段 | 代码事实 | 这轮做了什么 | 还差什么 |
+| :--- | :--- | :--- | :--- |
+| 0 3D 壳 | 透明/置顶/穿透/托盘/in-place 换模已在 v3.0.28 | 未改 | 无 |
+| 1A 表现接收端 | v3.2.0-sprite：UDP + 17 张卡 + 卡面 TTL | 未改 | 无 |
+| 1B 认知闭环 | SAPI ASR、聊天、edge-tts、情绪桥已在；ASR 不是 Whisper | 新增 `app/asr_whisper.py`；`AsrService` 默认 Whisper，SAPI 兜底；`source` 收口为 `user/llm/agent` | 真实麦克风电平验收；连续识别/流式未做 |
+| 1C 3D 身体 | **已有最小 VRM 1.0 + 28 关节 + ozz idle/walk + 4 条 SpringBone + 三帧脸图集** | 未改 3D；只纠正文档 | 不是“从零补身体”；缺 BlendShape/口型深度融合和更完整的美术/动作 |
+| 2 Agentic | 未开始 | 不启动 | 工具注册表、8 轮循环、权限门 |
+| 3 记忆/主动 | 2D 雏形，未与 3D 决策合并 | 不启动 | SQLite/向量记忆、桌面事件总线、打扰预算 |
+| 4 系统级 | 远期 | 不启动 | MCP 工具层、端云分工、可撤销副作用 |
+
+## 1C 的口径纠正
+
+用户路线表写“1C 未做（发布说明未提 VRM/ozz/SpringBone）”，但仓库实际已有：
+
+- `3d/assets/models/whale_girl.vrm`，351,708 B，VRM 1.0 容器，19 humanoid bones。
+- `whale_girl.glb`：2,076 triangles、28 joints、1 animation。
+- 运行日志：`ozz ready: 28 joints, clips=idle/walk`、`Model springs: 4 chains, vrm=0`。
+- `3d/README.md` 第 1 节写明“stage 10: VRM body + spring bones + emotion bus”。
+
+所以 1C 不是“没有 3D 身体”，而是**发布说明没有把已有身体层写出来，且表现质量/口型/BlendShape 还没到目标**。下一步若做 1C，先做“现有身体能不能待机摆尾”的录屏验收，再决定是换模型、加 BlendShape，还是把 2D Verlet 参数烘焙进 VRM；不要重复实现已有的 VRM/ozz/SpringBone 底座。
+
+## 1B 这轮的验收证据
+
+- `build/test_whisper_e2e.py`：`别难过，笑一个。` → Whisper `conf=0.858` → `user happy 0.9` → 8 s TTL 后 `llm happy 0.9`；UDP 2 包，`curve` 完整；Edge TTS 16,848 B MP3。
+- 真实 `whale3d.exe` 日志：`source=user face=smile card=expression/happy`、`source=llm face=smile card=expression/happy`，两次 `Sprite card`。
+- `tools/test_asr.py`、`build/test_asr_ui.py`、`tools/test_emotion_bridge.py` 10/10 通过。
+- 未完成：本机 Realtek 麦克风当前输入电平接近 0，真实“对着麦克风说一句”没有验收。麦克风可用后跑 `build/test_whisper_live.py`。
+
+## 体积红线（未变）
+
+- `whale3d.exe` 当前 **1,370,112 B**；这轮没有改 C++，体积不变。
+- ASR/LLM/TTS 只在 Python 侧；Whisper 模型在 `runtime/models/asr`，不进 3D exe。
+- 2D 卡面仍是过渡表演层；3D 身体补全后卡面退化为气泡/特效，不参与骨骼/服装/拖拽。
+
+## 下一步顺序
+
+1. 先跑真实麦克风验收；如果电平仍为 0，先修 Windows 麦克风权限/设备选择（`WHALE_ASR_DEVICE_INDEX`）。
+2. 1B 稳定后再动 1C：先录现有 VRM 待机/摆尾，再决定 BlendShape/口型。
+3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
+4. 阶段 2 工具注册表等 1B 总线稳定后再开。
