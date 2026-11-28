@@ -1,5 +1,6 @@
 param(
-    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
+    [string]$Only = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,12 +14,18 @@ if (-not (Test-Path -LiteralPath $iscc)) { throw "Inno Setup compiler not found:
 if (-not (Test-Path -LiteralPath $iss)) { throw "Installer script not found: $iss" }
 
 $packages = @(
+    @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-negface-dev.zip'; Suffix = '-negface-dev'; PayloadKey = '3.3.0-negface-dev'; AppId = 'WhaleGirlPet3D-Test-Negface' },
     @{ Version = '3.2.0'; Zip = '3d\whale3d-whale-girl-v3.2-sprite.zip'; Suffix = '-sprite'; PayloadKey = '3.2.0-sprite' },
     @{ Version = '3.2.0'; Zip = '3d\whale3d-whale-girl-v3.2-dev.zip'; Suffix = '-dev'; PayloadKey = '3.2.0-dev' },
     @{ Version = '3.1.2'; Zip = '3d\whale3d-whale-girl-v3.zip' },
     @{ Version = '3.1.0'; Zip = '3d\whale3d-whale-girl-v2.zip' },
     @{ Version = '3.0.28'; Zip = '3d\whale3d-whale-girl-v1.zip' }
 )
+
+if ($Only) {
+    $packages = $packages | Where-Object { "$($_.Version)$($_.Suffix)" -eq $Only }
+    if (-not $packages) { throw "No package matched -Only '$Only'" }
+}
 
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 if (Test-Path -LiteralPath $payloadRoot) { Remove-Item -LiteralPath $payloadRoot -Recurse -Force }
@@ -34,7 +41,9 @@ foreach ($pkg in $packages) {
     New-Item -ItemType Directory -Path $payload -Force | Out-Null
     Expand-Archive -LiteralPath $zip -DestinationPath $payload -Force
 
-    & $iscc "/DAppVersion=$($pkg.Version)" "/DBuildSuffix=$($pkg.Suffix)" "/DPayloadDir=$payload" $iss
+    $isccArgs = @("/DAppVersion=$($pkg.Version)", "/DBuildSuffix=$($pkg.Suffix)", "/DPayloadDir=$payload")
+    if ($pkg.AppId) { $isccArgs += "/DAppId=$($pkg.AppId)" }
+    & $iscc @isccArgs $iss
     if ($LASTEXITCODE -ne 0) { throw "ISCC failed for $($pkg.Version)$($pkg.Suffix) (exit $LASTEXITCODE)" }
 
     $setup = Join-Path $outDir "WhaleGirlPet-Setup-$($pkg.Version)$($pkg.Suffix).exe"

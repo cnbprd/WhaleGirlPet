@@ -75,6 +75,8 @@
 
 - `whale3d.exe` 当前 **1,469,952 B**（1.40 MB；比 1,370,112 B 基线 +99,840 B，主要来自 1C 呼吸层、说话粗口型/音量包络、图集覆盖/空白帧保护、负向表情贴图分支与重建）。用户已明确不再严格守 1.37 MB；这个增量仍记录在案，后续需要时再单独做体积回归，不假装没发生。
 - 本地 v3.3 mouth dev 包：`3d/whale3d-whale-girl-v3.3-mouth-dev.zip` **3,227,609 B**，SHA256 `FC8E4938A2C000313B73C9133E4546C0F084C6C6D002450576F648295F520B1F`，含 38,726 B 四帧图集；已解压到干净目录启动，`Atlas override`、VRM 加载、sprite 层和真实 TTS 口型日志均通过。它不是正式 Release，也没有新安装器。
+- 本地 v3.3 route A 包：`3d/whale3d-whale-girl-v3.3-negface-dev.zip` **3,210,388 B**，SHA256 `C2CBD69BD78C19C5260EFFB5DC9135DCAE753E05C50BEA9DC9997636575EC96E`；exe **1,469,952 B**、版本资源 **3.3.0.0**，含 94,672 B 负向 sidecar。干净解压启动日志 `Negative faces: loaded ... (2048x256)`、`face: sad`。
+- 本地测试安装器：`dist/3d/WhaleGirlPet-Setup-3.3.0-negface-dev.exe` **4,945,759 B**，SHA256 `033969DF68AC4C79C46637D232D814DFC49D94B79E02B9B8F2AE3175975795E2`；使用 `WhaleGirlPet3D-Test-Negface` 隔离 AppId，静默安装 exit 0，安装目录 exe 版本 3.3.0.0、sidecar 加载和 `face:sad` 通过，静默卸载 exit 0。仍未公开发布。
 - ASR/LLM/TTS 只在 Python 侧；Whisper 模型在 `runtime/models/asr`，不进 3D exe。
 - 2D 卡面仍是过渡表演层；3D 身体补全后卡面退化为气泡/特效，不参与骨骼/服装/拖拽。
 
