@@ -49,7 +49,8 @@
 
 - 产物：`docs/demo/whale3d-body-idle.gif`，10 帧、520×680、183,461 B。
 - 帧间差异：相对首帧平均差 `0.259–0.743`，变化像素 2,489–6,937；比不加呼吸层的 `0.105–0.258` 明显大。
-- 呼吸层：`3d/model.cpp` 的 `applyPoseOffsets()` 在 idle 时给 spine/chest/head 加 3.2 s 周期、约 0.012–0.018 rad 的俯仰，以及 6.4 s 周期的轻微侧摆；`WHALE3D_IDLE_BREATH=0` 可关。
+- 呼吸层：`3d/model.cpp` 的 `applyPoseOffsets()` 在 idle 时给 spine/chest/head 加 3.2 s 周期、约 0.012–0.018 rad 的俯仰，以及 6.4 s 周期的轻微侧摆；`WHALE3D_IDLE_BREATH=0` 可关，`WHALE3D_FREEZE=1` 时自动停，避免污染姿态验收。
+- 姿态回归：`3d/tools/pose_accept.py` 在新二进制上 `mean neutral→gaze 0.713`、`neutral→lean 1.161`、`neutral→reset 0.0`；freeze 下呼吸层没有留下残差。
 - 这只能证明“有身体、有更明显的微小待机运动”；不能证明“像活的”或 BlendShape/口型已经完成。
 
 ## 体积红线（未变）

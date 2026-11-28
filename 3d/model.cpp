@@ -1108,7 +1108,7 @@ static void applyPoseOffsets(Model::Impl& m, float timeSeconds) {
         const char* v = std::getenv("WHALE3D_IDLE_BREATH");
         return !v || std::strcmp(v, "0") != 0;
     }();
-    if (idleBreath && m.activeClip == 0) {
+    if (idleBreath && !m.freezeAnimation && m.activeClip == 0) {
         const float breath = std::sin(2.0f * 3.14159265f * timeSeconds / 3.2f);
         const float sway = std::sin(2.0f * 3.14159265f * timeSeconds / 6.4f);
         rotateOzzJointLocal(m, m.leanSpineOzz, 0.012f * breath, 0.0f,
