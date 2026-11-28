@@ -223,6 +223,15 @@ class Controller:
         self._asr_resume_timer = QTimer()
         self._asr_resume_timer.setSingleShot(True)
         self._asr_resume_timer.timeout.connect(self._resume_asr_after_tts)
+        # 1B barge-in: remember the line being spoken and whether the current
+        # TTS was cut by a wake word.  The wake listener itself lives in ASR.
+        self._tts_text = ""
+        self._barge_in = False
+        try:
+            self._barge_enabled = (os.environ.get("WHALE_ASR_BARGE_IN", "1")
+                                   .strip().lower() not in ("0", "false", "no", "off"))
+        except Exception:  # noqa: BLE001
+            self._barge_enabled = True
         try:
             self.app.aboutToQuit.connect(self.emotion_bridge.close)
             if self.asset_bridge is not None:
@@ -334,6 +343,8 @@ class Controller:
         # v3.2：ASR 默认关闭；按钮/热键按下才开一次，识别完自动回到关闭态。
         self.asr = asr_service.AsrService()
         self.asr.result_ready.connect(self._on_voice)
+        self.asr.barge_detected.connect(self._on_barge_wake)
+        self.asr.barge_failed.connect(self._on_barge_failed)
 
         # 定时任务（专注计时）
         self.tomato_left = 0
@@ -550,11 +561,47 @@ class Controller:
     def _on_speech_started(self):
         # Continuous ASR must not transcribe the pet's own TTS.
         self._asr_resume_timer.stop()
+        self._barge_in = False
         asr = getattr(self, "asr", None)
         if asr is not None:
             asr.set_paused(True)
+            self._start_wake_barge(asr)
         self.emotion_bridge.tts_active(True)
         self._speech_level_timer.start()
+
+    def _start_wake_barge(self, asr):
+        """While TTS is audible, listen only for the wake word.
+
+        The main continuous worker is paused; this short-window listener runs
+        at 30% TTS output so the speaker feed does not drown the user.  A hit
+        stops TTS and immediately returns the normal ASR worker to service.
+        """
+        if not getattr(self, "_barge_enabled", False):
+            return
+        if not asr.is_continuous():
+            return
+        text = str(getattr(self, "_tts_text", "") or "")
+        if not text:
+            return
+        # If the line itself says "大肥鱼", any capture of the speaker would
+        # look like a wake hit.  Skip barge for that sentence only.
+        if any(w and w in text for w in self.wake_words()):
+            return
+        try:
+            duck = max(0.10, min(0.60, float(
+                os.environ.get("WHALE_ASR_BARGE_DUCK", "0.30"))))
+        except ValueError:
+            duck = 0.30
+        try:
+            self.audio.duck_for_barge(duck)
+            if not asr.start_wake_barge(self.wake_words(), text):
+                self.audio.restore_duck()
+                return
+        except Exception as exc:  # noqa: BLE001
+            self.audio.restore_duck()
+            self._voice_trace("barge_start_failed", reason=f"{type(exc).__name__}:{exc}")
+            return
+        self._voice_trace("barge_start", duck=duck)
 
     def _resume_asr_after_tts(self):
         asr = getattr(self, "asr", None)
@@ -564,11 +611,62 @@ class Controller:
     def _on_speech_finished(self):
         self._speech_level_timer.stop()
         self.emotion_bridge.tts_active(False)
-        # Give the microphone 600 ms of quiet after the last TTS sample.
-        self._asr_resume_timer.start(600)
+        asr = getattr(self, "asr", None)
+        if asr is not None:
+            asr.stop_wake_barge()
+        try:
+            self.audio.restore_duck()
+        except Exception:  # noqa: BLE001
+            pass
+        interrupted = bool(getattr(self, "_barge_in", False))
+        self._barge_in = False
+        if interrupted:
+            # The user already called the pet; do not add the 600 ms quiet
+            # tail, or the first syllable after the wake word is lost.
+            self._asr_resume_timer.stop()
+            if asr is not None:
+                asr.set_paused(False)
+        else:
+            # Give the microphone 600 ms of quiet after the last TTS sample.
+            self._asr_resume_timer.start(600)
         # P_LLM 在结束/打断后只续 4 s；到点补一条 P_AUTO，让脸回到当前心情，
         # 而不是一直停在最后一句的高兴/难过脸上。
         QTimer.singleShot(4300, self._release_tts_emotion)
+
+    def _on_barge_wake(self, res: dict):
+        """Wake listener hit during TTS: cut the old answer and listen now."""
+        if not getattr(self.audio, "is_speaking", lambda: False)():
+            return
+        self._barge_in = True
+        text = str((res or {}).get("text") or "").strip()
+        conf = float((res or {}).get("conf") or 0.0)
+        wake = str((res or {}).get("wake_word") or "")
+        self._voice_trace("barge_wake", text=text, conf=conf, wake=wake)
+        try:
+            self.tts.interrupt()
+        except Exception:  # noqa: BLE001
+            try:
+                self.audio.stop_speech()
+            except Exception:  # noqa: BLE001
+                pass
+        asr = getattr(self, "asr", None)
+        if asr is not None:
+            asr.stop_wake_barge()
+            asr.set_paused(False)
+            asr.set_enabled(True)
+        self.pet.bubble.show_text("在呢，说吧。", 2200)
+        rest = text[len(wake):].strip(" ，,。.!！?？、") if wake else text
+        if rest and rest not in ("大肥鱼", "大肥魚", "鲸鱼娘"):
+            self._on_voice({"ok": True, "text": text, "conf": conf,
+                            "backend": "barge-wake", "reason": ""})
+
+    def _on_barge_failed(self, res: dict):
+        """No mic / model failure: do not leave TTS stuck at 30% volume."""
+        try:
+            self.audio.restore_duck()
+        except Exception:  # noqa: BLE001
+            pass
+        self._voice_trace("barge_failed", reason=(res or {}).get("reason", ""))
 
     def _push_speech_level(self):
         try:
@@ -595,6 +693,7 @@ class Controller:
             return
         if len(text) > 180:
             return
+        self._tts_text = text
         try:
             key = self.config.get("persona", pers.DEFAULT_PERSONA)
             p = pers.get(key) or {}

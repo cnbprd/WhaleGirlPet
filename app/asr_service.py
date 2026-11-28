@@ -42,6 +42,8 @@ class AsrService(QObject):
     result_ready = Signal(dict)   # 成功/失败都发；失败 text 为空，reason 有值
     text_ready = Signal(dict)     # 仅成功文本
     state_changed = Signal(bool)  # True=正在听 / False=关闭
+    barge_detected = Signal(dict) # TTS 播放期间命中唤醒词，要求立即停 TTS
+    barge_failed = Signal(dict)   # 唤醒窗口不可用；调用方应恢复音量
 
     def __init__(self, parent=None, backend: Any = None):
         super().__init__(parent)
@@ -54,6 +56,8 @@ class AsrService(QObject):
         self._enabled = False
         self._worker = None
         self._continuous_worker = None
+        self._barge_worker = None
+        self._barge_retired = []
         self._pause_event = threading.Event()
         self.last_result = {}
         # Pay the Whisper load once at app start, not on the first human turn.
@@ -64,6 +68,13 @@ class AsrService(QObject):
                 preload = getattr(self._backend, "preload_async", None)
                 if callable(preload):
                     preload()
+            except Exception:  # noqa: BLE001
+                pass
+        if (os.environ.get("WHALE_ASR_BARGE_IN", "1") or "").strip().lower() not in ("0", "false", "no", "off"):
+            try:
+                warm_wake = getattr(self._backend, "preload_wake_async", None)
+                if callable(warm_wake):
+                    warm_wake()
             except Exception:  # noqa: BLE001
                 pass
 
@@ -92,6 +103,72 @@ class AsrService(QObject):
         else:
             self._pause_event.clear()
 
+    # ---- TTS barge-in: wake word only -------------------------------------
+    def start_wake_barge(self, wake_words, tts_text: str = "") -> bool:
+        """Start a short-window wake listener; only valid during TTS.
+
+        The continuous worker is paused at this point.  This worker should be
+        stopped by the caller on speechFinished or on a wake hit.
+        """
+        self.stop_wake_barge()
+        worker_cls = getattr(self._backend, "WakeBargeWorker", None)
+        if worker_cls is None:
+            return False
+        try:
+            self._barge_worker = worker_cls(wake_words, tts_text=tts_text)
+            w = self._barge_worker
+            w.wake.connect(lambda res, worker=w: self._on_barge_wake(worker, res))
+            w.failed.connect(lambda res, worker=w: self._on_barge_failed(worker, res))
+            w.start()
+            return True
+        except Exception:  # noqa: BLE001
+            self._barge_worker = None
+            return False
+
+    def stop_wake_barge(self):
+        w = self._barge_worker
+        self._barge_worker = None
+        if w is not None:
+            try:
+                w.stop()
+                # Do not wait on the GUI thread: a window may already be in
+                # Whisper decode.  Keep a strong reference until its `ended`
+                # signal so the QThread object is not garbage-collected while
+                # the native thread is still unwinding.
+                self._barge_retired.append(w)
+                w.ended.connect(lambda: self._retire_barge(w))
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _retire_barge(self, w):
+        try:
+            if w in self._barge_retired:
+                self._barge_retired.remove(w)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _on_barge_wake(self, w, res: dict):
+        if self._barge_worker is not w:
+            return
+        self._barge_worker = None
+        self._barge_retired.append(w)
+        try:
+            w.ended.connect(lambda: self._retire_barge(w))
+        except Exception:  # noqa: BLE001
+            pass
+        self.barge_detected.emit(dict(res or {}))
+
+    def _on_barge_failed(self, w, res: dict):
+        if self._barge_worker is not w:
+            return
+        self._barge_worker = None
+        self._barge_retired.append(w)
+        try:
+            w.ended.connect(lambda: self._retire_barge(w))
+        except Exception:  # noqa: BLE001
+            pass
+        self.barge_failed.emit(dict(res or {}))
+
     def mic_available(self) -> bool:
         try:
             return bool(self._backend.has_microphone())
@@ -102,6 +179,7 @@ class AsrService(QObject):
         """显式开关；关闭时停止连续监听，但不会伪造录音。"""
         self._enabled = bool(on)
         if not self._enabled:
+            self.stop_wake_barge()
             self._stop_continuous_worker()
         self.state_changed.emit(self._enabled)
 
@@ -181,6 +259,7 @@ class AsrService(QObject):
                 pass
 
     def stop_continuous(self):
+        self.stop_wake_barge()
         self._stop_continuous_worker()
         self._enabled = False
         self.state_changed.emit(False)

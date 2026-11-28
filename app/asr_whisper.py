@@ -38,6 +38,7 @@ import queue
 import re
 import threading
 import time
+import unicodedata
 import wave
 from typing import Optional
 
@@ -124,14 +125,14 @@ def has_microphone() -> bool:
     return bool(voice_cmd and voice_cmd.has_microphone())
 
 
-def _local_model_path(root: str, size: str) -> str:
+def _local_model_path(root: str, size: str, use_explicit: bool = True) -> str:
     """Find an already downloaded CTranslate2 snapshot, if any.
 
     Passing a local directory to WhisperModel avoids a Hugging Face metadata
     check on every process start; on a blocked network that check otherwise
     burns 40+ seconds even though the model is already on disk.
     """
-    explicit = _env("WHALE_ASR_MODEL_PATH")
+    explicit = _env("WHALE_ASR_MODEL_PATH") if use_explicit else ""
     if explicit and os.path.isdir(explicit):
         return explicit
     repo = f"models--Systran--faster-whisper-{size}"
@@ -147,10 +148,10 @@ def _local_model_path(root: str, size: str) -> str:
     return sorted(candidates)[-1][1] if candidates else ""
 
 
-def _load_model():
+def _load_model(size_override=None):
     """Return a cached WhisperModel.  Concurrent callers share one load."""
     global _MODEL_ERROR
-    size = _env("WHALE_ASR_MODEL", "base").lower() or "base"
+    size = (size_override or _env("WHALE_ASR_MODEL", "base") or "base").lower()
     device = _env("WHALE_ASR_DEVICE", "cpu").lower() or "cpu"
     compute = _env("WHALE_ASR_COMPUTE", "int8").lower() or "int8"
     root = _model_dir()
@@ -161,7 +162,13 @@ def _load_model():
         try:
             from faster_whisper import WhisperModel
             os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
-            local = _local_model_path(root, size)
+            # An explicit path only applies to the configured main model; a
+            # different wake-word size must use its own downloaded snapshot.
+            explicit = _env("WHALE_ASR_MODEL_PATH")
+            local = (explicit if (not size_override and explicit
+                                  and os.path.isdir(explicit))
+                     else _local_model_path(root, size,
+                                            use_explicit=not bool(size_override)))
             t0 = time.monotonic()
             try:
                 cpu_threads = max(0, int(_env("WHALE_ASR_CPU_THREADS", "0") or "0"))
@@ -188,6 +195,23 @@ def _load_model():
             raise
 
 
+def _load_wake_model():
+    """Load a smaller, faster model for barge-in windows.
+
+    The full ASR model can take several seconds to decode a short window.
+    Base is enough for the four-character wake word and keeps the barge
+    latency below the TTS line; if base is not present, reuse the main model.
+    """
+    size = (_env("WHALE_ASR_WAKE_MODEL", "base") or "base").lower()
+    main_size = (_env("WHALE_ASR_MODEL", "base") or "base").lower()
+    if size == main_size:
+        return _load_model()
+    root = _model_dir()
+    if not _local_model_path(root, size, use_explicit=False):
+        return _load_model()
+    return _load_model(size_override=size)
+
+
 def preload() -> bool:
     """Load the model in the current thread; caller may put this in a daemon."""
     try:
@@ -210,6 +234,21 @@ def preload_async() -> None:
         pass
 
 
+def preload_wake_async() -> None:
+    """Warm the dedicated wake-word model before the first TTS line."""
+    def _run():
+        try:
+            _load_wake_model()
+        except Exception:  # noqa: BLE001
+            pass
+
+    try:
+        t = threading.Thread(target=_run, name="whisper-wake-preload", daemon=True)
+        t.start()
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _write_wav(path: str, samples: np.ndarray):
     data = np.clip(np.asarray(samples, dtype=np.float32).reshape(-1), -1.0, 1.0)
     pcm = (data * 32767.0).astype(np.int16)
@@ -218,6 +257,77 @@ def _write_wav(path: str, samples: np.ndarray):
         wf.setsampwidth(2)
         wf.setframerate(SAMPLE_RATE)
         wf.writeframes(pcm.tobytes())
+
+
+def record_window(path: str, seconds: float = 1.3,
+                  device: Optional[int] = None, stop_event=None) -> dict:
+    """Capture a fixed short window without VAD.
+
+    This is the barge-in ear: while TTS is audible, the main ASR worker is
+    paused, but a short mic window is still sampled at a ducked playback
+    volume.  It deliberately does not use the energy VAD, because the TTS
+    tail is continuous energy and would look like a very long utterance.
+    """
+    import sounddevice as sd
+
+    if device is None:
+        idx = _env("WHALE_ASR_DEVICE_INDEX")
+        try:
+            device = int(idx) if idx else None
+        except ValueError:
+            device = None
+    try:
+        gain = max(0.1, min(16.0, float(_env("WHALE_ASR_GAIN", "1.0"))))
+    except ValueError:
+        gain = 1.0
+    block = max(1, int(SAMPLE_RATE * BLOCK_SECONDS))
+    q: "queue.Queue[np.ndarray]" = queue.Queue()
+    status = {"overflow": 0}
+
+    def _callback(indata, frames, _time_info, status_info):  # noqa: ANN001
+        if status_info:
+            status["overflow"] += 1
+        y = np.clip(indata[:, 0].astype(np.float32) * gain, -0.98, 0.98)
+        q.put(y.copy())
+
+    chunks: list[np.ndarray] = []
+    stream = None
+    try:
+        stream = sd.InputStream(samplerate=SAMPLE_RATE, channels=1,
+                                dtype="float32", blocksize=block,
+                                callback=_callback, device=device)
+        stream.start()
+        deadline = time.monotonic() + max(0.35, float(seconds))
+        while time.monotonic() < deadline:
+            if stop_event is not None and stop_event.is_set():
+                return {"ok": False, "wav": "", "reason": "stopped",
+                        "rms": 0.0, "seconds": 0.0}
+            try:
+                chunks.append(q.get(timeout=0.10))
+            except queue.Empty:
+                continue
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "wav": "", "reason": f"mic:{type(e).__name__}:{str(e)[:80]}",
+                "rms": 0.0, "seconds": 0.0}
+    finally:
+        try:
+            if stream is not None:
+                stream.stop()
+                stream.close()
+        except Exception:  # noqa: BLE001
+            pass
+    if not chunks:
+        return {"ok": False, "wav": "", "reason": "no_speech",
+                "rms": 0.0, "seconds": 0.0}
+    data = np.concatenate(chunks).astype(np.float32)
+    rms = float(np.sqrt(np.mean(np.square(data, dtype=np.float64))))
+    try:
+        _write_wav(path, data)
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "wav": "", "reason": f"write:{str(e)[:80]}",
+                "rms": rms, "seconds": len(data) / SAMPLE_RATE}
+    return {"ok": True, "wav": path, "reason": "", "rms": rms,
+            "seconds": len(data) / SAMPLE_RATE, "overflow": status["overflow"]}
 
 
 def record_utterance(path: str, wait_s: float = 4.0,
@@ -716,6 +826,97 @@ class ContinuousVoiceWorker(QThread):
                             ("mic:", "sapi_unavailable", "model_")):
                         break
                 if self._stopped():
+                    break
+                time.sleep(self.gap_s)
+        finally:
+            self.ended.emit()
+
+
+class WakeBargeWorker(QThread):
+    """Short-window wake-word listener used only while TTS is audible.
+
+    It is not a second ASR loop: the main continuous worker is paused.  This
+    worker records one fixed window at a time, transcribes it with a dedicated
+    base Whisper model, and accepts only an exact/leading wake word.  The caller
+    ducks TTS to roughly 30% so the pet's own voice does not dominate the mic;
+    a mixed-file probe showed the wake word still wins at that level.
+    """
+    wake = Signal(dict)
+    failed = Signal(dict)
+    ended = Signal()
+
+    def __init__(self, wake_words, tts_text: str = "", wav_paths=None,
+                 window_s: float = 1.3, gap_s: float = 0.15,
+                 device=None):
+        super().__init__()
+        self.wake_words = [str(w).strip() for w in (wake_words or []) if str(w).strip()]
+        self.tts_text = str(tts_text or "")
+        self.wav_paths = list(wav_paths or [])
+        self.window_s = max(0.8, float(window_s))
+        self.gap_s = max(0.05, float(gap_s))
+        self.device = device
+        self._stop = threading.Event()
+        self.last_path = os.path.join(_asr_scratch_dir(), "last_barge.wav")
+
+    def stop(self):
+        self._stop.set()
+
+    def _hit(self, text: str) -> str:
+        compact = re.sub(r"[\s，,。.!！?？、]", "", unicodedata.normalize("NFKC", text or ""))
+        for w in sorted(self.wake_words, key=len, reverse=True):
+            nw = re.sub(r"[\s，,。.!！?？、]", "", unicodedata.normalize("NFKC", w))
+            if nw and (compact == nw or compact.startswith(nw)):
+                return w
+        return ""
+
+    def run(self):
+        idx = 0
+        try:
+            wake_model = _load_wake_model()
+            while not self._stop.is_set():
+                if self.wav_paths:
+                    if idx >= len(self.wav_paths):
+                        break
+                    path = self.wav_paths[idx]
+                else:
+                    path = self.last_path
+                idx += 1
+                if self.wav_paths:
+                    rec = {"ok": True, "wav": path, "seconds": 0.0, "rms": 0.0}
+                else:
+                    rec = record_window(path, self.window_s,
+                                        device=self.device,
+                                        stop_event=self._stop)
+                if self._stop.is_set():
+                    break
+                if not rec.get("ok"):
+                    if rec.get("reason") in ("stopped",):
+                        break
+                    if rec.get("reason", "").startswith("mic:"):
+                        self.failed.emit(rec)
+                        break
+                    time.sleep(self.gap_s)
+                    continue
+                try:
+                    res = transcribe_wav(path, model=wake_model)
+                except Exception as e:  # noqa: BLE001
+                    self.failed.emit({"ok": False, "reason": f"wake:{type(e).__name__}:{e}"})
+                    break
+                if self._stop.is_set():
+                    break
+                text = str(res.get("text") or "").strip()
+                conf = float(res.get("conf") or 0.0)
+                hit = self._hit(text)
+                # Never let the pet's own line trigger the wake path when that
+                # line happens to contain the wake word.
+                if hit and not self._hit(self.tts_text) and conf >= 0.45:
+                    res = dict(res)
+                    res["ok"] = True
+                    res["text"] = text
+                    res["conf"] = conf
+                    res["wake_word"] = hit
+                    res["window"] = rec
+                    self.wake.emit(res)
                     break
                 time.sleep(self.gap_s)
         finally:

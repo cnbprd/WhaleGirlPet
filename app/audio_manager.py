@@ -37,6 +37,8 @@ class AudioManager(QObject):
         self.output = QAudioOutput()
         self.player.setAudioOutput(self.output)
         self._prio = 0                     # 当前正在播的语音优先级
+        self._duck = 1.0                   # TTS 播放期降低输出，给唤醒监听留信噪比
+        self._base_volume = 0.0            # 未 duck 前的 0..1 输出
         self.player.playbackStateChanged.connect(self._on_play_state)
         # v3.0.25：TTS 播放时解出 RMS 包络，给桌宠做伪口型
         self._speech = False
@@ -49,18 +51,54 @@ class AudioManager(QObject):
         """播完/停下时把优先级归零，别让上一句的高优先级一直压着。"""
         if st != QMediaPlayer.PlayingState:
             self._prio = 0
+            if self._duck != 1.0:
+                self._duck = 1.0
+                self._set_output(self._base_volume)
             if self._speech:
                 self._speech = False
                 self.speechFinished.emit()
 
     # ---------- 音量 ----------
-    def _apply_volume(self):
-        """程序音量百分比 × 系统主音量（可关），最终夹在 0..1。"""
+    def _config_base_volume(self) -> float:
         a = self.config["audio"]
         base = max(0, min(100, int(a.get("volume", 80)))) / 100.0
         if a.get("follow_system", True):
             base *= sysvol.master_volume()
-        self.output.setVolume(max(0.0, min(1.0, base)))
+        return max(0.0, min(1.0, base))
+
+    def _set_output(self, base: float):
+        """Set the player volume while honoring the current duck factor."""
+        self._base_volume = max(0.0, min(1.0, float(base)))
+        self.output.setVolume(max(0.0, min(1.0, self._base_volume * self._duck)))
+
+    def _apply_volume(self):
+        """程序音量百分比 × 系统主音量（可关），最终夹在 0..1。"""
+        self._set_output(self._config_base_volume())
+
+    def duck_for_barge(self, factor: float = 0.30):
+        """Lower TTS output while the wake-word window is listening.
+
+        The mic hears the speaker directly, so normal TTS level swamps a
+        human wake word.  A 0.30 factor is the tested point where Whisper
+        still returns "大肥鱼..." from a TTS+human mix.
+        """
+        self._duck = max(0.05, min(1.0, float(factor)))
+        self._set_output(self._base_volume)
+
+    def restore_duck(self):
+        self._duck = 1.0
+        self._set_output(self._base_volume)
+
+    def is_speaking(self) -> bool:
+        return bool(self._speech and self.player.isPlaying())
+
+    def stop_speech(self):
+        """Stop the current TTS immediately; speechFinished is emitted by state."""
+        try:
+            self.player.stop()
+        except Exception:  # noqa: BLE001
+            pass
+
 
     def set_follow_system(self, on: bool):
         self.config["audio"]["follow_system"] = bool(on)
@@ -106,7 +144,7 @@ class AudioManager(QObject):
                 base = max(0.0, min(100.0, float(volume))) / 100.0
                 if self.config["audio"].get("follow_system", True):
                     base *= sysvol.master_volume()
-                self.output.setVolume(max(0.0, min(1.0, base)))
+                self._set_output(max(0.0, min(1.0, base)))
             self._prio = priority
             self.player.stop()
             self.player.setSource(QUrl.fromLocalFile(path))

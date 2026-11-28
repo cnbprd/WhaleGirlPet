@@ -84,9 +84,12 @@ class SynthWorker(QThread):
             return
         try:
             path = synth(self.text, self.voice, self.rate, self.pitch)
+            if self._stop:
+                return
             self.done.emit(self.play_id, path)
         except Exception as e:  # noqa: BLE001
-            self.failed.emit(self.play_id, str(e)[:120])
+            if not self._stop:
+                self.failed.emit(self.play_id, str(e)[:120])
 
 
 class TTSService:
@@ -99,6 +102,8 @@ class TTSService:
         self._pending = []
         self._prios = {}
         self._vols = {}
+        self._cut_ids = set()
+        self._retired = []
         self._seq = 0
         self.last_error = ""
         self.speak_count = 0
@@ -109,6 +114,27 @@ class TTSService:
 
     def set_enabled(self, on: bool):
         self.config["tts_on"] = bool(on)
+
+    def interrupt(self):
+        """Stop the current sentence and drop every queued sentence.
+
+        Used only by voice barge-in: the user called the pet's name while it
+        was speaking, so continuing the old answer over the new request would
+        be worse than cutting it.
+        """
+        self._pending.clear()
+        try:
+            if self._worker is not None:
+                self._cut_ids.add(getattr(self._worker, "play_id", ""))
+                self._worker.stop()
+                self._retired.append(self._worker)
+        except Exception:  # noqa: BLE001
+            pass
+        self._worker = None
+        try:
+            self.audio.stop_speech()
+        except Exception:  # noqa: BLE001
+            pass
 
     # ---------- 主入口 ----------
     def say(self, text: str, persona: dict, emotion_hint: dict = None, force: bool = False,
@@ -162,6 +188,9 @@ class TTSService:
         self._worker.start()
 
     def _on_done(self, play_id: str, path: str):
+        if play_id in self._cut_ids:
+            self._cut_ids.discard(play_id)
+            return
         # 先播这一句（旧逻辑在这里丢弃当前音频，只留 pending，结果连续说话只有第一句有声音）
         prio = self._prios.pop(play_id, 1)
         vol = self._vols.pop(play_id, 100)
@@ -174,6 +203,9 @@ class TTSService:
             QTimer.singleShot(ms, lambda: self._start(*nxt))
 
     def _on_failed(self, play_id: str, reason: str):
+        if play_id in self._cut_ids:
+            self._cut_ids.discard(play_id)
+            return
         self.last_error = reason
         if self._pending:
             nxt = self._pending.pop(0)
