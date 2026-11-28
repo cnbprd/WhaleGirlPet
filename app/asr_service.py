@@ -163,6 +163,10 @@ class AsrService(QObject):
         if w is not None:
             try:
                 w.stop()
+                # `record_utterance` checks the stop event every ~100 ms, so
+                # this join normally returns quickly. It makes Ctrl+Alt+C
+                # stop/start reliable instead of racing the old QThread.
+                w.wait(1000)
             except Exception:  # noqa: BLE001
                 pass
 
