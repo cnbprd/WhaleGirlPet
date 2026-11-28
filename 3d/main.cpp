@@ -783,9 +783,18 @@ int main(int argc, char** argv) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    const float eye[3] = { 0.55f, 1.15f, 4.5f };
     const float center[3] = { 0.0f, 1.0f, 0.0f };
     const float up[3] = { 0.0f, 1.0f, 0.0f };
+    // Acceptance-only camera orbit. The UI never sets this; it exists so the
+    // negative-face QA can inspect front / ±30° side / speaking views instead
+    // of accepting a single frontal screenshot.
+    float camYaw = 0.0f;
+    if (const char* camYawEnv = std::getenv("WHALE3D_CAM_YAW")) {
+        camYaw = static_cast<float>(std::atof(camYawEnv)) * 3.14159265f / 180.0f;
+    }
+    const float camRadius = 4.533f;
+    float eye[3] = { camRadius * std::sin(camYaw), 1.15f,
+                     camRadius * std::cos(camYaw) };
     Mat4 view = lookAt(eye, center, up);
 
     bool running = true;

@@ -37,7 +37,7 @@ SLOT = 160
 EXPECTED_IDS = {
     "expression/idle", "expression/happy", "expression/eat", "expression/walk",
     "expression/sleep", "expression/sleepy", "expression/shy", "expression/angry",
-    "expression/curious", "expression/pat",
+    "expression/curious", "expression/pat", "expression/sad",
     "action/wave", "action/dance", "action/type", "action/balloon",
     "action/fireworks", "action/lion", "action/change",
 }

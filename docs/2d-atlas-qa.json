@@ -4,7 +4,7 @@
     1024,
     512
   ],
-  "cards": 17,
+  "cards": 18,
   "failures": 0,
   "max_alpha_mae": 0.0,
   "max_rgb_mae": 0.005,
@@ -279,6 +279,22 @@
       "empty": false,
       "alpha_mae": 0.0,
       "rgb_mae": 0.004,
+      "coverage_delta": 0.0,
+      "ok": true
+    },
+    {
+      "id": "expression/sad",
+      "source": "assets/expressions/sad.png",
+      "rect": [
+        837,
+        324,
+        86,
+        152
+      ],
+      "inside": true,
+      "empty": false,
+      "alpha_mae": 0.0,
+      "rgb_mae": 0.002,
       "coverage_delta": 0.0,
       "ok": true
     }

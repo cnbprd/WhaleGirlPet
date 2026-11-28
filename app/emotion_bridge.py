@@ -47,6 +47,7 @@ RELEASE_MS = 420
 # ignore `card`; the sprite layer can consume it later.
 CARD_FOR_EMOTION = {
     "happy": "expression/happy",
+    "sad": "expression/sad",
     "angry": "expression/angry",
     "curious": "expression/curious",
     "shy": "expression/shy",

@@ -28,7 +28,7 @@ DEFAULT_OUT = ROOT.parent / "docs" / "click-through-result.json"
 CARD_IDS = (
     "expression/idle", "expression/happy", "expression/eat", "expression/walk",
     "expression/sleep", "expression/sleepy", "expression/shy", "expression/angry",
-    "expression/curious", "expression/pat", "action/wave", "action/dance",
+    "expression/curious", "expression/pat", "expression/sad", "action/wave", "action/dance",
     "action/type", "action/balloon", "action/fireworks", "action/lion",
     "action/change",
 )

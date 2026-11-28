@@ -38,6 +38,7 @@ EMOTION_FOR_CARD = {
     "expression/shy": "shy",
     "expression/angry": "angry",
     "expression/curious": "curious",
+    "expression/sad": "sad",
     "expression/pat": "happy",
 }
 

@@ -80,6 +80,15 @@
 - 现场证据：`WHALE3D_FACE=sad` → 日志 `Negative faces: loaded ... (2048x256)`、`face: sad`；截图 `build/negface4_sad.png` / `build/negface4_sad_speak.png`，裁图 `build/negface4_sad_crop.png` / `build/negface4_sad_speak_crop.png`；angry 截图 `build/negface_angry_shot2.png` / `build/negface_angry_crop2.png`。UDP 隔离验收 `WHALE3D_EMOTION_PORT=47901`，发送 `sad 0.9` 后日志 `face=sad`，发送 `speaking:true level:0.8` 后截图嘴部张开，发送 `neutral` 后 `face=open`。
 - 边界：这是 **UV 图集负向表情 + 音量开口**，不是 BlendShape、面骨或音素 viseme；眼眉/泪滴/红眼线是纹理绘制，不能随头部角度产生真实遮挡。真 lip-sync 仍需路线 B 的新 GLB。
 
+### 2026-11-29 用户六项拍板与执行
+
+1. **巨丑 demo 换掉**：落地页 hero 改为 `docs/demo/whale3d-demo.png`，去掉了灰褐发片遮脸；`whale3d-demo.gif` 也换成同一张干净静帧，caption 改为“3D 渲染演示；深色底为演示背景，非桌面实拍”。
+2. **路线 B 开启**：技术样机 `VRoid_V110_Female_v1.1.3.vrm` 审计为 1,116 morph target、70 组 VRM 表情、左右眼骨；新增 `3d/tools/inspect_face_rig.py` 和 `docs/1c-route-b.md`。样机只做技术验证，不是最终鲸鱼娘美术。
+3. **v3.3 暂不公布**：不 push、不发 Release、不替换生产 exe/安装器；版本号不动。
+4. **sad 自动情绪补卡面**：`assets/expressions/sad.png` 已生成并进 18 卡图集，`emotion_bridge`/`asset_bridge` 映射和 7 项测试通过；18 卡可见验收已重跑，`expression/sad` 可见。
+5. **负向表情多角度验收**：新增 `WHALE3D_CAM_YAW` 验收相机，0° / ±30° / 说话开口都要看；`build/negface_multiview/faces.png` 证明路线 A 在 ±30° 已露馅，单角度验收不再算通过。
+6. **duck 0.30 定**：0.30 为最终值；0.40/0.60 不再复测，除非换唤醒词解码器或麦风硬件。
+
 ## 体积约束（已放宽）
 
 - `whale3d.exe` 当前 **1,469,952 B**（1.40 MB；比 1,370,112 B 基线 +99,840 B，主要来自 1C 呼吸层、说话粗口型/音量包络、图集覆盖/空白帧保护、负向表情贴图分支与重建）。用户已明确不再严格守 1.37 MB；这个增量仍记录在案，后续需要时再单独做体积回归，不假装没发生。
@@ -92,7 +101,7 @@
 
 ## 下一步顺序
 
-1. 真人麦克风验收：已完成。Realtek 固定 12 s 与实时 VAD 两条都通过；旧 `no_speech` 的根因是高底噪把旧 VAD 阈值抬到 0.27，不是权限/静音。连续按轮听（`Ctrl+Alt+C`）已实现并用两段真人 WAV 离线验收，TTS 开始时会中止当前半截录音（`build/test_asr_continuous_pause.py`）；唤醒词打断代码已接，离线混音、实时并发声学探针和 app17 隔离现场均 PASS（app17 `wake_ms=2614/2692`）。仍未做流式逐字 ASR，不要把连续按轮说成“全双工语音”。下一步只剩三件：定 barge-in 默认开/关、定 duck 值（0.30 是唯一验证点，0.40/0.60 未命中）、补安装包 ASR 运行时。
-2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-level.png`）已落地；下一步评估 BlendShape/音素级嘴型或更高质量身体，而不是重复搭 ozz/SpringBone，也不把“专用嘴部帧 + 音量开合”说成音素级 lip-sync。
+1. 真人麦克风验收：已完成。Realtek 固定 12 s 与实时 VAD 两条都通过；旧 `no_speech` 的根因是高底噪把旧 VAD 阈值抬到 0.27，不是权限/静音。连续按轮听（`Ctrl+Alt+C`）已实现并用两段真人 WAV 离线验收，TTS 开始时会中止当前半截录音（`build/test_asr_continuous_pause.py`）；唤醒词打断代码已接，离线混音、实时并发声学探针和 app17 隔离现场均 PASS（app17 `wake_ms=2614/2692`）。duck 已由用户拍板 **0.30**。仍未做流式逐字 ASR，不要把连续按轮说成“全双工语音”。下一步只剩两件：定 barge-in 默认开/关、补安装包 ASR 运行时。
+2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-level.png`）已落地；路线 B 已开启，技术样机的脸数据审计和 ±30° 验收相机已落地，下一步是补 morph target 渲染通路并过四视角验收，不再只补贴图。
 3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
 4. 阶段 2 工具注册表等 1B 总线稳定后再开。

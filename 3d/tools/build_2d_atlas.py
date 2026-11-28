@@ -34,6 +34,9 @@ def collect() -> list[tuple[str, str, Path]]:
             if "@2x" in stem or stem.endswith("_sleep"):
                 continue
             cards.append((group, stem, path))
+    # Keep the existing 17 slots stable; sad is appended into the last free
+    # 160x160 cell so older manifests/screenshots keep the same card rects.
+    cards = [c for c in cards if c[1] != "sad"] + [c for c in cards if c[1] == "sad"]
     return cards
 
 

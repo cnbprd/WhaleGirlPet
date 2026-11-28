@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture all 17 2D cards from one visible 3D instance.
+"""Capture all 18 2D cards from one visible 3D instance.
 
 Run this only after the 24h soak has finished. The script refuses to start if
 any whale3d.exe is already running, launches exactly one temporary instance,
@@ -31,7 +31,7 @@ DEFAULT_OUT = ROOT.parent / "docs"
 CARD_IDS = (
     "expression/idle", "expression/happy", "expression/eat", "expression/walk",
     "expression/sleep", "expression/sleepy", "expression/shy", "expression/angry",
-    "expression/curious", "expression/pat", "action/wave", "action/dance",
+    "expression/curious", "expression/pat", "expression/sad", "action/wave", "action/dance",
     "action/type", "action/balloon", "action/fireworks", "action/lion",
     "action/change",
 )
@@ -299,7 +299,7 @@ def main() -> int:
             })
             print(f"captured {card_id}")
 
-        sheet_path = args.out_dir / "_3d_visible_17_cards.png"
+        sheet_path = args.out_dir / "_3d_visible_18_cards.png"
         build_contact_sheet(items, sheet_path)
         result = {
             "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
