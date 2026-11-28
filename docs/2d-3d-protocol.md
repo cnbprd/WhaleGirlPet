@@ -30,6 +30,7 @@
 | `card` | string | 否 | 白名单 id，例如 `expression/happy`、`action/wave` |
 | `card_ttl_ms` | int | 否 | `200..10000`，缺省 0（表示仅本次包，不常驻） |
 | `speaking` | bool | 否 | v3.3：TTS 正在播放时为 `true`；缺省/`false` 停止粗口型。只驱动轮廓开合，不是音素口型 |
+| `level` | 0..1 | 否 | v3.3：TTS 播放包络强度；`speaking=true` 时用来缩放嘴部开合幅度。缺省按 `1.0` 兼容旧客户端 |
 
 示例：
 
@@ -48,7 +49,7 @@
 TTS 粗口型示例：
 
 ```json
-{"emotion":"happy","intensity":0.7,"source":"llm","speaking":true,
+{"emotion":"happy","intensity":0.7,"source":"llm","speaking":true,"level":0.62,
  "card":"expression/happy","card_ttl_ms":1800}
 ```
 
@@ -85,8 +86,9 @@ TTS 粗口型示例：
 - `app/pet_window.py`：`do_action` 把 `duration_ms` / `source` 传给 `Controller.on_action`，所以卡面 TTL 跟着动作时长走。
 - `tools/mock_3d_bus.py`：假接收器，默认监听 `47833`，打印 `emotion/card/card_ttl_ms`，可写 JSONL。
 - `3d/emotion_bus.h` / `cpp`：`Frame` 增加 `card` / `cardTtlMs`，解析并钳制 `0..10000`。
-- `3d/main.cpp`：日志追加 `card=... card_ttl=...`。
-- `tools/test_asset_bridge.py`：6 项通过；`tools/test_emotion_bridge.py`：10 项通过；`tools/test_action_wiring.py`：4 项通过。
+- `3d/emotion_bus.h` / `cpp`：v3.3 `Frame` 增加 `speaking` / `level`；`level` 钳制 `0..1`，缺省为 `1.0` 兼容旧客户端。
+- `3d/main.cpp`：日志追加 `card=... card_ttl=... speaking=... level=...`。
+- `tools/test_asset_bridge.py`：6 项通过；`tools/test_emotion_bridge.py`：11 项通过；`tools/test_action_wiring.py`：4 项通过。
 - `3d/emotion_bus.cpp` 单独编译通过；`3d/main.cpp` `-fsyntax-only` 通过。
 - 端到端探针：`emotion_bus` 测试程序监听 `47833`，Python 发送 `action/wave`，接收端打印
   `emotion=neutral intensity=0.70 card=action/wave ttl=2600 source=P_2D`；未占用浸泡用的 `47832`。

@@ -139,7 +139,10 @@ class TTSService:
 
         hit = cached_path(text, voice, rate, pitch)
         if hit:
-            return self.audio.play_file(hit, priority, volume, speech=True)
+            if self.audio.play_file(hit, priority, volume, speech=True):
+                self.speak_count += 1
+                return True
+            return False
 
         self._seq += 1
         play_id = str(self._seq)

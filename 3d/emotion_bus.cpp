@@ -151,6 +151,11 @@ bool parseFrame(const std::string& raw, EmotionBus::Frame& out) {
     out.cardTtlMs = cardTtlMs;
     out.speaking = false;
     jsonBool(raw, "speaking", out.speaking);
+    out.level = 1.0f;
+    jsonNumber(raw, "level", out.level);
+    if (!std::isfinite(out.level) || out.level < 0.0f) out.level = 0.0f;
+    if (out.level > 1.0f) out.level = 1.0f;
+    if (!out.speaking) out.level = 0.0f;
     out.raw = raw;
     out.source.clear();
     jsonString(raw, "source", out.source);

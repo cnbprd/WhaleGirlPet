@@ -494,6 +494,8 @@ struct Model::Impl {
     // v3.3 coarse mouth: a 5.5 Hz neutral<->smile flap while TTS is audible.
     bool speaking = false;
     bool speakingMouthEnabled = true;
+    float speakingLevel = 0.0f;
+    float speakingLevelCurrent = 0.0f;
     float speakingBlend = 0.0f;
     float nextBlink = 2.0f;
     float blinkUntil = -1.0f;
@@ -1488,9 +1490,11 @@ const char* Model::faceMode() const {
     return "auto";
 }
 
-void Model::setSpeaking(bool speaking) {
+void Model::setSpeaking(bool speaking, float level) {
     if (!impl_) return;
     impl_->speaking = bool(speaking) && impl_->speakingMouthEnabled;
+    impl_->speakingLevel = std::clamp(level, 0.0f, 1.0f);
+    if (!impl_->speaking) impl_->speakingLevelCurrent = 0.0f;
 }
 
 bool Model::applyEmotion(const std::string& emotion, float intensity,
@@ -2361,14 +2365,20 @@ static void updateFace(Model::Impl& m, float timeSeconds, float dt) {
     }
     const bool blinking = timeSeconds < m.blinkUntil;
     m.faceFrame = blinking ? 1 : (m.smile ? 2 : 0);
+    const float targetLevel = (m.speaking && !m.freezeAnimation)
+        ? m.speakingLevel : 0.0f;
+    m.speakingLevelCurrent += (targetLevel - m.speakingLevelCurrent) *
+        std::min(1.0f, dt * 18.0f);
     if (m.speaking && !blinking && !m.freezeAnimation) {
-        // Coarse mouth: no phoneme data, only "audio is playing". A smooth
-        // 5.5 Hz neutral<->smile blend reads as a talking flap without a new
-        // atlas frame. It intentionally also moves the eyes; this is a
-        // placeholder, not a BlendShape lip-sync claim.
+        // Coarse mouth: no phoneme data, only "audio is playing" plus an
+        // optional RMS level. A smooth 5.5 Hz neutral<->smile blend reads as
+        // a talking flap without a new atlas frame. Level scales the opening
+        // amplitude; it is still not a BlendShape lip-sync claim.
         const float pulse = 0.5f + 0.5f * std::sin(
             timeSeconds * 2.0f * 3.14159265f * 5.5f);
-        m.speakingBlend = 0.18f + 0.72f * pulse;
+        const float low = 0.08f + 0.10f * m.speakingLevelCurrent;
+        const float high = 0.18f + 0.72f * m.speakingLevelCurrent;
+        m.speakingBlend = low + (high - low) * pulse;
     }
 }
 
@@ -2434,6 +2444,8 @@ void Model::draw(const float viewProjection[16]) {
     if (m.speaking && m.speakingBlend > 0.0f && faceA != 1 && faceB != 1) {
         // v3.3 coarse mouth. Keep the emotion smile floor, then add a 5.5 Hz
         // neutral<->smile flap; the smile atlas frame has an open mouth.
+        // `level` changes the flap amplitude, but the max() floor remains so
+        // a happy face does not flicker to neutral on every mouth close.
         faceA = 0;
         faceB = 2;
         faceBlend = std::max(faceBlend, m.speakingBlend);

@@ -65,7 +65,7 @@ public:
     // v3.3 coarse mouth: true while TTS audio is playing. The current atlas
     // has no mouth blend shape, so this drives a neutral<->smile frame flap.
     // It is body language, not phoneme lip-sync.
-    void setSpeaking(bool speaking);
+    void setSpeaking(bool speaking, float level = 1.0f);
     // Optional v3.2 pose layer. x/y are normalized [-1,1]; weight 0 releases
     // the offset and restores the sampled animation pose.
     bool applyGazeLean(float gazeX, float gazeY, float gazeWeight,

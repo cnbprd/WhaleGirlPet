@@ -83,6 +83,9 @@ class Signal:
     # v3.3 coarse mouth: true only while TTS audio is actually playing. The
     # renderer may use this to flap between the neutral and smile atlas frames.
     speaking: bool = False
+    # v3.3 optional speech envelope level 0..1. It lets the renderer scale
+    # the mouth flap with actual TTS loudness instead of using a fixed pulse.
+    level: float = 0.0
 
 
 class Arbiter:
@@ -96,15 +99,18 @@ class Arbiter:
         self._signals.clear()
 
     def submit(self, emotion: str, intensity: float, source: str,
-               priority: int, ttl: float, speaking: bool = False) -> Optional[Signal]:
+               priority: int, ttl: float, speaking: bool = False,
+               level: float = 0.0) -> Optional[Signal]:
         emotion = (emotion or "").strip().lower()
         if emotion not in RENDER_EMOTIONS:
             return None
         intensity = max(0.0, min(1.0, float(intensity)))
+        level = max(0.0, min(1.0, float(level)))
         now = self._clock()
         self._signals = [s for s in self._signals if s.expires_at > now]
         signal = Signal(emotion, intensity, source, priority, max(0.05, ttl),
-                        now + max(0.05, ttl), speaking=bool(speaking))
+                        now + max(0.05, ttl), speaking=bool(speaking),
+                        level=level)
         # Same source: newer wins. Different source: keep both until expiry.
         self._signals = [s for s in self._signals if s.source != source]
         self._signals.append(signal)
@@ -132,6 +138,7 @@ def payload_for(signal: Signal) -> dict:
         payload["card_ttl_ms"] = int(signal.card_ttl_ms)
     if signal.speaking:
         payload["speaking"] = True
+        payload["level"] = round(max(0.0, min(1.0, signal.level)), 3)
     return payload
 
 
@@ -276,12 +283,13 @@ class EmotionBridge:
 
     def _submit_and_emit(self, emotion: str, intensity: float, source: str,
                          priority: int, ttl: float,
-                         speaking: bool = False) -> Optional[Signal]:
+                         speaking: bool = False,
+                         level: float = 0.0) -> Optional[Signal]:
         if not self.enabled:
             return None
         before = self.arbiter.current()
         submitted = self.arbiter.submit(emotion, intensity, source, priority, ttl,
-                                        speaking=speaking)
+                                        speaking=speaking, level=level)
         if submitted is None:
             return None
         after = self.arbiter.current()
@@ -290,6 +298,7 @@ class EmotionBridge:
         changed = (before is None or before.source != after.source or
                    before.emotion != after.emotion or
                    before.speaking != after.speaking or
+                   abs(before.level - after.level) >= 0.04 or
                    abs(before.intensity - after.intensity) >= 0.05)
         if changed:
             if not after.card and self._clock() >= self.card_hold_until:
@@ -331,7 +340,23 @@ class EmotionBridge:
         ttl = 30.0 if active else 4.0
         return self._submit_and_emit(
             base.emotion, base.intensity, SOURCE_LLM, P_LLM, ttl,
-            speaking=active)
+            speaking=active, level=(0.55 if active else 0.0))
+
+    def tts_level(self, level: float) -> Optional[Signal]:
+        """Push the current TTS envelope level while speech is active.
+
+        Called by the controller's low-rate timer (about 20 Hz). Every call
+        refreshes the P_LLM TTL, so a long sentence does not lose its face;
+        only meaningful level changes cause a UDP packet (see
+        ``_submit_and_emit``).
+        """
+        if not self.enabled:
+            return None
+        base = self.last_llm or Signal("neutral", 0.35, SOURCE_LLM, P_LLM, 4.0)
+        return self._submit_and_emit(
+            base.emotion, base.intensity, SOURCE_LLM, P_LLM, 30.0,
+            speaking=True, level=max(0.0, min(1.0, float(level))))
+
 
     def auto_state(self, emotion_state) -> Optional[Signal]:
         """Existing expression hint -> P_AUTO, 12 s."""

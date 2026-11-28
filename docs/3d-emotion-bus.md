@@ -201,10 +201,12 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 
 - 协议新增可选 `speaking` 布尔字段：TTS 真实播放开始时 `true`，结束时缺省/`false`。旧渲染器忽略该字段，不崩。
 - Python 侧 `EmotionBridge.tts_active(True/False)` 现在同时带 `speaking`；若还没有 LLM 情绪信号，用 `neutral 0.35` 兜底，保证系统提示音也能动嘴，而不是只在有情绪标签时动。
-- 3D 侧 `Model::setSpeaking()` 在 `speaking=true` 时，把 neutral 帧 0 与 smile 帧 2（嘴部张开）做 5.5 Hz、`0.18–0.90` 的混合脉冲；`WHALE3D_SPEAK_MOUTH=0` 可关。它也会带动眼睛，因为复用 smile 整帧。
-- 应用层音频播放验证：用真实 Qt 音频层 `ctl.audio.play_file(<tts_cache>.mp3, speech=True)` 播放已有 TTS 缓存，3D 日志依次出现 `speaking=0 → speaking=1 → speaking=0`，证据 `build/speaking_audio.log`。这证明 `speechStarted/speechFinished -> EmotionBridge -> UDP -> 3D` 已通；它不等于 TTS 合成线程本身已验收。
+- 3D 侧 `Model::setSpeaking()` 在 `speaking=true` 时，把 neutral 帧 0 与 smile 帧 2（嘴部张开）做 5.5 Hz 混合脉冲；默认幅度 `0.18–0.90`，可选 `level:0..1` 按 TTS RMS 包络缩放开口幅度（旧客户端缺省按 `1.0`，保持原全幅脉冲）。`WHALE3D_SPEAK_MOUTH=0` 可关。它也会带动眼睛，因为复用 smile 整帧。
+- 应用层音频播放验证：用真实 Qt 音频层 `ctl.audio.play_file(<tts_cache>.mp3, speech=True)` 播放已有 TTS 缓存，3D 日志依次出现 `speaking=0 → speaking=1 → speaking=0`，证据 `build/speaking_audio.log`。这证明 `speechStarted/speechFinished -> EmotionBridge -> UDP -> 3D` 已通。
+- 完整 TTS 验证：`_speak("鲸鱼娘现在开始真实说话测试。", priority=2)` 走 Edge TTS 合成→本地播放，`speak_count=1`、`last_error` 为空，3D 日志 `speaking=1` 后回 `speaking=0`，证据 `build/speaking_realtts.log`。边界是单句短文本，不代表连续长文本已验收。
+- 音量驱动验证：同一句通过 Controller 播放时，Python 50 ms 定时器读取 `audio.speech_level()` 并发送 `level`；3D 日志从 `level=0.00` 变到 `0.79`、再回 `0`，证据 `build/speaking_level2.log`。这只缩放开合幅度，不改变帧序列。
 - A/B 证据 `docs/demo/whale3d-mouth-speaking.png` 和 `docs/demo/whale3d-mouth-speaking.gif`：smile 静止帧 vs 6 个 speaking 帧，面部区域平均差 `0.067–0.732`；停止后回到 smile，差值 `1.024`。`build/mouth_accept.log` 记录 `speaking=1` 和 `speaking=0`。
-- 边界：这是**粗口型/开合**，不是 BlendShape、不是音素级 lip-sync，也没有音量驱动；只能证明“TTS 播放时脸在动”，不能证明“嘴型对得上字”。
+- 边界：这是**粗口型/开合**，不是 BlendShape、不是音素级 lip-sync；音量只缩放开合幅度，不做字音对齐，不能证明“嘴型对得上字”。
 
 
 

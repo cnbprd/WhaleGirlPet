@@ -34,6 +34,9 @@ public:
         float cardTtlMs = 0.0f;
         // v3.3: TTS audio is actually playing. Optional; absent means false.
         bool speaking = false;
+        // v3.3 optional speech envelope 0..1, used to scale the coarse mouth.
+        // Legacy clients may omit it; default 1 keeps the earlier full flap.
+        float level = 1.0f;
     };
 
     EmotionBus();

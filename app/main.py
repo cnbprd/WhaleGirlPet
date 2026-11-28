@@ -206,6 +206,11 @@ class Controller:
         # v3.2 step 3: hold the reply emotion while TTS is actually speaking.
         self.audio.speechStarted.connect(self._on_speech_started)
         self.audio.speechFinished.connect(self._on_speech_finished)
+        # v3.3: push a low-rate TTS envelope level to 3D for amplitude-driven
+        # mouth motion. It is stopped on speechFinished.
+        self._speech_level_timer = QTimer()
+        self._speech_level_timer.setInterval(50)
+        self._speech_level_timer.timeout.connect(self._push_speech_level)
         try:
             self.app.aboutToQuit.connect(self.emotion_bridge.close)
             if self.asset_bridge is not None:
@@ -532,12 +537,21 @@ class Controller:
     # ================= 语音 / 情绪 =================
     def _on_speech_started(self):
         self.emotion_bridge.tts_active(True)
+        self._speech_level_timer.start()
 
     def _on_speech_finished(self):
+        self._speech_level_timer.stop()
         self.emotion_bridge.tts_active(False)
         # P_LLM 在结束/打断后只续 4 s；到点补一条 P_AUTO，让脸回到当前心情，
         # 而不是一直停在最后一句的高兴/难过脸上。
         QTimer.singleShot(4300, self._release_tts_emotion)
+
+    def _push_speech_level(self):
+        try:
+            level = float(self.audio.speech_level())
+        except Exception:  # noqa: BLE001
+            level = 0.0
+        self.emotion_bridge.tts_level(level)
 
     def _release_tts_emotion(self):
         try:

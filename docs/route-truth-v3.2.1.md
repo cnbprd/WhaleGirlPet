@@ -53,8 +53,8 @@
 - 帧间差异：相对首帧平均差 `0.259–0.743`，变化像素 2,489–6,937；比不加呼吸层的 `0.105–0.258` 明显大。
 - 呼吸层：`3d/model.cpp` 的 `applyPoseOffsets()` 在 idle 时给 spine/chest/head 加 3.2 s 周期、约 0.012–0.018 rad 的俯仰，以及 6.4 s 周期的轻微侧摆；`WHALE3D_IDLE_BREATH=0` 可关，`WHALE3D_FREEZE=1` 时自动停，避免污染姿态验收。
 - 姿态回归：`3d/tools/pose_accept.py` 在新二进制上 `mean neutral→gaze 0.713`、`neutral→lean 1.161`、`neutral→reset 0.0`；freeze 下呼吸层没有留下残差。
-- 说话粗口型（2026-11-28）：协议新增可选 `speaking`；Python `tts_active(True/False)` 在 TTS 播放开始/结束时发 `true`/缺省。3D 用 neutral 帧 0 与 smile 帧 2（嘴部张开）做 5.5 Hz、`0.18–0.90` 混合脉冲，`WHALE3D_SPEAK_MOUTH=0` 可关（`WHALE3D_FREEZE=1` 时也冻结）。证据 `docs/demo/whale3d-mouth-speaking.png` / `.gif`：smile→6 个 speaking 帧的面部平均差 `0.067–0.732`，停止后回 smile 差值 `1.024`；`build/mouth_accept.log` 有 `speaking=1/0`。应用层用真实音频层播放 TTS 缓存，日志依次 `speaking=0→1→0`，证据 `build/speaking_audio.log`；TTS 合成线程本身仍需真实 GUI 一次验收。
-- 这能证明“待机有微小运动、TTS 播放时脸在动”；不能证明 BlendShape、音素级口型或音量驱动，因为嘴部开合复用了 smile 整帧，眼睛也会一起动。
+- 说话粗口型（2026-11-28）：协议新增可选 `speaking` 和 `level`；Python `tts_active(True/False)` 在 TTS 播放开始/结束时发 `true`/缺省，`tts_level()` 由 50 ms 定时器读取 `audio.speech_level()` 发送 `0..1` 包络。3D 用 neutral 帧 0 与 smile 帧 2（嘴部张开）做 5.5 Hz 混合脉冲，`level` 缩放开合幅度；旧客户端不带 `level` 时按 `1.0` 保持全幅。`WHALE3D_SPEAK_MOUTH=0` 可关（`WHALE3D_FREEZE=1` 时也冻结）。证据 `docs/demo/whale3d-mouth-speaking.png` / `.gif`：smile→6 个 speaking 帧的面部平均差 `0.067–0.732`，停止后回 smile 差值 `1.024`；`build/mouth_accept.log` 有 `speaking=1/0`。应用层用真实音频层播放 TTS 缓存，日志依次 `speaking=0→1→0`，证据 `build/speaking_audio.log`；完整 TTS 单句也通过：`_speak("鲸鱼娘现在开始真实说话测试。", priority=2)` 走 Edge TTS 合成→播放，`speak_count=1`、`last_error` 为空，3D 日志 `speaking=1` 后回 `0`，证据 `build/speaking_realtts.log`；音量包络日志从 `level=0.00` 到 `0.79` 再回 `0`，证据 `build/speaking_level2.log`。边界是单句短文本，连续长文本未验收。
+- 这能证明“待机有微小运动、TTS 播放时脸在动且开合幅度随音量变化”；不能证明 BlendShape 或音素级口型，因为嘴部开合复用了 smile 整帧，眼睛也会一起动。
 
 ## 体积约束（已放宽）
 

@@ -112,6 +112,16 @@ class BridgeTests(unittest.TestCase):
         self.clock.t += 5.0
         self.assertIsNone(self.bridge.arbiter.current())
 
+    def test_tts_level_payload(self):
+        self.bridge.llm_reply("好呀。[[emo:happy:0.8]]")
+        self.bridge.tts_level(0.62)
+        current = self.bridge.arbiter.current()
+        self.assertTrue(current.speaking)
+        self.assertAlmostEqual(current.level, 0.62, places=3)
+        payload = eb.payload_for(current)
+        self.assertEqual(payload["speaking"], True)
+        self.assertEqual(payload["level"], 0.62)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
