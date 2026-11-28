@@ -211,6 +211,12 @@ class Controller:
         self._speech_level_timer = QTimer()
         self._speech_level_timer.setInterval(50)
         self._speech_level_timer.timeout.connect(self._push_speech_level)
+        # Keep ASR paused for a short tail after TTS ends, so room reverb /
+        # the last syllable is not immediately captured as a new turn. A new
+        # speechStarted cancels this timer before it fires.
+        self._asr_resume_timer = QTimer()
+        self._asr_resume_timer.setSingleShot(True)
+        self._asr_resume_timer.timeout.connect(self._resume_asr_after_tts)
         try:
             self.app.aboutToQuit.connect(self.emotion_bridge.close)
             if self.asset_bridge is not None:
@@ -537,18 +543,23 @@ class Controller:
     # ================= 语音 / 情绪 =================
     def _on_speech_started(self):
         # Continuous ASR must not transcribe the pet's own TTS.
+        self._asr_resume_timer.stop()
         asr = getattr(self, "asr", None)
         if asr is not None:
             asr.set_paused(True)
         self.emotion_bridge.tts_active(True)
         self._speech_level_timer.start()
 
-    def _on_speech_finished(self):
+    def _resume_asr_after_tts(self):
         asr = getattr(self, "asr", None)
         if asr is not None:
             asr.set_paused(False)
+
+    def _on_speech_finished(self):
         self._speech_level_timer.stop()
         self.emotion_bridge.tts_active(False)
+        # Give the microphone 600 ms of quiet after the last TTS sample.
+        self._asr_resume_timer.start(600)
         # P_LLM 在结束/打断后只续 4 s；到点补一条 P_AUTO，让脸回到当前心情，
         # 而不是一直停在最后一句的高兴/难过脸上。
         QTimer.singleShot(4300, self._release_tts_emotion)
