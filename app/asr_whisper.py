@@ -553,17 +553,22 @@ def _clean_text(text: str) -> str:
 
 
 def transcribe_wav(wav_path: str, model=None, language: str = "zh",
-                   prompt: Optional[str] = None) -> dict:
+                   prompt: Optional[str] = None,
+                   beam_size: Optional[int] = None,
+                   vad_filter: Optional[bool] = None) -> dict:
     """Synchronous Whisper transcription of a 16 kHz mono WAV/MP3."""
     if model is None:
         model = _load_model()
     prompt = prompt if prompt is not None else (
         _env("WHALE_ASR_PROMPT") or DEFAULT_PROMPT)
     hotwords = _env("WHALE_ASR_HOTWORDS", "")
-    try:
-        beam_size = max(1, min(5, int(_env("WHALE_ASR_BEAM", "5"))))
-    except ValueError:
-        beam_size = 5
+    if beam_size is None:
+        try:
+            beam_size = max(1, min(5, int(_env("WHALE_ASR_BEAM", "5"))))
+        except ValueError:
+            beam_size = 5
+    beam_size = max(1, min(5, int(beam_size)))
+    use_vad = True if vad_filter is None else bool(vad_filter)
     t0 = time.monotonic()
     segments, info = model.transcribe(
         wav_path,
@@ -571,7 +576,7 @@ def transcribe_wav(wav_path: str, model=None, language: str = "zh",
         beam_size=beam_size,
         best_of=beam_size,
         temperature=0.0,
-        vad_filter=True,
+        vad_filter=use_vad,
         vad_parameters={"min_silence_duration_ms": 500},
         condition_on_previous_text=False,
         without_timestamps=True,
@@ -855,6 +860,14 @@ class WakeBargeWorker(QThread):
         self.window_s = max(0.8, float(window_s))
         self.gap_s = max(0.05, float(gap_s))
         self.device = device
+        try:
+            self.beam_size = max(1, min(5, int(_env("WHALE_ASR_WAKE_BEAM", "3"))))
+        except ValueError:
+            self.beam_size = 3
+        try:
+            self.vad_filter = bool(int(_env("WHALE_ASR_WAKE_VAD", "1")))
+        except ValueError:
+            self.vad_filter = True
         self._stop = threading.Event()
         self.last_path = os.path.join(_asr_scratch_dir(), "last_barge.wav")
 
@@ -883,10 +896,13 @@ class WakeBargeWorker(QThread):
                 idx += 1
                 if self.wav_paths:
                     rec = {"ok": True, "wav": path, "seconds": 0.0, "rms": 0.0}
+                    record_start = record_end = time.monotonic()
                 else:
+                    record_start = time.monotonic()
                     rec = record_window(path, self.window_s,
                                         device=self.device,
                                         stop_event=self._stop)
+                    record_end = time.monotonic()
                 if self._stop.is_set():
                     break
                 if not rec.get("ok"):
@@ -897,11 +913,15 @@ class WakeBargeWorker(QThread):
                         break
                     time.sleep(self.gap_s)
                     continue
+                decode_start = time.monotonic()
                 try:
-                    res = transcribe_wav(path, model=wake_model)
+                    res = transcribe_wav(path, model=wake_model,
+                                         beam_size=self.beam_size,
+                                         vad_filter=self.vad_filter)
                 except Exception as e:  # noqa: BLE001
                     self.failed.emit({"ok": False, "reason": f"wake:{type(e).__name__}:{e}"})
                     break
+                decode_end = time.monotonic()
                 if self._stop.is_set():
                     break
                 text = str(res.get("text") or "").strip()
@@ -910,17 +930,26 @@ class WakeBargeWorker(QThread):
                 # Never let the pet's own line trigger the wake path when that
                 # line happens to contain the wake word.
                 if hit and not self._hit(self.tts_text) and conf >= 0.45:
+                    hit_at = time.monotonic()
                     res = dict(res)
                     res["ok"] = True
                     res["text"] = text
                     res["conf"] = conf
                     res["wake_word"] = hit
                     res["window"] = rec
+                    # The actual speech onset is inside the fixed window; this
+                    # is an upper bound from window start to the wake signal.
+                    res["timing"] = {
+                        "window_ms": round((record_end - record_start) * 1000),
+                        "decode_ms": round((decode_end - decode_start) * 1000),
+                        "wake_ms": round((hit_at - record_start) * 1000),
+                    }
                     self.wake.emit(res)
                     break
                 time.sleep(self.gap_s)
         finally:
             self.ended.emit()
+
 
 
 if __name__ == "__main__":

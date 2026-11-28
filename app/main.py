@@ -641,7 +641,13 @@ class Controller:
         text = str((res or {}).get("text") or "").strip()
         conf = float((res or {}).get("conf") or 0.0)
         wake = str((res or {}).get("wake_word") or "")
-        self._voice_trace("barge_wake", text=text, conf=conf, wake=wake)
+        timing = dict((res or {}).get("timing") or {})
+        self._voice_trace(
+            "barge_wake", text=text, conf=conf, wake=wake,
+            window_ms=timing.get("window_ms"),
+            decode_ms=timing.get("decode_ms"),
+            wake_ms=timing.get("wake_ms"),
+        )
         try:
             self.tts.interrupt()
         except Exception:  # noqa: BLE001
