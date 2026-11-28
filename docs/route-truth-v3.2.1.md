@@ -67,6 +67,7 @@
 
 - 资产：新增 `3d/assets/models/_whale_girl_face_neg.png`，2048×256，四格 512×256：sad 闭口、angry 闭口、sad 开口、angry 开口。生成脚本 `3d/tools/make_face_neg.py` 只改脸图，不动 VRM 网格/骨骼。
 - 渲染：`model.cpp` 把负向贴图作为第二张 GL 纹理绑定到 `GL_TEXTURE1`；片元着色器按 `uNegFace`（0/1）取闭口格，再按 `uSpeakBlend` 混到 +2 的开口格，最后按 `uNegMix` 叠到主图集。`sad`/`angry`/`tired`/`sleepy`/`bored` 会进入负向分支；缺失 sidecar 时只打日志并退回旧图集。
+- 自动情绪：`EmotionState.expression_hint()` 的 `sad` 从 `sleepy` 改为 `sad`；`EmotionBridge._AUTO_MAP` 补 `angry`/`sad`/`bored`，并给负向自动情绪加 0.55 可见度下限（0.28 的 sad 叠加在 smile 底图上仍读成笑）。这样情绪衰减、对话结束后的低心情会直接触发负向脸，不再被吞成 neutral。单测 `build/test_auto_negative.py`：angry/sad/tired/calm 四例 PASS（angry/sad/tired 均 0.55，calm 回 neutral 0.424）；3D 隔离端口实收 `Emotion: sad intensity=0.55 source=agent`，截图 `build/auto_sad_3d3.png` 可见皱眉/泪滴。
 - 协议：Python 侧不需要改。既有 `emotion` 字段已经是 `sad/angry/...`，3D 的 `applyEmotion` 现在消费它；`face` 日志会显示 `sad` 或 `angry`。
 - 现场证据：`WHALE3D_FACE=sad` → 日志 `Negative faces: loaded ... (2048x256)`、`face: sad`；截图 `build/negface4_sad.png` / `build/negface4_sad_speak.png`，裁图 `build/negface4_sad_crop.png` / `build/negface4_sad_speak_crop.png`；angry 截图 `build/negface_angry_shot2.png` / `build/negface_angry_crop2.png`。UDP 隔离验收 `WHALE3D_EMOTION_PORT=47901`，发送 `sad 0.9` 后日志 `face=sad`，发送 `speaking:true level:0.8` 后截图嘴部张开，发送 `neutral` 后 `face=open`。
 - 边界：这是 **UV 图集负向表情 + 音量开口**，不是 BlendShape、面骨或音素 viseme；眼眉/泪滴/红眼线是纹理绘制，不能随头部角度产生真实遮挡。真 lip-sync 仍需路线 B 的新 GLB。

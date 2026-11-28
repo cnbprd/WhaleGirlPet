@@ -131,7 +131,7 @@ class EmotionState:
     def expression_hint(self) -> str:
         d = self.dominant()
         return {
-            "joy": "happy", "anger": "angry", "sad": "sleepy", "fear": "curious",
+            "joy": "happy", "anger": "angry", "sad": "sad", "fear": "curious",
             "surprise": "curious", "shy": "shy", "tired": "sleep",
             "proud": "happy", "calm": "idle",
         }.get(d, "idle")

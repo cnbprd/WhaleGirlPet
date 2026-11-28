@@ -246,12 +246,16 @@ def infer_user(text: str) -> Optional[tuple[str, float]]:
 # State hint -> renderer vocabulary. This is the P_AUTO layer.
 _AUTO_MAP = {
     "happy": "happy",
+    "angry": "angry",
+    "sad": "sad",
     "sleepy": "tired",
+    "bored": "bored",
     "curious": "curious",
     "shy": "shy",
     "sleep": "tired",
     "idle": "neutral",
 }
+_NEGATIVE_EMOTIONS = {"sad", "angry", "tired", "sleepy", "bored"}
 
 
 class EmotionBridge:
@@ -371,4 +375,9 @@ class EmotionBridge:
         if emotion is None:
             return None
         intensity = max(0.15, min(0.85, 0.25 + mood / 100.0 * 0.5))
+        # A 0.28 negative mix over the smile base still reads as a smile in the
+        # 3D atlas, so mood-driven sadness/anger needs a visible floor. This is
+        # a presentation floor, not a claim that the emotion is stronger.
+        if emotion in _NEGATIVE_EMOTIONS:
+            intensity = max(0.55, intensity)
         return self._submit_and_emit(emotion, intensity, SOURCE_AGENT, P_AUTO, 12.0)

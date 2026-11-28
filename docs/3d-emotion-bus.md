@@ -119,6 +119,7 @@ v3.2.x 的第一步已经接进 3D 壳：**本机 UDP 情绪参数总线**。它
 | `curious` / `thinking` / `interested` | 同上（暂时借用 smile） |
 | `neutral` / `calm` / `idle` | 目标 0，按 `release_ms` 从当前强度回到中性 |
 | `sad` / `angry` / `tired` / `sleepy` / `bored` | v3.3 路线 A：叠加 `_whale_girl_face_neg.png` 的负向格（sad/angry 闭口与开口各一格）；`speaking=true` 时用 `level`/`speakingBlend` 从闭口混到开口；缺失 sidecar 时退回目标 0 |
+| 自动情绪 `P_AUTO` | `EmotionState.expression_hint()` 现在把 `sad` 返回为 `sad`（不再借 `sleepy`），`_AUTO_MAP` 补 `angry`/`sad`/`bored`；负向自动情绪有 0.55 的可见度下限。情绪衰减/对话结束后的低心情会直接落到负向贴图，而不是被吞成 neutral。单测 `build/test_auto_negative.py` 覆盖 angry/sad/tired/calm；隔离 3D 链路 `build/auto_sad_3d3.png` 已确认 `source=agent, intensity=0.55` 显示皱眉/泪滴。 |
 | 其他 | 忽略并写日志，不改变当前状态 |
 
 `hold_ms` 仍未实现：当前“保持”由 Python 侧 `P_USER/P_LLM/P_AUTO` 的 TTL 和 TTS 播放期延长负责，渲染侧不需要再叠一层固定 hold。
