@@ -63,9 +63,17 @@
 - `3d/assets/models/whale_girl.glb` 只有 1 个 mesh、1 个 skin、1 个 animation，`primitives` 的 `targets` 数量为 **0**，`extensionsUsed` 为空；即当前 GLB **没有 BlendShape/morph target，也没有 VRM 表情扩展或面部骨骼**。
 - 因此不能靠改协议或 `model.cpp` 直接做音素级 lip-sync；当前可做的仍是 atlas 帧 0/3 的开口包络。要继续 1C，只有两条真实路线：换/生成带 BlendShape 或面骨的新 GLB；或保留 atlas，另做多 viseme 帧 + 文本/音素时间表。路线未拍板前不把现有开口说成音素级。
 
+### 1C 路线 A 负向表情已实现（2026-11-29）
+
+- 资产：新增 `3d/assets/models/_whale_girl_face_neg.png`，2048×256，四格 512×256：sad 闭口、angry 闭口、sad 开口、angry 开口。生成脚本 `3d/tools/make_face_neg.py` 只改脸图，不动 VRM 网格/骨骼。
+- 渲染：`model.cpp` 把负向贴图作为第二张 GL 纹理绑定到 `GL_TEXTURE1`；片元着色器按 `uNegFace`（0/1）取闭口格，再按 `uSpeakBlend` 混到 +2 的开口格，最后按 `uNegMix` 叠到主图集。`sad`/`angry`/`tired`/`sleepy`/`bored` 会进入负向分支；缺失 sidecar 时只打日志并退回旧图集。
+- 协议：Python 侧不需要改。既有 `emotion` 字段已经是 `sad/angry/...`，3D 的 `applyEmotion` 现在消费它；`face` 日志会显示 `sad` 或 `angry`。
+- 现场证据：`WHALE3D_FACE=sad` → 日志 `Negative faces: loaded ... (2048x256)`、`face: sad`；截图 `build/negface4_sad.png` / `build/negface4_sad_speak.png`，裁图 `build/negface4_sad_crop.png` / `build/negface4_sad_speak_crop.png`；angry 截图 `build/negface_angry_shot2.png` / `build/negface_angry_crop2.png`。UDP 隔离验收 `WHALE3D_EMOTION_PORT=47901`，发送 `sad 0.9` 后日志 `face=sad`，发送 `speaking:true level:0.8` 后截图嘴部张开，发送 `neutral` 后 `face=open`。
+- 边界：这是 **UV 图集负向表情 + 音量开口**，不是 BlendShape、面骨或音素 viseme；眼眉/泪滴/红眼线是纹理绘制，不能随头部角度产生真实遮挡。真 lip-sync 仍需路线 B 的新 GLB。
+
 ## 体积约束（已放宽）
 
-- `whale3d.exe` 当前 **1,467,904 B**（1.40 MB；比 1,370,112 B 基线 +97,792 B，主要来自 1C 呼吸层、说话粗口型/音量包络、图集覆盖/空白帧保护与重建）。用户已明确不再严格守 1.37 MB；这个增量仍记录在案，后续需要时再单独做体积回归，不假装没发生。
+- `whale3d.exe` 当前 **1,469,952 B**（1.40 MB；比 1,370,112 B 基线 +99,840 B，主要来自 1C 呼吸层、说话粗口型/音量包络、图集覆盖/空白帧保护、负向表情贴图分支与重建）。用户已明确不再严格守 1.37 MB；这个增量仍记录在案，后续需要时再单独做体积回归，不假装没发生。
 - 本地 v3.3 mouth dev 包：`3d/whale3d-whale-girl-v3.3-mouth-dev.zip` **3,227,609 B**，SHA256 `FC8E4938A2C000313B73C9133E4546C0F084C6C6D002450576F648295F520B1F`，含 38,726 B 四帧图集；已解压到干净目录启动，`Atlas override`、VRM 加载、sprite 层和真实 TTS 口型日志均通过。它不是正式 Release，也没有新安装器。
 - ASR/LLM/TTS 只在 Python 侧；Whisper 模型在 `runtime/models/asr`，不进 3D exe。
 - 2D 卡面仍是过渡表演层；3D 身体补全后卡面退化为气泡/特效，不参与骨骼/服装/拖拽。

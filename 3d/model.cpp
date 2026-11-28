@@ -69,6 +69,9 @@
 #ifndef GL_TEXTURE0
 #define GL_TEXTURE0 0x84C0
 #endif
+#ifndef GL_TEXTURE1
+#define GL_TEXTURE1 0x84C1
+#endif
 
 // ---- minimal GL entry points not exported by opengl32 1.1 ----
 typedef ptrdiff_t GLsizeiptr;
@@ -485,6 +488,9 @@ struct Model::Impl {
     GLint uMVP = -1, uModel = -1, uJoints = -1, uSkinned = -1;
     GLint uBaseColor = -1, uTex = -1, uUseTex = -1, uFaceFrame = -1, uLightDir = -1;
     GLint uFaceFrameB = -1, uFaceMix = -1;
+    GLint uFaceNegTex = -1, uHasNegTex = -1, uNegFace = -1, uNegMix = -1;
+    GLint uSpeakBlend = -1;
+    GLuint faceNegTexture = 0;
 
     int faceFrame = 0;
     int faceFrameB = 0;
@@ -492,6 +498,13 @@ struct Model::Impl {
     bool faceTransition = false;
     int forcedFace = -1;
     bool smile = false;
+    // v3.3 route A: a second face strip carries two negative expressions
+    // (0=sad, 1=angry). It is blended over the open/smile atlas so negative
+    // affect does not need a morphed GLB. The strip is optional: if it is
+    // missing, the renderer stays on the original four-frame atlas.
+    int negativeFaceFrame = -1;
+    float negativeFaceTarget = 0.0f;
+    float negativeFaceCurrent = 0.0f;
     // v3.3 amplitude mouth: frame 3 is a dedicated eyes-open mouth-open atlas
     // frame; `speakingLevel` is the RMS target and `speakingBlend` the smoothed
     // opening. Still an atlas frame, not a BlendShape.
@@ -559,6 +572,10 @@ struct Model::Impl {
         if (!keepProgram && gl.deleteProgram && program) gl.deleteProgram(program);
         for (GLuint tex : imageTextures) {
             if (tex) glDeleteTextures(1, &tex);
+        }
+        if (faceNegTexture) {
+            glDeleteTextures(1, &faceNegTexture);
+            faceNegTexture = 0;
         }
         meshes.clear();
         nodes.clear();
@@ -727,19 +744,38 @@ uniform int uUseTex;
 uniform int uFaceFrame;
 uniform int uFaceFrameB;
 uniform float uFaceMix;
+uniform sampler2D uFaceNegTex;
+uniform int uHasNegTex;
+uniform int uNegFace;
+uniform float uNegMix;
+uniform float uSpeakBlend;
 uniform vec3 uLightDir;
 out vec4 fragColor;
 void main() {
     vec4 albedo = uBaseColor * vColor;
     if (uUseTex != 0) {
         vec2 uv = vUV;
-        // Face atlas: 2048x512, frames at x=0,512,1024; body uses x=1792.
+        // Face atlas: 2048x256, frames at x=0,512,1024,1536; body uses x=1792.
         if (uv.x < 0.5) {
             vec2 uvA = uv;
             vec2 uvB = uv;
             uvA.x += float(uFaceFrame) * 0.25;
             uvB.x += float(uFaceFrameB) * 0.25;
-            albedo *= mix(texture(uTex, uvA), texture(uTex, uvB), uFaceMix);
+            vec4 face = mix(texture(uTex, uvA), texture(uTex, uvB), uFaceMix);
+            if (uHasNegTex != 0 && uNegMix > 0.001) {
+                // The negative strip is four 512px cells, exactly like the
+                // main 2048px atlas. Cells 0/1 are sad/angry closed mouths;
+                // cells 2/3 are the same expressions with the existing open
+                // mouth patch, mixed by the TTS envelope while speaking.
+                vec2 uvN = uv;
+                uvN.x += float(uNegFace) * 0.25;
+                vec2 uvNOpen = uv;
+                uvNOpen.x += float(uNegFace + 2) * 0.25;
+                vec4 neg = mix(texture(uFaceNegTex, uvN),
+                               texture(uFaceNegTex, uvNOpen), uSpeakBlend);
+                face = mix(face, neg, uNegMix);
+            }
+            albedo *= face;
         } else {
             // The body strip in the atlas is a neutral white helper; the
             // visible shirt/skin colors come from vertex colors. Do not sample
@@ -1430,6 +1466,9 @@ bool Model::setFace(const std::string& name) {
     impl_->emotionCurrent = 0.0f;
     impl_->emotionIntensity = 0.0f;
     impl_->emotionFrame = 0;
+    impl_->negativeFaceFrame = -1;
+    impl_->negativeFaceTarget = 0.0f;
+    impl_->negativeFaceCurrent = 0.0f;
     if (name == "auto") {
         impl_->forcedFace = -1;
         impl_->smile = false;
@@ -1456,6 +1495,18 @@ bool Model::setFace(const std::string& name) {
         beginFaceTransition(*impl_, 2);
         return true;
     }
+    if (name == "sad" || name == "angry") {
+        impl_->forcedFace = -1;
+        impl_->smile = false;
+        impl_->faceFrame = 0;
+        impl_->faceFrameB = 0;
+        impl_->faceMix = 1.0f;
+        impl_->faceTransition = false;
+        impl_->negativeFaceFrame = (name == "sad") ? 0 : 1;
+        impl_->negativeFaceTarget = 1.0f;
+        impl_->negativeFaceCurrent = 1.0f;
+        return true;
+    }
     return false;
 }
 
@@ -1465,6 +1516,9 @@ void Model::toggleSmile() {
     impl_->emotionCurrent = 0.0f;
     impl_->emotionIntensity = 0.0f;
     impl_->emotionFrame = 0;
+    impl_->negativeFaceFrame = -1;
+    impl_->negativeFaceTarget = 0.0f;
+    impl_->negativeFaceCurrent = 0.0f;
     impl_->forcedFace = -1;
     impl_->smile = !impl_->smile;
     beginFaceTransition(*impl_, impl_->smile ? 2 : 0);
@@ -1482,6 +1536,9 @@ void Model::triggerBlink(float timeSeconds) {
 
 const char* Model::faceName() const {
     if (!impl_) return "open";
+    if (impl_->negativeFaceFrame >= 0 && impl_->negativeFaceCurrent > 0.01f) {
+        return impl_->negativeFaceFrame == 0 ? "sad" : "angry";
+    }
     if (impl_->faceFrame == 1 && !impl_->faceTransition) return "blink";
     if (impl_->emotionActive && impl_->emotionFrame == 2) return "smile";
     int frame = impl_->faceTransition ? impl_->faceFrameB : impl_->faceFrame;
@@ -1509,7 +1566,8 @@ float Model::mouthOpen() const {
 }
 
 bool Model::applyEmotion(const std::string& emotion, float intensity,
-                         float attackMs, float releaseMs) {    if (!impl_) return false;
+                         float attackMs, float releaseMs) {
+    if (!impl_) return false;
     std::string name;
     name.reserve(emotion.size());
     for (char c : emotion) {
@@ -1517,10 +1575,10 @@ bool Model::applyEmotion(const std::string& emotion, float intensity,
     }
     if (name.empty()) return false;
 
-    // The current atlas has only open / blink / smile. Positive emotions
-    // drive a 0..1 blend from neutral (0) to smile (2); negative/neutral
-    // emotions release that blend back to zero. This is amplitude shaping,
-    // not a full expression system.
+    // The base atlas has only open / blink / smile. Positive emotions drive a
+    // 0..1 blend from neutral (0) to smile (2); the optional negative strip
+    // overlays sad/angry on top of the same base face. This is still an atlas
+    // blend, not a morph-target facial rig.
     bool positive = (name == "happy" || name == "joy" || name == "excited" ||
                      name == "smile" || name == "laugh" || name == "curious" ||
                      name == "thinking" || name == "interested");
@@ -1536,6 +1594,19 @@ bool Model::applyEmotion(const std::string& emotion, float intensity,
     impl_->emotionRelease = std::clamp(releaseMs / 1000.0f, 0.04f, 2.0f);
     impl_->forcedFace = -1;
     impl_->smile = false;
+
+    int negFrame = -1;
+    if (name == "sad" || name == "tired" || name == "sleepy" || name == "bored") {
+        negFrame = 0;
+    } else if (name == "angry") {
+        negFrame = 1;
+    }
+    if (negFrame >= 0) {
+        impl_->negativeFaceFrame = negFrame;
+        impl_->negativeFaceTarget = target;
+    } else {
+        impl_->negativeFaceTarget = 0.0f;
+    }
 
     // Keep the smile overlay alive while a previously positive emotion is
     // releasing, even if the new target is negative/neutral.
@@ -1688,6 +1759,9 @@ bool Model::loadImpl(const std::string& path) {
     m.faceTransition = false;
     m.forcedFace = -1;
     m.smile = false;
+    m.negativeFaceFrame = -1;
+    m.negativeFaceTarget = 0.0f;
+    m.negativeFaceCurrent = 0.0f;
     m.nextBlink = 2.0f;
     m.blinkUntil = -1.0f;
 
@@ -1757,6 +1831,11 @@ bool Model::loadImpl(const std::string& path) {
     m.uFaceFrame = m.gl.getUniformLocation(m.program, "uFaceFrame");
     m.uFaceFrameB = m.gl.getUniformLocation(m.program, "uFaceFrameB");
     m.uFaceMix = m.gl.getUniformLocation(m.program, "uFaceMix");
+    m.uFaceNegTex = m.gl.getUniformLocation(m.program, "uFaceNegTex");
+    m.uHasNegTex = m.gl.getUniformLocation(m.program, "uHasNegTex");
+    m.uNegFace = m.gl.getUniformLocation(m.program, "uNegFace");
+    m.uNegMix = m.gl.getUniformLocation(m.program, "uNegMix");
+    m.uSpeakBlend = m.gl.getUniformLocation(m.program, "uSpeakBlend");
     m.uLightDir = m.gl.getUniformLocation(m.program, "uLightDir");
 
     // images -> GL textures
@@ -1847,6 +1926,37 @@ bool Model::loadImpl(const std::string& path) {
             glBindTexture(GL_TEXTURE_2D, 0);
             stbi_image_free(pixels);
             m.imageTextures.push_back(tex);
+        }
+    }
+
+    // v3.3 route A: optional negative-expression strip next to the GLB.
+    // It is deliberately an external sidecar so old packages and old GLBs
+    // still load with the original atlas only.
+    {
+        size_t slash = path.find_last_of("/\\");
+        std::string negPath = (slash == std::string::npos)
+            ? std::string("_whale_girl_face_neg.png")
+            : path.substr(0, slash + 1) + "_whale_girl_face_neg.png";
+        int nw = 0, nh = 0, nc = 0;
+        stbi_set_flip_vertically_on_load(0);
+        unsigned char* pixels = stbi_load(negPath.c_str(), &nw, &nh, &nc, 4);
+        if (pixels) {
+            GLuint tex = 0;
+            glGenTextures(1, &tex);
+            glBindTexture(GL_TEXTURE_2D, tex);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, nw, nh, 0, GL_RGBA,
+                         GL_UNSIGNED_BYTE, pixels);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glBindTexture(GL_TEXTURE_2D, 0);
+            stbi_image_free(pixels);
+            m.faceNegTexture = tex;
+            SDL_Log("Negative faces: loaded %s (%dx%d)", negPath.c_str(), nw, nh);
+        } else {
+            SDL_Log("Negative faces: optional sidecar missing (%s)", negPath.c_str());
         }
     }
 
@@ -2348,6 +2458,24 @@ static void updateEmotion(Model::Impl& m, float dt) {
     }
 }
 
+static void updateNegativeFace(Model::Impl& m, float dt) {
+    if (m.negativeFaceFrame < 0) return;
+    const float target = m.negativeFaceTarget;
+    const float rate = (target >= m.negativeFaceCurrent)
+        ? m.emotionAttack : m.emotionRelease;
+    const float step = (rate > 0.001f) ? (dt / rate) : 1.0f;
+    const float delta = target - m.negativeFaceCurrent;
+    if (std::fabs(delta) <= step) {
+        m.negativeFaceCurrent = target;
+    } else {
+        m.negativeFaceCurrent += (delta > 0.0f) ? step : -step;
+    }
+    if (m.negativeFaceCurrent <= 0.003f && target <= 0.003f) {
+        m.negativeFaceCurrent = 0.0f;
+        m.negativeFaceFrame = -1;
+    }
+}
+
 static void updatePose(Model::Impl& m, float dt) {
     if (dt <= 0.0f) return;
     auto approach = [dt](float current, float target, float attack, float release) {
@@ -2445,6 +2573,7 @@ void Model::update(float timeSeconds) {
     }
     m.lastUpdateTime = timeSeconds;
     updateEmotion(m, dt);
+    updateNegativeFace(m, dt);
     updatePose(m, dt);
     if (m.emotionTrace && timeSeconds >= m.nextEmotionTrace) {
         SDL_Log("EmotionTrace t=%.3f current=%.4f target=%.4f active=%d",
@@ -2508,6 +2637,20 @@ void Model::draw(const float viewProjection[16]) {
     m.gl.uniform1i(m.uFaceFrame, faceA);
     m.gl.uniform1i(m.uFaceFrameB, faceB);
     m.gl.uniform1f(m.uFaceMix, faceBlend);
+
+    const int hasNegTex = m.faceNegTexture != 0 ? 1 : 0;
+    const int negFrame = m.negativeFaceFrame >= 0 ? m.negativeFaceFrame : 0;
+    const float negMix = hasNegTex ? m.negativeFaceCurrent : 0.0f;
+    m.gl.uniform1i(m.uHasNegTex, hasNegTex);
+    m.gl.uniform1i(m.uNegFace, negFrame);
+    m.gl.uniform1f(m.uNegMix, negMix);
+    m.gl.uniform1f(m.uSpeakBlend, m.speakingBlend);
+    m.gl.uniform1i(m.uFaceNegTex, 1);
+    if (hasNegTex) {
+        m.gl.activeTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, m.faceNegTexture);
+        m.gl.activeTexture(GL_TEXTURE0);
+    }
 
     for (const auto& node : m.nodes) {
         if (node.mesh < 0 || node.mesh >= (int)m.meshes.size()) continue;

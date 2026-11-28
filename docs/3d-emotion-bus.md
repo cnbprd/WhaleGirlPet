@@ -11,7 +11,7 @@ v3.2.x 的第一步已经接进 3D 壳：**本机 UDP 情绪参数总线**。它
 - 默认监听 `udp://127.0.0.1:47832`，只绑回环地址，不对局域网开放。
 - 可用环境变量 `WHALE3D_EMOTION_PORT` 改端口。
 - 数据报是 UTF-8 JSON，最小字段 `emotion`；`intensity`、`source` 可选。
-- 3D 进程收到后映射到当前最小 VRM 的 `open / blink / smile` 三帧情绪图集，并把结果写进日志；`speaking` 另用第 4 帧（睁眼张嘴）做口型。
+- 3D 进程收到后映射到 `open / blink / smile` 基础图集；`speaking` 用第 4 帧（睁眼张嘴）做口型；`sad`/`angry` 另有 v3.3 负向 sidecar（见下）。
 - v3.2 step 1b：情绪触发的换脸现在走 **0.16 s 两帧交叉淡化**（shader 内 `mix` 两张图集采样），不再硬切；`blink` 仍保持瞬时闭眼。
 - v3.2 step 4：`intensity` 现在是 **neutral→smile 的混合幅度**；`curve.attack_ms` / `curve.release_ms` 控制 0→目标、目标→0 的线性包络，缺省 180 / 420 ms，夹在 40–2000 ms。0.8 强度不再等于“全笑脸”，进/出也不再单帧跳变。
 - v3.2 step 5：新增可选 `gaze` / `lean` 姿态层。`gaze` 转 head/neck，`lean` 倾 spine/chest；不带这两个对象的新包会把权重读成 0，等于回正。当前模型没有眼骨/BlendShape，因此 `gaze` 是“转头”而不是“独立转眼”。
@@ -49,7 +49,7 @@ v3.2.x 的第一步已经接进 3D 壳：**本机 UDP 情绪参数总线**。它
 
 - 协议新增可选 `curve: {attack_ms, release_ms}`；缺省 180 / 420 ms，服务端夹在 40–2000 ms。
 - `Model::Impl` 新增 `emotionCurrent`（渲染实际使用的强度）；目标继续存在 `emotionIntensity`；`applyEmotion()` 只设目标，`updateEmotion()` 按 `dt / duration` 线性推进，不按帧数硬编码。
-- positive 情绪把 neutral 图集帧 0 与 smile 图集帧 2 按 `emotionCurrent` 混合；neutral/negative 把目标设 0，按 release 回落。强度 0.8 现在是“80% 的笑”，不是“全笑”。
+- positive 情绪把 neutral 图集帧 0 与 smile 图集帧 2 按 `emotionCurrent` 混合；negative 情绪走 v3.3 负向贴图（见下），neutral 则把两个覆盖目标都归零、按 release 回落。强度 0.8 现在仍是“80% 的笑/负向混合”，不是二值切换。
 - 自动眨眼优先：`draw()` 在 `faceA/faceB == 1` 时不套 emotion 混合，眨完继续用当前强度。
 - `WHALE3D_EMOTION_TRACE=1` 时每约 10 ms 写一行 `EmotionTrace t=… current=… target=… active=…`；它只用于验收，不参与渲染。
 
@@ -118,7 +118,7 @@ v3.2.x 的第一步已经接进 3D 壳：**本机 UDP 情绪参数总线**。它
 | `happy` / `joy` / `excited` / `smile` / `laugh` | 按 `intensity` 从 neutral 混到 smile（0 = neutral，1 = 全 smile）；`intensity=0` 不激活覆盖 |
 | `curious` / `thinking` / `interested` | 同上（暂时借用 smile） |
 | `neutral` / `calm` / `idle` | 目标 0，按 `release_ms` 从当前强度回到中性 |
-| `sad` / `angry` / `tired` / `sleepy` / `bored` | 目标 0，按 `release_ms` 回落；当前不额外加 negative 表情帧 |
+| `sad` / `angry` / `tired` / `sleepy` / `bored` | v3.3 路线 A：叠加 `_whale_girl_face_neg.png` 的负向格（sad/angry 闭口与开口各一格）；`speaking=true` 时用 `level`/`speakingBlend` 从闭口混到开口；缺失 sidecar 时退回目标 0 |
 | 其他 | 忽略并写日志，不改变当前状态 |
 
 `hold_ms` 仍未实现：当前“保持”由 Python 侧 `P_USER/P_LLM/P_AUTO` 的 TTL 和 TTS 播放期延长负责，渲染侧不需要再叠一层固定 hold。
@@ -210,6 +210,13 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 
 
 
+## 1C 路线 A 负向表情（2026-11-29）
+
+- 新增 `assets/models/_whale_girl_face_neg.png`，2048×256，四格 512×256：sad 闭口、angry 闭口、sad 开口、angry 开口。它和主图集同宽，所以 shader 仍按 0.25 的格宽取样，不需要改 Python 协议。
+- `model.cpp` 在 `Model::draw()` 绑定第二张纹理到 `GL_TEXTURE1`；片元着色器用 `uNegFace` 取 0/1 格，再用 `uSpeakBlend` 混到 +2 的开口格，最后按 `uNegMix` 叠到主图集。`applyEmotion("sad"/"angry")` 会设置负向目标；`neutral` 把目标归零，按 release 包络回落。`WHALE3D_FACE=sad` / `angry` 可用于固定帧验收。
+- 证据：`build/negface4_sad.png`、`build/negface4_sad_speak.png`、`build/negface_angry_shot2.png`；裁图 `build/negface4_sad_crop.png`、`build/negface4_sad_speak_crop.png`、`build/negface_angry_crop2.png`；日志 `build/whale3d_negface_sad.log`、`build/whale3d_negface4_speak.log`、`build/whale3d_negface_angry2.log`。`3d/tools/test_headless_smoke.py --exe 3d/whale3d.exe --frames 60` 通过。
+- 边界：负向眼眉、泪滴、红眼线是**贴图绘制**，不随头部角度遮挡；仍是 atlas 表情，不是 BlendShape/面骨。真正的音素级表情和嘴型需要路线 B 的带 morph target/面骨 GLB。
+
 step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅度和时间曲线、头和身体能做小角度姿态”。以下仍属于 v3.2.x 后续：
 
 1. **姿态层限制**：`gaze` 目前只转 head/neck 骨，没有眼骨或 BlendShape，视觉上接近“转头”而不是严格“转眼”；11g 已加 180/420 ms 平滑/回正包络；10 分钟 soak 覆盖 idle + 自动眨眼 + 周期姿态，仍不是 24 小时浸泡。
@@ -226,6 +233,6 @@ step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅
 - 平滑/长跑（step 6）后 dev exe **1,332,224 B**（+512 B），SHA256 `FB8B7D6455F640CDCC444FA023C579EAE43CECFA62B94D49DE1B2B826BD27CA3`；运行时负载 **7,069,035 B**。
 - 版本资源改为 `3.2.0.0` 后重建，尺寸不变，SHA256 `AF46843D36A802049ED9ABEE90598E2875D604936B4759359A626741CB4D9D6A`；该 exe 已打进 **v3.2.0-dev 便携 ZIP** 和 **3.2.0-dev 测试安装包**。
 - 仅链接系统 `ws2_32.dll`，没有引入新运行时 DLL。
-- 1C 呼吸层与说话粗口型（2026-11-28）后 `whale3d.exe` **1,465,344 B**；2026-11-29 振幅驱动 + 外部图集修复后 **1,466,880 B**，再加老图集空白帧保护后 **1,467,904 B**，相对 1,370,112 B 基线 +97,792 B；`WHALE3D_IDLE_BREATH=0` / `WHALE3D_SPEAK_MOUTH=0` 可分别关掉待机呼吸和粗口型。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
+- 1C 呼吸层与说话粗口型（2026-11-28）后 `whale3d.exe` **1,465,344 B**；2026-11-29 振幅驱动 + 外部图集修复后 **1,466,880 B**，再加老图集空白帧保护后 **1,467,904 B**；1C 路线 A 负向表情 sidecar 后 **1,469,952 B**（+2,048 B），相对 1,370,112 B 基线 +99,840 B；`WHALE3D_IDLE_BREATH=0` / `WHALE3D_SPEAK_MOUTH=0` 可分别关掉待机呼吸和粗口型。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
 - 只绑 `127.0.0.1`，不监听 `0.0.0.0`；没有认证，本机任意进程都能注入，这也是当前开发阶段的预期边界。
 - v3.2.0-dev 已有便携 ZIP 和测试安装包；v3.1.2 仍是最新稳定安装版（`WhaleGirlPet-Setup-3.1.2.exe`）。
