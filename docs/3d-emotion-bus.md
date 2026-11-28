@@ -1,4 +1,4 @@
-# 3D 情绪总线 v3.2（step 1 + step 1b + step 2 + step 3 + step 4 + step 5）
+# 鲸鱼娘2 · 3D 情绪总线 v3.2（step 1 + step 1b + step 2 + step 3 + step 4 + step 5）
 
 日期：2026-11-26（step 1–3）/ 2026-11-27（step 4/5）/ 2026-11-28（source 语义收口）
 
@@ -202,7 +202,8 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 - 协议新增可选 `speaking` 布尔字段：TTS 真实播放开始时 `true`，结束时缺省/`false`。旧渲染器忽略该字段，不崩。
 - Python 侧 `EmotionBridge.tts_active(True/False)` 现在同时带 `speaking`；若还没有 LLM 情绪信号，用 `neutral 0.35` 兜底，保证系统提示音也能动嘴，而不是只在有情绪标签时动。
 - 3D 侧 `Model::setSpeaking()` 在 `speaking=true` 时，把 neutral 帧 0 与 smile 帧 2（嘴部张开）做 5.5 Hz、`0.18–0.90` 的混合脉冲；`WHALE3D_SPEAK_MOUTH=0` 可关。它也会带动眼睛，因为复用 smile 整帧。
-- A/B 证据 `docs/demo/whale3d-mouth-speaking.png` 和 `docs/demo/whale3d-mouth-speaking.gif`：smile 静止帧 vs 6 个 speaking 帧，面部区域平均差 `0.124–0.666`；停止后回到 smile，差值 `0.703`。`build/mouth_accept.log` 记录 `speaking=1` 和 `speaking=0`。
+- 应用层音频播放验证：用真实 Qt 音频层 `ctl.audio.play_file(<tts_cache>.mp3, speech=True)` 播放已有 TTS 缓存，3D 日志依次出现 `speaking=0 → speaking=1 → speaking=0`，证据 `build/speaking_audio.log`。这证明 `speechStarted/speechFinished -> EmotionBridge -> UDP -> 3D` 已通；它不等于 TTS 合成线程本身已验收。
+- A/B 证据 `docs/demo/whale3d-mouth-speaking.png` 和 `docs/demo/whale3d-mouth-speaking.gif`：smile 静止帧 vs 6 个 speaking 帧，面部区域平均差 `0.067–0.732`；停止后回到 smile，差值 `1.024`。`build/mouth_accept.log` 记录 `speaking=1` 和 `speaking=0`。
 - 边界：这是**粗口型/开合**，不是 BlendShape、不是音素级 lip-sync，也没有音量驱动；只能证明“TTS 播放时脸在动”，不能证明“嘴型对得上字”。
 
 
