@@ -1132,7 +1132,18 @@ static void applyPoseOffsets(Model::Impl& m, float timeSeconds) {
     }
 }
 
-static void applyPoseOffsetsSelf(Model::Impl& m) {
+static void applyPoseOffsetsSelf(Model::Impl& m, float timeSeconds) {
+    static const bool idleBreath = []() {
+        const char* v = std::getenv("WHALE3D_IDLE_BREATH");
+        return !v || std::strcmp(v, "0") != 0;
+    }();
+    if (idleBreath && !m.freezeAnimation && m.activeClip == 0) {
+        const float breath = std::sin(2.0f * 3.14159265f * timeSeconds / 3.2f);
+        const float sway = std::sin(2.0f * 3.14159265f * timeSeconds / 6.4f);
+        rotateNodeLocal(m, "spine", 0.012f * breath, 0.0f, 0.006f * sway);
+        rotateNodeLocal(m, "chest", 0.018f * breath, 0.0f, -0.005f * sway);
+        rotateNodeLocal(m, "head", 0.008f * breath, 0.004f * sway, 0.0f);
+    }
     if (m.gazeWeightCurrent > 0.001f) {
         const float yaw = m.gazeXCurrent * m.gazeWeightCurrent * 0.38f;
         const float pitch = m.gazeYCurrent * m.gazeWeightCurrent * 0.26f;
@@ -2365,7 +2376,7 @@ void Model::update(float timeSeconds) {
     } else {
         for (auto& n : m.nodes) n.resetLocal();
     }
-    applyPoseOffsetsSelf(m);
+    applyPoseOffsetsSelf(m, timeSeconds);
     computeGlobals(m);
 
     for (auto& skin : m.skins) {
