@@ -46,6 +46,7 @@ $env:WHALE3D_ANIMATOR = 'ozz'   # default; 'self' uses the in-house sampler
 $env:WHALE3D_CLIP = 'idle'      # default; 'walk' plays the 2-second technical clip
 $env:WHALE3D_FACE = 'auto'      # auto blink; or open / blink / smile for a fixed frame
 $env:WHALE3D_SPRING = '0'       # disable VRM spring bones for A/B; default on
+$env:WHALE3D_IDLE_BREATH = '0'  # disable the small procedural idle breath layer
 $env:WHALE3D_EMOTION_TRACE = '1' # log current/target intensity every ~10 ms (acceptance only)
 $env:WHALE3D_CARD = 'expression/happy' # dev test: force one card without UDP
 $env:WHALE3D_CARD_TTL = '6000'    # dev test: forced card lifetime in ms
@@ -69,7 +70,7 @@ Inject one manually while the pet is running:
 .venv\Scripts\python.exe 3d\tools\send_emotion.py neutral 0 --lean-x 0.8 --lean-weight 0.8
 ```
 
-The log then shows `Emotion: happy intensity=0.80 attack=180ms release=420ms source=manual face=smile`. Positive emotions blend neutral→smile by `intensity`; neutral/negative emotions release back to zero. The shader cross-fades the two atlas frames over 0.16 s, while `curve` controls the amplitude envelope. `gaze` and `lean` are optional nested objects: x/y are clamped to [-1,1], weight to [0,1]; an object with no `weight` defaults to 1.0, while a missing object resets that layer to zero. At startup the log prints `Pose bones: head=5 neck=4 spine=2 chest=3`. Both the default ozz sampler and the in-house `self` sampler apply the pose offsets. This is a local-rotation approximation: it turns the head/neck rather than the eyes alone. Targets are smoothed with 180 ms attack / 420 ms release; `WHALE3D_POSE_TRACE=1` prints the current values. ASR now has a single-shot input layer in `app/asr_service.py` (off by default, SAPI, explicit one-shot); continuous recognition and lip-sync remain later work. See `docs/3d-emotion-bus.md`.
+The log then shows `Emotion: happy intensity=0.80 attack=180ms release=420ms source=manual face=smile`. Positive emotions blend neutral→smile by `intensity`; neutral/negative emotions release back to zero. The shader cross-fades the two atlas frames over 0.16 s, while `curve` controls the amplitude envelope. `gaze` and `lean` are optional nested objects: x/y are clamped to [-1,1], weight to [0,1]; an object with no `weight` defaults to 1.0, while a missing object resets that layer to zero. At startup the log prints `Pose bones: head=5 neck=4 spine=2 chest=3`. Both the default ozz sampler and the in-house `self` sampler apply the pose offsets. This is a local-rotation approximation: it turns the head/neck rather than the eyes alone. Targets are smoothed with 180 ms attack / 420 ms release; `WHALE3D_POSE_TRACE=1` prints the current values. ASR now has a single-shot input layer in `app/asr_service.py` (off by default, faster-whisper with SAPI fallback, explicit one-shot); continuous recognition and lip-sync remain later work. See `docs/3d-emotion-bus.md`.
 
 ## Tray, menu and settings
 

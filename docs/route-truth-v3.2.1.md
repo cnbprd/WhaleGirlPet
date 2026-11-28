@@ -18,7 +18,7 @@
 | 0 3D 壳 | 透明/置顶/穿透/托盘/in-place 换模已在 v3.0.28 | 未改 | 无 |
 | 1A 表现接收端 | v3.2.0-sprite：UDP + 17 张卡 + 卡面 TTL | 未改 | 无 |
 | 1B 认知闭环 | SAPI ASR、聊天、edge-tts、情绪桥已在；ASR 不是 Whisper | 新增 `app/asr_whisper.py`；`AsrService` 默认 Whisper，SAPI 兜底；`source` 收口为 `user/llm/agent` | 真实麦克风电平验收；连续识别/流式未做 |
-| 1C 3D 身体 | **已有最小 VRM 1.0 + 28 关节 + ozz idle/walk + 4 条 SpringBone + 三帧脸图集** | 未改 3D；只纠正文档；补了一份只抓主窗的待机 GIF | 不是“从零补身体”；缺 BlendShape/口型深度融合和更完整的美术/动作；现有待机动作幅度偏小 |
+| 1C 3D 身体 | **已有最小 VRM 1.0 + 28 关节 + ozz idle/walk + 4 条 SpringBone + 三帧脸图集** | 加了一层可关的呼吸/重心摆动；补待机 A/B GIF | 不是“从零补身体”；缺 BlendShape/口型深度融合和更完整的美术；呼吸层让待机帧差变大，但仍不是“像活的” |
 | 2 Agentic | 未开始 | 不启动 | 工具注册表、8 轮循环、权限门 |
 | 3 记忆/主动 | 2D 雏形，未与 3D 决策合并 | 不启动 | SQLite/向量记忆、桌面事件总线、打扰预算 |
 | 4 系统级 | 远期 | 不启动 | MCP 工具层、端云分工、可撤销副作用 |
@@ -47,19 +47,20 @@
 
 `build/body_capture.py` 用系统 Python（Tk + Pillow）在深色背景上只抓 3D 主窗 10 帧，不触发卡面：
 
-- 产物：`docs/demo/whale3d-body-idle.gif`，10 帧、520×680、186,185 B。
-- 帧间差异：相对首帧平均差 0.105–0.265，变化像素 1,739–5,110；说明待机不是完全静止，但幅度偏小。
-- 这只能证明“有身体、有微小待机运动”；不能证明“像活的”或 BlendShape/口型已经完成。
+- 产物：`docs/demo/whale3d-body-idle.gif`，10 帧、520×680、183,461 B。
+- 帧间差异：相对首帧平均差 `0.259–0.743`，变化像素 2,489–6,937；比不加呼吸层的 `0.105–0.258` 明显大。
+- 呼吸层：`3d/model.cpp` 的 `applyPoseOffsets()` 在 idle 时给 spine/chest/head 加 3.2 s 周期、约 0.012–0.018 rad 的俯仰，以及 6.4 s 周期的轻微侧摆；`WHALE3D_IDLE_BREATH=0` 可关。
+- 这只能证明“有身体、有更明显的微小待机运动”；不能证明“像活的”或 BlendShape/口型已经完成。
 
 ## 体积红线（未变）
 
-- `whale3d.exe` 当前 **1,370,112 B**；这轮没有改 C++，体积不变。
+- `whale3d.exe` 当前 **1,463,808 B**（1.40 MB；比 1,370,112 B 基线 +93,696 B，主要来自本次 1C 呼吸层和重建）。如果后续要严格守住 1.37 MB，再单独做体积回归，不把这 93 KB 当无事发生。
 - ASR/LLM/TTS 只在 Python 侧；Whisper 模型在 `runtime/models/asr`，不进 3D exe。
 - 2D 卡面仍是过渡表演层；3D 身体补全后卡面退化为气泡/特效，不参与骨骼/服装/拖拽。
 
 ## 下一步顺序
 
 1. 真人麦克风验收：设备端点未静音、音量为 1.0，扬声器回放能触发（RMS `0.245`）；缺的只是真人发声。靠近麦克风或用 `WHALE_ASR_GAIN=2..4` 复测，跑 `build/test_whisper_live.py`。不要把纯音幻听当成聊天。
-2. 1C：已录现有 VRM 待机（`docs/demo/whale3d-body-idle.gif`，10 帧、帧差 0.105–0.265），下一步决定 BlendShape/口型或换更高质量身体，而不是重复搭 ozz/SpringBone。
+2. 1C：已录现有 VRM 待机（`docs/demo/whale3d-body-idle.gif`，10 帧、帧差 `0.259–0.743`），并加了一层可关的呼吸/重心摆动；下一步决定 BlendShape/口型、换更高质量身体，还是先压回 1.37 MB 体积，而不是重复搭 ozz/SpringBone。
 3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
 4. 阶段 2 工具注册表等 1B 总线稳定后再开。

@@ -1100,7 +1100,24 @@ static void rotateNodeLocal(Model::Impl& m, const char* name,
     n.recompose();
 }
 
-static void applyPoseOffsets(Model::Impl& m) {
+static void applyPoseOffsets(Model::Impl& m, float timeSeconds) {
+    // 1C: a small, slow breathing/weight-shift layer on top of the idle clip.
+    // The stock idle is almost static; this keeps the chest and head alive
+    // without touching the face atlas or adding another animation asset.
+    static const bool idleBreath = []() {
+        const char* v = std::getenv("WHALE3D_IDLE_BREATH");
+        return !v || std::strcmp(v, "0") != 0;
+    }();
+    if (idleBreath && m.activeClip == 0) {
+        const float breath = std::sin(2.0f * 3.14159265f * timeSeconds / 3.2f);
+        const float sway = std::sin(2.0f * 3.14159265f * timeSeconds / 6.4f);
+        rotateOzzJointLocal(m, m.leanSpineOzz, 0.012f * breath, 0.0f,
+                            0.006f * sway);
+        rotateOzzJointLocal(m, m.leanChestOzz, 0.018f * breath, 0.0f,
+                            -0.005f * sway);
+        rotateOzzJointLocal(m, m.gazeHeadOzz, 0.008f * breath, 0.004f * sway,
+                            0.0f);
+    }
     if (m.gazeWeightCurrent > 0.001f) {
         const float yaw = m.gazeXCurrent * m.gazeWeightCurrent * 0.38f;
         const float pitch = m.gazeYCurrent * m.gazeWeightCurrent * 0.26f;
@@ -2215,7 +2232,7 @@ static bool updateOzz(Model::Impl& m, float timeSeconds, float dt) {
         m.previousClip = -1;
     }
 
-    applyPoseOffsets(m);
+    applyPoseOffsets(m, timeSeconds);
 
     ozz::animation::LocalToModelJob localToModel;
     localToModel.skeleton = m.ozzSkeleton.get();
