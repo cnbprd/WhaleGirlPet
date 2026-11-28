@@ -84,6 +84,7 @@
 - 本地 v3.3 route A 包：`3d/whale3d-whale-girl-v3.3-negface-dev.zip` **3,210,388 B**，SHA256 `C2CBD69BD78C19C5260EFFB5DC9135DCAE753E05C50BEA9DC9997636575EC96E`；exe **1,469,952 B**、版本资源 **3.3.0.0**，含 94,672 B 负向 sidecar。干净解压启动日志 `Negative faces: loaded ... (2048x256)`、`face: sad`。
 - 本地测试安装器：`dist/3d/WhaleGirlPet-Setup-3.3.0-negface-dev.exe` **4,945,759 B**，SHA256 `033969DF68AC4C79C46637D232D814DFC49D94B79E02B9B8F2AE3175975795E2`；使用 `WhaleGirlPet3D-Test-Negface` 隔离 AppId，静默安装 exit 0，安装目录 exe 版本 3.3.0.0、sidecar 加载和 `face:sad` 通过，静默卸载 exit 0。仍未公开发布。
 - ASR/LLM/TTS 只在 Python 侧；Whisper 模型在 `runtime/models/asr`，不进 3D exe。
+- 安装包缺口（2026-11-29）：`build.ps1` 目前 `--exclude-module numpy`，`WhaleGirlPet.spec` 的 `EXCLUDES` 也排除 `numpy`，且没有显式收集 `faster_whisper/ctranslate2/sounddevice/av/tokenizers`；源码运行有这些依赖，但按现有 PyInstaller 配置打出的安装包会回退 SAPI，**barge-in 不会在安装包版自动可用**。若下一步要发带 barge 的安装包，必须先补 ASR 运行时并做冻结包实测，不能把源码通过当成安装包通过。
 - 2D 卡面仍是过渡表演层；3D 身体补全后卡面退化为气泡/特效，不参与骨骼/服装/拖拽。
 
 ## 下一步顺序
