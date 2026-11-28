@@ -18,7 +18,7 @@
 | 0 3D 壳 | 透明/置顶/穿透/托盘/in-place 换模已在 v3.0.28 | 未改 | 无 |
 | 1A 表现接收端 | v3.2.0-sprite：UDP + 17 张卡 + 卡面 TTL | 未改 | 无 |
 | 1B 认知闭环 | SAPI ASR、聊天、edge-tts、情绪桥已在；ASR 不是 Whisper | 新增 `app/asr_whisper.py`；`AsrService` 默认 Whisper，SAPI 兜底；`source` 收口为 `user/llm/agent` | 真实麦克风电平验收；连续识别/流式未做 |
-| 1C 3D 身体 | **已有最小 VRM 1.0 + 28 关节 + ozz idle/walk + 4 条 SpringBone + 三帧脸图集** | 未改 3D；只纠正文档 | 不是“从零补身体”；缺 BlendShape/口型深度融合和更完整的美术/动作 |
+| 1C 3D 身体 | **已有最小 VRM 1.0 + 28 关节 + ozz idle/walk + 4 条 SpringBone + 三帧脸图集** | 未改 3D；只纠正文档；补了一份只抓主窗的待机 GIF | 不是“从零补身体”；缺 BlendShape/口型深度融合和更完整的美术/动作；现有待机动作幅度偏小 |
 | 2 Agentic | 未开始 | 不启动 | 工具注册表、8 轮循环、权限门 |
 | 3 记忆/主动 | 2D 雏形，未与 3D 决策合并 | 不启动 | SQLite/向量记忆、桌面事件总线、打扰预算 |
 | 4 系统级 | 远期 | 不启动 | MCP 工具层、端云分工、可撤销副作用 |
@@ -38,8 +38,17 @@
 
 - `build/test_whisper_e2e.py`：`别难过，笑一个。` → Whisper `conf=0.858` → `user happy 0.9` → 8 s TTL 后 `llm happy 0.9`；UDP 2 包，`curve` 完整；Edge TTS 16,848 B MP3。
 - 真实 `whale3d.exe` 日志：`source=user face=smile card=expression/happy`、`source=llm face=smile card=expression/happy`，两次 `Sprite card`。
-- `tools/test_asr.py`、`build/test_asr_ui.py`、`tools/test_emotion_bridge.py` 10/10 通过。
-- 未完成：本机 Realtek 麦克风当前输入电平接近 0，真实“对着麦克风说一句”没有验收。麦克风可用后跑 `build/test_whisper_live.py`。
+- 文字版全链路：本地 LLM 回复 → `tts.speak_count=1` → 3D 收到 `source=llm` 和表情卡（`build/fullchain3d.log`）。
+- `tools/test_asr.py`、`build/test_asr_ui.py`、`build/test_whisper_controller.py`、`tools/test_emotion_bridge.py` 10/10 通过。
+- 未完成：本机 Realtek 麦克风当前输入电平接近 0，真实“对着麦克风说一句”没有验收。用户截图显示 Windows 已允许该设备、输入音量 100；这段时间的 12 秒实录仍返回 `no_speech`，所以不是权限问题，先查物理静音/设备选择/麦克风加强。麦克风可用后跑 `build/test_whisper_live.py`。
+
+## 1C 现有身体的可视证据
+
+`build/body_capture.py` 用系统 Python（Tk + Pillow）在深色背景上只抓 3D 主窗 10 帧，不触发卡面：
+
+- 产物：`docs/demo/whale3d-body-idle.gif`，10 帧、520×680、186,185 B。
+- 帧间差异：相对首帧平均差 0.105–0.265，变化像素 1,739–5,110；说明待机不是完全静止，但幅度偏小。
+- 这只能证明“有身体、有微小待机运动”；不能证明“像活的”或 BlendShape/口型已经完成。
 
 ## 体积红线（未变）
 
