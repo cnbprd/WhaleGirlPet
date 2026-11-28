@@ -58,7 +58,7 @@
 
 ## 下一步顺序
 
-1. 先跑真实麦克风验收；如果电平仍为 0，先修 Windows 麦克风权限/设备选择（`WHALE_ASR_DEVICE_INDEX`）。
-2. 1B 稳定后再动 1C：先录现有 VRM 待机/摆尾，再决定 BlendShape/口型。
+1. 真实麦克风验收：端点未静音、音量为 1.0，扬声器回放能被 Realtek 收 RMS≈0.0078 / 峰值≈0.123；但人声窗口仍返回 `no_speech`。先调整发声距离/麦克风加强，或临时用 `WHALE_ASR_GAIN=2..4` / `WHALE_ASR_RAW_FALLBACK=1` 复测，不要把纯音幻听当成聊天。
+2. 1C：已录现有 VRM 待机（`docs/demo/whale3d-body-idle.gif`，10 帧、帧差 0.105–0.265），下一步决定 BlendShape/口型或换更高质量身体，而不是重复搭 ozz/SpringBone。
 3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
 4. 阶段 2 工具注册表等 1B 总线稳定后再开。
