@@ -30,7 +30,7 @@ WM_CLOSE = 0x0010
 def find_window(timeout: float = 12.0) -> int:
     deadline = time.time() + timeout
     while time.time() < deadline:
-        hwnd = user32.FindWindowW(None, "鲸鱼娘2")
+        hwnd = user32.FindWindowW(None, "鲸鱼娘")
         if hwnd:
             return hwnd
         time.sleep(0.15)

@@ -97,7 +97,7 @@ static void initLog() {
         SYSTEMTIME st{};
         GetLocalTime(&st);
         std::fprintf(gLogFile,
-                     "\n=== 鲸鱼娘2 session %04u-%02u-%02u %02u:%02u:%02u pid=%lu ===\n",
+                     "\n=== 鲸鱼娘 session %04u-%02u-%02u %02u:%02u:%02u pid=%lu ===\n",
                      st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute,
                      st.wSecond, static_cast<unsigned long>(GetCurrentProcessId()));
         std::fflush(gLogFile);
@@ -438,7 +438,7 @@ int main(int argc, char** argv) {
             SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     }
 
-    SDL_Window* win = SDL_CreateWindow("鲸鱼娘2", winW, winH, flags);
+    SDL_Window* win = SDL_CreateWindow("鲸鱼娘", winW, winH, flags);
     if (!win) {
         SDL_Log("SDL_CreateWindow failed: %s", SDL_GetError());
         SDL_Quit();
@@ -673,7 +673,7 @@ int main(int argc, char** argv) {
             SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_NOT_FOCUSABLE);
         int mainX = 0, mainY = 0;
         SDL_GetWindowPosition(win, &mainX, &mainY);
-        overlayWin = SDL_CreateWindow("鲸鱼娘2卡面", winW, winH, overlayFlags);
+        overlayWin = SDL_CreateWindow("鲸鱼娘卡面", winW, winH, overlayFlags);
         if (overlayWin) {
             SDL_SetWindowPosition(overlayWin, mainX, mainY);
             SDL_SetWindowAlwaysOnTop(overlayWin, true);

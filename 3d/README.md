@@ -1,6 +1,6 @@
-# 鲸鱼娘2 3D 引擎（stage 10: VRM body + spring bones + emotion bus）
+# 鲸鱼娘 3D 引擎（stage 10: VRM body + spring bones + emotion bus）
 
-**Engine name: 鲸鱼娘2.** The executable keeps the historical filename `whale3d.exe` so existing packaging, shortcuts and scripts do not break; the visible window title, overlay title and documentation use 鲸鱼娘2.
+**Engine name: 鲸鱼娘.** The executable keeps the historical filename `whale3d.exe` so existing packaging, shortcuts and scripts do not break; the visible window title, overlay title and documentation use 鲸鱼娘.
 
 This is the ninth 3D footing. It keeps the deliberately small SDL3/OpenGL shell and adds the first **body layer**:
 

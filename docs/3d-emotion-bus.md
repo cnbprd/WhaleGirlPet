@@ -1,4 +1,4 @@
-# 鲸鱼娘2 · 3D 情绪总线 v3.2（step 1 + step 1b + step 2 + step 3 + step 4 + step 5）
+# 鲸鱼娘 · 3D 情绪总线 v3.2（step 1 + step 1b + step 2 + step 3 + step 4 + step 5）
 
 日期：2026-11-26（step 1–3）/ 2026-11-27（step 4/5）/ 2026-11-28（source 语义收口）
 
