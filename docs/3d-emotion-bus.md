@@ -190,17 +190,19 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 - 依赖缺失、模型下载失败或解码失败时，同一段录音自动交给 `voice_cmd.recognize(min_conf=0.30)` 的 Windows SAPI 兜底；`WHALE_ASR_BACKEND=sapi` 可强制旧路径。低置信度假词仍返回空文本，不伪造指令。
 - 识别文本仍走 `main._on_voice()` → `send_chat()` → `emotion_bridge.user_text()`；线上 `source=user`，3D 只收情绪包。
 - 文件级闭环实测（`build/test_whisper_e2e.py`）：`别难过，笑一个。` → Whisper `conf=0.858` → `user happy 0.9` → 8 秒 TTL 后被 `llm happy 0.9` 接替；UDP 抓到两包，`curve` 完整；Edge TTS 合成 16,848 B MP3。
-- 真实麦克风路径（扬声器回放，不是真人）：`build/asr_joke.wav` 在 USB 扬声器（device 19，48 kHz，3× 增益）播放，Realtek 麦克风录到 4.45 s、RMS `0.245`；Whisper 识别为 `你把大肥鱼给我讲个冷笑话。`，`conf=0.757`。再把这段 `last_utterance.wav` 交给 Controller，本地 LLM 回复 `哎呀，你这瓜娃子，莫得冷笑话咋个整哦...`，`tts_speak_count=1`，3D 日志出现 `source=llm face=smile card=expression/happy`。这证明麦克风录音→Whisper→LLM→TTS→3D 的链路是通的，但仍不是“真人对着麦克风说”的最终验收。
-- 3D 接收实测：同一 `whale3d.exe` 日志出现 `source=user face=smile card=expression/happy` 与 `source=llm face=smile card=expression/happy`，两次 `Sprite card: expression/happy`。
-- 限制：本机 Realtek 麦克风端点未静音（`GetMute=0`，标量音量 `1.0`），但房间底噪只有 RMS≈0.0028；扬声器回放 440 Hz 时同一麦克风能收到 RMS≈0.0078 / 峰值≈0.123，说明录音链路是通的。真实“对着麦克风说一句”仍因电平/发声距离未通过 12 秒窗口，暂不宣称硬件验收完成。
-- 低电平诊断开关：`WHALE_ASR_GAIN=2..4` 可线性放大输入；`WHALE_ASR_RAW_FALLBACK=1` 可在 VAD 漏检时把整段原始窗口交给 Whisper。后者默认关闭，因为对纯音/电视声可能产生 Whisper 幻听；只用于排查安静麦克风。
+- 真人麦克风最终验收（2026-11-28）：Realtek 板载麦克风（device 1，16 kHz 单声道）。固定 12 秒窗口 `build/human_mic_12s.wav` 实录 11.84 s，RMS `0.1185`、峰值 `1.000`；Whisper 识别 `你好大肥鱼,给我讲一个笑话。你好大肥鱼,给我讲一个冷笑话。`，`conf=0.914`、`no_speech_prob=0.013`。这是用户本人对着麦克风发声，不是扬声器回放。
+- 实时 VAD 路径（同一真人，和 app 的 `record_utterance→Whisper` 一致）：`build/mic_live_gui.py` 自动开窗 → `asr_whisper.recognize()` 录到 2.95 s、RMS `0.0945`；识别 `大肥鱼,给我讲一个冷笑话。`，`conf=0.878`。录音保留在 `build/human_mic_live.wav`。
+- 之前失败的根因已定位：不是权限、静音或驱动，而是 Realtek 在麦克风加强下底噪 RMS≈`0.083`，旧 VAD 阈值 `floor*3.2≈0.27` 高于真人语音的 0.09–0.12 RMS，能量门把整句判成 `no_speech`。现改为 `max(base, min(floor*2.0, floor+0.03))`，并让 `WHALE_ASR_RAW_FALLBACK` 默认开启（`0/false/no` 关闭）：VAD 漏检时把整段 raw 窗口再送 Whisper。
+- 真人录音全链路：`build/human_mic_live.wav` → Controller 本地 LLM 回复 → `tts_speak_count=1` → 3D 日志出现 `source=llm face=smile card=expression/happy` 与 `Sprite card: expression/happy`；证据 `build/human_live_chain.log`。固定 12 s 版本同样通过，证据 `build/human_chain.log`。
+- 旧限制说明已被上面的真人验收推翻：端点未静音（`GetMute=0`、标量音量 `1.0`）不是问题；底噪高时旧门槛才是问题。
+- 低电平诊断开关：`WHALE_ASR_GAIN=2..4` 可线性放大输入；`WHALE_ASR_VAD_MULT`（默认 2.0）和 `WHALE_ASR_VAD_MARGIN`（默认 0.03）可调 VAD 门槛；`WHALE_ASR_RAW_FALLBACK=0` 可关闭 raw 窗口兜底。
 
 ## 还没做的
 
 step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅度和时间曲线、头和身体能做小角度姿态”。以下仍属于 v3.2.x 后续：
 
 1. **姿态层限制**：`gaze` 目前只转 head/neck 骨，没有眼骨或 BlendShape，视觉上接近“转头”而不是严格“转眼”；11g 已加 180/420 ms 平滑/回正包络；10 分钟 soak 覆盖 idle + 自动眨眼 + 周期姿态，仍不是 24 小时浸泡。
-2. **ASR/TTS 闭环**：显式单句输入已从 SAPI 扩展到 faster-whisper；麦克风录制→Whisper→`main.send_chat`→本地 LLM→TTS→3D 已用扬声器回放跑通，`send_chat` 仍会调用 `emotion_bridge.user_text()`，带显式情绪词的句子能产生 `user` 包；回复能产生 `llm` 和表情卡。仍没有真人说话验收、连续识别、流式识别和音素级口型；TTS 侧只做到播放期延长 `llm` TTL。
+2. **ASR/TTS 闭环**：显式单句输入已从 SAPI 扩展到 faster-whisper；真人对着 Realtek 麦克风说一句，已经走过 `record_utterance→Whisper→main.send_chat→本地 LLM→TTS→3D`；`send_chat` 仍会调用 `emotion_bridge.user_text()`，带显式情绪词的句子能产生 `user` 包；回复能产生 `llm` 和表情卡。剩余是连续识别、流式识别和音素级口型；TTS 侧只做到播放期延长 `llm` TTL。
 3. **标签可靠性**：`llm` 的隐藏标签依赖模型遵循提示；小模型可能不输出，当前用回复词表兜底。跨云端/本地/Ollama 三后端的实际命中率还没有统计。
 4. **仲裁边界**：当前是固定优先级 + TTL，不是“打扰预算”；用户连续说话时不会主动降频，后续可按会话强度再加节流。
 
@@ -213,6 +215,6 @@ step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅
 - 平滑/长跑（step 6）后 dev exe **1,332,224 B**（+512 B），SHA256 `FB8B7D6455F640CDCC444FA023C579EAE43CECFA62B94D49DE1B2B826BD27CA3`；运行时负载 **7,069,035 B**。
 - 版本资源改为 `3.2.0.0` 后重建，尺寸不变，SHA256 `AF46843D36A802049ED9ABEE90598E2875D604936B4759359A626741CB4D9D6A`；该 exe 已打进 **v3.2.0-dev 便携 ZIP** 和 **3.2.0-dev 测试安装包**。
 - 仅链接系统 `ws2_32.dll`，没有引入新运行时 DLL。
-- 1C 呼吸层（2026-11-28）后 `whale3d.exe` **1,464,320 B**；相对 1,370,112 B 基线 +94,208 B，`WHALE3D_IDLE_BREATH=0` 可关，后续若要守 1.37 MB 需单独做体积回归。
+- 1C 呼吸层（2026-11-28）后 `whale3d.exe` **1,464,320 B**；相对 1,370,112 B 基线 +94,208 B，`WHALE3D_IDLE_BREATH=0` 可关。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
 - 只绑 `127.0.0.1`，不监听 `0.0.0.0`；没有认证，本机任意进程都能注入，这也是当前开发阶段的预期边界。
 - v3.2.0-dev 已有便携 ZIP 和测试安装包；v3.1.2 仍是最新稳定安装版（`WhaleGirlPet-Setup-3.1.2.exe`）。

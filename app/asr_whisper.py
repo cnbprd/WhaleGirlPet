@@ -240,6 +240,14 @@ def record_utterance(path: str, wait_s: float = 4.0,
     except ValueError:
         threshold = 0.006
     try:
+        vad_mult = max(1.0, min(4.0, float(_env("WHALE_ASR_VAD_MULT", "2.0"))))
+    except ValueError:
+        vad_mult = 2.0
+    try:
+        vad_margin = max(0.005, min(0.10, float(_env("WHALE_ASR_VAD_MARGIN", "0.03"))))
+    except ValueError:
+        vad_margin = 0.03
+    try:
         gain = max(0.1, min(16.0, float(_env("WHALE_ASR_GAIN", "1.0"))))
     except ValueError:
         gain = 1.0
@@ -281,7 +289,11 @@ def record_utterance(path: str, wait_s: float = 4.0,
                     noise_samples.append(rms)
                     if len(noise_samples) >= 4:
                         floor = float(np.median(noise_samples))
-                        threshold = max(base_threshold, floor * 3.2)
+                        # A fixed multiplier alone fails on a hot Realtek mic:
+                        # 0.083 noise -> 0.27 gate, above real speech RMS.
+                        # Use a multiplier with a small absolute margin cap.
+                        threshold = max(base_threshold,
+                                        min(floor * vad_mult, floor + vad_margin))
                     continue
                 if rms > threshold:
                     speech_start = max(0, len(chunks) - 1)
@@ -465,11 +477,12 @@ def recognize(wav_path: str = "", wait_s: float = 5, timeout_s: float = 15,
             # give the raw window one Whisper pass before giving up.
             full_wav = str(rec.get("full_wav") or "")
             if (full_wav and os.path.isfile(full_wav)
-                    and _env("WHALE_ASR_RAW_FALLBACK").lower() in ("1", "true", "yes")):
-                # Opt-in only: Whisper can hallucinate a sentence from a
-                # continuous tone or TV hum when the energy gate was bypassed.
-                # Keep the default stable; developers can enable this while
-                # diagnosing a very quiet mic.
+                    and _env("WHALE_ASR_RAW_FALLBACK", "1").lower()
+                    not in ("0", "false", "no")):
+                # Default on: a hot/noisy mic can defeat the energy gate even
+                # when the raw window contains intelligible speech.  The byte
+                # is still kept for diagnosis, and Whisper's no_speech_prob /
+                # confidence checks reject obvious noise.
                 try:
                     raw = transcribe_wav(full_wav)
                     raw = dict(raw or {})
