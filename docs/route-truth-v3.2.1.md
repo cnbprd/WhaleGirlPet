@@ -40,7 +40,8 @@
 - 真实 `whale3d.exe` 日志：`source=user face=smile card=expression/happy`、`source=llm face=smile card=expression/happy`，两次 `Sprite card`。
 - 文字版全链路：本地 LLM 回复 → `tts.speak_count=1` → 3D 收到 `source=llm` 和表情卡（`build/fullchain3d.log`）。
 - `tools/test_asr.py`、`build/test_asr_ui.py`、`build/test_whisper_controller.py`、`tools/test_emotion_bridge.py` 10/10 通过。
-- 未完成：本机 Realtek 麦克风当前输入电平接近 0，真实“对着麦克风说一句”没有验收。用户截图显示 Windows 已允许该设备、输入音量 100；这段时间的 12 秒实录仍返回 `no_speech`，所以不是权限问题，先查物理静音/设备选择/麦克风加强。麦克风可用后跑 `build/test_whisper_live.py`。
+- 语音全链路（麦克风录制，非真人）：`build/asr_joke.wav` 在 USB 扬声器（device 19，48 kHz，3×）播放，Realtek 麦克风录到 4.45 s、RMS `0.245`；Whisper 识别 `你把大肥鱼给我讲个冷笑话。`，`conf=0.757`。这段 `last_utterance.wav` 进 Controller 后，本地 LLM 回复、`tts_speak_count=1`，3D 日志出现 `source=llm face=smile card=expression/happy`。这证明麦克风→Whisper→LLM→TTS→3D 的链路已通；仍不等同于真人说话的最终验收。
+- 未完成：本机 Realtek 麦克风端点未静音、音量为 1.0，且能被扬声器回放触发；但真人 12 秒窗口仍 `no_speech`。下一步是让真人靠近麦克风/提高麦克风加强，再跑 `build/test_whisper_live.py`，不要用纯音或静音窗口冒充验收。
 
 ## 1C 现有身体的可视证据
 
@@ -58,7 +59,7 @@
 
 ## 下一步顺序
 
-1. 真实麦克风验收：端点未静音、音量为 1.0，扬声器回放能被 Realtek 收 RMS≈0.0078 / 峰值≈0.123；但人声窗口仍返回 `no_speech`。先调整发声距离/麦克风加强，或临时用 `WHALE_ASR_GAIN=2..4` / `WHALE_ASR_RAW_FALLBACK=1` 复测，不要把纯音幻听当成聊天。
+1. 真人麦克风验收：设备端点未静音、音量为 1.0，扬声器回放能触发（RMS `0.245`）；缺的只是真人发声。靠近麦克风或用 `WHALE_ASR_GAIN=2..4` 复测，跑 `build/test_whisper_live.py`。不要把纯音幻听当成聊天。
 2. 1C：已录现有 VRM 待机（`docs/demo/whale3d-body-idle.gif`，10 帧、帧差 0.105–0.265），下一步决定 BlendShape/口型或换更高质量身体，而不是重复搭 ozz/SpringBone。
 3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
 4. 阶段 2 工具注册表等 1B 总线稳定后再开。

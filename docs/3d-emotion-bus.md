@@ -190,6 +190,7 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 - 依赖缺失、模型下载失败或解码失败时，同一段录音自动交给 `voice_cmd.recognize(min_conf=0.30)` 的 Windows SAPI 兜底；`WHALE_ASR_BACKEND=sapi` 可强制旧路径。低置信度假词仍返回空文本，不伪造指令。
 - 识别文本仍走 `main._on_voice()` → `send_chat()` → `emotion_bridge.user_text()`；线上 `source=user`，3D 只收情绪包。
 - 文件级闭环实测（`build/test_whisper_e2e.py`）：`别难过，笑一个。` → Whisper `conf=0.858` → `user happy 0.9` → 8 秒 TTL 后被 `llm happy 0.9` 接替；UDP 抓到两包，`curve` 完整；Edge TTS 合成 16,848 B MP3。
+- 真实麦克风路径（扬声器回放，不是真人）：`build/asr_joke.wav` 在 USB 扬声器（device 19，48 kHz，3× 增益）播放，Realtek 麦克风录到 4.45 s、RMS `0.245`；Whisper 识别为 `你把大肥鱼给我讲个冷笑话。`，`conf=0.757`。再把这段 `last_utterance.wav` 交给 Controller，本地 LLM 回复 `哎呀，你这瓜娃子，莫得冷笑话咋个整哦...`，`tts_speak_count=1`，3D 日志出现 `source=llm face=smile card=expression/happy`。这证明麦克风录音→Whisper→LLM→TTS→3D 的链路是通的，但仍不是“真人对着麦克风说”的最终验收。
 - 3D 接收实测：同一 `whale3d.exe` 日志出现 `source=user face=smile card=expression/happy` 与 `source=llm face=smile card=expression/happy`，两次 `Sprite card: expression/happy`。
 - 限制：本机 Realtek 麦克风端点未静音（`GetMute=0`，标量音量 `1.0`），但房间底噪只有 RMS≈0.0028；扬声器回放 440 Hz 时同一麦克风能收到 RMS≈0.0078 / 峰值≈0.123，说明录音链路是通的。真实“对着麦克风说一句”仍因电平/发声距离未通过 12 秒窗口，暂不宣称硬件验收完成。
 - 低电平诊断开关：`WHALE_ASR_GAIN=2..4` 可线性放大输入；`WHALE_ASR_RAW_FALLBACK=1` 可在 VAD 漏检时把整段原始窗口交给 Whisper。后者默认关闭，因为对纯音/电视声可能产生 Whisper 幻听；只用于排查安静麦克风。
@@ -199,7 +200,7 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅度和时间曲线、头和身体能做小角度姿态”。以下仍属于 v3.2.x 后续：
 
 1. **姿态层限制**：`gaze` 目前只转 head/neck 骨，没有眼骨或 BlendShape，视觉上接近“转头”而不是严格“转眼”；11g 已加 180/420 ms 平滑/回正包络；10 分钟 soak 覆盖 idle + 自动眨眼 + 周期姿态，仍不是 24 小时浸泡。
-2. **ASR/TTS 闭环**：显式单句输入已从 SAPI 扩展到 faster-whisper；识别文本走 `main.send_chat` → `emotion_bridge.user_text`，因此能产生 `user`。仍没有连续识别、流式识别和音素级口型；TTS 侧只做到播放期延长 `llm` TTL。真实麦克风电平问题解决前，不宣称“对着麦克风说话”已验收。
+2. **ASR/TTS 闭环**：显式单句输入已从 SAPI 扩展到 faster-whisper；麦克风录制→Whisper→`main.send_chat`→本地 LLM→TTS→3D 已用扬声器回放跑通，`send_chat` 仍会调用 `emotion_bridge.user_text()`，带显式情绪词的句子能产生 `user` 包；回复能产生 `llm` 和表情卡。仍没有真人说话验收、连续识别、流式识别和音素级口型；TTS 侧只做到播放期延长 `llm` TTL。
 3. **标签可靠性**：`llm` 的隐藏标签依赖模型遵循提示；小模型可能不输出，当前用回复词表兜底。跨云端/本地/Ollama 三后端的实际命中率还没有统计。
 4. **仲裁边界**：当前是固定优先级 + TTL，不是“打扰预算”；用户连续说话时不会主动降频，后续可按会话强度再加节流。
 
