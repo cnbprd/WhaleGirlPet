@@ -488,8 +488,9 @@ int main(int argc, char** argv) {
             }
         }
     }
-    SDL_Log("Model loaded: %s (%d triangles, %d joints, %d animations)",
-            modelPath.c_str(), model.triangleCount(), model.jointCount(), model.animationCount());
+    SDL_Log("Model loaded: %s (%d triangles, %d joints, %d morph targets, %d animations)",
+            modelPath.c_str(), model.triangleCount(), model.jointCount(),
+            model.morphTargetCount(), model.animationCount());
     SDL_Log("Spring bones: %d chains, vrm=%d",
             model.springCount(), model.usesVrm() ? 1 : 0);
 

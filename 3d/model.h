@@ -26,6 +26,7 @@ public:
     bool loaded() const;
     int triangleCount() const;
     int jointCount() const;
+    int morphTargetCount() const;
     int animationCount() const;
     int springCount() const;
     bool usesVrm() const;

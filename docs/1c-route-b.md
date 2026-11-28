@@ -35,10 +35,13 @@
 
 1. 新增只读审计工具 `3d/tools/inspect_face_rig.py`，把“有没有脸”变成可重复的硬门禁。
 2. 技术样机已下载到 `build/route_b/`（构建缓存，不入库），并成功被现有 `whale3d.exe`
-   加载：32,914 三角形、118 关节、0 动画；说明文件级兼容，表情数据仍在但渲染器尚未消费。
-3. 新增验收用相机轨道 `WHALE3D_CAM_YAW`，只给 QA 用，不进 UI。负向表情现在必须过
+   加载：32,914 三角形、118 关节、0 动画；加载日志同时报出 **1,116 个 morph target**，
+   当前鲸鱼娘模型同一字段是 **0**。这说明文件级兼容和脸数据都在，渲染器尚未消费它们。
+3. 新增运行时计数 `Model::morphTargetCount()`，`Model loaded` 日志现在直接写
+   `morph targets`；路线 B 不再靠文档猜“有没有脸”，加载即可判定。
+4. 新增验收用相机轨道 `WHALE3D_CAM_YAW`，只给 QA 用，不进 UI。负向表情现在必须过
    0° / ±30° / 说话开口四类视角，不能再拿一张正面图签字。
-4. 多角度基线已落盘：`build/negface_multiview/contact.png`、`faces.png`。路线 A 在
+5. 多角度基线已落盘：`build/negface_multiview/contact.png`、`faces.png`。路线 A 在
    ±30° 已经不合格，这就是切换到路线 B 的直接证据。
 
 ## 路线 B 的硬验收

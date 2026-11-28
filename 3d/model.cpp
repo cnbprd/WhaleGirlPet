@@ -453,6 +453,10 @@ struct Model::Impl {
     std::vector<std::string> imageUris;
     std::string sourcePath;
     int triangleCount = 0;
+    // Route B: morph targets are parsed and counted even before the renderer
+    // consumes them. This turns "does the candidate have a face?" into a
+    // runtime fact instead of a doc claim.
+    int morphTargetCount = 0;
     bool loaded = false;
     std::string error;
 
@@ -1351,6 +1355,7 @@ const std::string& Model::sourcePath() const {
     return impl_ ? impl_->sourcePath : empty;
 }
 int Model::triangleCount() const { return impl_ ? impl_->triangleCount : 0; }
+int Model::morphTargetCount() const { return impl_ ? impl_->morphTargetCount : 0; }
 int Model::jointCount() const {
     return (impl_ && !impl_->skins.empty()) ? (int)impl_->skins[0].joints.size() : 0;
 }
@@ -1690,6 +1695,7 @@ bool Model::loadImpl(const std::string& path) {
     m.imageUris.clear();
     m.sourcePath = path;
     m.triangleCount = 0;
+    m.morphTargetCount = 0;
     m.activeClip = 0;
     m.springSpecs.clear();
     m.springs.clear();
@@ -2000,6 +2006,9 @@ bool Model::loadImpl(const std::string& path) {
                 if (prim.value("mode", 4) != 4) {
                     m.error = "only triangle primitives are supported";
                     return false;
+                }
+                if (prim.contains("targets") && prim["targets"].is_array()) {
+                    m.morphTargetCount += (int)prim["targets"].size();
                 }
                 if (!prim.contains("attributes") || !prim["attributes"].contains("POSITION")) {
                     m.error = "primitive has no POSITION";
