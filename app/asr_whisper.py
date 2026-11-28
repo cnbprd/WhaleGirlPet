@@ -216,7 +216,8 @@ def _write_wav(path: str, samples: np.ndarray):
 
 def record_utterance(path: str, wait_s: float = 4.0,
                      timeout_s: float = 14.0,
-                     device: Optional[int] = None) -> dict:
+                     device: Optional[int] = None,
+                     pause_event=None, stop_event=None) -> dict:
     """Record one utterance with a small energy VAD.
 
     ``wait_s`` is the maximum initial silence, ``timeout_s`` the hard cap.
@@ -272,6 +273,14 @@ def record_utterance(path: str, wait_s: float = 4.0,
                                 callback=_callback, device=device)
         stream.start()
         while True:
+            # Continuous ASR passes a pause event; abort the current capture
+            # as soon as TTS starts instead of transcribing the pet's voice.
+            if pause_event is not None and pause_event.is_set():
+                reason = "paused"
+                break
+            if stop_event is not None and stop_event.is_set():
+                reason = "stopped"
+                break
             elapsed = time.monotonic() - started
             if elapsed > float(timeout_s):
                 reason = "timeout" if speech_start >= 0 else "no_speech"
@@ -323,6 +332,9 @@ def record_utterance(path: str, wait_s: float = 4.0,
         except Exception:  # noqa: BLE001
             pass
 
+    if reason in ("paused", "stopped"):
+        return {"ok": False, "wav": "", "reason": reason,
+                "rms": 0.0, "seconds": 0.0}
     if speech_start < 0 or not chunks:
         # A quiet laptop mic can miss the energy gate even when Whisper would
         # still understand the utterance.  Keep the raw window and let the
@@ -448,12 +460,16 @@ def _sapi_fallback(wav_path: str, wait_s: float, timeout_s: float,
 
 
 def recognize(wav_path: str = "", wait_s: float = 5, timeout_s: float = 15,
-              phrases=None, min_conf: float = 0.30) -> dict:
+              phrases=None, min_conf: float = 0.30,
+              pause_event=None, stop_event=None) -> dict:
     """Same return contract as ``voice_cmd.recognize``.
 
     ``wav_path`` is used by tests and by the SAPI fallback; without it the
     default microphone is recorded for one utterance.
     """
+    if pause_event is not None and pause_event.is_set():
+        return {"ok": False, "text": "", "conf": 0.0, "reason": "paused",
+                "backend": "faster-whisper", "elapsed_ms": 0}
     if _env("WHALE_ASR_BACKEND").lower() == "sapi" or not available():
         if wav_path:
             return _sapi_fallback(str(wav_path), wait_s, timeout_s, min_conf)
@@ -470,7 +486,12 @@ def recognize(wav_path: str = "", wait_s: float = 5, timeout_s: float = 15,
         # Load the model while the user is speaking instead of after the
         # recording ends; the first turn then pays one latency, not two.
         preload_async()
-        rec = record_utterance(wav, wait_s=wait_s, timeout_s=timeout_s)
+        rec = record_utterance(wav, wait_s=wait_s, timeout_s=timeout_s,
+                               pause_event=pause_event, stop_event=stop_event)
+        if rec.get("reason") in ("paused", "stopped"):
+            return {"ok": False, "text": "", "conf": 0.0,
+                    "reason": rec.get("reason"), "backend": "faster-whisper",
+                    "record": rec, "elapsed_ms": int((time.monotonic() - t0) * 1000)}
         if not rec.get("ok"):
             # Energy VAD is deliberately conservative.  A quiet Realtek array
             # can sit below it while still containing intelligible speech, so
@@ -602,7 +623,9 @@ class ContinuousVoiceWorker(QThread):
                     path = ""
                 idx += 1
                 try:
-                    res = recognize(path, self.wait_s, self.timeout_s, self.phrases)
+                    res = recognize(path, self.wait_s, self.timeout_s, self.phrases,
+                                    pause_event=self.pause_event,
+                                    stop_event=self._stop)
                 except Exception as e:  # noqa: BLE001
                     res = {"ok": False, "text": "", "conf": 0.0,
                            "reason": f"worker:{type(e).__name__}:{str(e)[:80]}"}
@@ -610,6 +633,12 @@ class ContinuousVoiceWorker(QThread):
                     self.text.emit(res)
                 else:
                     reason = str(res.get("reason") or "")
+                    if reason in ("paused", "stopped"):
+                        if reason == "stopped":
+                            break
+                        # TTS starts while this capture is open: drop the
+                        # partial audio and wait for the pause event to clear.
+                        continue
                     if reason not in ("no_speech", "timeout"):
                         self.failed.emit(res)
                     # A missing mic or a broken decoder will not heal by
