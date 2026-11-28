@@ -191,7 +191,8 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 - 识别文本仍走 `main._on_voice()` → `send_chat()` → `emotion_bridge.user_text()`；线上 `source=user`，3D 只收情绪包。
 - 文件级闭环实测（`build/test_whisper_e2e.py`）：`别难过，笑一个。` → Whisper `conf=0.858` → `user happy 0.9` → 8 秒 TTL 后被 `llm happy 0.9` 接替；UDP 抓到两包，`curve` 完整；Edge TTS 合成 16,848 B MP3。
 - 3D 接收实测：同一 `whale3d.exe` 日志出现 `source=user face=smile card=expression/happy` 与 `source=llm face=smile card=expression/happy`，两次 `Sprite card: expression/happy`。
-- 限制：本机 Realtek 麦克风当前没有可用输入电平，真实“对着麦克风说一句”的硬件验收未完成；文件路径、3D 接收和 TTS 合成已验证。麦克风可用后跑 `build/test_whisper_live.py`。
+- 限制：本机 Realtek 麦克风端点未静音（`GetMute=0`，标量音量 `1.0`），但房间底噪只有 RMS≈0.0028；扬声器回放 440 Hz 时同一麦克风能收到 RMS≈0.0078 / 峰值≈0.123，说明录音链路是通的。真实“对着麦克风说一句”仍因电平/发声距离未通过 12 秒窗口，暂不宣称硬件验收完成。
+- 低电平诊断开关：`WHALE_ASR_GAIN=2..4` 可线性放大输入；`WHALE_ASR_RAW_FALLBACK=1` 可在 VAD 漏检时把整段原始窗口交给 Whisper。后者默认关闭，因为对纯音/电视声可能产生 Whisper 幻听；只用于排查安静麦克风。
 
 ## 还没做的
 

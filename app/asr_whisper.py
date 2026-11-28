@@ -27,6 +27,8 @@ Tuning knobs (environment variables)
 ``WHALE_ASR_MODEL_DIR=...``      model cache directory
 ``WHALE_ASR_PROMPT=...``         initial prompt; defaults to wake words
 ``WHALE_ASR_DEVICE_INDEX=1``     sounddevice input index; default system input
+``WHALE_ASR_GAIN``               optional linear gain for the mic stream
+``WHALE_ASR_RAW_FALLBACK=1``     opt-in: transcribe the raw window if VAD misses
 """
 from __future__ import annotations
 
@@ -237,11 +239,15 @@ def record_utterance(path: str, wait_s: float = 4.0,
         threshold = max(0.006, float(_env("WHALE_ASR_RMS", "0.006")))
     except ValueError:
         threshold = 0.006
+    try:
+        gain = max(0.1, min(16.0, float(_env("WHALE_ASR_GAIN", "1.0"))))
+    except ValueError:
+        gain = 1.0
 
     def _callback(indata, frames, _time_info, status_info):  # noqa: ANN001
         if status_info:
             status["overflow"] += 1
-        q.put(indata[:, 0].copy())
+        q.put((indata[:, 0] * gain).copy())
 
     chunks: list[np.ndarray] = []
     speech_start = -1
@@ -306,16 +312,40 @@ def record_utterance(path: str, wait_s: float = 4.0,
             pass
 
     if speech_start < 0 or not chunks:
+        # A quiet laptop mic can miss the energy gate even when Whisper would
+        # still understand the utterance.  Keep the raw window and let the
+        # caller try Whisper once before declaring no_speech.  This is also
+        # useful for diagnostics: the file shows whether the mic heard anything.
+        full_wav = ""
+        full_rms = 0.0
+        full_seconds = 0.0
+        if chunks:
+            full = np.concatenate(chunks).astype(np.float32, copy=False)
+            full_rms = float(np.sqrt(np.mean(np.square(full, dtype=np.float64))))
+            full_seconds = len(full) / SAMPLE_RATE
+            try:
+                full_wav = path + ".full.wav"
+                _write_wav(full_wav, full)
+            except Exception:
+                full_wav = ""
         return {"ok": False, "wav": "", "reason": reason or "no_speech",
-                "rms": 0.0, "seconds": 0.0}
+                "rms": full_rms, "seconds": full_seconds,
+                "full_wav": full_wav, "overflow": status["overflow"]}
 
     # 0.25 s pre-roll before detected onset, and the trailing silence kept
     # for Whisper context; trim only if it is very long.
     pre = max(0, speech_start - int(0.25 / BLOCK_SECONDS))
     data = np.concatenate(chunks[pre:]).astype(np.float32, copy=False)
     if len(data) < int(MIN_SPEECH_SECONDS * SAMPLE_RATE):
+        full_wav = ""
+        try:
+            full_wav = path + ".full.wav"
+            _write_wav(full_wav, np.concatenate(chunks))
+        except Exception:
+            full_wav = ""
         return {"ok": False, "wav": "", "reason": "too_short",
-                "rms": 0.0, "seconds": len(data) / SAMPLE_RATE}
+                "rms": 0.0, "seconds": len(data) / SAMPLE_RATE,
+                "full_wav": full_wav, "overflow": status["overflow"]}
     rms = float(np.sqrt(np.mean(np.square(data, dtype=np.float64))))
     try:
         _write_wav(path, data)
@@ -430,7 +460,32 @@ def recognize(wav_path: str = "", wait_s: float = 5, timeout_s: float = 15,
         preload_async()
         rec = record_utterance(wav, wait_s=wait_s, timeout_s=timeout_s)
         if not rec.get("ok"):
-            return {"ok": False, "text": "", "conf": 0.0, "reason": rec.get("reason", "no_speech"),
+            # Energy VAD is deliberately conservative.  A quiet Realtek array
+            # can sit below it while still containing intelligible speech, so
+            # give the raw window one Whisper pass before giving up.
+            full_wav = str(rec.get("full_wav") or "")
+            if (full_wav and os.path.isfile(full_wav)
+                    and _env("WHALE_ASR_RAW_FALLBACK").lower() in ("1", "true", "yes")):
+                # Opt-in only: Whisper can hallucinate a sentence from a
+                # continuous tone or TV hum when the energy gate was bypassed.
+                # Keep the default stable; developers can enable this while
+                # diagnosing a very quiet mic.
+                try:
+                    raw = transcribe_wav(full_wav)
+                    raw = dict(raw or {})
+                    raw["record"] = rec
+                    raw["raw_fallback"] = True
+                    raw["backend"] = "faster-whisper"
+                    raw["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+                    if raw.get("ok") and float(raw.get("conf") or 0.0) >= float(min_conf):
+                        return raw
+                    if raw.get("reason") == "low_conf":
+                        raw["ok"] = False
+                        return raw
+                except Exception:  # noqa: BLE001
+                    pass
+            return {"ok": False, "text": "", "conf": 0.0,
+                    "reason": rec.get("reason", "no_speech"),
                     "backend": "faster-whisper", "record": rec,
                     "elapsed_ms": int((time.monotonic() - t0) * 1000)}
     try:
