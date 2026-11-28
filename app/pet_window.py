@@ -202,6 +202,13 @@ class PetWindow(QWidget):
             self.show()
 
     # ================= 素材 =================
+    def closeEvent(self, event):  # noqa: N802
+        # Live acceptance guard: avoid an accidental window close killing the app.
+        if os.environ.get("WHALE_KEEP_ALIVE") == "1":
+            event.ignore()
+            return
+        super().closeEvent(event)
+
     def _load_pix(self, rel: str) -> QPixmap:
         """放大超过 1.2 倍时优先用 `@2x` 超采样版本（离线 Lanczos 生成）。
 

@@ -56,6 +56,16 @@ class AsrService(QObject):
         self._continuous_worker = None
         self._pause_event = threading.Event()
         self.last_result = {}
+        # Pay the Whisper load once at app start, not on the first human turn.
+        # The actual model load is still a daemon inside asr_whisper; this only
+        # asks the selected backend to warm its cache.
+        if (os.environ.get("WHALE_ASR_PRELOAD", "1") or "").strip().lower() not in ("0", "false", "no"):
+            try:
+                preload = getattr(self._backend, "preload_async", None)
+                if callable(preload):
+                    preload()
+            except Exception:  # noqa: BLE001
+                pass
 
     @property
     def enabled(self) -> bool:

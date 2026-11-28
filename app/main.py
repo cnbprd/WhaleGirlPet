@@ -11,6 +11,7 @@ import re
 import sys
 import threading
 import time
+import unicodedata
 
 from PySide6.QtCore import QObject, QProcess, QSharedMemory, QTimer, Qt, QUrl, Signal
 from PySide6.QtGui import (QAction, QDesktopServices, QIcon, QKeySequence,
@@ -149,6 +150,11 @@ DEFAULT_CONFIG = {
     "shop_refreshed_at": 0,           # 商城上次联网补货时间戳
     "care_quiet_until": 0,            # 状态栏/动作提问冷却到什么时候
 }
+
+
+class _GlobalHotkeyBridge(QObject):
+    """Win32 WM_HOTKEY -> Qt main thread."""
+    triggered = Signal(int)
 
 
 class Controller:
@@ -1441,6 +1447,40 @@ class Controller:
         self.panel.show()
         self.panel.raise_()
         self.panel.activateWindow()
+        self._raise_panel_window()
+
+    def _raise_panel_window(self):
+        """Make a voice-opened panel visible over the user's current window.
+
+        The panel is deliberately not globally topmost.  A voice command can be
+        issued while a browser/editor owns the foreground, and plain
+        activateWindow() is often refused by Windows' focus lock.  Raise it
+        temporarily with Win32, then drop TOPMOST again so it does not become a
+        permanent always-on-top window.
+        """
+        if os.name != "nt" or self.panel is None:
+            return
+        try:
+            import ctypes
+            hwnd = int(self.panel.winId())
+            user32 = ctypes.windll.user32
+            user32.ShowWindow(hwnd, 5)  # SW_SHOW
+            user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0,
+                                0x0001 | 0x0002)  # TOPMOST | NOSIZE | NOMOVE
+            user32.BringWindowToTop(hwnd)
+            user32.SetForegroundWindow(hwnd)
+            QTimer.singleShot(2400, lambda h=hwnd: self._drop_panel_topmost(h))
+        except Exception:  # noqa: BLE001
+            pass
+
+    @staticmethod
+    def _drop_panel_topmost(hwnd):
+        try:
+            import ctypes
+            ctypes.windll.user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0,
+                                              0x0001 | 0x0002)  # NOTOPMOST
+        except Exception:  # noqa: BLE001
+            pass
 
     def open_panel_chat(self):
         self.open_panel()
@@ -2194,10 +2234,22 @@ class Controller:
         except Exception as e:  # noqa: BLE001
             self.pet.bubble.show_text("语音模块起不来：" + str(e)[:40], 3500)
 
+    def _voice_trace(self, event: str, **fields):
+        """Live acceptance trace: one JSON line per ASR turn/mode change."""
+        try:
+            rec = {"ts": round(time.time(), 3), "event": event}
+            rec.update(fields)
+            path = os.path.join(paths.runtime_dir(), "voice_trace.log")
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception:  # noqa: BLE001
+            pass
+
     def voice_listen_continuous(self):
         """Ctrl+Alt+C：开/关 VAD 连续听（一句接一句，不是流式逐字）。"""
         if self.asr.is_continuous():
             self.asr.stop_continuous()
+            self._voice_trace("continuous_stop")
             self.pet.bubble.show_text("连续听已关闭。", 2200)
             return
         if self.asr.is_listening():
@@ -2210,19 +2262,33 @@ class Controller:
             return
         try:
             self.asr.arm_once()
-            res = self.asr.listen_continuous(wait_s=2.5, timeout_s=12.0)
+            try:
+                turn_timeout = max(3.0, min(20.0, float(
+                    os.environ.get("WHALE_ASR_TURN_TIMEOUT", "12.0"))))
+            except ValueError:
+                turn_timeout = 12.0
+            res = self.asr.listen_continuous(wait_s=2.5, timeout_s=turn_timeout)
         except Exception as e:  # noqa: BLE001
             res = {"started": False, "reason": f"{type(e).__name__}:{e}"}
         if not res.get("started"):
             self.pet.bubble.show_text(
                 "连续听没起来：" + str(res.get("reason") or "unknown")[:40], 3200)
             return
+        self._voice_trace("continuous_start", backend=res.get("backend"))
         self.pet.bubble.show_text("连续听中：说一句停一下；再按 Ctrl+Alt+C 停止。", 5000)
         self.pet.set_expression("curious", 4500)
 
     def _on_voice(self, res: dict):
         self._last_voice = res or {}
         text = str((res or {}).get("text") or "").strip()
+        self._voice_trace(
+            "voice", text=text, conf=(res or {}).get("conf"),
+            reason=(res or {}).get("reason"),
+            elapsed_ms=(res or {}).get("elapsed_ms"),
+            backend=(res or {}).get("backend"),
+            seconds=((res or {}).get("record") or {}).get("seconds"),
+            rms=((res or {}).get("record") or {}).get("rms"),
+            raw_fallback=bool((res or {}).get("raw_fallback")))
         self.panel and self.panel.set_chat_status(("听到：" + text) if text else "没听清")
         if not text:
             reason = str((res or {}).get("reason") or "")
@@ -2235,6 +2301,9 @@ class Controller:
             self.pet.bubble.show_text(tip, 3200)
             return
         self.pet.bubble.show_text("听到：" + text, 2500)
+        if self._voice_repetitive(text):
+            self.pet.bubble.show_text("没听清，再说一次？", 2800)
+            return
         # v2.9.2 唤醒词：大肥鱼 / 你好，大肥鱼 / 改名后的名字（含「你好，名字」）
         wake = self._match_wake_word(text)
         if wake:
@@ -2245,6 +2314,16 @@ class Controller:
             if not rest:
                 # 只喊了名字：接着听下一句，不用再按快捷键
                 if self.config.get("wake_then_listen", True) and not self._chat_busy():
+                    if self.asr.is_continuous():
+                        return
+                    QTimer.singleShot(700, self.voice_listen)
+                return
+            # Continuous VAD can cut "大肥鱼，给我讲一个冷笑话" into a
+            # name-only fragment followed by the real request.  Do not turn
+            # "大肥鱼，鲸鱼娘" / "大肥鱼，鲸鱼�" into a separate chat turn.
+            bare = rest.strip(" ，,。.!！?？、")
+            if bare in ("大肥鱼", "鲸鱼娘", "鲸鱼�") or len(bare) <= 2:
+                if not self.asr.is_continuous() and self.config.get("wake_then_listen", True):
                     QTimer.singleShot(700, self.voice_listen)
                 return
             text = rest
@@ -2256,7 +2335,7 @@ class Controller:
     def wake_words(self) -> list:
         """唤醒词候选：固定「大肥鱼」+ 当前角色名 + 用户自己加的叫法（各带「你好」说法）。"""
         name = str(self.config.get("name") or DEFAULT_NAME).strip()
-        bases = ["大肥鱼"]
+        bases = ["大肥鱼", "大肥魚"]
         if name and name not in bases:
             bases.append(name)
         for w in (self.config.get("wake_words_extra") or []):
@@ -2278,9 +2357,49 @@ class Controller:
                 return w
         return ""
 
+    @staticmethod
+    def _voice_repetitive(text: str) -> bool:
+        t = unicodedata.normalize("NFKC", text or "")
+        t = re.sub(r"[\s，,。.!！?？、0-9]", "", t)
+        if len(t) >= 6 and len(t) % 2 == 0:
+            half = len(t) // 2
+            if t == t[:half] * 2:
+                return True
+        if len(t) >= 8:
+            run = best = 1
+            prev = ""
+            for ch in t:
+                if ch == prev:
+                    run += 1
+                    best = max(best, run)
+                else:
+                    prev = ch
+                    run = 1
+            if best >= 4:
+                return True
+        return False
+
+    @staticmethod
+    def _normalize_voice_text(text: str) -> str:
+        t = unicodedata.normalize("NFKC", text or "")
+        for a, b in (
+            ("面吧", "面板"), ("面版", "面板"), ("面伴", "面板"),
+            ("面办", "面板"), ("面拌", "面板"), ("面半", "面板"),
+            ("打干", "打开"), ("打看", "打开"),
+            ("背吧", "背包"), ("背伴", "背包"),
+            ("零售商城", "零食商城"), ("零时商城", "零食商城"),
+            ("打開", "打开"), ("關掉", "关掉"), ("關閉", "关闭"),
+            ("設定", "设置"), ("顯示", "显示"), ("隱藏", "隐藏"),
+            ("靜音", "静音"), ("聲音", "声音"), ("換裝", "换装"),
+            ("蘿莉", "萝莉"), ("狀態", "状态"), ("檢查", "检查"),
+            ("更新版本", "更新版本"), ("麥克風", "麦克风"),
+        ):
+            t = t.replace(a, b)
+        return t
+
     def _dispatch_voice(self, text: str) -> bool:
         """语音 → 本地功能。命中就执行，并把这一句回灌到面板聊天记录。"""
-        low = (text or "").strip()
+        low = self._normalize_voice_text((text or "").strip())
         if not low:
             return False
         # v2.9.7：做小软件的指令要把整句话当需求给模型，先单独接
@@ -2302,6 +2421,7 @@ class Controller:
                 self.pet.bubble.show_text(f"好，{label}。", 2200)
                 self.panel and self.panel.append_chat("user", text)
                 self.panel and self.panel.append_chat("assistant", f"（语音）好，{label}。")
+                self._voice_trace("command", text=text, label=label)
                 return True
         return False
 
@@ -3078,6 +3198,8 @@ class Controller:
         return pool
 
     def _on_auto(self):
+        if os.environ.get("WHALE_LIVE_TEST") == "1":
+            return
         if not self.config.get("auto_on", True):
             return
         if self.task_active is not None:
@@ -3142,6 +3264,8 @@ class Controller:
         return self.ambient_worker is not None and self.ambient_worker.isRunning()
 
     def _on_ambient_tick(self, force: bool = False):
+        if os.environ.get("WHALE_LIVE_TEST") == "1":
+            return
         if self._ambient_busy():
             return
         if not (self.config.get("weather_on", True) or self.config.get("news_on", True)):
@@ -3338,6 +3462,8 @@ class Controller:
         self.refresh_panel()
 
     def _on_idle_talk(self):
+        if os.environ.get("WHALE_LIVE_TEST") == "1":
+            return
         if self.config.get("chatter_on", True) and self.pet.state not in ("sleep", "drag"):
             self.pet.bubble.show_text(lines.pick(lines.CHAT_IDLE), 3000)
 
@@ -3612,17 +3738,72 @@ class Controller:
         except Exception as e:  # noqa: BLE001
             self.pet.bubble.show_text(f"本地模型没下成：{str(e)[:30]}", 4000)
 
+    def _start_global_hotkeys(self) -> bool:
+        """Register Win32 global hotkeys so they work even when the pet is not focused."""
+        if sys.platform != "win32":
+            return False
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            bridge = _GlobalHotkeyBridge()
+            bridge.triggered.connect(self._on_global_hotkey)
+            self._hotkey_bridge = bridge
+            ready = threading.Event()
+            state = {"ok": False}
+
+            def loop():
+                user32 = ctypes.windll.user32
+                hotkeys = {
+                    0x1001: (0x0003, 0x43),  # Ctrl+Alt+C continuous
+                    0x1002: (0x0003, 0x56),  # Ctrl+Alt+V one-shot
+                    0x1003: (0x0005, 0x46),  # Alt+Shift+F visibility
+                }
+                try:
+                    for hid, (mods, vk) in hotkeys.items():
+                        if user32.RegisterHotKey(None, hid, mods, vk):
+                            state["ok"] = True
+                    ready.set()
+                    if not state["ok"]:
+                        return
+                    msg = wintypes.MSG()
+                    while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                        if msg.message == 0x0312:  # WM_HOTKEY
+                            bridge.triggered.emit(int(msg.wParam))
+                finally:
+                    for hid in hotkeys:
+                        user32.UnregisterHotKey(None, hid)
+
+            threading.Thread(target=loop, daemon=True, name="global-hotkeys").start()
+            ready.wait(0.5)
+            if state["ok"]:
+                self._voice_trace("global_hotkeys", ok=True)
+                return True
+        except Exception as e:  # noqa: BLE001
+            self._voice_trace("global_hotkeys", ok=False, error=f"{type(e).__name__}:{e}")
+        return False
+
+    def _on_global_hotkey(self, hid: int):
+        if hid == 0x1001:
+            self.voice_listen_continuous()
+        elif hid == 0x1002:
+            self.voice_listen()
+        elif hid == 0x1003:
+            self.toggle_visibility()
+
     def _build_hotkey(self):
-        sc = QShortcut(QKeySequence("Alt+Shift+F"), self.app)
+        # Windows 用全局热键，桌宠不需要先获得键盘焦点；其它平台保留 QShortcut。
+        if self._start_global_hotkeys():
+            return
+        host = self.pet
+        sc = QShortcut(QKeySequence("Alt+Shift+F"), host)
         sc.setContext(Qt.ApplicationShortcut)
         sc.activated.connect(self.toggle_visibility)
 
-        # Ctrl+Alt+V：语音说一句
-        scv = QShortcut(QKeySequence("Ctrl+Alt+V"), self.app)
+        scv = QShortcut(QKeySequence("Ctrl+Alt+V"), host)
         scv.setContext(Qt.ApplicationShortcut)
         scv.activated.connect(self.voice_listen)
-        # Ctrl+Alt+C：开/关连续听（VAD 一句接一句）
-        scc = QShortcut(QKeySequence("Ctrl+Alt+C"), self.app)
+        scc = QShortcut(QKeySequence("Ctrl+Alt+C"), host)
         scc.setContext(Qt.ApplicationShortcut)
         scc.activated.connect(self.voice_listen_continuous)
 

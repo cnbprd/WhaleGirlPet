@@ -44,6 +44,7 @@
 - 语音全链路（麦克风录制，非真人）：`build/asr_joke.wav` 在 USB 扬声器（device 19，48 kHz，3×）播放，Realtek 麦克风录到 4.45 s、RMS `0.245`；Whisper 识别 `你把大肥鱼给我讲个冷笑话。`，`conf=0.757`。这段 `last_utterance.wav` 进 Controller 后，本地 LLM 回复、`tts_speak_count=1`，3D 日志出现 `source=llm face=smile card=expression/happy`。这证明麦克风→Whisper→LLM→TTS→3D 的链路已通。
 - 真人麦克风验收（2026-11-28，已完成）：Realtek 板载麦克风（device 1）固定 12 秒窗口 `build/human_mic_12s.wav` 实录 11.84 s、RMS `0.1185`、峰值 `1.000`；Whisper 识别 `你好大肥鱼,给我讲一个笑话。你好大肥鱼,给我讲一个冷笑话。`，`conf=0.914`。实时 VAD 路径（`build/mic_live_gui.py`，即 app 的 `record_utterance→Whisper`）同一真人录到 2.95 s、RMS `0.0945`，识别 `大肥鱼,给我讲一个冷笑话。`，`conf=0.878`，录音 `build/human_mic_live.wav`。这是用户本人发声，不是扬声器回放。
 - 真人录音全链路：`build/human_mic_live.wav` 进 Controller 后本地 LLM 回复、`tts_speak_count=1`，3D 日志 `source=llm face=smile card=expression/happy`；证据 `build/human_live_chain.log`。
+- 真人连续两轮现场验收（2026-11-29，app16）：`build/voice_trace_app16_retest.log` 记录第一句 `大肥鱼给我讲个冷笑话。`（`conf=0.874`，录音 3.0 s，整轮 11.0 s）和第二句 `大肥鱼,打开面吧。`（`conf=0.874`，录音 2.6 s，整轮 8.2 s，归一成 `打开面板`，`command` 事件已落盘）。面板窗口实际创建并显示（`设置`，rect `1088,122–1764,1031`），证据 `build/live_retest_app16_panel_clear.png`；用户现场确认 TTS 有出声。另一轮重复 `大肥鱼有我讲个冷笑话。` `0.835` / `大肥鱼打开面板。` `0.837` 也成功。TTS 播放期间说命令仍会排到 TTS 结束后，trace 可出现 20 秒级整轮耗时；这不是识别失败，下一步再做打断/排队。
 - 失败根因已修：Realtek 底噪 RMS≈0.083 时旧 VAD 阈值 `floor*3.2≈0.27` 高于真人语音的 0.09–0.12 RMS；现改为 `max(base, min(floor*2.0, floor+0.03))`，并默认开启 raw 窗口兜底（`WHALE_ASR_RAW_FALLBACK=0` 关闭）。
 
 ## 1C 现有身体的可视证据
@@ -56,6 +57,11 @@
 - 姿态回归：`3d/tools/pose_accept.py` 在新二进制上 `mean neutral→gaze 0.713`、`neutral→lean 1.161`、`neutral→reset 0.0`；freeze 下呼吸层没有留下残差。
 - 说话粗口型（2026-11-29 更新）：协议沿用可选 `speaking` / `level`；Python `tts_active(True/False)` 在 TTS 开始/结束发 `true`/缺省，`tts_level()` 由 50 ms 定时器读 `audio.speech_level()`。3D 用 face 帧 0（睁眼）与专用嘴部帧 3（帧 0 眼睛 + 放大嘴部贴片）混合，`level` 是主驱动：RMS 包络经 26 Hz attack / 12 Hz release 平滑后决定开口（约 `0.05 + 0.85*level`），只保留 5.5 Hz 小幅 flutter 防冻嘴；旧客户端缺省按 `1.0`。`WHALE3D_SPEAK_MOUTH=0` 可关（`WHALE3D_FREEZE=1` 时也冻结）。关键修复：GLB 内嵌图集第 4 格是空白，运行时会优先读同目录 `_whale_girl_atlas.png`（日志 `Atlas override`）；若外部图集第 4 格仍 99% 近白（老包），加载时打印 `Atlas mouth frame: missing/blank` 并禁用嘴部覆盖，避免白脸；body 区改用顶点色，避免外部图集右缘把身体染成肤色。证据 `docs/demo/whale3d-mouth-level.png`：相对 stop 帧的面部区域平均差 `level=0.9→7.462`、`level=0.1→2.723`；眼睛保持睁开。真实 TTS 日志 `speaking=1` 出现 `level=0.79 mouth=0.30`、`level=0.84 mouth=0.68`、`level=0.38 mouth=0.57`，停止后 `mouth=0.05→0.00`，证据 `build/mouth_realtts3d_blinkfix.log`。修过一个细节：原 `target` 在眨眼时被清零，导致说话中眨眼后嘴部突然掉到 0.01–0.04；现改为眨眼只遮罩渲染、不打断包络。边界是单句短文本，不是音素级唇形同步。
 - 这能证明“待机有微小运动、TTS 播放时嘴部开合且幅度随音量变化”；不能证明 BlendShape 或音素级口型：嘴部用专用 atlas 帧 3（帧 0 的睁眼脸 + 放大的嘴部贴片），眼睛不再跟嘴动，但仍不是骨/BlendShape 口型。证据 `docs/demo/whale3d-mouth-level.png`（面部区域差 `2.723` / `7.462`）和 `build/mouth_realtts3d_blinkfix.log`。
+
+### 1C 资产边界复核（2026-11-29）
+
+- `3d/assets/models/whale_girl.glb` 只有 1 个 mesh、1 个 skin、1 个 animation，`primitives` 的 `targets` 数量为 **0**，`extensionsUsed` 为空；即当前 GLB **没有 BlendShape/morph target，也没有 VRM 表情扩展或面部骨骼**。
+- 因此不能靠改协议或 `model.cpp` 直接做音素级 lip-sync；当前可做的仍是 atlas 帧 0/3 的开口包络。要继续 1C，只有两条真实路线：换/生成带 BlendShape 或面骨的新 GLB；或保留 atlas，另做多 viseme 帧 + 文本/音素时间表。路线未拍板前不把现有开口说成音素级。
 
 ## 体积约束（已放宽）
 

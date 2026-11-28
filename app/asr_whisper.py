@@ -35,6 +35,7 @@ from __future__ import annotations
 import math
 import os
 import queue
+import re
 import threading
 import time
 import wave
@@ -52,7 +53,7 @@ SAMPLE_RATE = 16000
 BLOCK_SECONDS = 0.05
 MIN_SPEECH_SECONDS = 0.28
 END_SILENCE_SECONDS = 0.80
-DEFAULT_PROMPT = "大肥鱼，鲸鱼娘。以下是普通话句子。"
+DEFAULT_PROMPT = "大肥鱼，鲸鱼娘。"
 
 _MODEL_LOCK = threading.Lock()
 _MODEL_CACHE: dict[tuple, object] = {}
@@ -162,15 +163,20 @@ def _load_model():
             os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
             local = _local_model_path(root, size)
             t0 = time.monotonic()
+            try:
+                cpu_threads = max(0, int(_env("WHALE_ASR_CPU_THREADS", "0") or "0"))
+            except ValueError:
+                cpu_threads = 0
             if local:
-                model = WhisperModel(local, device=device, compute_type=compute)
+                model = WhisperModel(local, device=device, compute_type=compute,
+                                     cpu_threads=cpu_threads)
             else:
                 # First run only: download to the explicit root.  A mainland
                 # mirror avoids a long hang when huggingface.co is blocked;
                 # users can override with HF_ENDPOINT.
                 os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
                 model = WhisperModel(size, device=device, compute_type=compute,
-                                     download_root=root)
+                                     download_root=root, cpu_threads=cpu_threads)
             _MODEL_ERROR = ""
             _MODEL_CACHE[key] = model
             print(f"[asr] whisper {size} {device}/{compute} loaded from "
@@ -256,11 +262,19 @@ def record_utterance(path: str, wait_s: float = 4.0,
     def _callback(indata, frames, _time_info, status_info):  # noqa: ANN001
         if status_info:
             status["overflow"] += 1
-        q.put((indata[:, 0] * gain).copy())
+        # A fixed high gain can hit full scale on a hot Realtek mic; keep a
+        # small guard band so the word attack is not turned into square waves.
+        y = np.clip(indata[:, 0].astype(np.float32) * gain, -0.98, 0.98)
+        q.put(y.copy())
 
     chunks: list[np.ndarray] = []
     speech_start = -1
     last_voice = 0.0
+    speech_peak = 0.0
+    try:
+        end_silence = max(0.40, min(2.50, float(_env("WHALE_ASR_END_SILENCE", "0.80"))))
+    except ValueError:
+        end_silence = END_SILENCE_SECONDS
     noise_samples: list[float] = []
     base_threshold = threshold
     reason = "ok"
@@ -307,13 +321,20 @@ def record_utterance(path: str, wait_s: float = 4.0,
                 if rms > threshold:
                     speech_start = max(0, len(chunks) - 1)
                     last_voice = now
+                    speech_peak = max(speech_peak, rms)
                 elif now >= float(wait_s):
                     reason = "no_speech"
                     break
             else:
-                if rms > threshold * 0.65:
+                if rms > threshold:
+                    speech_peak = max(speech_peak, rms)
+                # End on a relative drop, not an absolute fixed gate: a hot
+                # Realtek noise floor can otherwise sit above threshold*0.65
+                # and keep the capture open until the hard timeout.
+                quiet_gate = max(0.006, speech_peak * 0.28, threshold * 0.50)
+                if rms > quiet_gate:
                     last_voice = now
-                elif now - last_voice >= END_SILENCE_SECONDS:
+                elif now - last_voice >= end_silence:
                     break
     except Exception as e:  # noqa: BLE001
         try:
@@ -360,6 +381,11 @@ def record_utterance(path: str, wait_s: float = 4.0,
     # for Whisper context; trim only if it is very long.
     pre = max(0, speech_start - int(0.25 / BLOCK_SECONDS))
     data = np.concatenate(chunks[pre:]).astype(np.float32, copy=False)
+    # Second guard after VAD trimming: a loud syllable can still leave the
+    # tail near full scale even with the per-block clip.
+    peak = float(np.max(np.abs(data))) if data.size else 0.0
+    if peak > 0.95:
+        data = data * (0.95 / peak)
     if len(data) < int(MIN_SPEECH_SECONDS * SAMPLE_RATE):
         full_wav = ""
         try:
@@ -381,11 +407,38 @@ def record_utterance(path: str, wait_s: float = 4.0,
             "overflow": status["overflow"]}
 
 
+def _looks_hallucinated(text: str) -> bool:
+    """Reject Whisper's non-speech loops before they become chat turns.
+
+    A quiet Realtek capture can make base Whisper repeat a single character or
+    emit its Chinese preamble ("以下是普通话句子").  Those strings have very
+    high average logprob, so the normal confidence gate does not catch them.
+    """
+    t = (text or "").strip()
+    if not t:
+        return True
+    for junk in ("以下是普通话", "字幕由", "请不吝点赞", "谢谢观看", "用户在跟桌宠说话"):
+        if t.startswith(junk):
+            return True
+    compact = re.sub(r"[\s，,。.!！?？、0-9０-９]", "", t)
+    if len(compact) >= 6 and len(compact) % 2 == 0:
+        half = len(compact) // 2
+        if compact == compact[:half] * 2:
+            return True
+    if len(t) >= 8 and len(set(t)) / len(t) < 0.20:
+        return True
+    if re.search(r"(.{1,4})\1{3,}", t):
+        return True
+    return False
+
+
 def _clean_text(text: str) -> str:
     t = (text or "").strip()
     for junk in ("[BLANK_AUDIO]", "(blank audio)", "字幕由", "请不吝点赞"):
         if t.lower().startswith(junk.lower()):
             return ""
+    if _looks_hallucinated(t):
+        return ""
     return t
 
 
@@ -396,18 +449,24 @@ def transcribe_wav(wav_path: str, model=None, language: str = "zh",
         model = _load_model()
     prompt = prompt if prompt is not None else (
         _env("WHALE_ASR_PROMPT") or DEFAULT_PROMPT)
+    hotwords = _env("WHALE_ASR_HOTWORDS", "")
+    try:
+        beam_size = max(1, min(5, int(_env("WHALE_ASR_BEAM", "5"))))
+    except ValueError:
+        beam_size = 5
     t0 = time.monotonic()
     segments, info = model.transcribe(
         wav_path,
         language=language or "zh",
-        beam_size=5,
-        best_of=5,
+        beam_size=beam_size,
+        best_of=beam_size,
         temperature=0.0,
         vad_filter=True,
         vad_parameters={"min_silence_duration_ms": 500},
         condition_on_previous_text=False,
         without_timestamps=True,
         initial_prompt=prompt,
+        hotwords=hotwords or None,
         no_speech_threshold=0.60,
         log_prob_threshold=-1.0,
     )
@@ -488,6 +547,16 @@ def recognize(wav_path: str = "", wait_s: float = 5, timeout_s: float = 15,
         preload_async()
         rec = record_utterance(wav, wait_s=wait_s, timeout_s=timeout_s,
                                pause_event=pause_event, stop_event=stop_event)
+        if rec.get("ok"):
+            try:
+                min_rms = max(0.0, float(_env("WHALE_ASR_MIN_RMS", "0.0")))
+            except ValueError:
+                min_rms = 0.0
+            if min_rms and float(rec.get("rms") or 0.0) < min_rms:
+                return {"ok": False, "text": "", "conf": 0.0,
+                        "reason": "no_speech", "backend": "faster-whisper",
+                        "record": rec,
+                        "elapsed_ms": int((time.monotonic() - t0) * 1000)}
         if rec.get("reason") in ("paused", "stopped"):
             return {"ok": False, "text": "", "conf": 0.0,
                     "reason": rec.get("reason"), "backend": "faster-whisper",
