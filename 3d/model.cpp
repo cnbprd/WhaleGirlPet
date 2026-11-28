@@ -2442,13 +2442,14 @@ void Model::draw(const float viewProjection[16]) {
         faceBlend = m.emotionCurrent;
     }
     if (m.speaking && m.speakingBlend > 0.0f && faceA != 1 && faceB != 1) {
-        // v3.3 coarse mouth. Keep the emotion smile floor, then add a 5.5 Hz
-        // neutral<->smile flap; the smile atlas frame has an open mouth.
-        // `level` changes the flap amplitude, but the max() floor remains so
-        // a happy face does not flicker to neutral on every mouth close.
+        // v3.3 coarse mouth. Frame 3 is a dedicated mouth-open frame built
+        // from frame 0 (same open eyes) plus the smile-frame mouth patch, so
+        // the eyes no longer move with the mouth. Drive the blend directly
+        // from the flap; `level` scales 0.08..0.90. This is still an atlas
+        // frame blend, not a BlendShape or phoneme lip-sync.
         faceA = 0;
-        faceB = 2;
-        faceBlend = std::max(faceBlend, m.speakingBlend);
+        faceB = 3;
+        faceBlend = m.speakingBlend;
     }
     m.gl.uniform1i(m.uFaceFrame, faceA);
     m.gl.uniform1i(m.uFaceFrameB, faceB);
