@@ -73,7 +73,7 @@
 | 姿态层 | v3.2 step 5 已通；可选 `gaze` / `lean` 小角度骨旋转，180/420 ms 平滑/回正；只是“转头”不是眼骨/BlendShape，见 `docs/3d-emotion-bus.md` |
 | 认知层 | Python 侧已接情绪桥：内部 `P_USER / P_LLM / P_AUTO` 仲裁，线上 `source=user/llm/agent` 发本机 UDP；ASR 已接 `faster-whisper`（SAPI 兜底），支持单句和热键连续按轮听，不直接进 3D 渲染；TTS 播放期延长 `llm` TTL，并驱动 3D `speaking`/`level` |
 | 情绪桥 | v3.2 step 3 已通；聊天发送/回复/情绪衰减三路接入，TTS 实际播放期间延长 `llm`，3D 端日志可看到 `source=user/llm`，见 `docs/3d-emotion-bus.md` |
-| 说话粗口型 | v3.3 已通；TTS 播放时 `speaking=true` 驱动 face 帧 0↔专用嘴部帧 3；`level` 为 RMS 包络主驱动（attack/release 平滑），眼睛不再跟嘴动；运行时优先读取外部 `_whale_girl_atlas.png`，避免 GLB 内嵌旧图集第 4 格空白导致白脸；仍不是 BlendShape/音素口型，见 `docs/3d-emotion-bus.md` |
+| 说话粗口型 | v3.3 已通；TTS 播放时 `speaking=true` 驱动 face 帧 0↔专用嘴部帧 3；`level` 为 RMS 包络主驱动（attack/release 平滑），眼睛不再跟嘴动；运行时优先读取外部 `_whale_girl_atlas.png`，并检测第 4 格是否空白，老包缺帧时自动禁嘴部而不是白脸；仍不是 BlendShape/音素口型，见 `docs/3d-emotion-bus.md` |
 | 2D 卡面层 | v3.2 sprite 已接 3D 主循环；17 张 `expression/*` / `action/*` 卡通过 UDP `card` + `card_ttl_ms` 触发，TTL 淡入淡出，右下角绘制；设计上只扩窗口 region、不进入 `hitTest`，真实点击穿透仍待采样；见 `docs/sprite-layer.md` |
 
 细节：[`3d/README.md`](3d/README.md)、[`docs/3d-transition.md`](docs/3d-transition.md)。下面的“功能概览”是 2D 历史归档能力，不代表当前 3D 核心包已全部迁移。

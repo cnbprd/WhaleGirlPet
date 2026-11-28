@@ -492,9 +492,12 @@ struct Model::Impl {
     bool faceTransition = false;
     int forcedFace = -1;
     bool smile = false;
-    // v3.3 coarse mouth: a 5.5 Hz neutral<->smile flap while TTS is audible.
+    // v3.3 amplitude mouth: frame 3 is a dedicated eyes-open mouth-open atlas
+    // frame; `speakingLevel` is the RMS target and `speakingBlend` the smoothed
+    // opening. Still an atlas frame, not a BlendShape.
     bool speaking = false;
     bool speakingMouthEnabled = true;
+    bool atlasHasMouthFrame = true;
     float speakingLevel = 0.0f;
     float speakingLevelCurrent = 0.0f;
     float speakingBlend = 0.0f;
@@ -1808,6 +1811,27 @@ bool Model::loadImpl(const std::string& path) {
                 m.error = "stb_image failed to decode embedded image";
                 return false;
             }
+            // Older packages ship the original three-face atlas whose fourth
+            // cell is blank. Detect that here so a missing/old external atlas
+            // degrades to "no mouth overlay" instead of a white face when
+            // someone runs the new exe against the old asset.
+            if (img.value("name", "") == "atlas" && w > 0 && h > 0 && w % 4 == 0) {
+                const int fw = w / 4;
+                size_t nearWhite = 0;
+                size_t sampled = 0;
+                for (int y = 0; y < h; y += 2) {
+                    for (int x = 0; x < fw; x += 2) {
+                        const unsigned char* p =
+                            pixels + (size_t)(y * w + fw * 3 + x) * 4;
+                        ++sampled;
+                        if (p[0] > 245 && p[1] > 245 && p[2] > 245) ++nearWhite;
+                    }
+                }
+                if (sampled > 0 && nearWhite * 100 >= sampled * 99) {
+                    m.atlasHasMouthFrame = false;
+                    SDL_Log("Atlas mouth frame: missing/blank, mouth overlay disabled");
+                }
+            }
             GLuint tex = 0;
             glGenTextures(1, &tex);
             glBindTexture(GL_TEXTURE_2D, tex);
@@ -2470,7 +2494,8 @@ void Model::draw(const float viewProjection[16]) {
         faceB = 2;
         faceBlend = m.emotionCurrent;
     }
-    if (m.speaking && m.speakingBlend > 0.0f && faceA != 1 && faceB != 1) {
+    if (m.speaking && m.atlasHasMouthFrame && m.speakingBlend > 0.0f &&
+        faceA != 1 && faceB != 1) {
         // v3.3 amplitude mouth. Frame 3 is a dedicated mouth-open frame built
         // from frame 0 (same open eyes) plus a scaled mouth patch, so the eyes
         // no longer move with the mouth. The RMS envelope drives the opening

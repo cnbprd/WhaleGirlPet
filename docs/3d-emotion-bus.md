@@ -205,7 +205,7 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 - 应用层音频播放验证：用真实 Qt 音频层 `ctl.audio.play_file(<tts_cache>.mp3, speech=True)` 播放已有 TTS 缓存，3D 日志依次出现 `speaking=0 → speaking=1 → speaking=0`，证据 `build/speaking_audio.log`。这证明 `speechStarted/speechFinished -> EmotionBridge -> UDP -> 3D` 已通。
 - 完整 TTS 验证：`_speak("鲸鱼娘现在开始真实说话测试。", priority=2)` 走 Edge TTS 合成→本地播放，`speak_count=1`、`last_error` 为空，3D 日志 `speaking=1` 后回 `speaking=0`，证据 `build/speaking_realtts.log`。边界是单句短文本，不代表连续长文本已验收。
 - 音量驱动验证：同一句通过 Controller 播放时，Python 50 ms 定时器读取 `audio.speech_level()` 并发送 `level`；3D 日志 `speaking=1` 连续出现 `level=0.79 mouth=0.30`、`level=0.84 mouth=0.68`、`level=0.38 mouth=0.57` …，停止后 `speaking=0 mouth=0.05 → 0.00`，证据 `build/mouth_realtts3d_blinkfix.log`。开口由 RMS 包络 + attack/release 主导，不再由固定 5.5 Hz 正弦单独控制；仍不是音素级对齐。修过一个细节：`target` 原先在 `blinking` 时被清零，导致说话中眨眼后嘴部包络突然掉到 0.01–0.04；现改为眨眼只遮罩渲染（`faceA !=1 && faceB !=1`），不打断包络。
-- 嘴部 A/B（2026-11-29）：`docs/demo/whale3d-mouth-level.png` 三格（`level=0.1` / `level=0.9` / `speaking=false`）；相对 stop 帧的面部区域平均差分别为 `2.723` / `7.462`，说明开口幅度随 RMS level 明显变化，且帧 3 与帧 0 的眼睛都保持睁开。另：GLB 内嵌的旧图集第 4 格是空白，运行时会优先读取同目录的 `_whale_girl_atlas.png`（日志 `Atlas override`），body 区改由顶点色承担，避免外部图集右缘把身体染成肤色。证据 `build/mouth_envelope_accept4.log`、`build/build_mouth_atlas_fix3.log`。这是单帧/短句对比，不是逐帧唇形同步。
+- 嘴部 A/B（2026-11-29）：`docs/demo/whale3d-mouth-level.png` 三格（`level=0.1` / `level=0.9` / `speaking=false`）；相对 stop 帧的面部区域平均差分别为 `2.723` / `7.462`，说明开口幅度随 RMS level 明显变化，且帧 3 与帧 0 的眼睛都保持睁开。另：GLB 内嵌的旧图集第 4 格是空白，运行时会优先读取同目录的 `_whale_girl_atlas.png`（日志 `Atlas override`）；加载时还会抽查第 4 格，若 99% 以上是近白像素（老包里的三帧图集）就打印 `Atlas mouth frame: missing/blank` 并禁用嘴部覆盖，宁可没有口型也不白脸。body 区改由顶点色承担，避免外部图集右缘把身体染成肤色。证据 `build/mouth_envelope_accept4.log`、`build/build_mouth_atlas_fix3.log`、`build/atlas_guard_old.log`、`build/atlas_guard_new.log`。这是单帧/短句对比，不是逐帧唇形同步。
 - 边界：这是**粗口型/开合**，不是 BlendShape、不是音素级 lip-sync；音量只缩放开合幅度，不做字音对齐，不能证明“嘴型对得上字”。
 
 
@@ -226,6 +226,6 @@ step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅
 - 平滑/长跑（step 6）后 dev exe **1,332,224 B**（+512 B），SHA256 `FB8B7D6455F640CDCC444FA023C579EAE43CECFA62B94D49DE1B2B826BD27CA3`；运行时负载 **7,069,035 B**。
 - 版本资源改为 `3.2.0.0` 后重建，尺寸不变，SHA256 `AF46843D36A802049ED9ABEE90598E2875D604936B4759359A626741CB4D9D6A`；该 exe 已打进 **v3.2.0-dev 便携 ZIP** 和 **3.2.0-dev 测试安装包**。
 - 仅链接系统 `ws2_32.dll`，没有引入新运行时 DLL。
-- 1C 呼吸层与说话粗口型（2026-11-28）后 `whale3d.exe` **1,465,344 B**；2026-11-29 振幅驱动 + 外部图集修复后 **1,466,880 B**，相对 1,370,112 B 基线 +96,768 B；`WHALE3D_IDLE_BREATH=0` / `WHALE3D_SPEAK_MOUTH=0` 可分别关掉待机呼吸和粗口型。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
+- 1C 呼吸层与说话粗口型（2026-11-28）后 `whale3d.exe` **1,465,344 B**；2026-11-29 振幅驱动 + 外部图集修复后 **1,466,880 B**，再加老图集空白帧保护后 **1,467,904 B**，相对 1,370,112 B 基线 +97,792 B；`WHALE3D_IDLE_BREATH=0` / `WHALE3D_SPEAK_MOUTH=0` 可分别关掉待机呼吸和粗口型。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
 - 只绑 `127.0.0.1`，不监听 `0.0.0.0`；没有认证，本机任意进程都能注入，这也是当前开发阶段的预期边界。
 - v3.2.0-dev 已有便携 ZIP 和测试安装包；v3.1.2 仍是最新稳定安装版（`WhaleGirlPet-Setup-3.1.2.exe`）。

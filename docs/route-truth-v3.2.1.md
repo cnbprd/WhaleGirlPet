@@ -54,12 +54,12 @@
 - 帧间差异：相对首帧平均差 `0.259–0.743`，变化像素 2,489–6,937；比不加呼吸层的 `0.105–0.258` 明显大。
 - 呼吸层：`3d/model.cpp` 的 `applyPoseOffsets()` 在 idle 时给 spine/chest/head 加 3.2 s 周期、约 0.012–0.018 rad 的俯仰，以及 6.4 s 周期的轻微侧摆；`WHALE3D_IDLE_BREATH=0` 可关，`WHALE3D_FREEZE=1` 时自动停，避免污染姿态验收。
 - 姿态回归：`3d/tools/pose_accept.py` 在新二进制上 `mean neutral→gaze 0.713`、`neutral→lean 1.161`、`neutral→reset 0.0`；freeze 下呼吸层没有留下残差。
-- 说话粗口型（2026-11-29 更新）：协议沿用可选 `speaking` / `level`；Python `tts_active(True/False)` 在 TTS 开始/结束发 `true`/缺省，`tts_level()` 由 50 ms 定时器读 `audio.speech_level()`。3D 用 face 帧 0（睁眼）与专用嘴部帧 3（帧 0 眼睛 + 放大嘴部贴片）混合，`level` 是主驱动：RMS 包络经 26 Hz attack / 12 Hz release 平滑后决定开口（约 `0.05 + 0.85*level`），只保留 5.5 Hz 小幅 flutter 防冻嘴；旧客户端缺省按 `1.0`。`WHALE3D_SPEAK_MOUTH=0` 可关（`WHALE3D_FREEZE=1` 时也冻结）。关键修复：GLB 内嵌图集第 4 格是空白，运行时会优先读同目录 `_whale_girl_atlas.png`（日志 `Atlas override`），body 区改用顶点色，避免外部图集右缘把身体染成肤色。证据 `docs/demo/whale3d-mouth-level.png`：相对 stop 帧的面部区域平均差 `level=0.9→7.462`、`level=0.1→2.723`；眼睛保持睁开。真实 TTS 日志 `speaking=1` 出现 `level=0.79 mouth=0.30`、`level=0.84 mouth=0.68`、`level=0.38 mouth=0.57`，停止后 `mouth=0.05→0.00`，证据 `build/mouth_realtts3d_blinkfix.log`。修过一个细节：原 `target` 在眨眼时被清零，导致说话中眨眼后嘴部突然掉到 0.01–0.04；现改为眨眼只遮罩渲染、不打断包络。边界是单句短文本，不是音素级唇形同步。
+- 说话粗口型（2026-11-29 更新）：协议沿用可选 `speaking` / `level`；Python `tts_active(True/False)` 在 TTS 开始/结束发 `true`/缺省，`tts_level()` 由 50 ms 定时器读 `audio.speech_level()`。3D 用 face 帧 0（睁眼）与专用嘴部帧 3（帧 0 眼睛 + 放大嘴部贴片）混合，`level` 是主驱动：RMS 包络经 26 Hz attack / 12 Hz release 平滑后决定开口（约 `0.05 + 0.85*level`），只保留 5.5 Hz 小幅 flutter 防冻嘴；旧客户端缺省按 `1.0`。`WHALE3D_SPEAK_MOUTH=0` 可关（`WHALE3D_FREEZE=1` 时也冻结）。关键修复：GLB 内嵌图集第 4 格是空白，运行时会优先读同目录 `_whale_girl_atlas.png`（日志 `Atlas override`）；若外部图集第 4 格仍 99% 近白（老包），加载时打印 `Atlas mouth frame: missing/blank` 并禁用嘴部覆盖，避免白脸；body 区改用顶点色，避免外部图集右缘把身体染成肤色。证据 `docs/demo/whale3d-mouth-level.png`：相对 stop 帧的面部区域平均差 `level=0.9→7.462`、`level=0.1→2.723`；眼睛保持睁开。真实 TTS 日志 `speaking=1` 出现 `level=0.79 mouth=0.30`、`level=0.84 mouth=0.68`、`level=0.38 mouth=0.57`，停止后 `mouth=0.05→0.00`，证据 `build/mouth_realtts3d_blinkfix.log`。修过一个细节：原 `target` 在眨眼时被清零，导致说话中眨眼后嘴部突然掉到 0.01–0.04；现改为眨眼只遮罩渲染、不打断包络。边界是单句短文本，不是音素级唇形同步。
 - 这能证明“待机有微小运动、TTS 播放时嘴部开合且幅度随音量变化”；不能证明 BlendShape 或音素级口型：嘴部用专用 atlas 帧 3（帧 0 的睁眼脸 + 放大的嘴部贴片），眼睛不再跟嘴动，但仍不是骨/BlendShape 口型。证据 `docs/demo/whale3d-mouth-level.png`（面部区域差 `2.723` / `7.462`）和 `build/mouth_realtts3d_blinkfix.log`。
 
 ## 体积约束（已放宽）
 
-- `whale3d.exe` 当前 **1,466,880 B**（1.40 MB；比 1,370,112 B 基线 +96,768 B，主要来自 1C 呼吸层、说话粗口型/音量包络、图集覆盖与重建）。用户已明确不再严格守 1.37 MB；这个增量仍记录在案，后续需要时再单独做体积回归，不假装没发生。
+- `whale3d.exe` 当前 **1,467,904 B**（1.40 MB；比 1,370,112 B 基线 +97,792 B，主要来自 1C 呼吸层、说话粗口型/音量包络、图集覆盖/空白帧保护与重建）。用户已明确不再严格守 1.37 MB；这个增量仍记录在案，后续需要时再单独做体积回归，不假装没发生。
 - ASR/LLM/TTS 只在 Python 侧；Whisper 模型在 `runtime/models/asr`，不进 3D exe。
 - 2D 卡面仍是过渡表演层；3D 身体补全后卡面退化为气泡/特效，不参与骨骼/服装/拖拽。
 
