@@ -104,9 +104,11 @@ class BridgeTests(unittest.TestCase):
         self.assertIsNone(self.bridge.arbiter.current())
         self.bridge.tts_active(True)
         self.assertEqual(self.bridge.arbiter.current().source, "llm")
+        self.assertTrue(self.bridge.arbiter.current().speaking)
         self.clock.t += 20.0
         self.assertEqual(self.bridge.arbiter.current().source, "llm")
         self.bridge.tts_active(False)
+        self.assertFalse(self.bridge.arbiter.current().speaking)
         self.clock.t += 5.0
         self.assertIsNone(self.bridge.arbiter.current())
 

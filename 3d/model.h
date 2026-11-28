@@ -62,6 +62,10 @@ public:
     // attackMs/releaseMs shape the 0..1 intensity envelope in the renderer.
     bool applyEmotion(const std::string& emotion, float intensity,
                       float attackMs = 180.0f, float releaseMs = 420.0f);
+    // v3.3 coarse mouth: true while TTS audio is playing. The current atlas
+    // has no mouth blend shape, so this drives a neutral<->smile frame flap.
+    // It is body language, not phoneme lip-sync.
+    void setSpeaking(bool speaking);
     // Optional v3.2 pose layer. x/y are normalized [-1,1]; weight 0 releases
     // the offset and restores the sampled animation pose.
     bool applyGazeLean(float gazeX, float gazeY, float gazeWeight,

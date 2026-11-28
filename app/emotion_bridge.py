@@ -80,6 +80,9 @@ class Signal:
     # require this field.
     card: str = ""
     card_ttl_ms: int = 1800
+    # v3.3 coarse mouth: true only while TTS audio is actually playing. The
+    # renderer may use this to flap between the neutral and smile atlas frames.
+    speaking: bool = False
 
 
 class Arbiter:
@@ -93,7 +96,7 @@ class Arbiter:
         self._signals.clear()
 
     def submit(self, emotion: str, intensity: float, source: str,
-               priority: int, ttl: float) -> Optional[Signal]:
+               priority: int, ttl: float, speaking: bool = False) -> Optional[Signal]:
         emotion = (emotion or "").strip().lower()
         if emotion not in RENDER_EMOTIONS:
             return None
@@ -101,7 +104,7 @@ class Arbiter:
         now = self._clock()
         self._signals = [s for s in self._signals if s.expires_at > now]
         signal = Signal(emotion, intensity, source, priority, max(0.05, ttl),
-                        now + max(0.05, ttl))
+                        now + max(0.05, ttl), speaking=bool(speaking))
         # Same source: newer wins. Different source: keep both until expiry.
         self._signals = [s for s in self._signals if s.source != source]
         self._signals.append(signal)
@@ -127,6 +130,8 @@ def payload_for(signal: Signal) -> dict:
     if signal.card:
         payload["card"] = signal.card
         payload["card_ttl_ms"] = int(signal.card_ttl_ms)
+    if signal.speaking:
+        payload["speaking"] = True
     return payload
 
 
@@ -270,11 +275,13 @@ class EmotionBridge:
         )
 
     def _submit_and_emit(self, emotion: str, intensity: float, source: str,
-                         priority: int, ttl: float) -> Optional[Signal]:
+                         priority: int, ttl: float,
+                         speaking: bool = False) -> Optional[Signal]:
         if not self.enabled:
             return None
         before = self.arbiter.current()
-        submitted = self.arbiter.submit(emotion, intensity, source, priority, ttl)
+        submitted = self.arbiter.submit(emotion, intensity, source, priority, ttl,
+                                        speaking=speaking)
         if submitted is None:
             return None
         after = self.arbiter.current()
@@ -282,6 +289,7 @@ class EmotionBridge:
             return None
         changed = (before is None or before.source != after.source or
                    before.emotion != after.emotion or
+                   before.speaking != after.speaking or
                    abs(before.intensity - after.intensity) >= 0.05)
         if changed:
             if not after.card and self._clock() >= self.card_hold_until:
@@ -317,11 +325,13 @@ class EmotionBridge:
         not fall back to P_AUTO halfway through a sentence. This is a TTL
         extension, not a new priority level.
         """
-        if not self.enabled or self.last_llm is None:
+        if not self.enabled:
             return None
+        base = self.last_llm or Signal("neutral", 0.35, SOURCE_LLM, P_LLM, 4.0)
         ttl = 30.0 if active else 4.0
         return self._submit_and_emit(
-            self.last_llm.emotion, self.last_llm.intensity, SOURCE_LLM, P_LLM, ttl)
+            base.emotion, base.intensity, SOURCE_LLM, P_LLM, ttl,
+            speaking=active)
 
     def auto_state(self, emotion_state) -> Optional[Signal]:
         """Existing expression hint -> P_AUTO, 12 s."""

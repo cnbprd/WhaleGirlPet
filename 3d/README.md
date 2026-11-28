@@ -12,6 +12,7 @@ This is the ninth 3D footing. It keeps the deliberately small SDL3/OpenGL shell 
 - **v3.2 step 1b/4:** emotion changes cross-fade over 0.16 s, and `intensity` is the actual neutral↔smile blend amplitude. `curve.attack_ms` / `release_ms` default to 180 / 420 ms; 0.8 means 80% smile, not a binary face swap.
 - **v3.2 step 5:** optional `gaze` / `lean` pose layer rotates `head/neck` and `spine/chest` locally after animation sampling. It is a small-angle approximation, not eye-bone tracking; absent fields reset to zero. Targets enter and release through the same 180 / 420 ms linear envelopes, and `PoseTrace` confirms the intermediate frames.
 - **v3.2 sprite:** the 2D card atlas is now a screen-space decoration layer inside the 3D loop. A UDP frame `card` + `card_ttl_ms` selects one manifest id (`expression/happy`, `action/wave`, …); the layer reads `assets/2d_bridge/manifest.json`, uploads `atlas.png` once, and draws one alpha-blended quad at the lower-right. It is drawn after the model-only hit-mask read, so the card is visible but click-through; unknown ids are rejected. See `docs/sprite-layer.md`.
+- **v3.3 mouth:** optional `speaking:true` in the same UDP frame drives a 5.5 Hz neutral↔smile mouth flap while TTS is audible. `WHALE3D_SPEAK_MOUTH=0` disables it. This is a coarse placeholder using the existing smile atlas frame (the eyes move too); it is not BlendShape or phoneme lip-sync.
 - **v3.3 cook:** packaged builds carry `content.json` next to the exe. `content_manifest.cpp` verifies its 3 asset hashes at startup (BCrypt SHA256), rejects a mismatch, and falls back to legacy paths when the manifest is absent. It does not replace the VRM/manifest loaders. See `docs/stage3-closeout.md`.
 - **v3.3 passes:** `renderer.h` wraps the existing GL calls in explicit `model -> hitmask -> sprite -> region` passes with timers; `--inspect` shows state/card/pass/FPS/RSS/asset in a topmost debug side panel. `--duration=N` bounds a visible soak. Stage 4 does not own GL resources or add a second backend. See `docs/renderer-passes.md`.
 - The shell has a **native Win32 tray icon, native popup menu and native modal settings page**. No Qt, no PySide6, no UI toolkit.
@@ -47,6 +48,7 @@ $env:WHALE3D_CLIP = 'idle'      # default; 'walk' plays the 2-second technical c
 $env:WHALE3D_FACE = 'auto'      # auto blink; or open / blink / smile for a fixed frame
 $env:WHALE3D_SPRING = '0'       # disable VRM spring bones for A/B; default on
 $env:WHALE3D_IDLE_BREATH = '0'  # disable the small procedural idle breath layer
+$env:WHALE3D_SPEAK_MOUTH = '0'  # disable the coarse TTS mouth flap
 $env:WHALE3D_EMOTION_TRACE = '1' # log current/target intensity every ~10 ms (acceptance only)
 $env:WHALE3D_CARD = 'expression/happy' # dev test: force one card without UDP
 $env:WHALE3D_CARD_TTL = '6000'    # dev test: forced card lifetime in ms

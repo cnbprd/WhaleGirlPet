@@ -69,6 +69,25 @@ bool jsonObject(const std::string& raw, const char* key, std::string& out) {
     return false;
 }
 
+bool jsonBool(const std::string& raw, const char* key, bool& out) {
+    const std::string needle = std::string("\"") + key + "\"";
+    size_t p = raw.find(needle);
+    if (p == std::string::npos) return false;
+    p = raw.find(':', p + needle.size());
+    if (p == std::string::npos) return false;
+    p += 1;
+    while (p < raw.size() && std::isspace(static_cast<unsigned char>(raw[p]))) ++p;
+    if (raw.compare(p, 4, "true") == 0) {
+        out = true;
+        return true;
+    }
+    if (raw.compare(p, 5, "false") == 0) {
+        out = false;
+        return true;
+    }
+    return false;
+}
+
 void readPose(const std::string& raw, const char* key,
               float& x, float& y, float& weight) {
     x = 0.0f;
@@ -130,6 +149,8 @@ bool parseFrame(const std::string& raw, EmotionBus::Frame& out) {
     out.leanWeight = leanWeight;
     out.card = card;
     out.cardTtlMs = cardTtlMs;
+    out.speaking = false;
+    jsonBool(raw, "speaking", out.speaking);
     out.raw = raw;
     out.source.clear();
     jsonString(raw, "source", out.source);

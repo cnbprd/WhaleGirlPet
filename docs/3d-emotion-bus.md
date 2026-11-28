@@ -197,7 +197,15 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 - 旧限制说明已被上面的真人验收推翻：端点未静音（`GetMute=0`、标量音量 `1.0`）不是问题；底噪高时旧门槛才是问题。
 - 低电平诊断开关：`WHALE_ASR_GAIN=2..4` 可线性放大输入；`WHALE_ASR_VAD_MULT`（默认 2.0）和 `WHALE_ASR_VAD_MARGIN`（默认 0.03）可调 VAD 门槛；`WHALE_ASR_RAW_FALLBACK=0` 可关闭 raw 窗口兜底。
 
-## 还没做的
+## 1C 说话粗口型（2026-11-28）
+
+- 协议新增可选 `speaking` 布尔字段：TTS 真实播放开始时 `true`，结束时缺省/`false`。旧渲染器忽略该字段，不崩。
+- Python 侧 `EmotionBridge.tts_active(True/False)` 现在同时带 `speaking`；若还没有 LLM 情绪信号，用 `neutral 0.35` 兜底，保证系统提示音也能动嘴，而不是只在有情绪标签时动。
+- 3D 侧 `Model::setSpeaking()` 在 `speaking=true` 时，把 neutral 帧 0 与 smile 帧 2（嘴部张开）做 5.5 Hz、`0.18–0.90` 的混合脉冲；`WHALE3D_SPEAK_MOUTH=0` 可关。它也会带动眼睛，因为复用 smile 整帧。
+- A/B 证据 `docs/demo/whale3d-mouth-speaking.png` 和 `docs/demo/whale3d-mouth-speaking.gif`：smile 静止帧 vs 6 个 speaking 帧，面部区域平均差 `0.124–0.666`；停止后回到 smile，差值 `0.703`。`build/mouth_accept.log` 记录 `speaking=1` 和 `speaking=0`。
+- 边界：这是**粗口型/开合**，不是 BlendShape、不是音素级 lip-sync，也没有音量驱动；只能证明“TTS 播放时脸在动”，不能证明“嘴型对得上字”。
+
+
 
 step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅度和时间曲线、头和身体能做小角度姿态”。以下仍属于 v3.2.x 后续：
 
@@ -215,6 +223,6 @@ step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅
 - 平滑/长跑（step 6）后 dev exe **1,332,224 B**（+512 B），SHA256 `FB8B7D6455F640CDCC444FA023C579EAE43CECFA62B94D49DE1B2B826BD27CA3`；运行时负载 **7,069,035 B**。
 - 版本资源改为 `3.2.0.0` 后重建，尺寸不变，SHA256 `AF46843D36A802049ED9ABEE90598E2875D604936B4759359A626741CB4D9D6A`；该 exe 已打进 **v3.2.0-dev 便携 ZIP** 和 **3.2.0-dev 测试安装包**。
 - 仅链接系统 `ws2_32.dll`，没有引入新运行时 DLL。
-- 1C 呼吸层（2026-11-28）后 `whale3d.exe` **1,464,320 B**；相对 1,370,112 B 基线 +94,208 B，`WHALE3D_IDLE_BREATH=0` 可关。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
+- 1C 呼吸层与说话粗口型（2026-11-28）后 `whale3d.exe` **1,464,832 B**；相对 1,370,112 B 基线 +94,720 B，`WHALE3D_IDLE_BREATH=0` / `WHALE3D_SPEAK_MOUTH=0` 可分别关掉待机呼吸和粗口型。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
 - 只绑 `127.0.0.1`，不监听 `0.0.0.0`；没有认证，本机任意进程都能注入，这也是当前开发阶段的预期边界。
 - v3.2.0-dev 已有便携 ZIP 和测试安装包；v3.1.2 仍是最新稳定安装版（`WhaleGirlPet-Setup-3.1.2.exe`）。

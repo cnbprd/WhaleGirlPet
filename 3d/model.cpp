@@ -491,6 +491,10 @@ struct Model::Impl {
     bool faceTransition = false;
     int forcedFace = -1;
     bool smile = false;
+    // v3.3 coarse mouth: a 5.5 Hz neutral<->smile flap while TTS is audible.
+    bool speaking = false;
+    bool speakingMouthEnabled = true;
+    float speakingBlend = 0.0f;
     float nextBlink = 2.0f;
     float blinkUntil = -1.0f;
     std::string emotion = "neutral";
@@ -1484,9 +1488,13 @@ const char* Model::faceMode() const {
     return "auto";
 }
 
+void Model::setSpeaking(bool speaking) {
+    if (!impl_) return;
+    impl_->speaking = bool(speaking) && impl_->speakingMouthEnabled;
+}
+
 bool Model::applyEmotion(const std::string& emotion, float intensity,
-                         float attackMs, float releaseMs) {
-    if (!impl_) return false;
+                         float attackMs, float releaseMs) {    if (!impl_) return false;
     std::string name;
     name.reserve(emotion.size());
     for (char c : emotion) {
@@ -1635,6 +1643,9 @@ bool Model::loadImpl(const std::string& path) {
     }
     if (const char* freeze = std::getenv("WHALE3D_FREEZE")) {
         m.freezeAnimation = std::strcmp(freeze, "0") != 0;
+    }
+    if (const char* mouth = std::getenv("WHALE3D_SPEAK_MOUTH")) {
+        m.speakingMouthEnabled = std::strcmp(mouth, "0") != 0;
     }
     if (const char* fade = std::getenv("WHALE3D_CLIP_FADE_MS")) {
         m.clipFadeDurationMs = std::max(0.0f, static_cast<float>(std::atof(fade)));
@@ -2328,6 +2339,7 @@ static void updatePose(Model::Impl& m, float dt) {
 }
 
 static void updateFace(Model::Impl& m, float timeSeconds, float dt) {
+    m.speakingBlend = 0.0f;
     if (m.faceTransition) {
         // 0.16 s cross-fade between the two blend frames. It is deliberately
         // shorter than a human blink and longer than one frame at 60 Hz.
@@ -2347,7 +2359,17 @@ static void updateFace(Model::Impl& m, float timeSeconds, float dt) {
         m.blinkUntil = timeSeconds + 0.18f;
         m.nextBlink = timeSeconds + 3.2f;
     }
-    m.faceFrame = (timeSeconds < m.blinkUntil) ? 1 : (m.smile ? 2 : 0);
+    const bool blinking = timeSeconds < m.blinkUntil;
+    m.faceFrame = blinking ? 1 : (m.smile ? 2 : 0);
+    if (m.speaking && !blinking && !m.freezeAnimation) {
+        // Coarse mouth: no phoneme data, only "audio is playing". A smooth
+        // 5.5 Hz neutral<->smile blend reads as a talking flap without a new
+        // atlas frame. It intentionally also moves the eyes; this is a
+        // placeholder, not a BlendShape lip-sync claim.
+        const float pulse = 0.5f + 0.5f * std::sin(
+            timeSeconds * 2.0f * 3.14159265f * 5.5f);
+        m.speakingBlend = 0.18f + 0.72f * pulse;
+    }
 }
 
 void Model::update(float timeSeconds) {
@@ -2408,6 +2430,13 @@ void Model::draw(const float viewProjection[16]) {
         faceA = 0;
         faceB = 2;
         faceBlend = m.emotionCurrent;
+    }
+    if (m.speaking && m.speakingBlend > 0.0f && faceA != 1 && faceB != 1) {
+        // v3.3 coarse mouth. Keep the emotion smile floor, then add a 5.5 Hz
+        // neutral<->smile flap; the smile atlas frame has an open mouth.
+        faceA = 0;
+        faceB = 2;
+        faceBlend = std::max(faceBlend, m.speakingBlend);
     }
     m.gl.uniform1i(m.uFaceFrame, faceA);
     m.gl.uniform1i(m.uFaceFrameB, faceB);

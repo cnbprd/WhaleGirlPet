@@ -29,6 +29,7 @@
 | `lean` | object | 否 | `{"x":..,"y":..,"weight":..}`，沿用 v3.2 |
 | `card` | string | 否 | 白名单 id，例如 `expression/happy`、`action/wave` |
 | `card_ttl_ms` | int | 否 | `200..10000`，缺省 0（表示仅本次包，不常驻） |
+| `speaking` | bool | 否 | v3.3：TTS 正在播放时为 `true`；缺省/`false` 停止粗口型。只驱动轮廓开合，不是音素口型 |
 
 示例：
 
@@ -42,6 +43,13 @@
 ```json
 {"emotion":"neutral","intensity":0.7,"source":"P_2D",
  "card":"action/wave","card_ttl_ms":2600}
+```
+
+TTS 粗口型示例：
+
+```json
+{"emotion":"happy","intensity":0.7,"source":"llm","speaking":true,
+ "card":"expression/happy","card_ttl_ms":1800}
 ```
 
 ## 卡面 id

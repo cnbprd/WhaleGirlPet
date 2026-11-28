@@ -32,6 +32,8 @@ public:
         // consumes it; an empty card means emotion-only.
         std::string card;
         float cardTtlMs = 0.0f;
+        // v3.3: TTS audio is actually playing. Optional; absent means false.
+        bool speaking = false;
     };
 
     EmotionBus();
