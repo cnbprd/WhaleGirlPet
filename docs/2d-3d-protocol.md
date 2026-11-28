@@ -30,7 +30,7 @@
 | `card` | string | 否 | 白名单 id，例如 `expression/happy`、`action/wave` |
 | `card_ttl_ms` | int | 否 | `200..10000`，缺省 0（表示仅本次包，不常驻） |
 | `speaking` | bool | 否 | v3.3：TTS 正在播放时为 `true`；缺省/`false` 停止粗口型。只驱动轮廓开合，不是音素口型 |
-| `level` | 0..1 | 否 | v3.3：TTS 播放包络强度；`speaking=true` 时用来缩放嘴部开合幅度。缺省按 `1.0` 兼容旧客户端 |
+| `level` | 0..1 | 否 | v3.3：TTS 播放包络强度；`speaking=true` 时作为嘴部开合主驱动（attack/release 平滑），缺省按 `1.0` 兼容旧客户端 |
 
 示例：
 

@@ -54,8 +54,8 @@
 - 帧间差异：相对首帧平均差 `0.259–0.743`，变化像素 2,489–6,937；比不加呼吸层的 `0.105–0.258` 明显大。
 - 呼吸层：`3d/model.cpp` 的 `applyPoseOffsets()` 在 idle 时给 spine/chest/head 加 3.2 s 周期、约 0.012–0.018 rad 的俯仰，以及 6.4 s 周期的轻微侧摆；`WHALE3D_IDLE_BREATH=0` 可关，`WHALE3D_FREEZE=1` 时自动停，避免污染姿态验收。
 - 姿态回归：`3d/tools/pose_accept.py` 在新二进制上 `mean neutral→gaze 0.713`、`neutral→lean 1.161`、`neutral→reset 0.0`；freeze 下呼吸层没有留下残差。
-- 说话粗口型（2026-11-28）：协议新增可选 `speaking` 和 `level`；Python `tts_active(True/False)` 在 TTS 播放开始/结束时发 `true`/缺省，`tts_level()` 由 50 ms 定时器读取 `audio.speech_level()` 发送 `0..1` 包络。3D 用 face 帧 0（睁眼）与专用嘴部张开帧 3（帧 0 眼睛 + 放大嘴部贴片）做 5.5 Hz 混合，`level` 缩放开合幅度；旧客户端不带 `level` 时按 `1.0` 保持全幅。`WHALE3D_SPEAK_MOUTH=0` 可关（`WHALE3D_FREEZE=1` 时也冻结）。证据 `docs/demo/whale3d-mouth-frame3.png`：相对 stop 帧的面部区域平均差 `level=0.9→2.72`、`level=0.1→1.464`；眼睛保持睁开。应用层用真实音频层播放 TTS 缓存，日志依次 `speaking=0→1→0`，证据 `build/speaking_audio.log`；完整 TTS 单句也通过：`_speak("鲸鱼娘现在开始真实说话测试。", priority=2)` 走 Edge TTS 合成→播放，`speak_count=1`、`last_error` 为空，3D 日志 `speaking=1` 后回 `0`，证据 `build/speaking_realtts.log`；音量包络日志从 `level=0.00` 到 `0.79` 再回 `0`，证据 `build/speaking_level2.log`。边界是单句短文本，连续长文本未验收。
-- 这能证明“待机有微小运动、TTS 播放时嘴部开合且幅度随音量变化”；不能证明 BlendShape 或音素级口型：嘴部用专用 atlas 帧 3（帧 0 的睁眼脸 + 放大的嘴部贴片），眼睛不再跟嘴动，但仍不是骨/BlendShape 口型。证据 `docs/demo/whale3d-mouth-frame3.png`。
+- 说话粗口型（2026-11-29 更新）：协议沿用可选 `speaking` / `level`；Python `tts_active(True/False)` 在 TTS 开始/结束发 `true`/缺省，`tts_level()` 由 50 ms 定时器读 `audio.speech_level()`。3D 用 face 帧 0（睁眼）与专用嘴部帧 3（帧 0 眼睛 + 放大嘴部贴片）混合，`level` 是主驱动：RMS 包络经 26 Hz attack / 12 Hz release 平滑后决定开口（约 `0.05 + 0.85*level`），只保留 5.5 Hz 小幅 flutter 防冻嘴；旧客户端缺省按 `1.0`。`WHALE3D_SPEAK_MOUTH=0` 可关（`WHALE3D_FREEZE=1` 时也冻结）。关键修复：GLB 内嵌图集第 4 格是空白，运行时会优先读同目录 `_whale_girl_atlas.png`（日志 `Atlas override`），body 区改用顶点色，避免外部图集右缘把身体染成肤色。证据 `docs/demo/whale3d-mouth-level.png`：相对 stop 帧的面部区域平均差 `level=0.9→7.462`、`level=0.1→2.723`；眼睛保持睁开。真实 TTS 日志 `speaking=1` 出现 `level=0.79 mouth=0.30`、`level=0.84 mouth=0.68`、`level=0.38 mouth=0.57`，停止后 `mouth=0.05→0.00`，证据 `build/mouth_realtts3d_blinkfix.log`。修过一个细节：原 `target` 在眨眼时被清零，导致说话中眨眼后嘴部突然掉到 0.01–0.04；现改为眨眼只遮罩渲染、不打断包络。边界是单句短文本，不是音素级唇形同步。
+- 这能证明“待机有微小运动、TTS 播放时嘴部开合且幅度随音量变化”；不能证明 BlendShape 或音素级口型：嘴部用专用 atlas 帧 3（帧 0 的睁眼脸 + 放大的嘴部贴片），眼睛不再跟嘴动，但仍不是骨/BlendShape 口型。证据 `docs/demo/whale3d-mouth-level.png`（面部区域差 `2.723` / `7.462`）和 `build/mouth_realtts3d_blinkfix.log`。
 
 ## 体积约束（已放宽）
 
@@ -66,6 +66,6 @@
 ## 下一步顺序
 
 1. 真人麦克风验收：已完成。Realtek 固定 12 s 与实时 VAD 两条都通过；旧 `no_speech` 的根因是高底噪把旧 VAD 阈值抬到 0.27，不是权限/静音。连续按轮听（`Ctrl+Alt+C`）已实现并用两段真人 WAV 离线验收；流式逐字 ASR 仍未做，不要把连续按轮说成“全双工语音”。
-2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-frame3.png`）已落地；下一步评估 BlendShape/音素级嘴型或更高质量身体，而不是重复搭 ozz/SpringBone，也不把“专用嘴部帧 + 音量开合”说成音素级 lip-sync。
+2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-level.png`）已落地；下一步评估 BlendShape/音素级嘴型或更高质量身体，而不是重复搭 ozz/SpringBone，也不把“专用嘴部帧 + 音量开合”说成音素级 lip-sync。
 3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
 4. 阶段 2 工具注册表等 1B 总线稳定后再开。

@@ -11,7 +11,7 @@ v3.2.x 的第一步已经接进 3D 壳：**本机 UDP 情绪参数总线**。它
 - 默认监听 `udp://127.0.0.1:47832`，只绑回环地址，不对局域网开放。
 - 可用环境变量 `WHALE3D_EMOTION_PORT` 改端口。
 - 数据报是 UTF-8 JSON，最小字段 `emotion`；`intensity`、`source` 可选。
-- 3D 进程收到后映射到当前最小 VRM 的 `open / blink / smile` 三帧脸部图集，并把结果写进日志。
+- 3D 进程收到后映射到当前最小 VRM 的 `open / blink / smile` 三帧情绪图集，并把结果写进日志；`speaking` 另用第 4 帧（睁眼张嘴）做口型。
 - v3.2 step 1b：情绪触发的换脸现在走 **0.16 s 两帧交叉淡化**（shader 内 `mix` 两张图集采样），不再硬切；`blink` 仍保持瞬时闭眼。
 - v3.2 step 4：`intensity` 现在是 **neutral→smile 的混合幅度**；`curve.attack_ms` / `curve.release_ms` 控制 0→目标、目标→0 的线性包络，缺省 180 / 420 ms，夹在 40–2000 ms。0.8 强度不再等于“全笑脸”，进/出也不再单帧跳变。
 - v3.2 step 5：新增可选 `gaze` / `lean` 姿态层。`gaze` 转 head/neck，`lean` 倾 spine/chest；不带这两个对象的新包会把权重读成 0，等于回正。当前模型没有眼骨/BlendShape，因此 `gaze` 是“转头”而不是“独立转眼”。
@@ -111,7 +111,7 @@ v3.2.x 的第一步已经接进 3D 壳：**本机 UDP 情绪参数总线**。它
 | `lean.x` / `lean.y` | number | 可选；`[-1,1]`，缺省 0；左右/前后倾斜目标 |
 | `lean.weight` | number | 可选；`[0,1]`；对象存在但缺省 1.0，对象缺失为 0 |
 
-当前图集只有三帧；step 4 后映射是：
+当前图集有 帧 0 睁眼笑脸 / 帧 1 眨眼 / 帧 2 闭眼笑脸 / 帧 3 睁眼张嘴；情绪映射仍是 0/2，帧 3 只给 `speaking` 用，step 4 后映射是：
 
 | `emotion` | 脸部结果 |
 |---|---|
@@ -201,11 +201,11 @@ Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.80,-0.10)@1.0
 
 - 协议新增可选 `speaking` 布尔字段：TTS 真实播放开始时 `true`，结束时缺省/`false`。旧渲染器忽略该字段，不崩。
 - Python 侧 `EmotionBridge.tts_active(True/False)` 现在同时带 `speaking`；若还没有 LLM 情绪信号，用 `neutral 0.35` 兜底，保证系统提示音也能动嘴，而不是只在有情绪标签时动。
-- 3D 侧 `Model::setSpeaking()` 在 `speaking=true` 时，从 face 帧 0（睁眼）混合到专用嘴部张开帧 3；帧 3 由帧 0 的眼睛加放大的嘴部贴片组成，因此嘴动时眼睛不再一起动。默认幅度 `0.18–0.90`，可选 `level:0..1` 按 TTS RMS 包络缩放开口幅度（旧客户端缺省按 `1.0`，保持原全幅脉冲）。`WHALE3D_SPEAK_MOUTH=0` 可关。
+- 3D 侧 `Model::setSpeaking()` 在 `speaking=true` 时，从 face 帧 0（睁眼）混合到专用嘴部张开帧 3；帧 3 由帧 0 的眼睛加放大的嘴部贴片组成，因此嘴动时眼睛不再一起动。`level:0..1` 是主驱动：RMS 包络经 26 Hz attack / 12 Hz release 平滑后决定开口比例（约 `0.05 + 0.85*level`），只保留 5.5 Hz 小幅度 flutter 防“冻嘴”，不再是固定正弦主导。`WHALE3D_SPEAK_MOUTH=0` 可关。
 - 应用层音频播放验证：用真实 Qt 音频层 `ctl.audio.play_file(<tts_cache>.mp3, speech=True)` 播放已有 TTS 缓存，3D 日志依次出现 `speaking=0 → speaking=1 → speaking=0`，证据 `build/speaking_audio.log`。这证明 `speechStarted/speechFinished -> EmotionBridge -> UDP -> 3D` 已通。
 - 完整 TTS 验证：`_speak("鲸鱼娘现在开始真实说话测试。", priority=2)` 走 Edge TTS 合成→本地播放，`speak_count=1`、`last_error` 为空，3D 日志 `speaking=1` 后回 `speaking=0`，证据 `build/speaking_realtts.log`。边界是单句短文本，不代表连续长文本已验收。
-- 音量驱动验证：同一句通过 Controller 播放时，Python 50 ms 定时器读取 `audio.speech_level()` 并发送 `level`；3D 日志从 `level=0.00` 变到 `0.79`、再回 `0`，证据 `build/speaking_level2.log`。这只缩放开合幅度，不改变帧序列。
-- 专用嘴部帧 A/B：`docs/demo/whale3d-mouth-frame3.png` 三格（`level=0.9` / `level=0.1` / `speaking=false`）；相对 stop 帧的面部区域平均差分别为 `2.72` / `1.464`，说明嘴部开合幅度随 level 变化，且眼睛保持睁开（帧 3 复用帧 0 的眼睛）。这是单帧对比，不是逐帧唇形同步。
+- 音量驱动验证：同一句通过 Controller 播放时，Python 50 ms 定时器读取 `audio.speech_level()` 并发送 `level`；3D 日志 `speaking=1` 连续出现 `level=0.79 mouth=0.30`、`level=0.84 mouth=0.68`、`level=0.38 mouth=0.57` …，停止后 `speaking=0 mouth=0.05 → 0.00`，证据 `build/mouth_realtts3d_blinkfix.log`。开口由 RMS 包络 + attack/release 主导，不再由固定 5.5 Hz 正弦单独控制；仍不是音素级对齐。修过一个细节：`target` 原先在 `blinking` 时被清零，导致说话中眨眼后嘴部包络突然掉到 0.01–0.04；现改为眨眼只遮罩渲染（`faceA !=1 && faceB !=1`），不打断包络。
+- 嘴部 A/B（2026-11-29）：`docs/demo/whale3d-mouth-level.png` 三格（`level=0.1` / `level=0.9` / `speaking=false`）；相对 stop 帧的面部区域平均差分别为 `2.723` / `7.462`，说明开口幅度随 RMS level 明显变化，且帧 3 与帧 0 的眼睛都保持睁开。另：GLB 内嵌的旧图集第 4 格是空白，运行时会优先读取同目录的 `_whale_girl_atlas.png`（日志 `Atlas override`），body 区改由顶点色承担，避免外部图集右缘把身体染成肤色。证据 `build/mouth_envelope_accept4.log`、`build/build_mouth_atlas_fix3.log`。这是单帧/短句对比，不是逐帧唇形同步。
 - 边界：这是**粗口型/开合**，不是 BlendShape、不是音素级 lip-sync；音量只缩放开合幅度，不做字音对齐，不能证明“嘴型对得上字”。
 
 
@@ -226,6 +226,6 @@ step 1 / 1b / 4 / 5 已解决“参数进得来、脸能平滑切、强度有幅
 - 平滑/长跑（step 6）后 dev exe **1,332,224 B**（+512 B），SHA256 `FB8B7D6455F640CDCC444FA023C579EAE43CECFA62B94D49DE1B2B826BD27CA3`；运行时负载 **7,069,035 B**。
 - 版本资源改为 `3.2.0.0` 后重建，尺寸不变，SHA256 `AF46843D36A802049ED9ABEE90598E2875D604936B4759359A626741CB4D9D6A`；该 exe 已打进 **v3.2.0-dev 便携 ZIP** 和 **3.2.0-dev 测试安装包**。
 - 仅链接系统 `ws2_32.dll`，没有引入新运行时 DLL。
-- 1C 呼吸层与说话粗口型（2026-11-28）后 `whale3d.exe` **1,465,344 B**；相对 1,370,112 B 基线 +95,232 B，`WHALE3D_IDLE_BREATH=0` / `WHALE3D_SPEAK_MOUTH=0` 可分别关掉待机呼吸和粗口型。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
+- 1C 呼吸层与说话粗口型（2026-11-28）后 `whale3d.exe` **1,465,344 B**；2026-11-29 振幅驱动 + 外部图集修复后 **1,466,880 B**，相对 1,370,112 B 基线 +96,768 B；`WHALE3D_IDLE_BREATH=0` / `WHALE3D_SPEAK_MOUTH=0` 可分别关掉待机呼吸和粗口型。用户已明确不再严格守 1.37 MB；体积仍记录，后续若需要再单独做回归。
 - 只绑 `127.0.0.1`，不监听 `0.0.0.0`；没有认证，本机任意进程都能注入，这也是当前开发阶段的预期边界。
 - v3.2.0-dev 已有便携 ZIP 和测试安装包；v3.1.2 仍是最新稳定安装版（`WhaleGirlPet-Setup-3.1.2.exe`）。

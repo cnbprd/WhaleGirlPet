@@ -48,7 +48,7 @@ public:
     void nextClip();
     const char* clipName() const;
 
-    // Face frames baked into the atlas: 0 open, 1 blink, 2 smile.
+    // Face frames baked into the atlas: 0 open, 1 blink, 2 smile, 3 mouth open.
     // "auto" resumes the blink scheduler; "open"/"blink"/"smile" force a frame.
     bool setFace(const std::string& name);
     void toggleSmile();
@@ -62,10 +62,13 @@ public:
     // attackMs/releaseMs shape the 0..1 intensity envelope in the renderer.
     bool applyEmotion(const std::string& emotion, float intensity,
                       float attackMs = 180.0f, float releaseMs = 420.0f);
-    // v3.3 coarse mouth: true while TTS audio is playing. The current atlas
-    // has no mouth blend shape, so this drives a neutral<->smile frame flap.
-    // It is body language, not phoneme lip-sync.
+    // v3.3 amplitude mouth: true while TTS audio is playing. Frame 3 is a
+    // dedicated eyes-open mouth-open atlas frame; `level` (0..1 RMS) drives
+    // the opening, with a fast attack and a slower release. Still an atlas
+    // frame blend, not a BlendShape or phoneme lip-sync.
     void setSpeaking(bool speaking, float level = 1.0f);
+    // Current 0..1 mouth blend after attack/release smoothing (diagnostics).
+    float mouthOpen() const;
     // Optional v3.2 pose layer. x/y are normalized [-1,1]; weight 0 releases
     // the offset and restores the sampled animation pose.
     bool applyGazeLean(float gazeX, float gazeY, float gazeWeight,

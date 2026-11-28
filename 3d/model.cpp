@@ -16,6 +16,7 @@
 #include <cstring>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <limits>
 #include <memory>
 #include <string>
@@ -737,7 +738,10 @@ void main() {
             uvB.x += float(uFaceFrameB) * 0.25;
             albedo *= mix(texture(uTex, uvA), texture(uTex, uvB), uFaceMix);
         } else {
-            albedo *= texture(uTex, uv);
+            // The body strip in the atlas is a neutral white helper; the
+            // visible shirt/skin colors come from vertex colors. Do not sample
+            // the external face atlas here: its right edge is face pixels and
+            // would tint the whole body skin-colored.
         }
     }
     vec3 n = normalize(vNormal);
@@ -1497,6 +1501,10 @@ void Model::setSpeaking(bool speaking, float level) {
     if (!impl_->speaking) impl_->speakingLevelCurrent = 0.0f;
 }
 
+float Model::mouthOpen() const {
+    return impl_ ? impl_->speakingBlend : 0.0f;
+}
+
 bool Model::applyEmotion(const std::string& emotion, float intensity,
                          float attackMs, float releaseMs) {    if (!impl_) return false;
     std::string name;
@@ -1772,6 +1780,24 @@ bool Model::loadImpl(const std::string& path) {
             } else {
                 m.error = "image has no bufferView or uri";
                 return false;
+            }
+
+            // The GLB embeds a snapshot of the atlas. Face frame 3 (the
+            // dedicated mouth-open frame) was added to the external PNG after
+            // the GLB was authored, so prefer the sibling atlas file when it
+            // exists. Without this override the runtime samples the old blank
+            // fourth frame and the face turns white at high speaking levels.
+            if (img.value("name", "") == "atlas" && !path.empty()) {
+                const size_t slash = path.find_last_of("/\\");
+                const std::string dir = (slash == std::string::npos)
+                    ? std::string() : path.substr(0, slash + 1);
+                const std::string external = dir + "_whale_girl_atlas.png";
+                std::ifstream f(external, std::ios::binary);
+                if (f.good()) {
+                    bytes.assign(std::istreambuf_iterator<char>(f),
+                                 std::istreambuf_iterator<char>());
+                    SDL_Log("Atlas override: %s", external.c_str());
+                }
             }
 
             int w = 0, h = 0, comps = 0;
@@ -2343,10 +2369,11 @@ static void updatePose(Model::Impl& m, float dt) {
 }
 
 static void updateFace(Model::Impl& m, float timeSeconds, float dt) {
-    m.speakingBlend = 0.0f;
     if (m.faceTransition) {
         // 0.16 s cross-fade between the two blend frames. It is deliberately
         // shorter than a human blink and longer than one frame at 60 Hz.
+        m.speakingBlend += (0.0f - m.speakingBlend) *
+            std::min(1.0f, dt * 12.0f);
         m.faceMix += dt / 0.16f;
         if (m.faceMix >= 1.0f) {
             m.faceMix = 1.0f;
@@ -2356,6 +2383,8 @@ static void updateFace(Model::Impl& m, float timeSeconds, float dt) {
         return;
     }
     if (m.forcedFace >= 0) {
+        m.speakingBlend += (0.0f - m.speakingBlend) *
+            std::min(1.0f, dt * 12.0f);
         m.faceFrame = m.forcedFace;
         return;
     }
@@ -2369,17 +2398,17 @@ static void updateFace(Model::Impl& m, float timeSeconds, float dt) {
         ? m.speakingLevel : 0.0f;
     m.speakingLevelCurrent += (targetLevel - m.speakingLevelCurrent) *
         std::min(1.0f, dt * 18.0f);
-    if (m.speaking && !blinking && !m.freezeAnimation) {
-        // Coarse mouth: no phoneme data, only "audio is playing" plus an
-        // optional RMS level. A smooth 5.5 Hz neutral<->smile blend reads as
-        // a talking flap without a new atlas frame. Level scales the opening
-        // amplitude; it is still not a BlendShape lip-sync claim.
-        const float pulse = 0.5f + 0.5f * std::sin(
-            timeSeconds * 2.0f * 3.14159265f * 5.5f);
-        const float low = 0.08f + 0.10f * m.speakingLevelCurrent;
-        const float high = 0.18f + 0.72f * m.speakingLevelCurrent;
-        m.speakingBlend = low + (high - low) * pulse;
-    }
+    // v3.3: the RMS envelope is the main driver. The small 5.5 Hz flutter
+    // only avoids a frozen-looking mouth on sustained vowels; it is not
+    // phoneme lip-sync and still uses only atlas frames 0 and 3.
+    const float base = 0.05f + 0.85f * m.speakingLevelCurrent;
+    const float flutter = 0.05f * m.speakingLevelCurrent *
+        (0.5f + 0.5f * std::sin(timeSeconds * 2.0f * 3.14159265f * 5.5f));
+    const float target = (m.speaking && !m.freezeAnimation)
+        ? (base + flutter) : 0.0f;
+    const float rate = target > m.speakingBlend ? 26.0f : 12.0f;
+    m.speakingBlend += (target - m.speakingBlend) *
+        std::min(1.0f, dt * rate);
 }
 
 void Model::update(float timeSeconds) {
@@ -2442,11 +2471,11 @@ void Model::draw(const float viewProjection[16]) {
         faceBlend = m.emotionCurrent;
     }
     if (m.speaking && m.speakingBlend > 0.0f && faceA != 1 && faceB != 1) {
-        // v3.3 coarse mouth. Frame 3 is a dedicated mouth-open frame built
-        // from frame 0 (same open eyes) plus the smile-frame mouth patch, so
-        // the eyes no longer move with the mouth. Drive the blend directly
-        // from the flap; `level` scales 0.08..0.90. This is still an atlas
-        // frame blend, not a BlendShape or phoneme lip-sync.
+        // v3.3 amplitude mouth. Frame 3 is a dedicated mouth-open frame built
+        // from frame 0 (same open eyes) plus a scaled mouth patch, so the eyes
+        // no longer move with the mouth. The RMS envelope drives the opening
+        // with attack/release; frame 3 is still an atlas frame, not a
+        // BlendShape or phoneme lip-sync.
         faceA = 0;
         faceB = 3;
         faceBlend = m.speakingBlend;
