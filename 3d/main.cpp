@@ -382,7 +382,7 @@ int main(int argc, char** argv) {
     // v3.3 decouple step 6: one scene owns the camera and the node list; the
     // render loops only ask for node->worldMatrix() and camera.viewProjection.
     Scene scene;
-    scene.addNode("whale", &model);
+    SceneNode& mainNode = scene.addNode("whale", &model);
     std::unique_ptr<Model> model2;
     std::vector<std::unique_ptr<Model>> sceneModels;
     if (!node2Arg.empty()) {
@@ -398,7 +398,20 @@ int main(int argc, char** argv) {
             } else {
                 for (size_t i = 0; i < desc.objects.size(); ++i) {
                     const SceneObject& o = desc.objects[i];
-                    if (i == 0) continue;
+                    if (i == 0) {
+                        // Object 0 is the CLI-loaded model; its transform still
+                        // comes from scene.json so the file is the single source.
+                        mainNode.transform().position =
+                            wg::vec3(o.translation[0], o.translation[1], o.translation[2]);
+                        const float h0 = o.rotationY * 3.14159265f / 180.0f * 0.5f;
+                        mainNode.transform().rotation =
+                            wg::Quat{0.0f, std::sin(h0), 0.0f, std::cos(h0)};
+                        mainNode.transform().scale = wg::vec3(o.scale, o.scale, o.scale);
+                        SDL_Log("Scene: %s (main) t=(%.2f,%.2f,%.2f) yaw=%.1f",
+                                o.name.c_str(), o.translation[0], o.translation[1],
+                                o.translation[2], o.rotationY);
+                        continue;
+                    }
                     auto m = std::make_unique<Model>();
                     // scene.json paths are relative to the asset base, so the
                     // same file works from the repo root and from a package.
