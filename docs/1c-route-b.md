@@ -1,6 +1,6 @@
 # 1C Route B：从贴图表情切到真脸驱动
 
-状态：**已开启（技术验证阶段），不随 v3.3 公布。**
+状态：**技术样机 morph 通路已打通；最终鲸鱼娘美术未定，不随 v3.3 公布。**
 日期：2026-11-29
 
 ## 结论
@@ -44,12 +44,52 @@
 5. 多角度基线已落盘：`build/negface_multiview/contact.png`、`faces.png`。路线 A 在
    ±30° 已经不合格，这就是切换到路线 B 的直接证据。
 
+## Morph 数据通路实测（2026-11-29）
+
+技术样机不再只是“能加载”：渲染器已经消费它的 morph target，并把结果拍成 0° / ±30° /
+说话四类视角的证据。
+
+- 解析 `primitives.targets` + `mesh.extras.targetNames`，只复制语义 target
+  （`Fcl_ALL_Sorrow`、`Fcl_ALL_Angry`、`Fcl_ALL_Joy`、`Fcl_MTH_A`，以及
+  `Fcl_BRW_*`、`Fcl_EYE_*`、`Fcl_MTH_*` 的分量 target），共 13 个语义。
+- CPU 每帧从 `morphBase` 重算 `morphScratch`，按情绪/口型权重叠加后
+  `glBufferSubData` 到独立 `morphVbo`；位置属性 0 改读该 VBO，其余属性仍走原
+  interleaved VBO，因此 1,116 个 target 不需要全部上传，也不改索引/蒙皮。
+- `uJoints` 从 64 扩到 128，样机 118 关节全部在 GTX 1060 上通过；运行时日志实测
+  `GL_MAX_VERTEX_UNIFORM_COMPONENTS=4096`，128 个矩阵需要 2048 个 float，余量 2×。
+  低端 GL3.3 设备仍要在加载时查这个上限，不够就降级到 UBO/骨骼纹理。
+- 样机是 VRM 0.0，天然面朝 +Z，与当前 VRM 1.0 的 -Z 相反；加载时按
+  `extensions.VRM.specVersion == "0.0"` 自动加 180° 根旋转，避免把后脑勺拍进验收图。
+- 样机使用真实 UV + 多张材质贴图，新增 `uFaceAtlas` 分支：`morphTargetCount > 0`
+  时直接按真实 UV 采样，不把样机贴图误当鲸鱼娘的 2048×256 四帧图集。
+
+实拍结果：
+
+- 加载：32,914 三角形、118 关节、**1,116 morph targets**、0 动画；正面会话
+  `~28 fps`，CPU morph 上传 `model≈0.05 ms`。
+- 说话：`sad_speak` / `angry_speak` 与闭口态像素差 230 / 222 个像素（阈值 8），
+  日志 `speaking=1 level=0.80 mouth=0.75`，嘴部确实由 `Fcl_MTH_A` 打开，不是图集第
+  4 帧。
+- 负向：sad 与 angry 正面像素差 921 个像素；sad 上眼睑下垂、angry 眼睑收窄/眉压低，
+  0° / ±30° 都能读到，侧脸不再被发片压住。
+- 保留：样机是通用 VRoid，刘海仍压住一部分眉毛；最终鲸鱼娘美术必须让眉形可见，
+  或在 3D 上叠一层可控的 2D 眉/眼线。样机的 0 动画只验证 morph/蒙皮/材质/UV，
+  不验证待机动作。
+
+证据：
+
+- `docs/1c-route-b-morph.png`：0/±30 四态 12 张全身/头肩 contact。
+- `docs/1c-route-b-morph-faces.png`：对应的 12 张面部裁图。
+- `docs/route-b-morph-qa.json`：运行时计数、像素差、通过项和已知限制。
+- `build/route_b_multiview_head/`：原始 12 张截图与每次运行的日志（构建缓存）。
+
 ## 路线 B 的硬验收
 
 - **资产门禁**：`route_b_ready=true`，至少 4 个 morph target，且具备 eye/jaw/brow/mouth
   骨或 8 个以上可用表情 target；不接受“只有 head 骨”的模型。
-- **表情门禁**：neutral / sad / angry / speaking 四态，正面、左 30°、右 30° 各一张；
-  侧视时眼、嘴、脸颊不能被头发或发片遮住；sad 不能看起来像笑。
+- **表情门禁**：sad / angry / speaking 三类，正面、左 30°、右 30° 各一张；
+  侧视时眼、嘴、脸颊不能被头发或发片遮住；sad 不能看起来像笑。neutral 作为加载
+  默认态单独抽检，不混进负向 12 张矩阵。
 - **口型门禁**：说话态用开口 target/骨驱动，不用第四帧贴图；停止说话后 200 ms 内闭嘴。
 - **性能门禁**：118 关节样机在无独显机器上不低于 20 fps；最终模型三角形数控制在
   35k 以内，贴图总内存不超过 60 MB。
@@ -58,13 +98,18 @@
 
 ## 下一步（按顺序）
 
-1. 渲染器补 morph target 数据通路：解析 `primitives.targets`，至少先驱动一个
-   `sorrow`/`angry` 表情，证明不是“只能加载不能动”。
-2. 把 VRM `blendShapeMaster` 的 preset 映射到项目情绪名：`sorrow -> sad`、
-   `angry -> angry`、`joy -> happy`、`neutral -> neutral`。
-3. 用技术样机过一遍 0/±30/说话四视角，确认门禁本身可用；再决定最终鲸鱼娘资产是
-   “给样机换皮”还是“按同一套 52 blendshape 规范重做”。
-4. 最终资产确定前，路线 A 仍保留为 v3.3 的现状，不删代码、不删 sidecar。
+1. 用技术样机过完 0/±30/说话矩阵（已完成），把结论从“能加载”改成“morph 能驱动、
+   UV/蒙皮/材质不串”。下一步不再扩技术面，直接进入资产选择。
+2. 决定最终鲸鱼娘资产路径：
+   - **A：样机换皮**——保留 VRoid 骨架和 124 target 拓扑，替换发型/服装/尾巴/比例；
+     代价是要接受 VRoid 头身和脸型基底。
+   - **B：按同一套 52 blendshape 规范重做**——以鲸鱼娘原画为基准建模，脸、眉、眼、
+     嘴全部暴露；成本更高，但不会被 VRoid 的刘海和脸型限制。
+3. 在最终资产确定前，把低端 GL3.3 的 `uJoints[128]` 容量风险处理掉：运行时查
+   `MAX_VERTEX_UNIFORM_COMPONENTS`，不够就降级到 UBO/骨骼纹理，不能只在 GTX 1060
+   上“能跑”。
+4. 给最终模型补 idle/walk 动画和表情过渡曲线；本轮的 0 动画样机只验证渲染通路。
+5. 最终资产确定前，路线 A 仍保留为 v3.3 的现状，不删代码、不删 sidecar。
 
 ## 不做什么
 

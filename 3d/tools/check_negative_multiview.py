@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Capture route-A negative faces at front / ±30° camera orbit.
+"""Capture negative faces at front / +/-30 camera orbit.
 
 This is the multi-angle acceptance gate the previous single-frontal
 screenshot missed. Each angle starts a fresh 3D process with
 WHALE3D_CAM_YAW, so the model itself is viewed from the side rather than
 just rotating the eyes.
+
+With --model it can also gate the VRoid route-B sample: --head frames the
+face instead of the whole body, and WHALE3D_NO_SPRITE keeps the 2D card
+overlay out of the render window. The process is considered ready only when
+the log contains "Hit mask ready", so a blank desktop grab cannot pass as a
+face frame.
 """
 from __future__ import annotations
 
@@ -22,6 +28,8 @@ from PIL import Image, ImageDraw, ImageGrab
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build" / "negface_multiview"
 EXE = ROOT / "3d" / "whale3d.exe"
+MODEL = None
+HEAD = False
 PORT = 47832
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -32,6 +40,8 @@ user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintyp
 user32.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
 user32.ClientToScreen.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
 user32.IsWindowVisible.argtypes = [wintypes.HWND]
+user32.GetWindowTextW.argtypes = [wintypes.HWND, ctypes.c_wchar_p, ctypes.c_int]
+user32.GetWindowTextW.restype = ctypes.c_int
 
 
 def find_window(pid: int):
@@ -43,7 +53,12 @@ def find_window(pid: int):
             return True
         p = wintypes.DWORD()
         user32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
-        if p.value == pid:
+        if p.value != pid:
+            return True
+        buf = ctypes.create_unicode_buffer(256)
+        user32.GetWindowTextW(hwnd, buf, 256)
+        title = buf.value.strip()
+        if title == "鲸鱼娘":
             found.append(hwnd)
         return True
 
@@ -78,19 +93,36 @@ def capture_angle(angle_label: str, yaw_deg: float) -> list[tuple[str, Image.Ima
     env["WHALE3D_FACE"] = "open"
     env["WHALE3D_SPRING"] = "0"
     env["WHALE3D_IDLE_BREATH"] = "0"
-    env["WHALE3D_FREEZE"] = "1"
+    env["WHALE3D_FREEZE"] = "0"
     env["WHALE3D_CAM_YAW"] = str(yaw_deg)
-    proc = subprocess.Popen([str(EXE), "--duration=9"], cwd=str(EXE.parent), env=env)
+    env["WHALE3D_NO_SPRITE"] = "1"
+    log_path = OUT / f"run_{angle_label}.log"
+    if log_path.exists():
+        log_path.unlink()
+    env["WHALE3D_LOG"] = str(log_path)
+    if HEAD:
+        env["WHALE3D_CAM_HEAD"] = "1"
+    proc = subprocess.Popen([str(EXE), *([str(MODEL)] if MODEL else []), "--duration=9"],
+                            cwd=str(EXE.parent), env=env)
     try:
+        ready = False
+        for _ in range(60):
+            time.sleep(0.25)
+            if log_path.exists() and "Hit mask ready" in log_path.read_text(
+                    encoding="utf-8", errors="ignore"):
+                ready = True
+                break
+        if not ready:
+            raise RuntimeError(f"3D renderer not ready for {angle_label}: {log_path}")
         hwnd = None
         for _ in range(40):
-            time.sleep(0.25)
             hwnd = find_window(proc.pid)
             if hwnd:
                 break
+            time.sleep(0.25)
         if not hwnd:
             raise RuntimeError(f"3D window not found for {angle_label}")
-        time.sleep(2.0)
+        time.sleep(1.0)
         rect = window_rect(hwnd)
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         shots = []
@@ -115,6 +147,20 @@ def capture_angle(angle_label: str, yaw_deg: float) -> list[tuple[str, Image.Ima
 
 
 def main() -> int:
+    global OUT, MODEL, HEAD
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", default=None, help="optional VRM/GLB path")
+    parser.add_argument("--out-dir", default=None)
+    parser.add_argument("--head", action="store_true", help="frame the head, not the body")
+    args = parser.parse_args()
+    HEAD = args.head
+    if args.model:
+        MODEL = Path(args.model).resolve()
+        if not MODEL.exists():
+            raise SystemExit(f"model not found: {MODEL}")
+    if args.out_dir:
+        OUT = Path(args.out_dir).resolve()
     OUT.mkdir(parents=True, exist_ok=True)
     all_shots = []
     for label, yaw in (("front", 0.0), ("left30", -30.0), ("right30", 30.0)):

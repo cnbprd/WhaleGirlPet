@@ -72,9 +72,16 @@
 #ifndef GL_TEXTURE1
 #define GL_TEXTURE1 0x84C1
 #endif
+#ifndef GL_DYNAMIC_DRAW
+#define GL_DYNAMIC_DRAW 0x88E8
+#endif
+#ifndef GL_MAX_VERTEX_UNIFORM_COMPONENTS
+#define GL_MAX_VERTEX_UNIFORM_COMPONENTS 0x8B4A
+#endif
 
 // ---- minimal GL entry points not exported by opengl32 1.1 ----
 typedef ptrdiff_t GLsizeiptr;
+typedef ptrdiff_t GLintptr;
 typedef char GLchar;
 typedef void (APIENTRY* PFNGLGENVERTEXARRAYS)(GLsizei, GLuint*);
 typedef void (APIENTRY* PFNGLBINDVERTEXARRAY)(GLuint);
@@ -106,6 +113,7 @@ typedef void (APIENTRY* PFNGLUNIFORM4F)(GLint, GLfloat, GLfloat, GLfloat, GLfloa
 typedef void (APIENTRY* PFNGLUNIFORM3F)(GLint, GLfloat, GLfloat, GLfloat);
 typedef void (APIENTRY* PFNGLACTIVETEXTURE)(GLenum);
 typedef void (APIENTRY* PFNGLGENERATEMIPMAP)(GLenum);
+typedef void (APIENTRY* PFNGLBUFFERSUBDATA)(GLenum, GLintptr, GLsizeiptr, const void*);
 
 struct GL {
     PFNGLGENVERTEXARRAYS genVertexArrays = nullptr;
@@ -114,6 +122,7 @@ struct GL {
     PFNGLGENBUFFERS genBuffers = nullptr;
     PFNGLBINDBUFFER bindBuffer = nullptr;
     PFNGLBUFFERDATA bufferData = nullptr;
+    PFNGLBUFFERSUBDATA bufferSubData = nullptr;
     PFNGLDELETEBUFFERS deleteBuffers = nullptr;
     PFNGLVERTEXATTRIBPOINTER vertexAttribPointer = nullptr;
     PFNGLENABLEVERTEXATTRIBARRAY enableVertexAttribArray = nullptr;
@@ -156,6 +165,7 @@ struct GL {
             && loadOne(genBuffers, "glGenBuffers")
             && loadOne(bindBuffer, "glBindBuffer")
             && loadOne(bufferData, "glBufferData")
+            && loadOne(bufferSubData, "glBufferSubData")
             && loadOne(deleteBuffers, "glDeleteBuffers")
             && loadOne(vertexAttribPointer, "glVertexAttribPointer")
             && loadOne(enableVertexAttribArray, "glEnableVertexAttribArray")
@@ -227,6 +237,17 @@ static Mat4 matScale(float x, float y, float z) {
     r.m[0] = x;
     r.m[5] = y;
     r.m[10] = z;
+    return r;
+}
+
+static Mat4 matRotateY(float radians) {
+    Mat4 r = matIdentity();
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
+    r.m[0] = c;
+    r.m[2] = -s;
+    r.m[8] = s;
+    r.m[10] = c;
     return r;
 }
 
@@ -327,14 +348,24 @@ struct Vertex {
     float w0, w1, w2, w3;
 };
 
+struct MorphTarget {
+    // 0=sorrow, 1=angry, 2=joy, 3=mouth-open (VRM A / jawOpen proxy).
+    int semantic = -1;
+    std::vector<float> delta;  // per-vertex xyz, count * 3
+};
+
 struct Primitive {
     GLuint vao = 0;
     GLuint vbo = 0;
     GLuint ebo = 0;
+    GLuint morphVbo = 0;
     GLsizei indexCount = 0;
     GLenum indexType = GL_UNSIGNED_SHORT;
     bool useElements = true;
     int material = -1;
+    std::vector<float> morphBase;       // count * 3
+    std::vector<float> morphScratch;    // count * 3, reused per frame
+    std::vector<MorphTarget> morphTargets;
 };
 
 struct Mesh {
@@ -463,6 +494,10 @@ struct Model::Impl {
     std::vector<SpringSpec> springSpecs;
     std::vector<SpringState> springs;
     bool vrmLoaded = false;
+    // VRM 0.x asset convention faces +Z while the renderer camera looks down
+    // -Z; VRM 1.0 (VRMC_vrm) assets are already facing the camera. Keep a
+    // model-level yaw so the same skinning/morph path serves both.
+    float modelYaw = 0.0f;
     bool springEnabled = true;
     bool freezeAnimation = false;
     float motionX = 0.0f;
@@ -494,7 +529,9 @@ struct Model::Impl {
     GLint uFaceFrameB = -1, uFaceMix = -1;
     GLint uFaceNegTex = -1, uHasNegTex = -1, uNegFace = -1, uNegMix = -1;
     GLint uSpeakBlend = -1;
+    GLint uFaceAtlas = -1;
     GLuint faceNegTexture = 0;
+    bool faceAtlasMode = true;
 
     int faceFrame = 0;
     int faceFrameB = 0;
@@ -518,6 +555,14 @@ struct Model::Impl {
     float speakingLevel = 0.0f;
     float speakingLevelCurrent = 0.0f;
     float speakingBlend = 0.0f;
+    // Route B: CPU morph-target blend. Only the semantic targets we map are
+    // copied at load (sorrow/angry/joy/mouth-A), not all 124 VRM targets.
+    float morphSorrowTarget = 0.0f;
+    float morphAngryTarget = 0.0f;
+    float morphJoyTarget = 0.0f;
+    float morphSorrowCurrent = 0.0f;
+    float morphAngryCurrent = 0.0f;
+    float morphJoyCurrent = 0.0f;
     float nextBlink = 2.0f;
     float blinkUntil = -1.0f;
     std::string emotion = "neutral";
@@ -562,6 +607,7 @@ struct Model::Impl {
             for (auto& mesh : meshes) {
                 for (auto& p : mesh.primitives) {
                     if (p.vbo) gl.deleteBuffers(1, &p.vbo);
+                    if (p.morphVbo) gl.deleteBuffers(1, &p.morphVbo);
                     if (p.ebo) gl.deleteBuffers(1, &p.ebo);
                 }
             }
@@ -713,7 +759,7 @@ layout(location = 4) in vec4 aJoints;
 layout(location = 5) in vec4 aWeights;
 uniform mat4 uMVP;
 uniform mat4 uModel;
-uniform mat4 uJoints[64];
+uniform mat4 uJoints[128];
 uniform int uSkinned;
 out vec3 vNormal;
 out vec2 vUV;
@@ -745,6 +791,7 @@ in vec4 vColor;
 uniform vec4 uBaseColor;
 uniform sampler2D uTex;
 uniform int uUseTex;
+uniform int uFaceAtlas;
 uniform int uFaceFrame;
 uniform int uFaceFrameB;
 uniform float uFaceMix;
@@ -760,7 +807,7 @@ void main() {
     if (uUseTex != 0) {
         vec2 uv = vUV;
         // Face atlas: 2048x256, frames at x=0,512,1024,1536; body uses x=1792.
-        if (uv.x < 0.5) {
+        if (uFaceAtlas != 0 && uv.x < 0.5) {
             vec2 uvA = uv;
             vec2 uvB = uv;
             uvA.x += float(uFaceFrame) * 0.25;
@@ -780,6 +827,10 @@ void main() {
                 face = mix(face, neg, uNegMix);
             }
             albedo *= face;
+        } else if (uFaceAtlas == 0) {
+            // Route B / ordinary GLB: UVs are real material UVs, not the
+            // whale-girl four-frame atlas. Sample straight.
+            albedo *= texture(uTex, uv);
         } else {
             // The body strip in the atlas is a neutral white helper; the
             // visible shirt/skin colors come from vertex colors. Do not sample
@@ -794,6 +845,28 @@ void main() {
     fragColor = vec4(lit, albedo.a);
 }
 )";
+
+// Route B minimal semantic set: enough to prove morph-target rendering and
+// to drive neutral/sad/angry/speaking on the VRoid sample. The full 52 ARKit
+// set is deliberately not copied yet.
+static int morphSemanticForName(const std::string& name) {
+    if (name == "Fcl_ALL_Sorrow") return 0;
+    if (name == "Fcl_ALL_Angry") return 1;
+    if (name == "Fcl_ALL_Joy") return 2;
+    if (name == "Fcl_MTH_A") return 3;
+    // VRoid's Fcl_ALL_* preset is mostly eyebrow/mouth geometry; the eye
+    // component is separate and is the part that actually reads at 420 px.
+    if (name == "Fcl_BRW_Sorrow") return 4;
+    if (name == "Fcl_EYE_Sorrow") return 5;
+    if (name == "Fcl_MTH_Down") return 6;
+    if (name == "Fcl_BRW_Angry") return 7;
+    if (name == "Fcl_EYE_Angry") return 8;
+    if (name == "Fcl_MTH_Angry") return 9;
+    if (name == "Fcl_BRW_Joy") return 10;
+    if (name == "Fcl_EYE_Joy") return 11;
+    if (name == "Fcl_MTH_Joy") return 12;
+    return -1;
+}
 
 // ---- GLB parsing helpers ----
 static uint32_t readU32(const std::vector<uint8_t>& data, size_t offset) {
@@ -1234,6 +1307,11 @@ static void parseSpringSpecs(Model::Impl& m, const nlohmann::json& j) {
     if (j.contains("extensions") && j["extensions"].is_object()) {
         const auto& exts = j["extensions"];
         if (exts.contains("VRMC_vrm")) m.vrmLoaded = true;
+        if (exts.contains("VRM") && exts["VRM"].is_object()) {
+            m.vrmLoaded = true;
+            const std::string spec = exts["VRM"].value("specVersion", "");
+            if (spec == "0.0") m.modelYaw = 3.14159265f;
+        }
 
     // VRM 1.0: extensions.VRMC_springBone.springs[].joints are node indices.
     if (exts.contains("VRMC_springBone") && exts["VRMC_springBone"].is_object()) {
@@ -1474,6 +1552,9 @@ bool Model::setFace(const std::string& name) {
     impl_->negativeFaceFrame = -1;
     impl_->negativeFaceTarget = 0.0f;
     impl_->negativeFaceCurrent = 0.0f;
+    impl_->morphSorrowTarget = 0.0f;
+    impl_->morphAngryTarget = 0.0f;
+    impl_->morphJoyTarget = 0.0f;
     if (name == "auto") {
         impl_->forcedFace = -1;
         impl_->smile = false;
@@ -1497,6 +1578,7 @@ bool Model::setFace(const std::string& name) {
     }
     if (name == "smile") {
         impl_->forcedFace = 2;
+        impl_->morphJoyTarget = 1.0f;
         beginFaceTransition(*impl_, 2);
         return true;
     }
@@ -1510,6 +1592,10 @@ bool Model::setFace(const std::string& name) {
         impl_->negativeFaceFrame = (name == "sad") ? 0 : 1;
         impl_->negativeFaceTarget = 1.0f;
         impl_->negativeFaceCurrent = 1.0f;
+        impl_->morphSorrowTarget = (name == "sad") ? 1.0f : 0.0f;
+        impl_->morphAngryTarget = (name == "angry") ? 1.0f : 0.0f;
+        impl_->morphSorrowCurrent = impl_->morphSorrowTarget;
+        impl_->morphAngryCurrent = impl_->morphAngryTarget;
         return true;
     }
     return false;
@@ -1524,8 +1610,12 @@ void Model::toggleSmile() {
     impl_->negativeFaceFrame = -1;
     impl_->negativeFaceTarget = 0.0f;
     impl_->negativeFaceCurrent = 0.0f;
+    impl_->morphSorrowTarget = 0.0f;
+    impl_->morphAngryTarget = 0.0f;
+    impl_->morphJoyTarget = 0.0f;
     impl_->forcedFace = -1;
     impl_->smile = !impl_->smile;
+    impl_->morphJoyTarget = impl_->smile ? 1.0f : 0.0f;
     beginFaceTransition(*impl_, impl_->smile ? 2 : 0);
 }
 
@@ -1612,6 +1702,13 @@ bool Model::applyEmotion(const std::string& emotion, float intensity,
     } else {
         impl_->negativeFaceTarget = 0.0f;
     }
+    // Route B morph weights. These are targets for the CPU blend and only
+    // cost anything when the loaded model actually carries the semantic
+    // targets (the VRoid sample does; the current whale-girl atlas does not).
+    impl_->morphSorrowTarget = (name == "sad" || name == "tired" ||
+                                name == "sleepy" || name == "bored") ? target : 0.0f;
+    impl_->morphAngryTarget = (name == "angry") ? target : 0.0f;
+    impl_->morphJoyTarget = positive ? target : 0.0f;
 
     // Keep the smile overlay alive while a previously positive emotion is
     // releasing, even if the new target is negative/neutral.
@@ -1700,6 +1797,14 @@ bool Model::loadImpl(const std::string& path) {
     m.springSpecs.clear();
     m.springs.clear();
     m.vrmLoaded = false;
+    m.modelYaw = 0.0f;
+    GLint maxVertexUniforms = 0;
+    glGetIntegerv(GL_MAX_VERTEX_UNIFORM_COMPONENTS, &maxVertexUniforms);
+    SDL_Log("GL vertex uniform components: %d (128 joint matrices need %d)",
+            (int)maxVertexUniforms, 128 * 16);
+    if (maxVertexUniforms > 0 && maxVertexUniforms < 128 * 16) {
+        SDL_Log("Warning: 128-joint uniform array exceeds GL limit; route-B skinning may fail on this GPU");
+    }
     m.motionX = 0.0f;
     m.motionY = 0.0f;
     m.lastUpdateTime = -1.0f;
@@ -1768,6 +1873,12 @@ bool Model::loadImpl(const std::string& path) {
     m.negativeFaceFrame = -1;
     m.negativeFaceTarget = 0.0f;
     m.negativeFaceCurrent = 0.0f;
+    m.morphSorrowTarget = 0.0f;
+    m.morphAngryTarget = 0.0f;
+    m.morphJoyTarget = 0.0f;
+    m.morphSorrowCurrent = 0.0f;
+    m.morphAngryCurrent = 0.0f;
+    m.morphJoyCurrent = 0.0f;
     m.nextBlink = 2.0f;
     m.blinkUntil = -1.0f;
 
@@ -1837,6 +1948,7 @@ bool Model::loadImpl(const std::string& path) {
     m.uFaceFrame = m.gl.getUniformLocation(m.program, "uFaceFrame");
     m.uFaceFrameB = m.gl.getUniformLocation(m.program, "uFaceFrameB");
     m.uFaceMix = m.gl.getUniformLocation(m.program, "uFaceMix");
+    m.uFaceAtlas = m.gl.getUniformLocation(m.program, "uFaceAtlas");
     m.uFaceNegTex = m.gl.getUniformLocation(m.program, "uFaceNegTex");
     m.uHasNegTex = m.gl.getUniformLocation(m.program, "uHasNegTex");
     m.uNegFace = m.gl.getUniformLocation(m.program, "uNegFace");
@@ -2002,7 +2114,19 @@ bool Model::loadImpl(const std::string& path) {
         for (const auto& meshJson : j["meshes"]) {
             Mesh mesh;
             if (!meshJson.contains("primitives")) continue;
+            std::vector<std::string> targetNames;
+            if (meshJson.contains("extras") && meshJson["extras"].contains("targetNames")) {
+                for (const auto& name : meshJson["extras"]["targetNames"]) {
+                    targetNames.push_back(name.get<std::string>());
+                }
+            }
             for (const auto& prim : meshJson["primitives"]) {
+                if (targetNames.empty() && prim.contains("extras") &&
+                    prim["extras"].contains("targetNames")) {
+                    for (const auto& name : prim["extras"]["targetNames"]) {
+                        targetNames.push_back(name.get<std::string>());
+                    }
+                }
                 if (prim.value("mode", 4) != 4) {
                     m.error = "only triangle primitives are supported";
                     return false;
@@ -2083,6 +2207,35 @@ bool Model::loadImpl(const std::string& path) {
 
                 Primitive p;
                 p.material = prim.value("material", -1);
+                p.morphBase.resize((size_t)count * 3);
+                for (int i = 0; i < count; ++i) {
+                    p.morphBase[(size_t)i * 3 + 0] = verts[(size_t)i].px;
+                    p.morphBase[(size_t)i * 3 + 1] = verts[(size_t)i].py;
+                    p.morphBase[(size_t)i * 3 + 2] = verts[(size_t)i].pz;
+                }
+                if (prim.contains("targets") && prim["targets"].is_array()) {
+                    for (int ti = 0; ti < (int)prim["targets"].size(); ++ti) {
+                        if (ti >= (int)targetNames.size()) continue;
+                        const int semantic = morphSemanticForName(targetNames[(size_t)ti]);
+                        if (semantic < 0) continue;
+                        const auto& target = prim["targets"][ti];
+                        if (!target.contains("POSITION")) continue;
+                        int targetAcc = target["POSITION"];
+                        if (targetAcc < 0 || targetAcc >= (int)m.accessors.size()) continue;
+                        const Accessor& ta = m.accessors[targetAcc];
+                        if (ta.count < count) continue;
+                        MorphTarget mt;
+                        mt.semantic = semantic;
+                        mt.delta.resize((size_t)count * 3, 0.0f);
+                        for (int i = 0; i < count; ++i) {
+                            mt.delta[(size_t)i * 3 + 0] = readAccessorFloat(m, ta, i, 0);
+                            mt.delta[(size_t)i * 3 + 1] = readAccessorFloat(m, ta, i, 1);
+                            mt.delta[(size_t)i * 3 + 2] = readAccessorFloat(m, ta, i, 2);
+                        }
+                        p.morphTargets.push_back(std::move(mt));
+                    }
+                    p.morphScratch = p.morphBase;
+                }
                 p.useElements = prim.contains("indices");
                 std::vector<uint32_t> idx32;
                 if (p.useElements) {
@@ -2108,6 +2261,14 @@ bool Model::loadImpl(const std::string& path) {
                 m.gl.bindBuffer(GL_ARRAY_BUFFER, p.vbo);
                 m.gl.bufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(verts.size() * sizeof(Vertex)),
                                 verts.data(), GL_STATIC_DRAW);
+                if (!p.morphTargets.empty()) {
+                    m.gl.genBuffers(1, &p.morphVbo);
+                    m.gl.bindBuffer(GL_ARRAY_BUFFER, p.morphVbo);
+                    m.gl.bufferData(GL_ARRAY_BUFFER,
+                                    (GLsizeiptr)(p.morphBase.size() * sizeof(float)),
+                                    p.morphBase.data(), GL_DYNAMIC_DRAW);
+                    m.gl.bindBuffer(GL_ARRAY_BUFFER, p.vbo);
+                }
 
                 auto attrib = [&](GLuint index, GLint size, GLenum type, GLsizei stride,
                                   size_t offset) {
@@ -2115,7 +2276,15 @@ bool Model::loadImpl(const std::string& path) {
                     m.gl.vertexAttribPointer(index, size, type, GL_FALSE, stride,
                                              reinterpret_cast<const void*>(offset));
                 };
-                attrib(0, 3, GL_FLOAT, sizeof(Vertex), offsetof(Vertex, px));
+                if (p.morphVbo) {
+                    // Route B: position comes from the CPU-blended morph VBO;
+                    // all other attributes stay in the interleaved static VBO.
+                    m.gl.bindBuffer(GL_ARRAY_BUFFER, p.morphVbo);
+                    attrib(0, 3, GL_FLOAT, 0, 0);
+                    m.gl.bindBuffer(GL_ARRAY_BUFFER, p.vbo);
+                } else {
+                    attrib(0, 3, GL_FLOAT, sizeof(Vertex), offsetof(Vertex, px));
+                }
                 attrib(1, 3, GL_FLOAT, sizeof(Vertex), offsetof(Vertex, nx));
                 attrib(2, 2, GL_FLOAT, sizeof(Vertex), offsetof(Vertex, u));
                 attrib(3, 4, GL_FLOAT, sizeof(Vertex), offsetof(Vertex, r));
@@ -2143,6 +2312,9 @@ bool Model::loadImpl(const std::string& path) {
             m.meshes.push_back(std::move(mesh));
         }
     }
+    // Route B models use real UVs + morph targets; do not reinterpret their
+    // face texture as the whale-girl four-frame atlas.
+    m.faceAtlasMode = (m.morphTargetCount == 0);
 
     // skins (needs accessors)
     if (j.contains("skins")) {
@@ -2485,6 +2657,69 @@ static void updateNegativeFace(Model::Impl& m, float dt) {
     }
 }
 
+static void updateMorphFace(Model::Impl& m, float dt) {
+    if (m.morphTargetCount == 0) return;
+    auto approach = [dt](float current, float target, float attack, float release) {
+        const float delta = target - current;
+        if (std::fabs(delta) <= 0.0001f) return target;
+        const float rate = (delta > 0.0f) ? attack : release;
+        const float step = (rate > 0.001f) ? (dt / rate) : 1.0f;
+        if (std::fabs(delta) <= step) return target;
+        return current + ((delta > 0.0f) ? step : -step);
+    };
+    m.morphSorrowCurrent = approach(m.morphSorrowCurrent, m.morphSorrowTarget,
+                                    m.emotionAttack, m.emotionRelease);
+    m.morphAngryCurrent = approach(m.morphAngryCurrent, m.morphAngryTarget,
+                                   m.emotionAttack, m.emotionRelease);
+    m.morphJoyCurrent = approach(m.morphJoyCurrent, m.morphJoyTarget,
+                                 m.emotionAttack, m.emotionRelease);
+}
+
+static void uploadMorphVertices(Model::Impl& m) {
+    if (m.morphTargetCount == 0 || !m.gl.bufferSubData) return;
+    float weights[13] = {};
+    const float sorrow = m.morphSorrowCurrent;
+    const float angry = m.morphAngryCurrent;
+    const float joy = m.morphJoyCurrent;
+    weights[0] = sorrow * 0.55f;
+    weights[4] = sorrow * 0.75f;
+    weights[5] = sorrow * 0.85f;
+    weights[6] = sorrow * 0.80f;
+    weights[1] = angry * 0.55f;
+    weights[7] = angry * 0.80f;
+    weights[8] = angry * 0.85f;
+    weights[9] = angry * 0.70f;
+    weights[2] = joy * 0.55f;
+    weights[10] = joy * 0.55f;
+    weights[11] = joy * 0.85f;
+    weights[12] = joy * 0.85f;
+    weights[3] = m.speakingBlend;
+    for (auto& mesh : m.meshes) {
+        for (auto& p : mesh.primitives) {
+            if (p.morphVbo == 0 || p.morphBase.empty()) continue;
+            const size_t count = p.morphBase.size() / 3;
+            if (p.morphScratch.size() != p.morphBase.size()) {
+                p.morphScratch = p.morphBase;
+            } else {
+                std::memcpy(p.morphScratch.data(), p.morphBase.data(),
+                            p.morphBase.size() * sizeof(float));
+            }
+            for (const auto& target : p.morphTargets) {
+                const float weight = weights[target.semantic];
+                if (std::fabs(weight) < 0.0001f) continue;
+                const size_t n = std::min(count, target.delta.size() / 3);
+                for (size_t i = 0; i < n * 3; ++i) {
+                    p.morphScratch[i] += weight * target.delta[i];
+                }
+            }
+            m.gl.bindBuffer(GL_ARRAY_BUFFER, p.morphVbo);
+            m.gl.bufferSubData(GL_ARRAY_BUFFER, 0,
+                               (GLsizeiptr)(p.morphScratch.size() * sizeof(float)),
+                               p.morphScratch.data());
+        }
+    }
+}
+
 static void updatePose(Model::Impl& m, float dt) {
     if (dt <= 0.0f) return;
     auto approach = [dt](float current, float target, float attack, float release) {
@@ -2591,6 +2826,8 @@ void Model::update(float timeSeconds) {
         m.nextEmotionTrace = timeSeconds + 0.01f;
     }
     updateFace(m, timeSeconds, dt);
+    updateMorphFace(m, dt);
+    uploadMorphVertices(m);
 #ifdef WHALE3D_USE_OZZ
     if (m.useOzz && m.ozzReady && updateOzz(m, timeSeconds, dt)) return;
 #endif
@@ -2646,6 +2883,7 @@ void Model::draw(const float viewProjection[16]) {
     m.gl.uniform1i(m.uFaceFrame, faceA);
     m.gl.uniform1i(m.uFaceFrameB, faceB);
     m.gl.uniform1f(m.uFaceMix, faceBlend);
+    m.gl.uniform1i(m.uFaceAtlas, m.faceAtlasMode ? 1 : 0);
 
     const int hasNegTex = m.faceNegTexture != 0 ? 1 : 0;
     const int negFrame = m.negativeFaceFrame >= 0 ? m.negativeFaceFrame : 0;
@@ -2661,10 +2899,11 @@ void Model::draw(const float viewProjection[16]) {
         m.gl.activeTexture(GL_TEXTURE0);
     }
 
+    const Mat4 rootTransform = matRotateY(m.modelYaw);
     for (const auto& node : m.nodes) {
         if (node.mesh < 0 || node.mesh >= (int)m.meshes.size()) continue;
         bool skinned = node.skin >= 0 && node.skin < (int)m.skins.size();
-        Mat4 model = skinned ? matIdentity() : node.global;
+        Mat4 model = skinned ? rootTransform : matMultiply(rootTransform, node.global);
         Mat4 mvp = matMultiply(viewProj, model);
         m.gl.uniformMatrix4fv(m.uMVP, 1, GL_FALSE, mvp.m);
         m.gl.uniformMatrix4fv(m.uModel, 1, GL_FALSE, model.m);
@@ -2672,7 +2911,8 @@ void Model::draw(const float viewProjection[16]) {
         if (skinned) {
             const Skin& skin = m.skins[(size_t)node.skin];
             if (!skin.jointMatrices.empty()) {
-                m.gl.uniformMatrix4fv(m.uJoints, (GLsizei)skin.jointMatrices.size(),
+                m.gl.uniformMatrix4fv(m.uJoints,
+                                      (GLsizei)std::min<size_t>(skin.jointMatrices.size(), 128),
                                       GL_FALSE, skin.jointMatrices[0].m);
             }
         }

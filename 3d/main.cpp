@@ -664,7 +664,7 @@ int main(int argc, char** argv) {
     SDL_GLContext overlayCtx = nullptr;
     bool spriteOverlay = false;
     bool spriteReady = false;
-    {
+    if (!std::getenv("WHALE3D_NO_SPRITE")) {
         // A separate topmost OpenGL window owns the card.  The main window's
         // region contains only model pixels, so a click on the card reaches
         // the desktop/window below instead of being eaten by HTTRANSPARENT.
@@ -784,7 +784,11 @@ int main(int argc, char** argv) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    const float center[3] = { 0.0f, 1.0f, 0.0f };
+    // QA can frame the head instead of the whole body; production never sets
+    // this. A VRM0 candidate is 1.4-1.7 m tall while the whale girl art is
+    // authored at roughly 2.6 m, so a body shot makes the face unjudgeable.
+    const bool camHead = std::getenv("WHALE3D_CAM_HEAD") != nullptr;
+    const float center[3] = { 0.0f, camHead ? 1.55f : 1.0f, 0.0f };
     const float up[3] = { 0.0f, 1.0f, 0.0f };
     // Acceptance-only camera orbit. The UI never sets this; it exists so the
     // negative-face QA can inspect front / ±30° side / speaking views instead
@@ -793,8 +797,9 @@ int main(int argc, char** argv) {
     if (const char* camYawEnv = std::getenv("WHALE3D_CAM_YAW")) {
         camYaw = static_cast<float>(std::atof(camYawEnv)) * 3.14159265f / 180.0f;
     }
-    const float camRadius = 4.533f;
-    float eye[3] = { camRadius * std::sin(camYaw), 1.15f,
+    const float camRadius = camHead ? 1.45f : 4.533f;
+    const float camEyeY = camHead ? 1.62f : 1.15f;
+    float eye[3] = { camRadius * std::sin(camYaw), camEyeY,
                      camRadius * std::cos(camYaw) };
     Mat4 view = lookAt(eye, center, up);
 
