@@ -6,6 +6,9 @@
 #include <GL/gl.h>
 
 #include "model.h"
+#include "render_device.h"
+#include "platform.h"
+#include "pet_shell.h"
 #include "shell_ui.h"
 #include "emotion_bus.h"
 #include "sprite.h"
@@ -16,6 +19,8 @@
 #include "animation_controller.h"
 #include "anim_state_table.h"
 #include "card_queue.h"
+#include "core/math.h"
+#include "scene.h"
 
 #include <algorithm>
 #include <cmath>
@@ -23,6 +28,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -110,12 +116,6 @@ static bool hasPrefix(const char* value, const char* prefix) {
     return value && std::strncmp(value, prefix, std::strlen(prefix)) == 0;
 }
 
-static void keepAwake(bool enabled) {
-    SetThreadExecutionState(
-        ES_CONTINUOUS |
-        (enabled ? (ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED) : 0));
-}
-
 // Accept both "--fixed-dt=0.016667" and "--fixed-dt=1/60".
 static double parseSeconds(const char* value) {
     if (!value || !*value) return 0.0;
@@ -127,195 +127,18 @@ static double parseSeconds(const char* value) {
     return std::strtod(numerator.c_str(), nullptr) / denom;
 }
 
-// ---- tiny column-major matrix math for the camera ----
-struct Mat4 { GLfloat m[16]; };
+// v3.3 decouple step 1: camera math now lives in core/math.h. The local
+// column-major copy that used to sit here was byte-identical in layout, so
+// only the names change at call sites.
+using wg::Mat4;
+using wg::matLookAt;
+using wg::matMultiply;
+using wg::matPerspective;
 
-static Mat4 identity() {
-    Mat4 r{};
-    r.m[0] = r.m[5] = r.m[10] = r.m[15] = 1.0f;
-    return r;
-}
 
-static Mat4 multiply(const Mat4& a, const Mat4& b) {
-    Mat4 r{};
-    for (int c = 0; c < 4; ++c) {
-        for (int row = 0; row < 4; ++row) {
-            float v = 0.0f;
-            for (int k = 0; k < 4; ++k) v += a.m[k * 4 + row] * b.m[c * 4 + k];
-            r.m[c * 4 + row] = v;
-        }
-    }
-    return r;
-}
-
-static Mat4 perspective(float fovy, float aspect, float nearZ, float farZ) {
-    Mat4 r{};
-    float f = 1.0f / std::tan(fovy * 0.5f);
-    r.m[0] = f / aspect;
-    r.m[5] = f;
-    r.m[10] = (farZ + nearZ) / (nearZ - farZ);
-    r.m[11] = -1.0f;
-    r.m[14] = (2.0f * farZ * nearZ) / (nearZ - farZ);
-    return r;
-}
-
-static Mat4 lookAt(const float eye[3], const float center[3], const float up[3]) {
-    float fx = center[0] - eye[0], fy = center[1] - eye[1], fz = center[2] - eye[2];
-    float fl = std::sqrt(fx * fx + fy * fy + fz * fz);
-    fx /= fl; fy /= fl; fz /= fl;
-    float sx = fy * up[2] - fz * up[1];
-    float sy = fz * up[0] - fx * up[2];
-    float sz = fx * up[1] - fy * up[0];
-    float sl = std::sqrt(sx * sx + sy * sy + sz * sz);
-    sx /= sl; sy /= sl; sz /= sl;
-    float ux = sy * fz - sz * fy;
-    float uy = sz * fx - sx * fz;
-    float uz = sx * fy - sy * fx;
-    Mat4 r = identity();
-    r.m[0] = sx; r.m[4] = sy; r.m[8] = sz;
-    r.m[1] = ux; r.m[5] = uy; r.m[9] = uz;
-    r.m[2] = -fx; r.m[6] = -fy; r.m[10] = -fz;
-    r.m[12] = -(sx * eye[0] + sy * eye[1] + sz * eye[2]);
-    r.m[13] = -(ux * eye[0] + uy * eye[1] + uz * eye[2]);
-    r.m[14] = (fx * eye[0] + fy * eye[1] + fz * eye[2]);
-    return r;
-}
-
-// The 3D window keeps its window region on the model pixels only.  The
-// sprite card lives in a separate, transparent, topmost OpenGL window so the
-// card can stay visible without becoming a hit-test target of the main
-// window.  The overlay is clipped to the card rect and forwards clicks to
-// the first window underneath it.
-static WNDPROC gOverlayOldProc = nullptr;
-static HWND gOverlayHwnd = nullptr;
-static HWND gOverlayMouseTarget = nullptr;
-
-static HWND nativeWindowHandle(SDL_Window* window) {
-    if (!window) return nullptr;
-    SDL_PropertiesID props = SDL_GetWindowProperties(window);
-    return static_cast<HWND>(
-        SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
-}
-
-static HWND findWindowBelow(HWND overlay, POINT screenPoint) {
-    HWND candidate = GetWindow(overlay, GW_HWNDNEXT);
-    while (candidate) {
-        if (candidate != overlay && IsWindowVisible(candidate) &&
-            !IsIconic(candidate)) {
-            POINT clientPoint = screenPoint;
-            if (ScreenToClient(candidate, &clientPoint)) {
-                RECT clientRect{};
-                if (GetClientRect(candidate, &clientRect) &&
-                    PtInRect(&clientRect, clientPoint)) {
-                    HRGN region = CreateRectRgn(0, 0, 0, 0);
-                    int regionType = GetWindowRgn(candidate, region);
-                    const bool inRegion =
-                        regionType == ERROR ||
-                        (regionType != NULLREGION &&
-                         PtInRegion(region, clientPoint.x, clientPoint.y));
-                    DeleteObject(region);
-                    if (inRegion) {
-                        DWORD_PTR hit = 0;
-                        const LRESULT sent = SendMessageTimeoutW(
-                            candidate, WM_NCHITTEST, 0,
-                            MAKELPARAM(screenPoint.x, screenPoint.y),
-                            SMTO_ABORTIFHUNG, 50, &hit);
-                        if (sent &&
-                            hit != static_cast<DWORD_PTR>(HTTRANSPARENT) &&
-                            hit != static_cast<DWORD_PTR>(HTNOWHERE)) {
-                            return candidate;
-                        }
-                    }
-                }
-            }
-        }
-        candidate = GetWindow(candidate, GW_HWNDNEXT);
-    }
-    return nullptr;
-}
-
-static void forwardMouseToBelow(HWND overlay, UINT msg, WPARAM wParam) {
-    POINT screenPoint{};
-    GetCursorPos(&screenPoint);
-    if (msg == WM_LBUTTONDOWN || msg == WM_RBUTTONDOWN ||
-        msg == WM_MBUTTONDOWN) {
-        gOverlayMouseTarget = findWindowBelow(overlay, screenPoint);
-    }
-    HWND target = gOverlayMouseTarget;
-    if (!target) target = findWindowBelow(overlay, screenPoint);
-    if (!target) return;
-    POINT clientPoint = screenPoint;
-    if (!ScreenToClient(target, &clientPoint)) return;
-    PostMessageW(target, msg, wParam,
-                 MAKELPARAM(clientPoint.x, clientPoint.y));
-    if (msg == WM_LBUTTONUP || msg == WM_RBUTTONUP ||
-        msg == WM_MBUTTONUP) {
-        gOverlayMouseTarget = nullptr;
-    }
-}
-
-static LRESULT CALLBACK overlayInputProc(HWND hwnd, UINT msg,
-                                         WPARAM wParam, LPARAM lParam) {
-    switch (msg) {
-    case WM_MOUSEACTIVATE:
-        return MA_NOACTIVATE;
-    case WM_NCHITTEST:
-        // The overlay is clipped to the card; all points inside its region
-        // are a card hit.  The main window never sees this point because it
-        // excludes the card from its own region.
-        return HTCLIENT;
-    case WM_LBUTTONDOWN:
-    case WM_LBUTTONUP:
-    case WM_LBUTTONDBLCLK:
-    case WM_RBUTTONDOWN:
-    case WM_RBUTTONUP:
-    case WM_MBUTTONDOWN:
-    case WM_MBUTTONUP:
-        forwardMouseToBelow(hwnd, msg, wParam);
-        return 0;
-    default:
-        break;
-    }
-    if (gOverlayOldProc) {
-        return CallWindowProcW(gOverlayOldProc, hwnd, msg, wParam, lParam);
-    }
-    return DefWindowProcW(hwnd, msg, wParam, lParam);
-}
-
-static void configureOverlayWindow(SDL_Window* window) {
-    if (!window) return;
-    SDL_PropertiesID props = SDL_GetWindowProperties(window);
-    HWND hwnd = static_cast<HWND>(SDL_GetPointerProperty(
-        props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
-    if (!hwnd) {
-        SDL_Log("Sprite overlay: HWND unavailable; clicks may not pass through");
-        return;
-    }
-    gOverlayHwnd = hwnd;
-    LONG_PTR exStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-    SetWindowLongPtrW(hwnd, GWL_EXSTYLE,
-                      exStyle | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
-    if (!gOverlayOldProc) {
-        gOverlayOldProc = reinterpret_cast<WNDPROC>(
-            SetWindowLongPtrW(hwnd, GWLP_WNDPROC,
-                              reinterpret_cast<LONG_PTR>(overlayInputProc)));
-    }
-    SDL_Log("Sprite overlay: exstyle 0x%llx -> 0x%llx",
-            static_cast<unsigned long long>(exStyle),
-            static_cast<unsigned long long>(
-                GetWindowLongPtrW(hwnd, GWL_EXSTYLE)));
-}
-
-static void setOverlayCardRegion(const SpriteLayer::PixelRect& rect) {
-    if (!gOverlayHwnd) return;
-    HRGN region = CreateRectRgn(rect.x, rect.y,
-                                rect.x + rect.width,
-                                rect.y + rect.height);
-    if (!region) return;
-    if (!SetWindowRgn(gOverlayHwnd, region, TRUE)) {
-        DeleteObject(region);
-    }
-}
+// v3.3 decouple step 5: the window shape, the single-instance guard and the
+// card overlay's click pass-through moved to platform.h/.cpp. What stays here
+// is assembly and the frame loop.
 
 int main(int argc, char** argv) {
     if (argc >= 2 && std::strcmp(argv[1], "--relaunch") == 0) {
@@ -329,7 +152,10 @@ int main(int argc, char** argv) {
     double durationSeconds = 0.0;
     double fixedDt = 1.0 / 60.0;
     std::string modelArg;
+    std::string node2Arg;
     std::string summaryPath;
+    std::string shotPath;
+    std::string cookPath;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
         if (std::strcmp(arg, "--headless") == 0) {
@@ -348,6 +174,20 @@ int main(int argc, char** argv) {
             if (parsed > 0.0 && parsed <= 0.1) fixedDt = parsed;
         } else if (hasPrefix(arg, "--summary=")) {
             summaryPath = arg + std::strlen("--summary=");
+        } else if (hasPrefix(arg, "--shot=")) {
+            // v3.3 decouple gate: dump the last headless frame as binary PPM
+            // so two builds can be compared pixel for pixel at the same
+            // --fixed-dt phase. Test-only; no effect in the visible path.
+            shotPath = arg + std::strlen("--shot=");
+        } else if (hasPrefix(arg, "--cook=")) {
+            // Step 12: cook the loaded model into a .wgm and exit. Only the
+            // capture is opt-in; normal runs never pay for it.
+            cookPath = arg + std::strlen("--cook=");
+        } else if (hasPrefix(arg, "--node2=")) {
+            // v3.3 decouple step 6 acceptance: a second scene node with its
+            // own Model and transform. Absent by default, so shipping behavior
+            // stays one character.
+            node2Arg = arg + std::strlen("--node2=");
         } else if (arg[0] != '-') {
             modelArg = arg;
         }
@@ -359,23 +199,16 @@ int main(int argc, char** argv) {
     // launch can create another window/tray icon and race the UDP emotion
     // socket (which intentionally enables address reuse). Headless runs are
     // deliberately exempt so CI can run while the desktop pet is open.
-    HANDLE instanceMutex = nullptr;
-    if (!headless) {
-        SetLastError(0);
-        instanceMutex = CreateMutexW(nullptr, TRUE, L"Local\\WhaleGirlPet3D");
-        if (!instanceMutex) {
-            return 1;
-        }
-        if (GetLastError() == ERROR_ALREADY_EXISTS) {
-            CloseHandle(instanceMutex);
-            return 0;
-        }
+    Platform platform;
+    PetShell shell;
+    if (!headless && !shell.claimInstance()) {
+        // Same silent exit as before: an already-running pet keeps the mutex.
+        return 0;
     }
 
     initLog();
     if (!SDL_Init(noRender ? 0 : SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
-        if (instanceMutex) CloseHandle(instanceMutex);
         return 1;
     }
     std::string base = "";
@@ -389,7 +222,6 @@ int main(int argc, char** argv) {
     if (!content_manifest::validate(base, contentFound, contentError)) {
         SDL_Log("Content manifest: FAIL (%s)", contentError.c_str());
         SDL_Quit();
-        if (instanceMutex) CloseHandle(instanceMutex);
         return 1;
     }
     if (contentFound) {
@@ -399,7 +231,7 @@ int main(int argc, char** argv) {
     }
     PerfStats perf(headless);
     GLRenderer passRenderer;
-    if (std::getenv("WHALE3D_KEEP_AWAKE")) keepAwake(true);
+    if (std::getenv("WHALE3D_KEEP_AWAKE")) platform.keepAwake(true);
 
     // CI runners have no usable OpenGL driver (windows-latest exposes GDI
     // Generic 1.1). This path still exercises the fixed-dt loop and stats
@@ -414,7 +246,6 @@ int main(int argc, char** argv) {
         SDL_Log("headless done frames=%d gl_error=0x0 center_alpha=0 render=0 summary=%s",
                 headlessFrames, summaryPath.empty() ? "-" : summaryPath.c_str());
         SDL_Quit();
-        if (instanceMutex) CloseHandle(instanceMutex);
         return 0;
     }
 
@@ -427,32 +258,27 @@ int main(int argc, char** argv) {
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
 
-    const int winW = 420;
-    const int winH = 620;
-    SDL_WindowFlags flags = static_cast<SDL_WindowFlags>(
-        SDL_WINDOW_OPENGL | SDL_WINDOW_TRANSPARENT | SDL_WINDOW_BORDERLESS |
-        SDL_WINDOW_ALWAYS_ON_TOP | SDL_WINDOW_HIGH_PIXEL_DENSITY |
-        SDL_WINDOW_NOT_FOCUSABLE);
-    if (headless) {
-        flags = static_cast<SDL_WindowFlags>(
-            SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY);
-    }
+    // v3.3 decouple step 5: the desktop-pet window shape is data now, not a
+    // flag expression baked into main. Step 6 dropped the local size pair as
+    // well: the window size lives in WindowDesc's defaults, and every render
+    // decision reads the drawable size back from SDL instead of a constant.
+    WindowDesc mainDesc;
+    mainDesc.title = "鲸鱼娘";
+    mainDesc.transparent = true;
+    mainDesc.borderless = true;
+    mainDesc.topmost = true;
+    mainDesc.noFocus = true;
+    mainDesc.hidden = headless;
 
-    SDL_Window* win = SDL_CreateWindow("鲸鱼娘", winW, winH, flags);
+    SDL_Window* win = platform.createWindow(mainDesc);
     if (!win) {
         SDL_Log("SDL_CreateWindow failed: %s", SDL_GetError());
         SDL_Quit();
-        if (instanceMutex) CloseHandle(instanceMutex);
         return 1;
     }
 
     if (!headless) {
-        SDL_DisplayID display = SDL_GetPrimaryDisplay();
-        SDL_Rect usable{};
-        if (SDL_GetDisplayUsableBounds(display, &usable)) {
-            SDL_SetWindowPosition(win, usable.x + usable.w - winW - 80,
-                                       usable.y + usable.h - winH - 30);
-        }
+        platform.placeBottomRight(win, 80, 30);
     }
 
     SDL_GLContext ctx = SDL_GL_CreateContext(win);
@@ -464,14 +290,23 @@ int main(int argc, char** argv) {
     }
     SDL_GL_MakeCurrent(win, ctx);
     SDL_GL_SetSwapInterval(0);
-    glReadBuffer(GL_BACK);
+    // v3.3 decouple step 4b: the main window context owns this device. The
+    // card overlay gets its own instance; the two contexts are not shared.
+    RenderDevice mainDev;
+    if (!mainDev.init()) {
+        SDL_Log("main RenderDevice init failed");
+    }
+    mainDev.readBuffer(GL_BACK);
 
-    const GLubyte* renderer = glGetString(GL_RENDERER);
-    const GLubyte* version = glGetString(GL_VERSION);
-    SDL_Log("GL renderer: %s", renderer ? reinterpret_cast<const char*>(renderer) : "?");
-    SDL_Log("GL version : %s", version ? reinterpret_cast<const char*>(version) : "?");
+    const char* renderer = mainDev.getString(GL_RENDERER);
+    const char* version = mainDev.getString(GL_VERSION);
+    SDL_Log("GL renderer: %s", renderer ? renderer : "?");
+    SDL_Log("GL version : %s", version ? version : "?");
 
     std::string modelPath = modelArg.empty() ? base + "assets/models/whale_girl.vrm" : modelArg;
+    if (!cookPath.empty()) {
+        _putenv_s("WHALE3D_COOK_CAPTURE", "1");
+    }
     Model model;
     if (!model.load(modelPath)) {
         SDL_Log("Primary VRM load failed: %s", model.error().c_str());
@@ -494,6 +329,16 @@ int main(int argc, char** argv) {
     SDL_Log("Spring bones: %d chains, vrm=%d",
             model.springCount(), model.usesVrm() ? 1 : 0);
 
+    if (!cookPath.empty()) {
+        const bool ok = model.saveCooked(cookPath);
+        SDL_Log("Cook %s: %s", cookPath.c_str(), ok ? "ok" : model.error().c_str());
+        model.shutdown();
+        SDL_GL_DestroyContext(ctx);
+        SDL_DestroyWindow(win);
+        SDL_Quit();
+        return ok ? 0 : 1;
+    }
+
     if (const char* animator = std::getenv("WHALE3D_ANIMATOR")) {
         if (!model.setAnimator(animator)) {
             SDL_Log("Animator '%s' not available; keeping %s", animator, model.animatorName());
@@ -512,61 +357,136 @@ int main(int argc, char** argv) {
     SDL_Log("Animator: %s; clip: %s; face: %s",
             model.animatorName(), model.clipName(), model.faceName());
 
+    // v3.3 decouple gate: deterministic emotion / speaking injection so the
+    // two face-arbitration branches can be compared headless at a fixed
+    // --fixed-dt phase. Test-only; normal launches never set these.
+    if (const char* raw = std::getenv("WHALE3D_TEST_EMOTION")) {
+        std::string spec(raw);
+        float intensity = 1.0f;
+        const size_t colon = spec.find(':');
+        if (colon != std::string::npos) {
+            intensity = static_cast<float>(std::atof(spec.c_str() + colon + 1));
+            spec = spec.substr(0, colon);
+        }
+        if (model.applyEmotion(spec, intensity, 40.0f, 40.0f)) {
+            SDL_Log("Test emotion: %s @ %.2f", spec.c_str(), intensity);
+        } else {
+            SDL_Log("Test emotion '%s' rejected", spec.c_str());
+        }
+    }
+    if (const char* raw = std::getenv("WHALE3D_TEST_SPEAKING")) {
+        const float level = static_cast<float>(std::atof(raw));
+        model.setSpeaking(true, level > 0.0f ? level : 1.0f);
+        SDL_Log("Test speaking: level %.2f", level);
+    }
+
+    // v3.3 decouple step 6: one scene owns the camera and the node list; the
+    // render loops only ask for node->worldMatrix() and camera.viewProjection.
+    Scene scene;
+    scene.addNode("whale", &model);
+    std::unique_ptr<Model> model2;
+    if (!node2Arg.empty()) {
+        // Acceptance-only: a second node with its own Model instance, its own
+        // idle sampler and its own transform. Not created unless asked.
+        model2 = std::make_unique<Model>();
+        if (!model2->load(node2Arg)) {
+            SDL_Log("Scene: node2 load failed: %s", model2->error().c_str());
+            model2.reset();
+        } else {
+            model2->setClip("idle");
+            model2->setFace("auto");
+            SceneNode& node2 = scene.addNode("companion", model2.get());
+            node2.transform().position = wg::vec3(-0.62f, 0.0f, -0.35f);
+            const float half = 25.0f * 3.14159265f / 180.0f * 0.5f;
+            node2.transform().rotation =
+                wg::Quat{0.0f, std::sin(half), 0.0f, std::cos(half)};
+            node2.transform().scale = wg::vec3(0.85f, 0.85f, 0.85f);
+            SDL_Log("Scene: node2 ready %s (%d triangles, %d joints)",
+                    node2Arg.c_str(), model2->triangleCount(),
+                    model2->jointCount());
+        }
+    }
+    SDL_Log("Scene: %d nodes", scene.nodeCount());
+
     if (headless) {
-        glEnable(GL_DEPTH_TEST);
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        const float eye[3] = { 0.55f, 1.15f, 4.5f };
-        const float center[3] = { 0.0f, 1.0f, 0.0f };
-        const float up[3] = { 0.0f, 1.0f, 0.0f };
-        const Mat4 view = lookAt(eye, center, up);
+        mainDev.enable(GL_DEPTH_TEST);
+        mainDev.enable(GL_BLEND);
+        mainDev.blendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        // Same framing as before this refactor (the QA camera is deliberately
+        // off the visible orbit); it now lives in the scene's Camera instead of
+        // a local eye/center/up triple.
+        scene.camera().eye = wg::vec3(0.55f, 1.15f, 4.5f);
+        scene.camera().center = wg::vec3(0.0f, 1.0f, 0.0f);
+        scene.camera().up = wg::vec3(0.0f, 1.0f, 0.0f);
         int pw = 0, ph = 0;
         SDL_GetWindowSizeInPixels(win, &pw, &ph);
         if (pw <= 0 || ph <= 0) {
             SDL_Log("headless: invalid drawable %dx%d", pw, ph);
             model.shutdown();
+            if (model2) model2->shutdown();
             SDL_GL_DestroyContext(ctx);
             SDL_DestroyWindow(win);
             SDL_Quit();
-            if (instanceMutex) CloseHandle(instanceMutex);
             return 1;
         }
         std::vector<unsigned char> pixels(static_cast<size_t>(pw) * ph * 4, 0);
-        while (glGetError() != GL_NO_ERROR) {}
+        while (mainDev.getError() != GL_NO_ERROR) {}
 
         int rendered = 0;
         GLenum lastError = GL_NO_ERROR;
         for (int i = 0; i < headlessFrames; ++i) {
             perf.beginFrame();
             const float t = fixedDt * static_cast<float>(i + 1);
+            scene.updateWorld();
             {
                 PerfStats::Timer timer(perf, perf.current().updateUs);
-                model.update(t);
+                for (SceneNode* node : scene.drawList()) {
+                    node->renderer()->update(t);
+                }
             }
             perf.setContext(model.clipName(), model.faceName(), "");
-            const Mat4 proj = perspective(
-                35.0f * 3.14159265f / 180.0f,
-                static_cast<float>(pw) / static_cast<float>(ph), 0.1f, 20.0f);
-            const Mat4 viewProj = multiply(proj, view);
-            glViewport(0, 0, pw, ph);
-            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            const Mat4 viewProj = scene.camera().viewProjection(
+                static_cast<float>(pw) / static_cast<float>(ph));
+            mainDev.viewport(0, 0, pw, ph);
+            mainDev.clear(0.0f, 0.0f, 0.0f, 0.0f);
             {
                 PerfStats::Timer timer(perf, perf.current().renderUs);
-                model.draw(viewProj.m);
+                for (SceneNode* node : scene.drawList()) {
+                    node->renderer()->draw(viewProj.m, node->worldMatrix().m);
+                }
             }
-            glReadBuffer(GL_BACK);
+            mainDev.readBuffer(GL_BACK);
             {
                 PerfStats::Timer timer(perf, perf.current().readbackUs);
-                glReadPixels(0, 0, pw, ph, GL_RGBA, GL_UNSIGNED_BYTE,
+                mainDev.readPixels(0, 0, pw, ph, GL_RGBA, GL_UNSIGNED_BYTE,
                              pixels.data());
             }
-            lastError = glGetError();
+            lastError = mainDev.getError();
             SDL_GL_SwapWindow(win);
             perf.endFrame();
             ++rendered;
         }
         perf.writeSummary("headless", summaryPath.empty() ? nullptr : summaryPath.c_str());
+        if (!shotPath.empty()) {
+            if (FILE* f = std::fopen(shotPath.c_str(), "wb")) {
+                std::fprintf(f, "P6\n%d %d\n255\n", pw, ph);
+                std::vector<unsigned char> row((size_t)pw * 3);
+                for (int y = ph - 1; y >= 0; --y) {  // GL origin is bottom-left
+                    const unsigned char* src =
+                        pixels.data() + (size_t)y * (size_t)pw * 4;
+                    for (int x = 0; x < pw; ++x) {
+                        row[(size_t)x * 3 + 0] = src[(size_t)x * 4 + 0];
+                        row[(size_t)x * 3 + 1] = src[(size_t)x * 4 + 1];
+                        row[(size_t)x * 3 + 2] = src[(size_t)x * 4 + 2];
+                    }
+                    std::fwrite(row.data(), 1, row.size(), f);
+                }
+                std::fclose(f);
+                SDL_Log("shot: %s (%dx%d)", shotPath.c_str(), pw, ph);
+            } else {
+                SDL_Log("shot: cannot open %s", shotPath.c_str());
+            }
+        }
         const int cx = pw / 2;
         const int cy = ph / 2;
         const unsigned char centerAlpha =
@@ -576,10 +496,10 @@ int main(int argc, char** argv) {
                 summaryPath.empty() ? "-" : summaryPath.c_str());
 
         model.shutdown();
+        if (model2) model2->shutdown();
         SDL_GL_DestroyContext(ctx);
         SDL_DestroyWindow(win);
         SDL_Quit();
-        if (instanceMutex) CloseHandle(instanceMutex);
         return lastError == GL_NO_ERROR ? 0 : 1;
     }
 
@@ -626,7 +546,7 @@ int main(int argc, char** argv) {
     InspectOverlay inspectOverlay;
     bool inspectReady = false;
     if (inspect) {
-        HWND mainHwnd = nativeWindowHandle(win);
+        HWND mainHwnd = platform.nativeWindowHandle(win);
         if (mainHwnd && inspectOverlay.init(mainHwnd)) {
             inspectReady = true;
             SDL_Log("Inspector: --inspect overlay ready");
@@ -662,27 +582,37 @@ int main(int argc, char** argv) {
     }
     SDL_Window* overlayWin = nullptr;
     SDL_GLContext overlayCtx = nullptr;
+    RenderDevice overlayDev;
     bool spriteOverlay = false;
     bool spriteReady = false;
     if (!std::getenv("WHALE3D_NO_SPRITE")) {
         // A separate topmost OpenGL window owns the card.  The main window's
         // region contains only model pixels, so a click on the card reaches
         // the desktop/window below instead of being eaten by HTTRANSPARENT.
-        SDL_WindowFlags overlayFlags = static_cast<SDL_WindowFlags>(
-            SDL_WINDOW_OPENGL | SDL_WINDOW_TRANSPARENT | SDL_WINDOW_BORDERLESS |
-            SDL_WINDOW_ALWAYS_ON_TOP | SDL_WINDOW_UTILITY | SDL_WINDOW_HIDDEN |
-            SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_NOT_FOCUSABLE);
+        WindowDesc overlayDesc;
+        overlayDesc.width = mainDesc.width;
+        overlayDesc.height = mainDesc.height;
+        overlayDesc.title = "鲸鱼娘卡面";
+        overlayDesc.transparent = true;
+        overlayDesc.borderless = true;
+        overlayDesc.topmost = true;
+        overlayDesc.noFocus = true;
+        overlayDesc.utility = true;
+        overlayDesc.hidden = true;
         int mainX = 0, mainY = 0;
         SDL_GetWindowPosition(win, &mainX, &mainY);
-        overlayWin = SDL_CreateWindow("鲸鱼娘卡面", winW, winH, overlayFlags);
+        overlayWin = platform.createWindow(overlayDesc);
         if (overlayWin) {
             SDL_SetWindowPosition(overlayWin, mainX, mainY);
             SDL_SetWindowAlwaysOnTop(overlayWin, true);
-            configureOverlayWindow(overlayWin);
+            shell.attachClickThrough(overlayWin);
             overlayCtx = SDL_GL_CreateContext(overlayWin);
             if (overlayCtx) {
                 SDL_GL_MakeCurrent(overlayWin, overlayCtx);
                 SDL_GL_SetSwapInterval(0);
+                if (!overlayDev.init()) {
+                    SDL_Log("overlay RenderDevice init failed");
+                }
                 spriteReady = sprite.init(spriteBase);
                 if (spriteReady) {
                     spriteOverlay = true;
@@ -780,9 +710,9 @@ int main(int argc, char** argv) {
         }
     };
 
-    glEnable(GL_DEPTH_TEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    mainDev.enable(GL_DEPTH_TEST);
+    mainDev.enable(GL_BLEND);
+    mainDev.blendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     // QA can frame the head instead of the whole body; production never sets
     // this. A VRM0 candidate is 1.4-1.7 m tall while the whale girl art is
@@ -797,11 +727,27 @@ int main(int argc, char** argv) {
     if (const char* camYawEnv = std::getenv("WHALE3D_CAM_YAW")) {
         camYaw = static_cast<float>(std::atof(camYawEnv)) * 3.14159265f / 180.0f;
     }
-    const float camRadius = camHead ? 1.45f : 4.533f;
+    float camRadius = camHead ? 1.45f : 4.533f;
+    if (const char* r = std::getenv("WHALE3D_CAM_RADIUS")) { const float v = static_cast<float>(std::atof(r)); if (v > 0.1f) camRadius = v; }
     const float camEyeY = camHead ? 1.62f : 1.15f;
-    float eye[3] = { camRadius * std::sin(camYaw), camEyeY,
-                     camRadius * std::cos(camYaw) };
-    Mat4 view = lookAt(eye, center, up);
+    // v3.3 decouple step 6: the orbit parameters feed the scene camera; the
+    // render loop no longer keeps its own `view` matrix to pass around.
+    scene.camera().eye =
+        wg::vec3(camRadius * std::sin(camYaw), camEyeY, camRadius * std::cos(camYaw));
+    scene.camera().center = wg::vec3(center[0], center[1], center[2]);
+    scene.camera().up = wg::vec3(up[0], up[1], up[2]);
+
+    // v3.3 plan §6 item 5: the hit mask used to be a blocking glReadPixels of
+    // the whole drawable every frame, even though the window region is only
+    // rebuilt every sixth frame. Two PBOs move that copy one frame late
+    // instead of stalling. WHALE3D_SYNC_READBACK=1 keeps the old path so both
+    // can be measured on the same binary.
+    const bool asyncHitMask =
+        std::getenv("WHALE3D_SYNC_READBACK") == nullptr &&
+        mainDev.api().mapBufferRange != nullptr &&
+        mainDev.api().unmapBuffer != nullptr;
+    SDL_Log("Hit mask: %s", asyncHitMask ? "async PBO (1-frame latency)"
+                                         : "synchronous readPixels");
 
     bool running = true;
     bool dragging = false;
@@ -993,9 +939,12 @@ int main(int argc, char** argv) {
             }
         }
         Uint64 updateStart = SDL_GetPerformanceCounter();
+        scene.updateWorld();
         {
             PerfStats::Timer timer(perf, perf.current().updateUs);
-            model.update(t);
+            for (SceneNode* node : scene.drawList()) {
+                node->renderer()->update(t);
+            }
             sprite.update(dt);
         }
         perf.setContext(model.clipName(), model.faceName(),
@@ -1003,17 +952,17 @@ int main(int argc, char** argv) {
         updateTicks += SDL_GetPerformanceCounter() - updateStart;
         ++updateFrames;
 
-        Mat4 proj = perspective(35.0f * 3.14159265f / 180.0f,
-                                static_cast<float>(pw) / static_cast<float>(ph), 0.1f, 20.0f);
-        Mat4 viewProj = multiply(proj, view);
+        const Mat4 viewProj = scene.camera().viewProjection(
+            static_cast<float>(pw) / static_cast<float>(ph));
 
-        glViewport(0, 0, pw, ph);
-        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        mainDev.viewport(0, 0, pw, ph);
+        mainDev.clear(0.0f, 0.0f, 0.0f, 0.0f);
         {
             passRenderer.beginPass(RenderPass::Model);
             PerfStats::Timer timer(perf, perf.current().renderUs);
-            model.draw(viewProj.m);
+            for (SceneNode* node : scene.drawList()) {
+                node->renderer()->draw(viewProj.m, node->worldMatrix().m);
+            }
             passRenderer.endPass();
         }
 
@@ -1021,21 +970,37 @@ int main(int argc, char** argv) {
             hitW = pw;
             hitH = ph;
             hitMask.assign(static_cast<size_t>(hitW) * hitH * 4, 0);
+            // A resize invalidates the PBO size; initReadback reallocates.
+            mainDev.destroyReadback();
         }
-        glReadBuffer(GL_BACK);
+        mainDev.readBuffer(GL_BACK);
         {
             passRenderer.beginPass(RenderPass::HitMask);
             PerfStats::Timer timer(perf, perf.current().readbackUs);
-            glReadPixels(0, 0, pw, ph, GL_RGBA, GL_UNSIGNED_BYTE, hitMask.data());
+            if (asyncHitMask) {
+                // Fetch the frame the GPU finished since last tick, then start
+                // this frame's read. Neither call waits for the current frame.
+                mainDev.fetchReadback(hitMask.data(), hitMask.size());
+                mainDev.requestReadback(0, 0, pw, ph);
+            } else {
+                mainDev.readPixels(0, 0, pw, ph, GL_RGBA, GL_UNSIGNED_BYTE,
+                                   hitMask.data());
+            }
             passRenderer.endPass();
         }
         static bool hitMaskLogged = false;
+        static int hitMaskFrames = 0;
         if (!hitMaskLogged && hitW > 0 && hitH > 0) {
             const int cx = hitW / 2;
             const int cy = hitH / 2;
             const unsigned char a = hitMask[(static_cast<size_t>(hitH - 1 - cy) * hitW + cx) * 4 + 3];
-            SDL_Log("Hit mask ready: %dx%d center_alpha=%u", hitW, hitH, a);
-            hitMaskLogged = true;
+            // The async path has nothing to show on the very first frame: its
+            // first map happens one frame late, so waiting for real content
+            // keeps this line from reporting a misleading zero.
+            if (a > 0 || ++hitMaskFrames > 4) {
+                SDL_Log("Hit mask ready: %dx%d center_alpha=%u", hitW, hitH, a);
+                hitMaskLogged = true;
+            }
         }
 
         // The overlay owns the card when available.  Keep the fallback path
@@ -1062,19 +1027,20 @@ int main(int argc, char** argv) {
                 // Card pixels are intentionally excluded from the main
                 // window region; the overlay window draws them and is
                 // click-through.
-                ui.updateWindowRegion(hitMask.data(), hitW, hitH, 0, 0, 0, 0);
+                shell.setMainRegion(win, hitMask.data(), hitW, hitH);
             } else {
-                ui.updateWindowRegion(hitMask.data(), hitW, hitH,
-                                      cardRect.x, cardRect.y,
-                                      cardRect.x + cardRect.width,
-                                      cardRect.y + cardRect.height);
+                shell.setMainRegion(win, hitMask.data(), hitW, hitH,
+                                       cardRect.x, cardRect.y,
+                                       cardRect.x + cardRect.width,
+                                       cardRect.y + cardRect.height);
             }
         }
         if (spriteOverlay && cardRect.width > 0 &&
             (cardRect.x != overlayCardX || cardRect.y != overlayCardY ||
              cardRect.width != overlayCardW || cardRect.height != overlayCardH)) {
             PerfStats::Timer timer(perf, perf.current().regionUs);
-            setOverlayCardRegion(cardRect);
+            shell.setOverlayRegion(cardRect.x, cardRect.y, cardRect.width,
+                                      cardRect.height);
             overlayCardX = cardRect.x;
             overlayCardY = cardRect.y;
             overlayCardW = cardRect.width;
@@ -1096,7 +1062,7 @@ int main(int argc, char** argv) {
                     SDL_SetWindowPosition(overlayWin, winX, winY);
                     SDL_SetWindowAlwaysOnTop(overlayWin, true);
                     SDL_ShowWindow(overlayWin);
-                    configureOverlayWindow(overlayWin);
+                    shell.attachClickThrough(overlayWin);
                     overlayShown = true;
                     overlayX = winX;
                     overlayY = winY;
@@ -1108,10 +1074,9 @@ int main(int argc, char** argv) {
                 SDL_GL_MakeCurrent(overlayWin, overlayCtx);
                 int ow = 0, oh = 0;
                 SDL_GetWindowSizeInPixels(overlayWin, &ow, &oh);
-                glViewport(0, 0, ow, oh);
-                glDisable(GL_DEPTH_TEST);
-                glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-                glClear(GL_COLOR_BUFFER_BIT);
+                overlayDev.viewport(0, 0, ow, oh);
+                overlayDev.disable(GL_DEPTH_TEST);
+                overlayDev.clear(0.0f, 0.0f, 0.0f, 0.0f);
                 {
                     passRenderer.beginPass(RenderPass::Sprite);
                     PerfStats::Timer timer(perf, perf.current().overlayUs);
@@ -1120,7 +1085,7 @@ int main(int argc, char** argv) {
                     passRenderer.endPass();
                 }
                 SDL_GL_MakeCurrent(win, ctx);
-                glEnable(GL_DEPTH_TEST);
+                mainDev.enable(GL_DEPTH_TEST);
             } else if (overlayShown) {
                 SDL_HideWindow(overlayWin);
                 overlayShown = false;
@@ -1185,8 +1150,10 @@ int main(int argc, char** argv) {
     ui.shutdown();
     emotionBus.stop();
     model.shutdown();
+    if (model2) model2->shutdown();
     SDL_GL_DestroyContext(ctx);
     SDL_DestroyWindow(win);
     SDL_Quit();
     return 0;
 }
+

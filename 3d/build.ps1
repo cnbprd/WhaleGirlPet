@@ -35,19 +35,20 @@ $resourceObj = Join-Path $PSScriptRoot 'whale3d.res.o'
 & $windres.FullName -O coff -o $resourceObj (Join-Path $PSScriptRoot 'whale3d.rc')
 if ($LASTEXITCODE -ne 0) { throw "windres failed with exit code $LASTEXITCODE" }
 $ozzSrc = Join-Path $PSScriptRoot 'third_party\ozz-animation-master'
-$ozzBuild = Join-Path $PSScriptRoot 'third_party\ozz-build'
-$ozzInclude = Join-Path $ozzSrc 'include'
-$ozzLibOffline = Join-Path $ozzBuild 'src\animation\offline'
-$ozzLibRuntime = Join-Path $ozzBuild 'src\animation\runtime'
-$ozzLibBase = Join-Path $ozzBuild 'src\base'
-foreach ($p in @($ozzInclude, $ozzLibOffline, $ozzLibRuntime, $ozzLibBase)) {
-    if (-not (Test-Path -LiteralPath $p)) {
-        throw "ozz build input missing: $p. Build ozz first (see README)."
-    }
+# Step 11: the runtime no longer links ozz. Skeleton, clips, sampling and
+# local-to-model all come from core/skeleton.h, so the three archives and the
+# include path below are gone from the command line on purpose. The sources are
+# left in third_party for reference (and for the step 9 measurements).
+if (-not (Test-Path -LiteralPath $ozzSrc)) {
+    Write-Host "note: third_party/ozz-animation-master is absent; the build no longer needs it"
 }
+$engineSrc = Join-Path $PSScriptRoot 'engine\src'
 $sources = @(
     (Join-Path $PSScriptRoot 'main.cpp'),
-    (Join-Path $PSScriptRoot 'model.cpp'),
+    (Join-Path $engineSrc 'model.cpp'),
+    (Join-Path $engineSrc 'render_device.cpp'),
+    (Join-Path $engineSrc 'platform.cpp'),
+(Join-Path $PSScriptRoot 'pet_shell.cpp'),
     (Join-Path $PSScriptRoot 'shell_ui.cpp'),
     (Join-Path $PSScriptRoot 'emotion_bus.cpp'),
     (Join-Path $PSScriptRoot 'sprite.cpp'),
@@ -57,12 +58,11 @@ $sources = @(
     $resourceObj
 )
 & $gxx.FullName -std=c++17 -Os -s -Wall -Wextra -mwindows `
-    -DWHALE3D_USE_OZZ `
     -ffunction-sections -fdata-sections `
-    "-I$PSScriptRoot" "-I$sdlInclude" "-I$ozzInclude" `
+    "-I$PSScriptRoot" "-I$engineSrc" "-I$sdlInclude" `
     $sources `
-    "-L$sdlLib" "-L$ozzLibOffline" "-L$ozzLibRuntime" "-L$ozzLibBase" `
-    -lSDL3 -lozz_animation_offline_r -lozz_animation_r -lozz_base_r `
+    "-L$sdlLib" `
+    -lSDL3 `
     -lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32 -lpsapi -lbcrypt `
     -static-libgcc -static-libstdc++ `
     "-Wl,--gc-sections" `
