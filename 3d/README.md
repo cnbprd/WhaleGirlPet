@@ -161,7 +161,9 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | `whale3d.exe` (v3.1.2 GUI) | 1,323,520 bytes (1.26 MiB), with VRM + spring bones + tray + settings + in-place model cache + alpha region + emotion bus + face cross-fade + version resource; PE subsystem 2 |
 | exe SHA256 (v3.1.2) | `F67F2E00EB1C12CF63A44CEB8A1ADBBD7C61166A6BD4E0D8102A315123E00E84` |
 | `SDL3.dll` | 5,385,103 bytes |
-| `whale_girl.vrm` | 351,708 bytes; SHA256 `BFD19124F1435E1CD2936F451AB4DEEFF0CABD5CA9A99B72E57E037D2BDECB87` |
+| `whale_girl.vrm` (v3.3 humanforge, current) | 2,945,864 bytes; SHA256 `B9574FE9BB114FA98EC166496829753AE9A6A9F8CA2B7DEA7D38AAD58B56635D`; 49,770 triangles, 61 joints, 114 morph targets |
+| `whale_girl.vrm` (previous baseline, still in `build/route_b_rebuild/whale_girl_prod_backup.vrm`) | 2,439,756 bytes; SHA256 `9D23817FEA7EBAE9A6BC3D87E44B028B1471B63614A67BD03D78517A14C6907C` |
+| `whale_girl.vrm` (v3.2 stage, historical) | 351,708 bytes; SHA256 `BFD19124F1435E1CD2936F451AB4DEEFF0CABD5CA9A99B72E57E037D2BDECB87` |
 | `whale_girl.glb` fallback | 350,332 bytes |
 | Runtime payload (v3.2 step 6 dev exe + DLL + VRM) | 7,069,035 bytes (6.74 MiB) |
 | Spring chains | 4 (`hair_side.L/R`, `hair_back`, `tail`); 19 VRM humanoid bones |
@@ -170,7 +172,7 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | Pet window | 420×620, transparent, borderless, always-on-top, non-focusable |
 | Settings client area | 420×360 (outer about 426×389) |
 | FPS | 28.3–29.0 with VRM + spring + alpha readback; 5.0–6.2 on the first frame after an in-place switch, then recovered |
-| Triangles | 2,076 (whale girl), 216 (placeholder) |
+| Triangles | 49,770 (v3.3 humanforge) / 2,076 (v3.2 baseline) / 216 (placeholder) |
 | Animator update, ozz | 4.34–17.26 µs/frame across switch runs; steady 8–9 µs |
 | Private bytes, in-place cache | 97,837,056 steady at first sample; 98,078,720 after placeholder and after whale back; unchanged over 4 switches |
 | First in-place load | 8 ms for `placeholder.glb`; cache hit 0 ms; `.vrm` back 0 ms |
@@ -219,3 +221,32 @@ Windows installers are built from the release ZIPs by `installer/whale3d.iss`. `
 - behavior/AI integration
 - installer / package split
 - automatic Explorer restart or first-run promotion notification (the registry flag is written, but Explorer must restart once)
+
+## v3.3 humanforge body (2026-11-30)
+
+`assets/models/whale_girl.vrm` is now the humanforge-derived body (CC0, `humanforge@0.8.1`), not the v3.2 atlas build:
+
+| Item | Measurement |
+| :--- | :--- |
+| VRM | 2,945,864 bytes, SHA256 `B9574FE9BB114FA98EC166496829753AE9A6A9F8CA2B7DEA7D38AAD58B56635D` |
+| Mesh | 49,770 triangles, 61 joints, 114 morph targets, 0 animations |
+| ARKit contract | `pass=true`, 114 targets, 61 skin joints (`docs/route-b-face-contract-hf.json`) |
+| Engine at rest | 29.8 fps, 420x620 window, `WHALE3D_CAM_HEAD=1` for head-locked captures |
+| Hair | solid proxy cards + shell cap (`hair-long01`), arms-length bob cut at z=1.00 with a 5 cm taper |
+| Face matrix | `docs/route-b-face-matrix-hair.png` (open/joy/sad/angry x -30/0/+30) |
+
+Build chain (portable Blender required for the bpy steps):
+
+```
+build_v13.py -> CAP_ONLY=1 build_haircap.py -> build_hair_proxy.py
+  -> build_hf_arkit_export.py -> _glb_patch_hairstyle.py -> export_vrm.py
+```
+
+`_glb_patch_hairstyle.py` must run on a freshly exported GLB, exactly once, before `export_vrm.py`; running it twice inflates the file by about 12 KB. A missing `hair proxy skinned HairProxy 3314 verts` line in the export log means the hair was dropped.
+
+Known gaps at this commit:
+
+- The four presets now move the face, but the range is still narrow: at 0 degrees `joy` changes ~270 px, `sad` ~250, `angry` ~230 out of 420x620. Root cause was two-fold and both halves are fixed: `Model::setFace` only knew `smile`, so `WHALE3D_FACE=joy` logged `Face 'joy' not available; keeping auto` and the earlier matrix measured an unposed face; and the MakeHuman expression morphs arrived smeared across half the cheek (MouthSmileLeft touched 509 verts at a 1.95 mm median), so a 0.6 weight moved two pixels. `build_hf_arkit_export.py` now windows each delta to its muscle footprint (`EXPR_LOCALIZE`, per-target centre/radius/gain) and `_glb_patch_hairstyle.py` tints the Lips material, which was sampling the plain skin map.
+- Shadow acne shows as small dark specks on the cheeks and around the mouth at head-locked zoom; they are not geometry and not the 8x8 flat textures.
+- The hair uses the dress material (`mats['Hair']`), so a single back-facing card at mid-back reads as a torn notch in the garment silhouette.
+- The apron still has 2-3 pinhole-sized skin specks; the hip bulge is down to one ~4 px dot.
