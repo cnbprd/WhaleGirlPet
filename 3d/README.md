@@ -162,7 +162,7 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | `whale3d.exe` (v3.1.2 GUI) | 1,323,520 bytes (1.26 MiB), with VRM + spring bones + tray + settings + in-place model cache + alpha region + emotion bus + face cross-fade + version resource; PE subsystem 2 |
 | exe SHA256 (v3.1.2) | `F67F2E00EB1C12CF63A44CEB8A1ADBBD7C61166A6BD4E0D8102A315123E00E84` |
 | `SDL3.dll` | 5,385,103 bytes |
-| `whale_girl.vrm` (v3.3 humanforge, current) | 2,958,832 bytes; SHA256 `CBC25264A6E79977085E9909DE2533A2C070C6CC5452E2E1E11EFC5AFBD3FDCB`; 50,274 triangles, 61 joints, 114 morph targets; hair cap rebuilt from skin vertices so the 180° view is covered |
+| `whale_girl.vrm` (v3.3 humanforge, current) | 3,037,728 bytes; SHA256 `0D02C4E3E21408978044CF8086AD170F078AAFD4EAD384D135330641A245B09F`; 52,566 triangles, 61 joints, 114 morph targets; rebuilt hair cap (180° covered) and lid band + iris (blink closes) |
 | `whale_girl.vrm` (previous baseline, still in `build/route_b_rebuild/whale_girl_prod_backup.vrm`) | 2,439,756 bytes; SHA256 `9D23817FEA7EBAE9A6BC3D87E44B028B1471B63614A67BD03D78517A14C6907C` |
 | `whale_girl.vrm` (v3.2 stage, historical) | 351,708 bytes; SHA256 `BFD19124F1435E1CD2936F451AB4DEEFF0CABD5CA9A99B72E57E037D2BDECB87` |
 | `whale_girl.glb` fallback | 350,332 bytes |
@@ -173,7 +173,7 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | Pet window | 420×620, transparent, borderless, always-on-top, non-focusable |
 | Settings client area | 420×360 (outer about 426×389) |
 | FPS | 28.3–29.0 with VRM + spring + alpha readback; 5.0–6.2 on the first frame after an in-place switch, then recovered |
-| Triangles | 50,274 (v3.3 humanforge + rebuilt cap) / 2,076 (v3.2 baseline) / 216 (placeholder) |
+| Triangles | 52,566 (v3.3 humanforge + cap + lids) / 2,076 (v3.2 baseline) / 216 (placeholder) |
 | Animator update, ozz | 4.34–17.26 µs/frame across switch runs; steady 8–9 µs |
 | Private bytes, in-place cache | 97,837,056 steady at first sample; 98,078,720 after placeholder and after whale back; unchanged over 4 switches |
 | First in-place load | 8 ms for `placeholder.glb`; cache hit 0 ms; `.vrm` back 0 ms |
