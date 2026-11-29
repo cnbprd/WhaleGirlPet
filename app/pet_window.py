@@ -1248,7 +1248,7 @@ class PetWindow(QWidget):
         menu.exec(gpos)
 
     def _pick_weather_city(self):
-        cur = self._controller.config.get("weather_city", "郑州")
+        cur = self._controller.config.get("weather_city", "北京")
         city, ok = QInputDialog.getText(self, "天气城市", "城市名（中文或拼音都行）：", text=str(cur))
         if ok and city.strip():
             self._controller.set_weather_city(city.strip())

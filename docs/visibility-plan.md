@@ -15,6 +15,7 @@ SignPath Foundation 拒绝的理由不是代码质量，而是“公开信任与
 
 | 项 | 当前 |
 |---|---|
+| 仓库可见性 | 2026-11-30 起 **public**（此前为 private，gh repo view 可核） |
 | 仓库创建 | 2026-11-24 |
 | Stars / forks / watchers | 0 / 0 / 0 |
 | 最新公开 Release | `v3.2.0-sprite`，2026-11-28 |
