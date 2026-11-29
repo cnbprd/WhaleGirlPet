@@ -46,6 +46,7 @@ $engineSrc = Join-Path $PSScriptRoot 'engine\src'
 $sources = @(
     (Join-Path $PSScriptRoot 'main.cpp'),
     (Join-Path $engineSrc 'model.cpp'),
+    (Join-Path $engineSrc 'loader_gltf.cpp'),
     (Join-Path $engineSrc 'render_device.cpp'),
     (Join-Path $engineSrc 'platform.cpp'),
 (Join-Path $PSScriptRoot 'pet_shell.cpp'),
