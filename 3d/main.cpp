@@ -141,6 +141,22 @@ using wg::matPerspective;
 // card overlay's click pass-through moved to platform.h/.cpp. What stays here
 // is assembly and the frame loop.
 
+// Step 27: one place decides where an asset lives. Relative paths are tried
+// against the working directory first, then against the executable's base.
+static bool fileExists(const std::string& p) {
+    std::ifstream f(p, std::ios::binary);
+    return static_cast<bool>(f);
+}
+
+static std::string resolveAssetPath(const std::string& base, const std::string& rel) {
+    if (rel.empty()) return rel;
+    if (rel[0] == '/' || (rel.size() > 1 && rel[1] == ':')) return rel;
+    if (fileExists(rel)) return rel;
+    const std::string joined = base + rel;
+    if (fileExists(joined)) return joined;
+    return rel;
+}
+
 int main(int argc, char** argv) {
     if (argc >= 2 && std::strcmp(argv[1], "--relaunch") == 0) {
         return runRelaunchHelper(argc, argv);
@@ -306,7 +322,7 @@ int main(int argc, char** argv) {
 
     // Step 26.1: the product is cooked-only. There is no glTF fallback and
     // loader_gltf.cpp is not part of this build; cook lives in whale3d-cook.exe.
-    std::string modelPath = modelArg.empty() ? base + "assets/models/whale_girl.wgm" : modelArg;
+    std::string modelPath = resolveAssetPath(base, modelArg.empty() ? std::string("assets/models/whale_girl.wgm") : modelArg);
     if (!cookPath.empty()) {
         SDL_Log("Cook moved: use whale3d-cook.exe (this build has no glTF parser)");
         SDL_GL_DestroyContext(ctx);
@@ -415,13 +431,10 @@ int main(int argc, char** argv) {
                     auto m = std::make_unique<Model>();
                     // scene.json paths are relative to the asset base, so the
                     // same file works from the repo root and from a package.
-                    std::string objPath = o.model;
+                    std::string objPath = resolveAssetPath(base, o.model);
                     if (!m->loadCookedAsset(objPath)) {
-                        objPath = base + o.model;
-                        if (!m->loadCookedAsset(objPath)) {
-                            SDL_Log("Scene: %s load failed: %s", o.name.c_str(), m->error().c_str());
-                            continue;
-                        }
+                        SDL_Log("Scene: %s load failed: %s", o.name.c_str(), m->error().c_str());
+                        continue;
                     }
                     m->setClip("idle");
                     m->setFace("auto");
