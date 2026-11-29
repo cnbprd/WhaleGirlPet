@@ -450,9 +450,6 @@ int main(int argc, char** argv) {
                     }
                     Model* m = modelRes.Get(h);
                     sceneHandles.push_back(h);
-                    std::fprintf(stderr, "res: loads=%d live=%zu slots=%zu\n",
-                                 modelRes.loadCount(), modelRes.liveCount(),
-                                 modelRes.slotCount());
                     m->setClip("idle");
                     m->setFace("auto");
                     m->setTint(o.color[0], o.color[1], o.color[2], o.color[3]);
