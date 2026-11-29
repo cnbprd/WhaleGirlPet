@@ -409,6 +409,7 @@ int main(int argc, char** argv) {
                     m->setClip("idle");
                     m->setFace("auto");
                     m->setTint(o.color[0], o.color[1], o.color[2], o.color[3]);
+                    if (o.material >= 0) m->setMaterialOverride(o.material);
                     SceneNode& n = scene.addNode(o.name, m.get());
                     n.transform().position =
                         wg::vec3(o.translation[0], o.translation[1], o.translation[2]);
