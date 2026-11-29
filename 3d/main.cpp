@@ -170,6 +170,7 @@ int main(int argc, char** argv) {
     int headlessFrames = 60;
     double durationSeconds = 0.0;
     double fixedDt = 1.0 / 60.0;
+    bool orthoView = false;
     std::string modelArg;
     std::string node2Arg;
     std::string summaryPath;
@@ -191,6 +192,10 @@ int main(int argc, char** argv) {
         } else if (hasPrefix(arg, "--fixed-dt=")) {
             const double parsed = parseSeconds(arg + std::strlen("--fixed-dt="));
             if (parsed > 0.0 && parsed <= 0.1) fixedDt = parsed;
+        } else if (std::strcmp(arg, "--ortho") == 0) {
+            // Camera projection switch from the CLI, so the engine feature is
+            // reachable without a rebuild.
+            orthoView = true;
         } else if (hasPrefix(arg, "--summary=")) {
             summaryPath = arg + std::strlen("--summary=");
         } else if (hasPrefix(arg, "--shot=")) {
@@ -416,6 +421,7 @@ int main(int argc, char** argv) {
     // Model manager and `sceneHandles` are declared above, before the startup
     // model, so every model instance dies after the scene that points at them.
     Scene scene;
+    if (orthoView) scene.camera().projectionType = ProjectionType::Orthographic;
     SceneNode& mainNode = scene.addNode("whale", &model);
     std::unique_ptr<Model> model2;
     if (!node2Arg.empty()) {
