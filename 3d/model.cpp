@@ -849,6 +849,31 @@ void main() {
 // Route B minimal semantic set: enough to prove morph-target rendering and
 // to drive neutral/sad/angry/speaking on the VRoid sample. The full 52 ARKit
 // set is deliberately not copied yet.
+// Route B has two source conventions:
+// - the VRoid technical sample exposes Fcl_* targets (13 semantic slots);
+// - the dedicated whale-girl rebuild uses the 52 ARKit names, so each ARKit
+//   target gets its own slot after the VRoid block. Presets are expressed as
+//   ARKit weights, which lets the final asset keep the full 52-target rig
+//   instead of collapsing it to four atlas-like expressions.
+static const char* kArkitTargets[52] = {
+    "BrowDownLeft", "BrowDownRight", "BrowInnerUp", "BrowOuterUpLeft",
+    "BrowOuterUpRight", "CheekPuff", "CheekSquintLeft", "CheekSquintRight",
+    "EyeBlinkLeft", "EyeBlinkRight", "EyeLookDownLeft", "EyeLookDownRight",
+    "EyeLookInLeft", "EyeLookInRight", "EyeLookOutLeft", "EyeLookOutRight",
+    "EyeLookUpLeft", "EyeLookUpRight", "EyeSquintLeft", "EyeSquintRight",
+    "EyeWideLeft", "EyeWideRight", "JawForward", "JawLeft", "JawRight",
+    "JawOpen", "MouthClose", "MouthFunnel", "MouthPucker", "MouthLeft",
+    "MouthRight", "MouthSmileLeft", "MouthSmileRight", "MouthFrownLeft",
+    "MouthFrownRight", "MouthDimpleLeft", "MouthDimpleRight",
+    "MouthStretchLeft", "MouthStretchRight", "MouthRollLower",
+    "MouthRollUpper", "MouthShrugLower", "MouthShrugUpper",
+    "MouthPressLeft", "MouthPressRight", "MouthLowerDownLeft",
+    "MouthLowerDownRight", "MouthUpperUpLeft", "MouthUpperUpRight",
+    "NoseSneerLeft", "NoseSneerRight", "TongueOut"
+};
+constexpr int kArkitBase = 13;
+constexpr int kSemanticCount = kArkitBase + 52;
+
 static int morphSemanticForName(const std::string& name) {
     if (name == "Fcl_ALL_Sorrow") return 0;
     if (name == "Fcl_ALL_Angry") return 1;
@@ -865,6 +890,9 @@ static int morphSemanticForName(const std::string& name) {
     if (name == "Fcl_BRW_Joy") return 10;
     if (name == "Fcl_EYE_Joy") return 11;
     if (name == "Fcl_MTH_Joy") return 12;
+    for (int i = 0; i < 52; ++i) {
+        if (name == kArkitTargets[i]) return kArkitBase + i;
+    }
     return -1;
 }
 
@@ -2675,9 +2703,16 @@ static void updateMorphFace(Model::Impl& m, float dt) {
                                  m.emotionAttack, m.emotionRelease);
 }
 
+static void setArkitWeight(float* weights, const char* name, float value) {
+    const int semantic = morphSemanticForName(name);
+    if (semantic >= kArkitBase && semantic < kSemanticCount) {
+        weights[semantic] = value;
+    }
+}
+
 static void uploadMorphVertices(Model::Impl& m) {
     if (m.morphTargetCount == 0 || !m.gl.bufferSubData) return;
-    float weights[13] = {};
+    float weights[kSemanticCount] = {};
     const float sorrow = m.morphSorrowCurrent;
     const float angry = m.morphAngryCurrent;
     const float joy = m.morphJoyCurrent;
@@ -2694,6 +2729,34 @@ static void uploadMorphVertices(Model::Impl& m) {
     weights[11] = joy * 0.85f;
     weights[12] = joy * 0.85f;
     weights[3] = m.speakingBlend;
+
+    // Dedicated rebuild: 52 ARKit targets. The values are the project presets
+    // from docs/route-b-face-contract.json, not a second artistic interpretation.
+    setArkitWeight(weights, "BrowInnerUp", sorrow * 0.80f);
+    setArkitWeight(weights, "MouthFrownLeft", sorrow * 0.80f);
+    setArkitWeight(weights, "MouthFrownRight", sorrow * 0.80f);
+    setArkitWeight(weights, "EyeSquintLeft", sorrow * 0.45f);
+    setArkitWeight(weights, "EyeSquintRight", sorrow * 0.45f);
+    setArkitWeight(weights, "BrowDownLeft", angry * 0.90f);
+    setArkitWeight(weights, "BrowDownRight", angry * 0.90f);
+    setArkitWeight(weights, "EyeSquintLeft", std::max(weights[kArkitBase + 18],
+                                                      angry * 0.70f));
+    setArkitWeight(weights, "EyeSquintRight", std::max(weights[kArkitBase + 19],
+                                                       angry * 0.70f));
+    setArkitWeight(weights, "MouthPressLeft", angry * 0.40f);
+    setArkitWeight(weights, "MouthPressRight", angry * 0.40f);
+    setArkitWeight(weights, "NoseSneerLeft", angry * 0.20f);
+    setArkitWeight(weights, "NoseSneerRight", angry * 0.20f);
+    setArkitWeight(weights, "MouthSmileLeft", joy * 0.80f);
+    setArkitWeight(weights, "MouthSmileRight", joy * 0.80f);
+    setArkitWeight(weights, "CheekSquintLeft", joy * 0.60f);
+    setArkitWeight(weights, "CheekSquintRight", joy * 0.60f);
+    setArkitWeight(weights, "EyeSquintLeft", std::max(weights[kArkitBase + 18],
+                                                      joy * 0.40f));
+    setArkitWeight(weights, "EyeSquintRight", std::max(weights[kArkitBase + 19],
+                                                       joy * 0.40f));
+    setArkitWeight(weights, "JawOpen", m.speakingBlend);
+    setArkitWeight(weights, "MouthFunnel", m.speakingBlend * 0.15f);
     for (auto& mesh : m.meshes) {
         for (auto& p : mesh.primitives) {
             if (p.morphVbo == 0 || p.morphBase.empty()) continue;

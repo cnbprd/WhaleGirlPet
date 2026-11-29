@@ -83,6 +83,25 @@
 - `docs/route-b-morph-qa.json`：运行时计数、像素差、通过项和已知限制。
 - `build/route_b_multiview_head/`：原始 12 张截图与每次运行的日志（构建缓存）。
 
+## 专用重做（2026-11-29 拍板）
+
+用户已选**专用重做**，不再给 VRoid 换皮。资产合同、52 ARKit 名单、视觉参考和引擎
+双语义映射已落盘：
+
+- `docs/1c-route-b-rebuild-spec.md`：专用脸的预算、骨架、52 target、导出和验收顺序。
+- `docs/route-b-face-contract.json`：52 个 ARKit 名称 + 项目 preset 权重，权威数据。
+- `docs/1c-route-b-rebuild-turnaround.png`、`docs/1c-route-b-rebuild-expression-sheet.png`、
+  `docs/1c-route-b-rebuild-face-sheet.png`：三视图/全身表情/面部特写概念板。
+- `3d/tools/check_face_contract.py`：资产合同门禁；VRoid 样机实测 `pass=false`，
+  缺全部 52 ARKit 名，证明它不能当最终资产。
+- `3d/tools/make_arkit52_fixture.py`：52-target 极简 GLB；合同检查 `pass=true`，
+  `whale3d.exe` 加载报 `52 morph targets`，证明 ARKit 槽位已接上 loader。
+- `3d/model.cpp` 已把语义槽从 13 扩到 65：VRoid Fcl 走 0–12，ARKit 走 13–64；
+  最终资产只走 ARKit 槽，样机继续走旧槽。
+
+专用 mesh 尚未产出：本机未检测到 Blender/VRoid Studio，M1 仍需要建模工具或模型师。
+在 M1 之前，不把 fixture 或概念图当资产，也不替换生产 exe。
+
 ## 路线 B 的硬验收
 
 - **资产门禁**：`route_b_ready=true`，至少 4 个 morph target，且具备 eye/jaw/brow/mouth
