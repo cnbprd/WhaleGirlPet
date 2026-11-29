@@ -157,6 +157,8 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 
 | Item | Measurement |
 | :--- | :--- |
+| `whale3d.exe` (v3.3.0-observe, current local build) | 1,426,944 bytes (1.36 MiB), GUI subsystem 2, `3.3.0.0` version resource, FileDescription `WhaleGirl desktop pet`; same feature set as the v3.2 sprite build plus the v3.3 decouple work (core/math, scene, headless frame loop) |
+| exe SHA256 (v3.3.0-observe) | `BEE30ED1FAD7843A0D8DDD9CB0CA87D1A0DE2F2141DF0F7D865F380055D11025` |
 | `whale3d.exe` (v3.2.0-dev + sprite) | 1,377,792 bytes (1.31 MiB), with VRM + spring bones + tray + settings + in-place cache + alpha region + emotion bus + face cross-fade + intensity envelope + smoothed gaze/lean pose + screen-space 2D card sprite + 3.2.0.0 version resource |
 | exe SHA256 (v3.2.0-dev + sprite) | `3B2BE72FE1823FF2BBDA2884A218EE538F19871A2641BC06FBFF056910E3635C` |
 | exe SHA256 (previous v3.2.0-dev) | `AF46843D36A802049ED9ABEE90598E2875D604936B4759359A626741CB4D9D6A` |

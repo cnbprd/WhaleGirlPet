@@ -2,6 +2,21 @@
 
 只记录「用户能感知的变化」与对应的实测结果；内部重构不单独列。
 
+## v3.3.0-observe（2026-11-30，本地候选，未发布）
+
+3D 身体从"给通用 VRoid 换皮"换成 humanforge 真人比例资产，并逐条消掉"侧面站不住"的硬伤。四条线各自闭环、各自提交，仍在本机 `feat/v3.3-observe` 分支，**没有 tag、没有 Release、没有跑 24 h 浸泡**。
+
+| 项 | 改动 | 实测 |
+|---|---|---|
+| 1 资产替换 | `humanforge@0.8.1`（CC0）：`body.glb` 14,517 顶点 / 52 根 Mixamo 骨；代理发 `hair-long01`（3,314 顶点 + 1024² RGBA）、`eyebrows-eyebrow006`、`eyes-high-poly`。构建链固定 portable Blender 4.5.10 headless（系统 python 无 bpy） | VRM **3,113,792 B**、SHA256 `11884B4DA2347452CEAE66904495ABEBA9243FA2BB4C02FF6550CDE65B60D0B1`；GLB 3,111,252 B；61 joints / 114 morph targets；合同 `pass=true` |
+| 2 表情线 | `setFace` 新增 `joy`/`happy` 分支（原来直接不认，笑只靠皮肤微动）；`EXPR_LOCALIZE` + 局部锚点窗把形变限制在口周；`_glb_patch_hairstyle.py` 给 `Lips` 写 `baseColorFactor [0.66,0.40,0.39]`（原来嘴唇采样同一张皮肤图，笑时不变色） | `MouthSmileLeft` 509 顶点 / 中位 **1.95 mm** → 377 顶点 / **14.1 mm**；0° 像素差 joy **285** / sad **263** / angry **264**；四行矩阵 `docs/route-b-face-matrix-hair.png`（open/joy/sad/angry × −30/0/+30） |
+| 3 后脑发壳 | 单点 `body.ray_cast` 只命中 358/3168 bins，180° 从头冠到后颈是空的；改为 `CAP_SAMPLE=verts` 顶点分箱（1258 hits / 857 bins）+ 后颈切线 `CAP_BACK_Z` + 按深度给厚度（前额 3 mm、耳后 12 mm） | 180° 从冠到后颈覆盖，无露头皮；`HAIR_BACK_FILL` 三次补片全败，默认 0 |
+| 4 眼（球壳眼睑 + 虹膜） | 新增 `build_eye_lids.py`：R=11.6 mm 球壳眼睑带、超椭圆眼缝、6 mm 裙边；虹膜 `IRIS_K=1.42` / `PUPIL_K=1.18`；眨眼改成沿球面滑动（上 −15 mm / 下 +8 mm）；`Sclera` 写死 `baseColorFactor [1.00,0.955,0.945]`、`roughnessFactor 0.34`（原来巩膜采样邻近皮肤，渲染成灰珠子） | 闭眼不再露白线；虹膜白圈 2 mm → **<1 mm**；眼球不再"乒乓球外凸"（外凸不是球太大，是整个球轮廓露出来） |
+| 5 胸衣重做 | 原 `ClothBodice` 是"没贴身的硬壳"：z=1.31 中缝处皮肤前缘 y=−0.104、胸衣前缘 −0.093，**比胸还靠里 11 mm**，侧视腋下外翻成鳍。九次后处理（夹紧、躯干参考径向拉、body 面抬升、掩膜、按距离删面、斜面 bisect、射线重算、shrinkwrap、高度场）全败后，改为量截面 + 数学 loft：z 0.995–1.330 每 5 mm 切片取半宽/前缘/后缘，40 档沿 z 平滑，96θ×18 行椭圆带，前侧 12 mm 鼓包补偿，贴肤 6 mm，向内 Solidify 2 mm | 3,456 顶点 / 3,456 面；90° 侧视鳍消失、无波纹；背面 Workbench 单物体校核已完全包住；正面两上角剩皮肤楔形为腋窝凹（见 `docs/1c-route-b-rebuild-spec.md` §十四） |
+| 6 引擎表现 | 只替换几何/材质，不动 shader 与骨骼链 | 420×620、本机 GTX 1060 上 **28.5–29.7 fps**（与上一版同档）；`WHALE3D_CAM_YAW/RADIUS/HEAD`、`WHALE3D_FACE`、`WHALE3D_MORPH_TRACE` 抓帧链路不变 |
+
+边界：只在本机分支验证，未打包、未发 Release。仍存在——眼缝与巩膜交界的暗环（像眼线）、闭眼褶的细亮线、无睫毛；额头正上方刘海卡边缘的深色横条；脸颊小暗斑；白围裙 2–3 个针孔点；胯部顶出约 4 px。胸衣上缘现在是**水平直线**，与原设计的宽弧领不同，恢复弧线需要"上缘贴体曲线 + 局部补面"。
+
 ## v3.2.0-sprite（2026-11-27，本地候选，未发布）
 
 把 2D 表情/动作卡面真正接进 3D 渲染循环；24 小时浸泡由任务计划程序独立运行，结束前不把这一版标为长稳通过。

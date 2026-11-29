@@ -94,7 +94,7 @@ jobs:
           if ($subsystem -ne 2) { throw "expected GUI subsystem 2, got $subsystem (console window would appear)" }
           $vi = (Get-Item -LiteralPath $exe).VersionInfo
           if ($vi.ProductName -ne 'WhaleGirlPet') { throw "unexpected ProductName: $($vi.ProductName)" }
-          if ($vi.ProductVersion -ne '3.2.0.0') { throw "unexpected ProductVersion: $($vi.ProductVersion)" }
+          if ($vi.ProductVersion -ne '3.3.0.0') { throw "unexpected ProductVersion: $($vi.ProductVersion)" }
           if ($vi.FileDescription -match '3D') { throw "FileDescription still contains 3D: $($vi.FileDescription)" }
           $label = $vi.ProductVersion -replace '\.0$', ''
           "label=$label" >> $env:GITHUB_OUTPUT
