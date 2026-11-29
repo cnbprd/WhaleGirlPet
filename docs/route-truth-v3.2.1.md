@@ -102,6 +102,6 @@
 ## 下一步顺序
 
 1. 真人麦克风验收：已完成。Realtek 固定 12 s 与实时 VAD 两条都通过；旧 `no_speech` 的根因是高底噪把旧 VAD 阈值抬到 0.27，不是权限/静音。连续按轮听（`Ctrl+Alt+C`）已实现并用两段真人 WAV 离线验收，TTS 开始时会中止当前半截录音（`build/test_asr_continuous_pause.py`）；唤醒词打断代码已接，离线混音、实时并发声学探针和 app17 隔离现场均 PASS（app17 `wake_ms=2614/2692`）。duck 已由用户拍板 **0.30**。仍未做流式逐字 ASR，不要把连续按轮说成“全双工语音”。下一步只剩两件：定 barge-in 默认开/关、补安装包 ASR 运行时。
-2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-level.png`）已落地；路线 B 已开启，技术样机的脸数据审计和 ±30° 验收相机已落地，下一步是补 morph target 渲染通路并过四视角验收，不再只补贴图。
+2. 1C：待机呼吸（`docs/demo/whale3d-body-idle.gif`）和说话粗口型（`docs/demo/whale3d-mouth-level.png`）已落地；路线 B 技术样机的 morph 渲染通路已打通并过 0/±30/说话 12 张矩阵，证据 `docs/1c-route-b-morph.png` / `docs/1c-route-b-morph-faces.png`；**最终鲸鱼娘美术仍未拍板**，下一步是样机换皮 vs 按 52 blendshape 规范重做。
 3. 1C 不阻塞 1B 的文本/情绪/TTS；1B 也不等 1C。
 4. 阶段 2 工具注册表等 1B 总线稳定后再开。
