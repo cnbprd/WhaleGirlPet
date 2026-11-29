@@ -400,9 +400,15 @@ int main(int argc, char** argv) {
                     const SceneObject& o = desc.objects[i];
                     if (i == 0) continue;
                     auto m = std::make_unique<Model>();
-                    if (!m->loadCookedAsset(o.model)) {
-                        SDL_Log("Scene: %s load failed: %s", o.name.c_str(), m->error().c_str());
-                        continue;
+                    // scene.json paths are relative to the asset base, so the
+                    // same file works from the repo root and from a package.
+                    std::string objPath = o.model;
+                    if (!m->loadCookedAsset(objPath)) {
+                        objPath = base + o.model;
+                        if (!m->loadCookedAsset(objPath)) {
+                            SDL_Log("Scene: %s load failed: %s", o.name.c_str(), m->error().c_str());
+                            continue;
+                        }
                     }
                     m->setClip("idle");
                     m->setFace("auto");
