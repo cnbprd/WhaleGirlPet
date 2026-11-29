@@ -138,7 +138,7 @@ DEFAULT_CONFIG = {
     "emotion": {},
     "schedule": {"tasks": [], "night_on": True},
     # v2.9.0 环境播报 + 体贴行为
-    "weather_on": True, "weather_city": "郑州", "news_on": True,
+    "weather_on": True, "weather_city": "北京", "news_on": True,
     "ambient_interval": 90 * 60,      # 天气/新闻拉取间隔（秒），默认 90 分钟
     "fs_hide_on": True,               # 全屏应用时自动躲起来
     "power_saver_on": True,           # 拔电时暂停本地大模型
@@ -3379,7 +3379,7 @@ class Controller:
         if not force and time.time() - self._ambient_last < gap:
             return
         self.ambient_worker = ambient.AmbientWorker(
-            self.config.get("weather_city", "郑州"),
+            self.config.get("weather_city", "北京"),
             want_news=bool(self.config.get("news_on", True)))
         self.ambient_worker.done.connect(self._on_ambient_done)
         self.ambient_worker.failed.connect(self._on_ambient_failed)

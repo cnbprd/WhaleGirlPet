@@ -875,7 +875,7 @@ class ControlPanel(QWidget):
         row_a1.addSpacing(10)
         row_a1.addWidget(QLabel("城市"))
         self.ed_city = QLineEdit()
-        self.ed_city.setPlaceholderText("例如：郑州")
+        self.ed_city.setPlaceholderText("例如：北京")
         self.ed_city.setFixedWidth(120)
         row_a1.addWidget(self.ed_city)
         btn_city = QPushButton("保存")
@@ -1971,7 +1971,7 @@ class ControlPanel(QWidget):
             chk.setChecked(bool(self.ctl.config.get(key, True)))
             chk.blockSignals(False)
         if not self.ed_city.hasFocus():
-            self.ed_city.setText(self.ctl.config.get("weather_city", "郑州"))
+            self.ed_city.setText(self.ctl.config.get("weather_city", "北京"))
         if not self.ed_wake.hasFocus():
             self.ed_wake.setText("，".join(self.ctl.config.get("wake_words_extra", []) or []))
         _name = self.ctl.get_name()
