@@ -304,31 +304,23 @@ int main(int argc, char** argv) {
     SDL_Log("GL renderer: %s", renderer ? renderer : "?");
     SDL_Log("GL version : %s", version ? version : "?");
 
-    // Step 26: the product prefers the cooked asset. A .wgm goes through
-    // loadCookedAsset(), which never touches the glTF parser.
+    // Step 26.1: the product is cooked-only. There is no glTF fallback and
+    // loader_gltf.cpp is not part of this build; cook lives in whale3d-cook.exe.
     std::string modelPath = modelArg.empty() ? base + "assets/models/whale_girl.wgm" : modelArg;
     if (!cookPath.empty()) {
-        _putenv_s("WHALE3D_COOK_CAPTURE", "1");
+        SDL_Log("Cook moved: use whale3d-cook.exe (this build has no glTF parser)");
+        SDL_GL_DestroyContext(ctx);
+        SDL_DestroyWindow(win);
+        SDL_Quit();
+        return 1;
     }
     Model model;
-    auto loadAny = [&model](const std::string& p) {
-        const bool cooked = p.size() > 4 && p.compare(p.size() - 4, 4, ".wgm") == 0;
-        return cooked ? model.loadCookedAsset(p) : model.load(p);
-    };
-    if (!loadAny(modelPath)) {
-        SDL_Log("Primary load failed (%s): %s", modelPath.c_str(), model.error().c_str());
-        modelPath = base + "assets/models/whale_girl.glb";
-        if (!loadAny(modelPath)) {
-            SDL_Log("GLB fallback load failed: %s", model.error().c_str());
-            modelPath = base + "assets/models/placeholder.glb";
-            if (!model.load(modelPath)) {
-                SDL_Log("Fallback placeholder load failed: %s", model.error().c_str());
-                SDL_GL_DestroyContext(ctx);
-                SDL_DestroyWindow(win);
-                SDL_Quit();
-                return 1;
-            }
-        }
+    if (!model.loadCookedAsset(modelPath)) {
+        SDL_Log("Cooked load failed (%s): %s", modelPath.c_str(), model.error().c_str());
+        SDL_GL_DestroyContext(ctx);
+        SDL_DestroyWindow(win);
+        SDL_Quit();
+        return 1;
     }
     SDL_Log("Model loaded: %s (%d triangles, %d joints, %d morph targets, %d animations)",
             modelPath.c_str(), model.triangleCount(), model.jointCount(),
