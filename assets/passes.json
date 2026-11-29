@@ -1,0 +1,10 @@
+{
+  "_comment": "Extra render passes. Each entry: name + vs/fs shader file names under assets/shaders/. The built-in 'model' pass always runs first; entries here append after it and use depthFunc=GL_LEQUAL. Remove this file and the engine falls back to the single default pass.",
+  "passes": [
+    {
+      "name": "model_dup",
+      "vs": "model.vert",
+      "fs": "model.frag"
+    }
+  ]
+}
