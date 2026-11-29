@@ -162,7 +162,7 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | `whale3d.exe` (v3.1.2 GUI) | 1,323,520 bytes (1.26 MiB), with VRM + spring bones + tray + settings + in-place model cache + alpha region + emotion bus + face cross-fade + version resource; PE subsystem 2 |
 | exe SHA256 (v3.1.2) | `F67F2E00EB1C12CF63A44CEB8A1ADBBD7C61166A6BD4E0D8102A315123E00E84` |
 | `SDL3.dll` | 5,385,103 bytes |
-| `whale_girl.vrm` (v3.3 humanforge, current) | 3,037,728 bytes; SHA256 `0D02C4E3E21408978044CF8086AD170F078AAFD4EAD384D135330641A245B09F`; 52,566 triangles, 61 joints, 114 morph targets; rebuilt hair cap (180° covered) and lid band + iris (blink closes) |
+| `whale_girl.vrm` (v3.3 humanforge, current) | 3,037,744 bytes; SHA256 `EF3B1923B8775C35367201CB965F0B01066E5F39A759A70B6A8EEB82A53BC6FA`; 52,566 triangles, 61 joints, 114 morph targets; rebuilt hair cap (180° covered), lid band + iris (blink closes), sclera tint + wider iris (iris 1.42 / pupil 1.18) |
 | `whale_girl.vrm` (previous baseline, still in `build/route_b_rebuild/whale_girl_prod_backup.vrm`) | 2,439,756 bytes; SHA256 `9D23817FEA7EBAE9A6BC3D87E44B028B1471B63614A67BD03D78517A14C6907C` |
 | `whale_girl.vrm` (v3.2 stage, historical) | 351,708 bytes; SHA256 `BFD19124F1435E1CD2936F451AB4DEEFF0CABD5CA9A99B72E57E037D2BDECB87` |
 | `whale_girl.glb` fallback | 350,332 bytes |
