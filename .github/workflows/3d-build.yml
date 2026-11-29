@@ -26,6 +26,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          # 3d/engine is a submodule; without this the engine sources are absent
+          # and the compile step dies on "model.h: No such file".
+          submodules: recursive
 
       - name: Asset cook and fixture tests
         shell: pwsh
