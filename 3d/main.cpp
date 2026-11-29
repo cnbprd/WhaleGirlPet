@@ -398,9 +398,8 @@ int main(int argc, char** argv) {
 
     // v3.3 decouple step 6: one scene owns the camera and the node list; the
     // render loops only ask for node->worldMatrix() and camera.viewProjection.
-    Scene scene;
-    SceneNode& mainNode = scene.addNode("whale", &model);
-    std::unique_ptr<Model> model2;
+    // Declared before the scene so the models outlive every node that points
+    // at them: reverse destruction order frees the scene first.
     std::vector<ResourceHandle<Model>> sceneHandles;
     ResourceManager<Model> modelRes([](const std::string& path, std::string& err) {
         auto m = std::make_unique<Model>();
@@ -410,6 +409,9 @@ int main(int argc, char** argv) {
         }
         return m;
     });
+    Scene scene;
+    SceneNode& mainNode = scene.addNode("whale", &model);
+    std::unique_ptr<Model> model2;
     if (!node2Arg.empty()) {
         const bool sceneJson = node2Arg.size() > 5 &&
             node2Arg.compare(node2Arg.size() - 5, 5, ".json") == 0;
