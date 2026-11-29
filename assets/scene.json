@@ -1,0 +1,7 @@
+{
+  "objects": [
+    { "name": "hero_main",  "model": "build/decouple/assets/models/whale_girl.wgm", "translation": [0.0, 0.0, 0.0], "rotationY": 0.0, "material": 0 },
+    { "name": "hero_left",  "model": "build/decouple/assets/models/whale_girl.wgm", "translation": [-0.45, 0.0, 0.0], "rotationY": 25.0, "material": 0 },
+    { "name": "hero_right", "model": "build/decouple/assets/models/whale_girl.wgm", "translation": [0.45, 0.0, 0.0], "rotationY": -35.0, "material": 0 }
+  ]
+}

@@ -6,6 +6,7 @@
 #include <GL/gl.h>
 
 #include "model.h"
+#include "scene_json.h"
 #include "render_device.h"
 #include "platform.h"
 #include "pet_shell.h"
@@ -385,25 +386,58 @@ int main(int argc, char** argv) {
     Scene scene;
     scene.addNode("whale", &model);
     std::unique_ptr<Model> model2;
+    std::vector<std::unique_ptr<Model>> sceneModels;
     if (!node2Arg.empty()) {
-        // Acceptance-only: a second node with its own Model instance, its own
-        // idle sampler and its own transform. Not created unless asked.
-        model2 = std::make_unique<Model>();
-        if (!model2->load(node2Arg)) {
-            SDL_Log("Scene: node2 load failed: %s", model2->error().c_str());
-            model2.reset();
+        const bool sceneJson = node2Arg.size() > 5 &&
+            node2Arg.compare(node2Arg.size() - 5, 5, ".json") == 0;
+        if (sceneJson) {
+            // Step 25.2: scene.json drives the node list. Object 0 is whatever
+            // the CLI already loaded; every further object gets its own Model,
+            // transform and material slot, straight from the file.
+            SceneDesc desc;
+            if (!loadSceneJson(node2Arg, desc)) {
+                SDL_Log("Scene: %s", desc.error.c_str());
+            } else {
+                for (size_t i = 0; i < desc.objects.size(); ++i) {
+                    const SceneObject& o = desc.objects[i];
+                    if (i == 0) continue;
+                    auto m = std::make_unique<Model>();
+                    if (!m->loadCookedAsset(o.model)) {
+                        SDL_Log("Scene: %s load failed: %s", o.name.c_str(), m->error().c_str());
+                        continue;
+                    }
+                    m->setClip("idle");
+                    m->setFace("auto");
+                    SceneNode& n = scene.addNode(o.name, m.get());
+                    n.transform().position =
+                        wg::vec3(o.translation[0], o.translation[1], o.translation[2]);
+                    const float half = o.rotationY * 3.14159265f / 180.0f * 0.5f;
+                    n.transform().rotation =
+                        wg::Quat{0.0f, std::sin(half), 0.0f, std::cos(half)};
+                    n.transform().scale = wg::vec3(o.scale, o.scale, o.scale);
+                    SDL_Log("Scene: %s from scene.json t=(%.2f,%.2f,%.2f) yaw=%.1f",
+                            o.name.c_str(), o.translation[0], o.translation[1],
+                            o.translation[2], o.rotationY);
+                    sceneModels.push_back(std::move(m));
+                }
+            }
         } else {
-            model2->setClip("idle");
-            model2->setFace("auto");
-            SceneNode& node2 = scene.addNode("companion", model2.get());
-            node2.transform().position = wg::vec3(-0.62f, 0.0f, -0.35f);
-            const float half = 25.0f * 3.14159265f / 180.0f * 0.5f;
-            node2.transform().rotation =
-                wg::Quat{0.0f, std::sin(half), 0.0f, std::cos(half)};
-            node2.transform().scale = wg::vec3(0.85f, 0.85f, 0.85f);
-            SDL_Log("Scene: node2 ready %s (%d triangles, %d joints)",
-                    node2Arg.c_str(), model2->triangleCount(),
-                    model2->jointCount());
+            model2 = std::make_unique<Model>();
+            if (!model2->load(node2Arg)) {
+                SDL_Log("Scene: node2 load failed: %s", model2->error().c_str());
+                model2.reset();
+            } else {
+                model2->setClip("idle");
+                model2->setFace("auto");
+                SceneNode& node2 = scene.addNode("companion", model2.get());
+                node2.transform().position = wg::vec3(-0.62f, 0.0f, -0.35f);
+                const float half = 25.0f * 3.14159265f / 180.0f * 0.5f;
+                node2.transform().rotation =
+                    wg::Quat{0.0f, std::sin(half), 0.0f, std::cos(half)};
+                node2.transform().scale = wg::vec3(0.85f, 0.85f, 0.85f);
+                SDL_Log("Scene: node2 ready %s (%d triangles, %d joints)",
+                        node2Arg.c_str(), model2->triangleCount(), model2->jointCount());
+            }
         }
     }
     SDL_Log("Scene: %d nodes", scene.nodeCount());
