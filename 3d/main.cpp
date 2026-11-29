@@ -8,6 +8,7 @@
 #include "model.h"
 #include "scene_json.h"
 #include "core/resource.h"
+#include "core/runtime.h"
 #include "render_device.h"
 #include "platform.h"
 #include "pet_shell.h"
@@ -518,9 +519,19 @@ int main(int argc, char** argv) {
 
         int rendered = 0;
         GLenum lastError = GL_NO_ERROR;
+        // Stage A: the frame loop no longer invents its own time. Runtime turns
+        // one frame into N fixed steps; simTime is what the renderers sample.
+        Runtime runtime = Runtime::withStep(fixedDt);
+        double simTime = 0.0;
         for (int i = 0; i < headlessFrames; ++i) {
             perf.beginFrame();
-            const float t = fixedDt * static_cast<float>(i + 1);
+            // Feed exactly one step worth of time: the headless path has no
+            // wall clock, and `--fixed-dt=0.016667` is not bit-identical to
+            // 1/60, so passing it through would drop the first frame's step.
+            runtime.tick(runtime.stepSeconds(), [&](double h, const InputState&) {
+                simTime += h;
+            });
+            const float t = static_cast<float>(simTime);
             scene.updateWorld();
             {
                 PerfStats::Timer timer(perf, perf.current().updateUs);
