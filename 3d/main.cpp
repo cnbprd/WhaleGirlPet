@@ -304,15 +304,21 @@ int main(int argc, char** argv) {
     SDL_Log("GL renderer: %s", renderer ? renderer : "?");
     SDL_Log("GL version : %s", version ? version : "?");
 
-    std::string modelPath = modelArg.empty() ? base + "assets/models/whale_girl.vrm" : modelArg;
+    // Step 26: the product prefers the cooked asset. A .wgm goes through
+    // loadCookedAsset(), which never touches the glTF parser.
+    std::string modelPath = modelArg.empty() ? base + "assets/models/whale_girl.wgm" : modelArg;
     if (!cookPath.empty()) {
         _putenv_s("WHALE3D_COOK_CAPTURE", "1");
     }
     Model model;
-    if (!model.load(modelPath)) {
-        SDL_Log("Primary VRM load failed: %s", model.error().c_str());
+    auto loadAny = [&model](const std::string& p) {
+        const bool cooked = p.size() > 4 && p.compare(p.size() - 4, 4, ".wgm") == 0;
+        return cooked ? model.loadCookedAsset(p) : model.load(p);
+    };
+    if (!loadAny(modelPath)) {
+        SDL_Log("Primary load failed (%s): %s", modelPath.c_str(), model.error().c_str());
         modelPath = base + "assets/models/whale_girl.glb";
-        if (!model.load(modelPath)) {
+        if (!loadAny(modelPath)) {
             SDL_Log("GLB fallback load failed: %s", model.error().c_str());
             modelPath = base + "assets/models/placeholder.glb";
             if (!model.load(modelPath)) {
