@@ -17,7 +17,8 @@ This is the ninth 3D footing. It keeps the deliberately small SDL3/OpenGL shell 
 - **v3.3 mouth:** optional `speaking:true` in the same UDP frame drives face frame 0 → dedicated mouth-open frame 3 (frame 0's open eyes + a scaled mouth patch), so the eyes do not move with the mouth. `level:0..1` is the main driver: the TTS RMS envelope is smoothed with attack/release and sets the opening; a small 5.5 Hz flutter only prevents a frozen mouth. The runtime prefers the sibling `_whale_girl_atlas.png` over the GLB's embedded atlas because the GLB snapshot still has a blank fourth frame; body shading uses vertex colors, not that atlas strip. `WHALE3D_SPEAK_MOUTH=0` disables it. This is still an atlas-frame placeholder, not BlendShape or phoneme lip-sync.
 - **v3.3 route A negative faces:** an optional sidecar `assets/models/_whale_girl_face_neg.png` carries four 512×256 cells: sad closed, angry closed, sad open, angry open. `sad` / `angry` / `tired` / `sleepy` / `bored` emotion packets blend the matching cell over the base face; the open cell is mixed by the same TTS speaking envelope, so a negative reply still moves its mouth. If the sidecar is absent, the renderer logs `Negative faces: optional sidecar missing` and keeps the original atlas. This is still UV-atlas blending, not a facial rig, BlendShape or phoneme viseme set.
 - **v3.3 cook:** packaged builds carry `content.json` next to the exe. `content_manifest.cpp` verifies its 3 asset hashes at startup (BCrypt SHA256), rejects a mismatch, and falls back to legacy paths when the manifest is absent. It does not replace the VRM/manifest loaders. See `docs/stage3-closeout.md`.
-- **v3.3 passes:** `renderer.h` wraps the existing GL calls in explicit `model -> hitmask -> sprite -> region` passes with timers; `--inspect` shows state/card/pass/FPS/RSS/asset in a topmost debug side panel. `--duration=N` bounds a visible soak. Stage 4 does not own GL resources or add a second backend. See `docs/renderer-passes.md`.
+- **v3.3 hair cap:** the shipped humanforge wig is front-facing only, so the back of the skull relies on `HairCapMesh`. The old generator cast rays from a single point inside the head and hit 358 of 3168 bins, which left the occiput bare in the 180° view. It now bins body vertices (`CAP_SAMPLE=verts`, 1258 hits), cuts the nape on a curved line (`CAP_BACK_Z`, `CAP_FRONT_Z`), and spends its thickness only behind the ear axis (`cap_offset_at`). The 180° frame is covered from crown to nape; the front keeps the thin fringe. See §10 of `docs/1c-route-b-rebuild-spec.md`.
+
 - The shell has a **native Win32 tray icon, native popup menu and native modal settings page**. No Qt, no PySide6, no UI toolkit.
 - Model switching is a same-process, same-GL-context **model cache**: the first load of a path builds an `Impl`, and switching to a cached path only changes the active pointer. No window hide, no helper, no blank frame.
 - The window is borderless, always on top, non-focus-stealing, and draggable with the left mouse button. Right-click opens the tray menu instead of quitting immediately. Only pixels whose alpha is above 16 belong to the Win32 window region, so transparent corners and gaps pass clicks through to the window below.
@@ -161,7 +162,7 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | `whale3d.exe` (v3.1.2 GUI) | 1,323,520 bytes (1.26 MiB), with VRM + spring bones + tray + settings + in-place model cache + alpha region + emotion bus + face cross-fade + version resource; PE subsystem 2 |
 | exe SHA256 (v3.1.2) | `F67F2E00EB1C12CF63A44CEB8A1ADBBD7C61166A6BD4E0D8102A315123E00E84` |
 | `SDL3.dll` | 5,385,103 bytes |
-| `whale_girl.vrm` (v3.3 humanforge, current) | 2,945,864 bytes; SHA256 `B9574FE9BB114FA98EC166496829753AE9A6A9F8CA2B7DEA7D38AAD58B56635D`; 49,770 triangles, 61 joints, 114 morph targets |
+| `whale_girl.vrm` (v3.3 humanforge, current) | 2,958,832 bytes; SHA256 `CBC25264A6E79977085E9909DE2533A2C070C6CC5452E2E1E11EFC5AFBD3FDCB`; 50,274 triangles, 61 joints, 114 morph targets; hair cap rebuilt from skin vertices so the 180° view is covered |
 | `whale_girl.vrm` (previous baseline, still in `build/route_b_rebuild/whale_girl_prod_backup.vrm`) | 2,439,756 bytes; SHA256 `9D23817FEA7EBAE9A6BC3D87E44B028B1471B63614A67BD03D78517A14C6907C` |
 | `whale_girl.vrm` (v3.2 stage, historical) | 351,708 bytes; SHA256 `BFD19124F1435E1CD2936F451AB4DEEFF0CABD5CA9A99B72E57E037D2BDECB87` |
 | `whale_girl.glb` fallback | 350,332 bytes |
@@ -172,7 +173,7 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | Pet window | 420×620, transparent, borderless, always-on-top, non-focusable |
 | Settings client area | 420×360 (outer about 426×389) |
 | FPS | 28.3–29.0 with VRM + spring + alpha readback; 5.0–6.2 on the first frame after an in-place switch, then recovered |
-| Triangles | 49,770 (v3.3 humanforge) / 2,076 (v3.2 baseline) / 216 (placeholder) |
+| Triangles | 50,274 (v3.3 humanforge + rebuilt cap) / 2,076 (v3.2 baseline) / 216 (placeholder) |
 | Animator update, ozz | 4.34–17.26 µs/frame across switch runs; steady 8–9 µs |
 | Private bytes, in-place cache | 97,837,056 steady at first sample; 98,078,720 after placeholder and after whale back; unchanged over 4 switches |
 | First in-place load | 8 ms for `placeholder.glb`; cache hit 0 ms; `.vrm` back 0 ms |
