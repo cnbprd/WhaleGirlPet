@@ -231,3 +231,8 @@ void PetShell::setMainRegion(SDL_Window* main, const unsigned char* rgba,
         if (!SetWindowRgn(mainHwnd, region, TRUE)) DeleteObject(region);
     }
 }
+
+// stb_image implementation (step 26.2): kept in a TU the product always links,
+// so the glTF loader can be dropped from the build list.
+#define STB_IMAGE_IMPLEMENTATION
+#include "third_party/stb_image.h"
