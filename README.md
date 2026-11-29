@@ -2,7 +2,7 @@
 
 > 住在 Windows 桌面上的 3D 鲸鱼娘。透明、置顶、可点击穿透；会走、会打工、会聊天。
 
-> **项目状态（2026-11-30）**：公开版仍是 **`v3.2.0-sprite`**；3D 身体正在本机分支 `feat/v3.3-observe` 上重做（humanforge 真人比例资产 + 表情线 + 后脑发壳 + 球壳眼睑 + 胸衣重做），版本号 `v3.3.0-observe`，**未打 tag、未发 Release**，改动与实测见 [`CHANGELOG.md`](CHANGELOG.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
+> **项目状态（2026-11-30）**：公开版仍是 **`v3.2.0-sprite`**；3D 身体正在本机分支 `feat/v3.3-observe` 上重做（humanforge 真人比例资产 + 表情线 + 后脑发壳 + 球壳眼睑 + 胸衣重做），版本号 `v3.3.0-observe`；分支代码在公开仓库可见，但**未打 tag、未发 Release**，改动与实测见 [`CHANGELOG.md`](CHANGELOG.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
 
 <p align="center">
   <img src="docs/demo/whale3d-demo.png" width="380" alt="3D 桌宠演示：中性表情与完整脸部">
