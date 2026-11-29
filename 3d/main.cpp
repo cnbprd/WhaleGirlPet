@@ -9,6 +9,7 @@
 #include "scene_json.h"
 #include "core/resource.h"
 #include "core/runtime.h"
+#include "core/orbit_camera.h"
 #include "render_device.h"
 #include "platform.h"
 #include "pet_shell.h"
@@ -877,6 +878,10 @@ int main(int argc, char** argv) {
     int updateFrames = 0;
     float lastT = 0.0f;
 
+    // Alt+left drag orbits; the camera keeps its authored pose until the first
+    // gesture, so default framing and pixel baselines stay untouched.
+    OrbitCamera orbitCamera;
+    bool orbitTouched = false;
     while (running && !ui.quitRequested()) {
         if (durationSeconds > 0.0 &&
             static_cast<double>(SDL_GetTicks() - start) >= durationSeconds * 1000.0) {
@@ -941,13 +946,29 @@ int main(int argc, char** argv) {
                 dragging = false;
                 SDL_CaptureMouse(false);
             } else if (ev.type == SDL_EVENT_MOUSE_MOTION && dragging) {
-                float mx = 0.0f, my = 0.0f;
-                SDL_GetGlobalMouseState(&mx, &my);
-                SDL_SetWindowPosition(win, winStartX + static_cast<int>(mx - dragStartX),
-                                           winStartY + static_cast<int>(my - dragStartY));
+                if (SDL_GetModState() & SDL_KMOD_ALT) {
+                    orbitCamera.yaw += ev.motion.xrel * 0.006f;
+                    orbitCamera.pitch += ev.motion.yrel * 0.006f;
+                    orbitCamera.pitch = std::clamp(orbitCamera.pitch, orbitCamera.minPitch,
+                                                   orbitCamera.maxPitch);
+                    orbitTouched = true;
+                } else {
+                    float mx = 0.0f, my = 0.0f;
+                    SDL_GetGlobalMouseState(&mx, &my);
+                    SDL_SetWindowPosition(win, winStartX + static_cast<int>(mx - dragStartX),
+                                               winStartY + static_cast<int>(my - dragStartY));
+                }
+            } else if (ev.type == SDL_EVENT_MOUSE_WHEEL &&
+                       (SDL_GetModState() & SDL_KMOD_ALT)) {
+                orbitCamera.distance -= ev.wheel.y * 0.4f;
+                orbitCamera.distance = std::clamp(orbitCamera.distance,
+                                                  orbitCamera.minDistance,
+                                                  orbitCamera.maxDistance);
+                orbitTouched = true;
             }
         }
 
+        if (orbitTouched) orbitCamera.applyTo(scene.camera());
         if (emotionBus.pollAll(emotionFrames)) {
             if (emotionFrames.size() > 1) {
                 SDL_Log("Emotion batch: %d frames", static_cast<int>(emotionFrames.size()));
