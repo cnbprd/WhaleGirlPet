@@ -390,3 +390,52 @@ fixture 验证，不把 fixture 当资产。
    属于设计工作量。七次尝试（§十二 四次 + 本节三次）已证明"在后处理里动这块面板"没有出路。
 5. **现状**：生产资产仍为 `EF3B1923...C6FA`（3,037,744 B），实验件全部留在 `build/`（hf_v17/18/19/20/21），
    没有进生产文件；`ClothBodice` 的 `fitted` 标记与 export 的跳过分支只在实验件上用过。
+
+## 十四、胸衣重做：放弃复用身体拓扑，改成"量截面 + 数学 loft"（2026-11-30 续，本轮定稿）
+
+1. **决策**：用户看过 §十三 的结论后选择"重做胸衣"，并要求先联网学通用做法再动手。领口沿用现有设计曲线，
+   不改成一字领或深 V——本轮的目标是"整件贴身、侧面不再有鳍、正面不留破口"。
+2. **放弃复用 body 拓扑的原因（已被 12 次实验证明）**：从身体面复制 → 分离 → 沿法线外推 → Solidify 这条
+   教科书流程，在这个网格上必然继承身体面的大小不均与法线噪声：平切把 V 领削成方黑板（`r_front.png`）、
+   掩膜选面漏掉一半（`t_side.png`）、18 mm 判据要删掉 526/2176 面（`build_bodice_trim.py`）。
+   结论：**要一块干净的布，就不要用身体的拓扑**。
+3. **当前采用的路线：量截面 + 数学 loft**（`build/build_bodice_loft.py` → `hf_v27.blend`）。
+   - 在 z 0.995–1.330 每 5 mm 切一片，只统计 |x|<0.14、|y|<0.19 的躯干顶点，记 `a=max|x|`、`ymin`、`ymax`；
+     40 档 profile 沿 z 做 4 轮平滑，保证 loft 没有台阶。
+   - 96θ × 18 行椭圆带，`x=a·sinθ`、`y=cy−b·cosθ`；`b` 在胸前半侧再叠一层 `BODICE_FRONT_PAD=0.012`
+     的鼓包补偿（椭圆在乳头所在 x 处天然比实测前缘浅 8–10 mm，不补就会被胸顶穿）。
+   - 领口：`z = zc − DIP·exp(−(d/SIG)²)·t`，`DIP=0.014`、`SIG=0.60`，只在正前方留一个窄凹；
+     早先用宽余弦凹会把上缘抬到三角肌上，变成两只尖翼，已弃用。
+   - 贴肤偏移 `PAD=0.006`，向内 `Solidify 0.002`（`use_rim` 封边），材质 `HairUnder`，全平滑着色，
+     打 `fitted=1` 让导出跳过 section fit。产物 3,456 顶点 / 3,456 面，z 0.995–1.330。
+4. **椭圆近似的一次误判（记下来免得再犯）**：先按"顶部夹宽"（`BODICE_AMAX=0.106`）出图，
+   侧视鳍没了、正面干净，但背面用 Workbench 单独打光一照（`bw_back.png`）就露馅：**胸衣背面只有中缝一条
+   蓝线露在体外，两侧全埋在肩胛骨里**——椭圆的背面太"尖"，躯干的背是宽而平的。同理，顶部夹宽会把
+   侧胸夹到身体里面，正面上缘两角因此露出皮肤楔形缺口。**参数不是病根，椭圆这个形状本身是病根。**
+5. **试过用射线替代椭圆（未采用）**：`build/build_bodice_hug.py` 从躯干轴向外打射线、取首命中 + `PAD`，
+   在 (θ, t) 网格上建面，并按 θ 做 6 轮循环平滑、±30° 滚动取最大来跨过胸沟/脊沟；
+   结果在正面中央顶出一个尖峰（`zr_front.png` / `zs_front.png`），因为 z_top 按 `cos²θ` 变化时中央最高、
+   又贴着胸骨。侧向射线还会先打到手臂（`BODICE_MAXR=0.150` 挡掉 26–58 条）。
+   这条路留着做下一版（需要把上缘改成"贴体曲线 + 局部补面"），本轮不采用。
+6. **验收（引擎帧，不是 Blender）**：`zr/zs` 之外，最终采用版的帧是
+   - `zk_*`（夹宽 0.106 / 深度 0.082）：侧视鳍消失，正面干净但两角缺口明显；
+   - `zo_front / zo_back / zp_back / zp_back45`（取消夹宽、上缘压到 1.330 + 前侧鼓包）：
+     正面是一条水平上缘的抹胸，侧面无鳍、无波纹，背面由 Workbench 校核已完全包住，
+     两角剩下的皮肤楔形是腋窝凹，不是破口。
+   **结论：采用 zo 参数**（`BODICE_AMAX/BMAX=0.300` 即不夹、`ZTOP=1.330`、`DIP=0.014`、`SIG=0.60`、
+   `FRONT_PAD=0.012`、`FZ0=1.120`、`PAD=0.006`、`THICK=0.002`）。
+7. **资产**：GLB 3,111,252 B → VRM **3,113,792 B**，SHA256
+   `11884B4DA2347452CEAE66904495ABEBA9243FA2BB4C02FF6550CDE65B60D0B1`；
+   合同 `pass=true`（114 targets / 61 joints，`docs/route-b-face-contract-hf.json`）。
+   表情线未动（loft 只替换 `ClothBodice`，不碰 body/眼/眉几何与 morph）。
+8. **仍未解决（不要写成已完成）**：
+   - 上缘是一条直的水平线，与原设计的宽弧领不同：要恢复弧线，得走第 5 条的"贴体上缘曲线 + 局部补面"；
+   - 两角腋窝楔形缺口（判定为解剖凹，但正面近距离仍显眼）；
+   - 眼缝与巩膜的暗环、闭眼褶细亮线、无睫毛；额头正上方刘海卡边缘深色横条；脸颊小暗斑；
+     白围裙针孔点；胯部顶出约 4 px。
+9. **脚本入账**：`build_bodice_loft.py`（采用）、`build_bodice_hug.py`（射线版，未采用）、
+   `build_bodice_conform/from_body/from_mask/trim/sidecut/redrape/shrinkwrap/band/reray/final.py`（失败件）
+   全部在 `build/`（被 gitignore），复现只能靠本节的参数名与顺序：
+   `hf_v16.blend` → `build_bodice_loft.py`（上述 env）→ `hf_v27.blend` → `build_hf_arkit_export.py`
+   （`WHALE_BLEND_IN`/`GARMENT_SECTION=1`/`SECTION_PAD_*`/`EXPR_LOCALIZE=1`）→ `_glb_patch_hairstyle.py`（只跑一次）
+   → `export_vrm.py` → 覆盖 `3d/assets/models/whale_girl.vrm`。
