@@ -423,7 +423,7 @@ int main(int argc, char** argv) {
             }
         } else {
             model2 = std::make_unique<Model>();
-            if (!model2->load(node2Arg)) {
+            if (!model2->loadCookedAsset(node2Arg)) {
                 SDL_Log("Scene: node2 load failed: %s", model2->error().c_str());
                 model2.reset();
             } else {

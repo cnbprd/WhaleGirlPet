@@ -224,80 +224,6 @@ void ShellUi::setHitTest(HitTestFn fn) {
     hitTest_ = std::move(fn);
 }
 
-void ShellUi::updateWindowRegion(const unsigned char* rgba, int width, int height,
-                                 int extraLeft, int extraTop,
-                                 int extraRight, int extraBottom) {
-    if (!hwnd_ || !rgba || width <= 0 || height <= 0) return;
-
-    // Build horizontal runs from the alpha mask.  A window region is used
-    // instead of only WM_NCHITTEST because HTTRANSPARENT is documented to
-    // walk same-thread windows; it does not reliably pass clicks to another
-    // process.  The region makes transparent pixels not part of this window.
-    std::vector<RECT> runs;
-    runs.reserve(1024);
-    for (int y = 0; y < height; ++y) {
-        const int imageY = height - 1 - y;
-        int start = -1;
-        for (int x = 0; x < width; ++x) {
-            const bool on = rgba[(static_cast<size_t>(imageY) * width + x) * 4 + 3] > 16;
-            if (on && start < 0) {
-                start = x;
-            } else if (!on && start >= 0) {
-                runs.push_back(RECT{start, y, x, y + 1});
-                start = -1;
-            }
-        }
-        if (start >= 0) runs.push_back(RECT{start, y, width, y + 1});
-    }
-    // The sprite card is drawn after the hit-mask read, so it is absent from
-    // `rgba`. Extend only the window region (not the click mask) so the card
-    // is visible while clicks on it still fall through via WM_NCHITTEST.
-    if (extraRight > extraLeft && extraBottom > extraTop) {
-        RECT extra{
-            std::max(0, extraLeft),
-            std::max(0, extraTop),
-            std::min(width, extraRight),
-            std::min(height, extraBottom)
-        };
-        if (extra.right > extra.left && extra.bottom > extra.top) {
-            runs.push_back(extra);
-        }
-    }
-    if (runs.empty()) {
-        // Do not leave the previous region installed when the frame has no
-        // opaque pixels at all. Otherwise a fully transparent frame keeps the
-        // old window shape and can still receive clicks.
-        HRGN empty = CreateRectRgn(0, 0, 0, 0);
-        if (empty) {
-            if (!SetWindowRgn(hwnd_, empty, TRUE)) DeleteObject(empty);
-        }
-        return;
-    }
-
-    const size_t regionSize = sizeof(RGNDATAHEADER) + runs.size() * sizeof(RECT);
-    std::vector<unsigned char> buffer(regionSize);
-    RGNDATA* data = reinterpret_cast<RGNDATA*>(buffer.data());
-    data->rdh.dwSize = sizeof(RGNDATAHEADER);
-    data->rdh.iType = RDH_RECTANGLES;
-    data->rdh.nCount = static_cast<DWORD>(runs.size());
-    data->rdh.nRgnSize = static_cast<DWORD>(runs.size() * sizeof(RECT));
-    RECT bound = runs[0];
-    for (const RECT& r : runs) {
-        bound.left = std::min(bound.left, r.left);
-        bound.top = std::min(bound.top, r.top);
-        bound.right = std::max(bound.right, r.right);
-        bound.bottom = std::max(bound.bottom, r.bottom);
-    }
-    data->rdh.rcBound = bound;
-    std::memcpy(data->Buffer, runs.data(), runs.size() * sizeof(RECT));
-
-    HRGN region = ExtCreateRegion(nullptr, static_cast<DWORD>(regionSize), data);
-    if (!region) return;
-    if (!SetWindowRgn(hwnd_, region, TRUE)) {
-        DeleteObject(region);
-    }
-}
-
 bool ShellUi::addTrayIcon() {
     if (!hwnd_ || !icon_) return false;
     NOTIFYICONDATAW data{};
@@ -762,7 +688,7 @@ void ShellUi::applySettings(HWND hwnd) {
                               : (face == "Smile" || face == "smile") ? "smile"
                               : "auto";
     const std::string animatorKey = (animator == "self") ? "self" : "ozz";
-    const std::string modelFile = modelChoice == "方块占位" ? "placeholder.glb" : "whale_girl.vrm";
+    const std::string modelFile = "whale_girl.wgm";   // product is cooked-only
     const std::string newModelPath = joinBase(assetBase_, "assets/models/" + modelFile);
     const std::string oldModelPath = model_->sourcePath();
 
@@ -776,7 +702,7 @@ void ShellUi::applySettings(HWND hwnd) {
         }
         if (!useRelaunch) SDL_Log("In-place model switch requested: %s", newModelPath.c_str());
         const Uint64 loadStart = SDL_GetTicks();
-        modelOk = model_->load(newModelPath);
+        modelOk = model_->loadCookedAsset(newModelPath);
         const Uint64 loadMs = SDL_GetTicks() - loadStart;
         if (!useRelaunch) {
             SDL_Log("In-place model load: %s ok=%d ms=%llu",
@@ -786,7 +712,7 @@ void ShellUi::applySettings(HWND hwnd) {
         if (!modelOk) {
             SDL_Log("Model '%s' failed: %s; restoring %s",
                     newModelPath.c_str(), model_->error().c_str(), oldModelPath.c_str());
-            modelOk = model_->load(oldModelPath);
+            modelOk = model_->loadCookedAsset(oldModelPath);
             if (!modelOk) {
                 SDL_Log("Model restore failed: %s", model_->error().c_str());
             }
