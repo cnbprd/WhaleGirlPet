@@ -331,14 +331,28 @@ int main(int argc, char** argv) {
         SDL_Quit();
         return 1;
     }
-    Model model;
-    if (!model.loadCookedAsset(modelPath)) {
-        SDL_Log("Cooked load failed (%s): %s", modelPath.c_str(), model.error().c_str());
+    std::vector<ResourceHandle<Model>> sceneHandles;
+    ResourceManager<Model> modelRes([](const std::string& path, std::string& err) {
+        auto m = std::make_unique<Model>();
+        if (!m->loadCookedAsset(path)) {
+            err = m->error();
+            return std::unique_ptr<Model>();
+        }
+        return m;
+    });
+    Model modelStorage;
+    if (!modelStorage.loadCookedAsset(modelPath)) {
+        SDL_Log("Cooked load failed (%s): %s", modelPath.c_str(),
+                modelStorage.error().c_str());
         SDL_GL_DestroyContext(ctx);
         SDL_DestroyWindow(win);
         SDL_Quit();
         return 1;
     }
+    // Hand the startup model to the manager so every instance has one owner;
+    // `model` stays a reference, so the rest of the file is untouched.
+    auto hMain = modelRes.Adopt(modelPath, std::make_unique<Model>(std::move(modelStorage)));
+    Model& model = *modelRes.Get(hMain);
     SDL_Log("Model loaded: %s (%d triangles, %d joints, %d morph targets, %d animations)",
             modelPath.c_str(), model.triangleCount(), model.jointCount(),
             model.morphTargetCount(), model.animationCount());
@@ -398,17 +412,8 @@ int main(int argc, char** argv) {
 
     // v3.3 decouple step 6: one scene owns the camera and the node list; the
     // render loops only ask for node->worldMatrix() and camera.viewProjection.
-    // Declared before the scene so the models outlive every node that points
-    // at them: reverse destruction order frees the scene first.
-    std::vector<ResourceHandle<Model>> sceneHandles;
-    ResourceManager<Model> modelRes([](const std::string& path, std::string& err) {
-        auto m = std::make_unique<Model>();
-        if (!m->loadCookedAsset(path)) {
-            err = m->error();
-            return std::unique_ptr<Model>();
-        }
-        return m;
-    });
+    // Model manager and `sceneHandles` are declared above, before the startup
+    // model, so every model instance dies after the scene that points at them.
     Scene scene;
     SceneNode& mainNode = scene.addNode("whale", &model);
     std::unique_ptr<Model> model2;
