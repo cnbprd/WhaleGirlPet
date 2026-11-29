@@ -146,8 +146,16 @@ bool validate(const std::string& root, bool& found, std::string& error) {
     }
 
     const auto& cards = doc.at("cards");
-    if (cards.value("count", 0) != 17 || !cards.contains("ids") ||
-        !cards["ids"].is_array() || cards["ids"].size() != 17) {
+    // Do not pin the card count here. The atlas set grew from 17 to 18 while
+    // this check still demanded exactly 17, so every package built after that
+    // failed at runtime with "card count mismatch" even though the cook and
+    // the stage verifier were happy. The integrity of the card set is carried
+    // by the manifest and atlas hashes below; what this guard has to prove is
+    // only that the declared count is non-empty and matches the id list.
+    const int cardCount = cards.value("count", 0);
+    if (cardCount <= 0 || !cards.contains("ids") ||
+        !cards["ids"].is_array() ||
+        static_cast<int>(cards["ids"].size()) != cardCount) {
         error = "content.json card count mismatch";
         return false;
     }
