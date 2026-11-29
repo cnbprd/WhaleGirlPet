@@ -1,0 +1,5 @@
+# Local CMake build trees for the vendored ozz sources. The runtime stopped
+# linking ozz at step 11 and build.ps1 no longer references these archives, so
+# the static libs, CMake cache and compiler probes stay out of the repository.
+ozz-build/
+ozz-animation-master/

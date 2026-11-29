@@ -48,7 +48,10 @@ EXPECTED_BONES = {
     "leftUpperLeg", "leftLowerLeg", "leftFoot",
     "rightUpperLeg", "rightLowerLeg", "rightFoot",
 }
-EXPECTED_SPRINGS = 4
+# The tail chain died with the humanforge swap: the v3.3 body carries three
+# strands (hairBack, pigL, pigR). Require at least three and stop pinning the
+# exact count, so a future fourth chain (tail, extra strand) does not fail CI.
+MIN_SPRINGS = 3
 
 
 def rel(path: Path) -> str:
@@ -196,7 +199,13 @@ def validate_model(path: Path, errors: list[str], warnings: list[str]) -> dict:
             if not isinstance(joint, int) or not (0 <= joint < len(nodes)):
                 errors.append(f"skin joint {joint!r} out of range")
     if not isinstance(animations, list) or not animations:
-        errors.append("animations missing")
+        # Since step 11 the runtime no longer samples clips: loader_gltf builds a
+        # procedural "self" idle/walk pair from the base pose, and the v3.3
+        # humanforge asset ships with zero clips on purpose (log:
+        # "self animator ready: 61 joints, clips=idle/walk"). A missing clip set
+        # is therefore a note, not a broken asset; anything that *is* present is
+        # still validated below.
+        warnings.append("animations missing (procedural self animator expected)")
     else:
         for animation_index, animation in enumerate(animations):
             channels = animation.get("channels", []) if isinstance(animation, dict) else []
@@ -233,8 +242,8 @@ def validate_model(path: Path, errors: list[str], warnings: list[str]) -> dict:
     springs_ext = extensions.get("VRMC_springBone", {}) if isinstance(extensions, dict) else {}
     if isinstance(springs_ext, dict):
         springs = springs_ext.get("springs", [])
-    if not isinstance(springs, list) or len(springs) != EXPECTED_SPRINGS:
-        errors.append(f"spring chains {len(springs) if isinstance(springs, list) else '?'} != {EXPECTED_SPRINGS}")
+    if not isinstance(springs, list) or len(springs) < MIN_SPRINGS:
+        errors.append(f"spring chains {len(springs) if isinstance(springs, list) else '?'} < {MIN_SPRINGS}")
     else:
         for spring in springs:
             chain = spring.get("joints", []) if isinstance(spring, dict) else []

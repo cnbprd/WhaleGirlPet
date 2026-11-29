@@ -36,7 +36,7 @@ Toolchain is portable and lives outside PATH:
 - `F:\WhaleGirlPet\.toolchains\w64devkit` — g++ / make / binutils / CMake
 - `F:\WhaleGirlPet\.toolchains\SDL3\SDL3-3.4.20\x86_64-w64-mingw32` — SDL3 headers, import lib, DLL
 
-The release build uses `-Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections` to keep the shell small. `build.ps1` compiles `main.cpp`, `model.cpp`, `shell_ui.cpp`, `emotion_bus.cpp`, `sprite.cpp` and `whale3d.rc` (via `windres`), links `-lSDL3`, the three static ozz libraries, `-lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32`, and deploys `SDL3.dll` next to the exe. If `third_party/ozz-build` is missing, build ozz once with the same w64devkit toolchain (`BUILD_SHARED_LIBS=OFF`, `ozz_build_tools/fbx/gltf/data/samples/howtos/tests` all `OFF`), then rerun the script. Putting the devkit `bin` directory on `PATH` is required because CMake's generated Makefiles call a bare `make`.
+The release build uses `-Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections` to keep the shell small. `build.ps1` compiles `main.cpp`, `model.cpp`, `shell_ui.cpp`, `emotion_bus.cpp`, `sprite.cpp` and `whale3d.rc` (via `windres`), links `-lSDL3`, `-lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32 -lpsapi -lbcrypt`, and deploys `SDL3.dll` next to the exe. Since step 11 the runtime no longer links ozz: skeleton, clips and sampling come from `core/`, the in-house sampler is the default (`WHALE3D_ANIMATOR=self`), and the old `third_party/ozz-build` archives are neither tracked nor needed. Putting the devkit `bin` directory on `PATH` is required because CMake's generated Makefiles call a bare `make`.
 
 ## Run
 
@@ -49,7 +49,7 @@ F:\WhaleGirlPet\3d\whale3d.exe
 Optional runtime switches:
 
 ```powershell
-$env:WHALE3D_ANIMATOR = 'ozz'   # default; 'self' uses the in-house sampler
+$env:WHALE3D_ANIMATOR = 'self'  # default since step 11; 'ozz' selects the legacy path
 $env:WHALE3D_CLIP = 'idle'      # default; 'walk' plays the 2-second technical clip
 $env:WHALE3D_FACE = 'auto'      # auto blink; or open / blink / smile / sad / angry for a fixed frame
 $env:WHALE3D_SPRING = '0'       # disable VRM spring bones for A/B; default on
@@ -166,7 +166,7 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | `whale3d.exe` (v3.1.2 GUI) | 1,323,520 bytes (1.26 MiB), with VRM + spring bones + tray + settings + in-place model cache + alpha region + emotion bus + face cross-fade + version resource; PE subsystem 2 |
 | exe SHA256 (v3.1.2) | `F67F2E00EB1C12CF63A44CEB8A1ADBBD7C61166A6BD4E0D8102A315123E00E84` |
 | `SDL3.dll` | 5,385,103 bytes |
-| `whale_girl.vrm` (v3.3 humanforge, current) | 3,113,792 bytes; SHA256 `11884B4DA2347452CEAE66904495ABEBA9243FA2BB4C02FF6550CDE65B60D0B1`; 61 joints, 114 morph targets; rebuilt hair cap (180° covered), lid band + iris (blink closes), sclera tint + wider iris (iris 1.42 / pupil 1.18), rebuilt bodice (lofted ellipse band, no armpit fin) |
+| `whale_girl.vrm` (v3.3 humanforge, current) | 3,113,116 bytes; SHA256 `9B22AA8CC903F7EF284C0548F6CE06D67F7C9F8E35A56CDED3F703346FFE007E`; 61 joints, 114 morph targets; rebuilt hair cap (180° covered), lid band + iris (blink closes), sclera tint + wider iris (iris 1.42 / pupil 1.18), rebuilt bodice (lofted ellipse band, no armpit fin), VRMC_springBone rewritten to the 1.0 schema so the 3 hair chains actually load |
 | `whale_girl.vrm` (previous v3.3 step, bodice fin + hair cap) | 3,037,744 bytes; SHA256 `EF3B1923B8775C35367201CB965F0B01066E5F39A759A70B6A8EEB82A53BC6FA` |
 | `whale_girl.vrm` (previous baseline, still in `build/route_b_rebuild/whale_girl_prod_backup.vrm`) | 2,439,756 bytes; SHA256 `9D23817FEA7EBAE9A6BC3D87E44B028B1471B63614A67BD03D78517A14C6907C` |
 | `whale_girl.vrm` (v3.2 stage, historical) | 351,708 bytes; SHA256 `BFD19124F1435E1CD2936F451AB4DEEFF0CABD5CA9A99B72E57E037D2BDECB87` |
