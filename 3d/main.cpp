@@ -7,6 +7,7 @@
 
 #include "model.h"
 #include "scene_json.h"
+#include "core/resource.h"
 #include "render_device.h"
 #include "platform.h"
 #include "pet_shell.h"
@@ -400,7 +401,15 @@ int main(int argc, char** argv) {
     Scene scene;
     SceneNode& mainNode = scene.addNode("whale", &model);
     std::unique_ptr<Model> model2;
-    std::vector<std::unique_ptr<Model>> sceneModels;
+    std::vector<ResourceHandle<Model>> sceneHandles;
+    ResourceManager<Model> modelRes([](const std::string& path, std::string& err) {
+        auto m = std::make_unique<Model>();
+        if (!m->loadCookedAsset(path)) {
+            err = m->error();
+            return std::unique_ptr<Model>();
+        }
+        return m;
+    });
     if (!node2Arg.empty()) {
         const bool sceneJson = node2Arg.size() > 5 &&
             node2Arg.compare(node2Arg.size() - 5, 5, ".json") == 0;
@@ -428,19 +437,25 @@ int main(int argc, char** argv) {
                                 o.translation[2], o.rotationY);
                         continue;
                     }
-                    auto m = std::make_unique<Model>();
                     // scene.json paths are relative to the asset base, so the
                     // same file works from the repo root and from a package.
                     std::string objPath = resolveAssetPath(base, o.model);
-                    if (!m->loadCookedAsset(objPath)) {
-                        SDL_Log("Scene: %s load failed: %s", o.name.c_str(), m->error().c_str());
+                    auto h = modelRes.Acquire(objPath);
+                    if (!h.valid()) {
+                        SDL_Log("Scene: %s load failed: %s", o.name.c_str(),
+                                modelRes.error().c_str());
                         continue;
                     }
+                    Model* m = modelRes.Get(h);
+                    sceneHandles.push_back(h);
+                    std::fprintf(stderr, "res: loads=%d live=%zu slots=%zu\n",
+                                 modelRes.loadCount(), modelRes.liveCount(),
+                                 modelRes.slotCount());
                     m->setClip("idle");
                     m->setFace("auto");
                     m->setTint(o.color[0], o.color[1], o.color[2], o.color[3]);
                     if (o.material >= 0) m->setMaterialOverride(o.material);
-                    SceneNode& n = scene.addNode(o.name, m.get());
+                    SceneNode& n = scene.addNode(o.name, m);
                     n.transform().position =
                         wg::vec3(o.translation[0], o.translation[1], o.translation[2]);
                     const float half = o.rotationY * 3.14159265f / 180.0f * 0.5f;
@@ -450,7 +465,6 @@ int main(int argc, char** argv) {
                     SDL_Log("Scene: %s from scene.json t=(%.2f,%.2f,%.2f) yaw=%.1f",
                             o.name.c_str(), o.translation[0], o.translation[1],
                             o.translation[2], o.rotationY);
-                    sceneModels.push_back(std::move(m));
                 }
             }
         } else {
