@@ -156,7 +156,8 @@ begin
       'Software\Microsoft\Windows\CurrentVersion\Uninstall\鲸鱼娘桌宠_is1',
       'InstallLocation', Loc) and DirExists(Loc) then
       Result := RemoveBackslashUnlessRoot(Loc)
-    else if DirExists('F:\') then
+    else if (DirExists('F:\')) and ('{#BuildSuffix}' = '') then
+      // 生产构建沿用 F 盘默认；测试构建必须落到独立的 LocalAppData，不能碰真实安装目录。
       Result := 'F:\WhaleGirlPetApp'
     else
       Result := ExpandConstant('{localappdata}\{#AppId}');
