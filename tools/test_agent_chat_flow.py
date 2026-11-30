@@ -106,6 +106,20 @@ assert [c[0] for c in ff.calls] == ["finish"]
 assert "没有发到云端" in ff.calls[0][1]
 print("agent_chat_flow_ok", "local_only_no_cloud_fallback")
 
+# 云端普通聊天只带最近 6 条，不把整段 history 全发出去
+class HistFake:
+    CLOUD_HISTORY_LIMIT = 6
+    history = ([{"role": "user" if i % 2 == 0 else "assistant", "content": f"m{i}"}
+                for i in range(10)] + [{"role": "user", "content": "当前"}])
+
+    def _history_clean(self, hist, facts=""):
+        return hist
+
+hf = HistFake()
+out = main.Controller._cloud_history(hf, "当前", "")
+assert len(out) == 6 and out[-1]["content"] == "m9"
+print("agent_chat_flow_ok", "cloud_history_6")
+
 # 第二轮（rounds=1）不再接管，交给 _finish_reply 正常显示
 f2 = Fake("现在几点")
 f2._agent_ctx["rounds"] = 1
@@ -147,7 +161,8 @@ class Flow:
 
     class _Mem:
         def recent(self, n=6):
-            return [{"role": "user", "content": "我芒果过敏吗"}]
+            return [{"role": "user" if i % 2 == 0 else "assistant",
+                     "content": f"h{i}"} for i in range(10)]
 
     memory = _Mem()
 
@@ -185,7 +200,8 @@ finally:
     main.ChatWorker = orig
 kw = DummyWorker.captured[-1]
 assert kw["history"][-1]["role"] == "assistant"
+assert len(kw["history"]) == 6
 assert "【工具结果】" in kw["user_text"] and "不要再输出工具标签" in kw["user_text"]
 assert flow._agent_ctx["rounds"] == 1
-print("agent_chat_flow_ok", "followup_message_order", "rounds=1")
+print("agent_chat_flow_ok", "followup_message_order", "rounds=1", "history=6")
 

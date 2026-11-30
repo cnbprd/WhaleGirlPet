@@ -3,6 +3,8 @@
 日期：2026-11-30  
 状态：**已实现，离线验证通过**。只改记忆与 system prompt 组装，不启动 GUI、不调用云模型、不碰 3D 浸泡。
 
+> 后续：云端普通历史窗口已在 `docs/agent-history-window-v3.3.md` 收口到最近 6 条。
+
 ## 改了什么
 
 ### 1. 事实检索从“按权重取前 N 条”改成“按问题取相关”
@@ -71,7 +73,7 @@ core(budget=520, n_facts=8, query="", include_blocks=True, include_notes=True)
 
 ## 还没解决
 
-- **云端普通聊天仍带 `self.history`**：`_chat_cloud()` 仍把当前历史交给 `ChatWorker`；`_agent_answer()` 仍用 `memory.recent(6)`。这次只关了“system prompt 的事实注入”，没有裁剪普通对话历史。
+- **云端普通聊天历史**：已在 F2b 收口到最近 6 条（`docs/agent-history-window-v3.3.md`）；本文件只负责事实注入范围。
 - **云端仍会收到当前用户这句话**，这是聊天必需，不算记忆注入。
 - **本地模型仍注入 8 条 top facts + blocks/notes**，这是为了本地连续性；如果也要按问题筛选，需要另做真机手感验证。
 - 没有真实 `glm-4-flash` 复验，也没有启动 GUI；本轮只做离线记忆层测试。
@@ -83,4 +85,4 @@ core(budget=520, n_facts=8, query="", include_blocks=True, include_notes=True)
 ## 结论
 
 F2 的**事实注入出口**已收口：云端不再每轮拿 8 条无关事实，也不再带 blocks/notes 和额外旧对话命中。  
-但不能说“云端完全看不到记忆”：普通聊天历史仍是独立出口，需要下一件单独处理。
+普通聊天历史已在 F2b 收口到最近 6 条；但本地 `self.history` 仍未清理，不能把“云端少发”写成“本地不存”。

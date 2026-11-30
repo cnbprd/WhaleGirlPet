@@ -4,7 +4,7 @@
 范围：`app/agent_bridge.py`、`app/agentic_runtime.py`、`app/main.py` 的 Agent 接线，以及 `tools/test_agent_bridge.py`、`tools/test_agent_chat_flow.py`。  
 方式：静态审查 + 两组无 GUI 测试。没有启动桌宠、没有发 UDP、没有调用云模型、没有改代码。
 
-> 后续：F3/F4 已在 `docs/agent-hardening-v3.3.md` 做小修；F1 方案见 `docs/agent-cloud-tool-policy-v3.3.md`，并已落地到 `docs/agent-cloud-allowlist-v3.3.md`；F2 事实注入已收口到 `docs/agent-memory-scope-v3.3.md`（云 history 仍独立）；F5 未动。本文件保留审查当时的结论。
+> 后续：F3/F4 已在 `docs/agent-hardening-v3.3.md` 做小修；F1 方案见 `docs/agent-cloud-tool-policy-v3.3.md`，并已落地到 `docs/agent-cloud-allowlist-v3.3.md`；F2 事实注入已收口到 `docs/agent-memory-scope-v3.3.md`，云端历史已收口到 `docs/agent-history-window-v3.3.md`；F5 未动。本文件保留审查当时的结论。
 
 ## 结论
 

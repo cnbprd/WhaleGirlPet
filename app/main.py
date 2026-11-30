@@ -167,6 +167,8 @@ class _Pet3DBridge(QObject):
 
 
 class Controller:
+    CLOUD_HISTORY_LIMIT = 6
+
     def __init__(self, app: QApplication, defer_show: bool = False):
         self.app = app
         # v2.9.5 启动屏：defer_show=True 时桌宠先不露脸，等初始化完由 show_pet() 统一显示
@@ -1918,6 +1920,16 @@ class Controller:
             return
         self._on_ai_failed("no_key" if not has_api else "local_off")
 
+    def _cloud_history(self, text: str, facts: str = "") -> list:
+        """云端只带最近几条历史，避免把整段人生一次性发出去。"""
+        limit = getattr(self, "CLOUD_HISTORY_LIMIT", 6)
+        hist = list(self.history)
+        # send_chat 已把本轮用户话压进 history；ChatWorker 还会再拼一次 user_text
+        if hist and hist[-1].get("role") == "user" and hist[-1].get("content") == text:
+            hist = hist[:-1]
+        hist = self._history_clean(hist, facts)
+        return hist[-limit:]
+
     def _chat_cloud(self, text: str):
         prof = self.active_profile()
         if not (prof.get("api_key") or read_zhipu_key()):
@@ -1930,11 +1942,7 @@ class Controller:
                            "\n直接使用上面的事实回答，不要编造数字或日期，也不要再说要去查。"
                            "\n写着未查到的，就直说记不清或没听你提过，"
                            "不要编造地址、电话、生日、过敏等信息。")
-        hist = list(self.history)
-        # send_chat 已把本轮用户话压进 history；ChatWorker 还会再拼一次 user_text
-        if hist and hist[-1].get("role") == "user" and hist[-1].get("content") == text:
-            hist = hist[:-1]
-        hist = self._history_clean(hist, facts)
+        hist = self._cloud_history(text, facts)
         self.worker = ChatWorker(
             endpoint=prof.get("endpoint", ""), model=prof.get("model", ""),
             api_key=prof.get("api_key", ""), history=hist, user_text=text,
@@ -2006,7 +2014,10 @@ class Controller:
         # 本机只读工具的结果不能因为本地模型失败就转手发给云端。
         if has_api and not local_only:
             try:
-                hist = self.memory.recent(6) + [{"role": "assistant", "content": clean_reply or "（我查一下）"}]
+                limit = getattr(self, "CLOUD_HISTORY_LIMIT", 6)
+                recent = self.memory.recent(max(0, limit - 1))
+                hist = recent + [{"role": "assistant", "content": clean_reply or "（我查一下）"}]
+                hist = hist[-limit:]
                 sys_prompt = self._system_text(text, False)
                 facts = self._preflight_block(text)
                 if facts:
