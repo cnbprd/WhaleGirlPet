@@ -53,10 +53,13 @@ Springs mapped: 4/4 chains (noRoot=0, noSelf=0)
 ## 监控
 
 ```powershell
+& .\3d\tools\check_soak_status.ps1 -TaskName WhaleGirlSoak24hPayload -Tag soak_24h_payload_iso -ProcessName pet_soak -Detached -Json
 Get-Content F:\WhaleGirlPet\3d\longrun_soak_24h_payload_iso.json -Raw
 Get-Process pet_soak | Select-Object Id,StartTime,Responding
 Get-Content F:\WhaleGirlPet\3d\longrun_soak_24h_payload_iso.log -Tail 5
 ```
+
+`check_soak_status.ps1` 新增 `-ProcessName` 与 `-Detached`：隔离副本不是计划任务启动、进程名也不是 `whale3d`，旧检查器会把 `healthy` 误判为 false；现在按指定进程名和 checkpoint PID 判定。
 
 检查点文件每 10 个样本（300 s）落盘一次；最终 JSON 在 24 h 结束后写入 `status=done` 与 RSS/FPS 汇总。
 
