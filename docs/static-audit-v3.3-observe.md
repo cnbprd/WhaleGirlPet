@@ -60,7 +60,7 @@
 
 `installer/build_3d_installers.ps1` 之前直接 `Expand-Archive`，不复核 ZIP 里的 WGM；本地替换 ZIP 就能绕过 CI 的 `WGM1 + ≥1 MB` 闸门。本轮补了 `Get-ZipWgmInfo`：
 
-- 只对 `3.3.*` 包执行；
+- 只对显式 `WgmGate = $true` 的包执行（当前是 `3.3.0-observe`；`3.3.0-negface-dev` 只有 VRM，不套 WGM 闸门）；
 - ZIP 内必须恰好一个 `assets/models/whale_girl.wgm`；
 - 未压缩长度必须 ≥ 1 MiB；
 - 前 4 字节必须是 `WGM1`；

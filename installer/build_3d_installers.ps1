@@ -63,7 +63,7 @@ function Get-ZipWgmInfo {
 }
 
 $packages = @(
-    @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-observe.zip'; Suffix = '-observe'; PayloadKey = '3.3.0-observe'; AppId = 'WhaleGirlPet3D-Test-Observe' },
+    @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-observe.zip'; Suffix = '-observe'; PayloadKey = '3.3.0-observe'; AppId = 'WhaleGirlPet3D-Test-Observe'; WgmGate = $true },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-negface-dev.zip'; Suffix = '-negface-dev'; PayloadKey = '3.3.0-negface-dev'; AppId = 'WhaleGirlPet3D-Test-Negface' },
     @{ Version = '3.2.0'; Zip = '3d\whale3d-whale-girl-v3.2-sprite.zip'; Suffix = '-sprite'; PayloadKey = '3.2.0-sprite' },
     @{ Version = '3.2.0'; Zip = '3d\whale3d-whale-girl-v3.2-dev.zip'; Suffix = '-dev'; PayloadKey = '3.2.0-dev' },
@@ -89,7 +89,7 @@ foreach ($pkg in $packages) {
     if (-not (Test-Path -LiteralPath $zip)) { throw "Package not found: $zip" }
 
     $wgm = $null
-    if ($pkg.Version -like '3.3.*') {
+    if ($pkg.WgmGate) {
         $wgm = Get-ZipWgmInfo -ZipPath $zip -Label "$($pkg.Version)$($pkg.Suffix)"
         Write-Host ("WGM gate {0}: {1} bytes, magic {2}, SHA256 {3}" -f `
             "$($pkg.Version)$($pkg.Suffix)", $wgm.Bytes, $wgm.Magic, $wgm.SHA256)
