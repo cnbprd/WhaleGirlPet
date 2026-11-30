@@ -6,7 +6,7 @@
 
 | 项目 | 状态 | 证据 |
 | --- | --- | --- |
-| 3D CI（最新 `2581d72`） | PASS | run `46402732149`，build success；分支已含外部 `daf7b2c` 与 engine v0.36.0，但测试安装器仍是 `0cdfc60` payload |
+| 3D CI（最新已知 3D 提交 `89f97f5`） | PASS | run `46406432116` success；之后只有 app/docs/test 提交，未改 3D；测试安装器仍是 `0cdfc60` 的旧引擎 payload |
 | 3.3 测试安装器构建 | PASS | `dist\3d\WhaleGirlPet-Setup-3.3.0-observe.exe`，7,041,236 B，SHA-256 `108A644F…6AE135D` |
 | 隔离 AppId 安装 | PASS | `WhaleGirlPet3D-Test-Observe` 落到 `%LOCALAPPDATA%`，未触碰 `F:\WhaleGirlPetApp` |
 | 安装 payload 校验 | PASS | `whale3d.exe` 1,379,840 B / `56B42DD3…E99BD`；WGM 7,249,597 B / `A6CFF46C…4CDDD` |
@@ -17,7 +17,7 @@
 | Agent 聊天流分支 | PASS | 七条 `agent_chat_flow_ok`：工具回填、云端最小工具集、local-only 不回落云端、云端历史 6 条、未知工具兜底、联网复述历史 6 条、追问顺序 |
 | 云端实际 HTTP payload | PASS（本地 mock） | `tools/test_cloud_payload.py`：普通聊天 body 只有 system + 6 条历史 + 当前问句，共 8 条 message；`cloud_payload_ok messages=8 history=6` |
 | 仓库凭据静态扫描 | PASS（tracked + 工作区文本子集） | 无真实 API key / GitHub token / 私钥 / 已知个人邮箱；2 个 `sk-` 为测试占位；16 个文件含本机用户名路径，低风险；另扫 1,610 个工作区文本文件，账号配置 key 长度 0；`docs/privacy-static-scan-v3.3.md` |
-| 24 h 长稳（安装 payload） | 进行中（隔离副本） | 第一轮 `WhaleGirlSoak24hPayload` 被同仓库并行 decouple 自动化按 `whale3d.exe` 名杀进程，判为假失败；payload 复制到 `soakpayload_iso` 并改名 `pet_soak.exe` 后 10 分钟通过（20 样本 / RSS 145.4–146.5 MB / FPS 28.14 / alive=true）；当前 `soak_24h_payload_iso` 18:42:54 启动，20:07:27 170 样本 / RSS 54.5 MB / CPU 3.9% / FPS 26.10 / `healthy=true`，预计 12-01 18:42:54 结束 |
+| 24 h 长稳（安装 payload） | 进行中（隔离副本） | 第一轮 `WhaleGirlSoak24hPayload` 被同仓库并行 decouple 自动化按 `whale3d.exe` 名杀进程，判为假失败；payload 复制到 `soakpayload_iso` 并改名 `pet_soak.exe` 后 10 分钟通过（20 样本 / RSS 145.4–146.5 MB / FPS 28.14 / alive=true）；当前 `soak_24h_payload_iso` 18:42:54 启动，20:32:27 220 样本 / RSS 51.4 MB / CPU 4.4% / FPS 26.22 / `healthy=true`，预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | PASS（仅预跑） | `WhaleGirlSoak24hObserve3`，30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08 |
 | 离屏浸泡模式 | KNOWN FAIL | 约 60 s 进程消失；同二进制 `visible` 180 s、`minimized` 120 s 均通过；原因未确认 |
 | 面板最小化恢复自动滚底 | PASS（offscreen 自动化） | `tools/test_panel_scroll.py`：可见 30 条后 `max=value=2814`；最小化期间 20 条 pending；恢复后 51 个气泡、`max=value=4834`；`docs/panel-scroll-v3.3.md`；真机视觉复验仍建议做一次 |
