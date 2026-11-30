@@ -8,6 +8,7 @@
 - 当前正式长稳：`soak_24h_payload_iso`，2026-11-30 18:42:54 启动，预计 2026-12-01 18:42:54 结束；runner PID 8184，app PID 28384（`pet_soak.exe`），模式 `minimized`。
 - 18:57:27 第 30 个样本：RSS 93.6 MB，CPU 5.6%，FPS 26.3–29.0，进程 `Responding=true`；窗口标题已在运行中改为 `WhaleSoakIso_20261130`，避开外部按「鲸鱼娘」标题清理。
 - 19:02:27 第 40 个样本：RSS 93.6 MB，CPU 6.2%，进程仍存活。
+- 19:12:27 第 60 个样本：RSS 89.3 MB，CPU 5.7%，FPS 均值 28.32，`check_soak_status.ps1 -Detached` 返回 `healthy=true`，已连续 30 分钟。
 - 18:57 起 runner 已改为按 PID 找窗口（`find_window(pid)`），不再依赖窗口标题；该改动已提交，但当前 24 h 进程启动时加载的是旧代码，标题已在外部改好。
 
 ## 被测对象
