@@ -1,0 +1,30 @@
+sent happy 0.8 gaze=True lean=False
+sent neutral 0.0 gaze=False lean=True
+sent neutral 0.0 gaze=False lean=False
+sent neutral 0.0 gaze=False lean=False
+sent happy 0.8 gaze=True lean=False
+sent neutral 0.0 gaze=False lean=True
+sent neutral 0.0 gaze=False lean=False
+sent neutral 0.0 gaze=False lean=False
+sent happy 0.8 gaze=True lean=False
+sent neutral 0.0 gaze=False lean=True
+sent neutral 0.0 gaze=False lean=False
+sent neutral 0.0 gaze=False lean=False
+sent happy 0.8 gaze=True lean=False
+Traceback (most recent call last):
+  File "F:\WhaleGirlPet\3d\tools\emotion_longrun.py", line 267, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "F:\WhaleGirlPet\3d\tools\emotion_longrun.py", line 211, in main
+    samples.append((round(elapsed, 1), ps.memory_info().rss,
+                                       ~~~~~~~~~~~~~~^^
+  File "F:\WhaleGirlPet\.venv\Lib\site-packages\psutil\_common.py", line 377, in wrapper
+    raise err from None
+  File "F:\WhaleGirlPet\.venv\Lib\site-packages\psutil\_common.py", line 375, in wrapper
+    return fun(self)
+  File "F:\WhaleGirlPet\.venv\Lib\site-packages\psutil\__init__.py", line 1138, in memory_info
+    return self._proc.memory_info()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "F:\WhaleGirlPet\.venv\Lib\site-packages\psutil\_pswindows.py", line 668, in wrapper
+    raise convert_oserror(err, pid=self.pid, name=self._name) from err
+psutil.NoSuchProcess: process no longer exists (pid=10580)

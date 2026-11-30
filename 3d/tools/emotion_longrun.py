@@ -38,6 +38,7 @@ TAG = os.environ.get("WHALE3D_LONGRUN_TAG", "").strip().strip("_")
 if any(ch in TAG for ch in ("/", "\\", ":", "..")):
     raise SystemExit("WHALE3D_LONGRUN_TAG must be a simple filename token")
 OFFSCREEN = os.environ.get("WHALE3D_LONGRUN_OFFSCREEN", "") == "1"
+MINIMIZE = os.environ.get("WHALE3D_LONGRUN_MINIMIZE", "") == "1"
 CARD = os.environ.get("WHALE3D_LONGRUN_CARD", "").strip()
 CARD_TTL_MS = int(os.environ.get("WHALE3D_LONGRUN_CARD_TTL", "2600"))
 SWP_NOSIZE = 0x0001
@@ -46,6 +47,8 @@ user32.SetWindowPos.argtypes = [ctypes.wintypes.HWND, ctypes.wintypes.HWND,
                                 ctypes.c_int, ctypes.c_int, ctypes.c_int,
                                 ctypes.c_int, ctypes.c_uint]
 user32.SetWindowPos.restype = ctypes.wintypes.BOOL
+user32.ShowWindow.argtypes = [ctypes.wintypes.HWND, ctypes.c_int]
+user32.ShowWindow.restype = ctypes.wintypes.BOOL
 
 
 def output_path(stem: str) -> Path:
@@ -67,7 +70,7 @@ def write_summary(status: str, **fields) -> None:
         "duration_s": DURATION,
         "sample_interval_s": SAMPLE_INTERVAL,
         "checkpoint_interval_s": SAMPLE_INTERVAL * 10,
-        "mode": "offscreen" if OFFSCREEN else "visible",
+        "mode": "offscreen" if OFFSCREEN else ("minimized" if MINIMIZE else "visible"),
         "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "pid": fields.pop("pid", None),
         "started_at": fields.pop("started_at", None),
@@ -170,8 +173,10 @@ def main() -> int:
             if not user32.SetWindowPos(hwnd, 0, -6000, -6000, 0, 0,
                                        SWP_NOSIZE | SWP_NOZORDER):
                 raise RuntimeError("SetWindowPos failed")
+        elif MINIMIZE:
+            user32.ShowWindow(hwnd, 6)  # SW_MINIMIZE
         time.sleep(2.0)
-        if OFFSCREEN:
+        if OFFSCREEN or MINIMIZE:
             anim_a = anim_b = None
         else:
             anim_a = capture(hwnd, output_path("anim_a"))
@@ -214,19 +219,19 @@ def main() -> int:
                 if len(samples) % 10 == 0:
                     write_summary("running", pid=proc.pid, started_at=started_at,
                                   elapsed_s=round(elapsed, 1), samples=samples)
-            if not OFFSCREEN and mid is None and elapsed >= DURATION / 2:
+            if not OFFSCREEN and not MINIMIZE and mid is None and elapsed >= DURATION / 2:
                 mid = capture(hwnd, output_path("mid"))
             time.sleep(0.2)
         send("neutral", 0.0)
         time.sleep(2.0)
-        final = None if OFFSCREEN else capture(hwnd, output_path("final"))
+        final = None if (OFFSCREEN or MINIMIZE) else capture(hwnd, output_path("final"))
 
         rss_mb = [round(r / (1024 * 1024), 1) for _, r, _ in samples]
         cpu = [c for _, _, c in samples]
         fps_min, fps_max, fps_avg = fps_range(log_path)
         metrics = {
             "alive_after_soak": proc.poll() is None,
-            "animation_mean_delta": (None if OFFSCREEN
+            "animation_mean_delta": (None if (OFFSCREEN or MINIMIZE)
                                      else round(mean_delta(anim_a, anim_b), 3)),
             "rss_start_mb": rss_mb[0] if rss_mb else None,
             "rss_end_mb": rss_mb[-1] if rss_mb else None,
@@ -242,7 +247,7 @@ def main() -> int:
         print("duration_s:", DURATION)
         for key, value in metrics.items():
             print(f"{key}:", value)
-        if not OFFSCREEN:
+        if not OFFSCREEN and not MINIMIZE:
             for stem in ("anim_a", "anim_b", "mid", "final"):
                 print("saved:", output_path(stem))
 
