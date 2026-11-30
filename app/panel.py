@@ -1444,9 +1444,28 @@ class ControlPanel(QWidget):
         root.addWidget(box_auto)
 
         root.addWidget(self._build_llm_box())
+        root.addWidget(self._build_cloud_box())
 
         root.addStretch()
         return w
+
+    def _build_cloud_box(self) -> QGroupBox:
+        """云端模型能拿到哪些本地数据：知识库摘录默认关闭。"""
+        box = QGroupBox("云端模型与本地数据")
+        cv = QVBoxLayout(box)
+        self.chk_kb_cloud = QCheckBox("允许知识库摘录发给云端模型（默认关）")
+        self.chk_kb_cloud.setChecked(bool(self.ctl.config.get("kb_cloud", False)))
+        self.chk_kb_cloud.setToolTip(
+            "关：云端聊天不读取本地知识库，只有本地模型能用。\n"
+            "开：每轮最多 2 段、700 字的本地知识库摘录会进入云端模型的 system prompt。\n"
+            "个人文档、合同、病历等建议保持关闭。")
+        self.chk_kb_cloud.toggled.connect(self._on_kb_cloud_toggle)
+        cv.addWidget(self.chk_kb_cloud)
+        note = QLabel("关闭时本地知识库仍可被本地模型使用；开启后云端模型也能引用。")
+        note.setWordWrap(True)
+        note.setStyleSheet("color:#888;font-size:11px;")
+        cv.addWidget(note)
+        return box
 
     def _build_llm_box(self) -> QGroupBox:
         """「本地大模型」分组：v2.9.6 起从「语音人格」页挪到「自定义模型」页。"""
@@ -2302,6 +2321,14 @@ class ControlPanel(QWidget):
             self._refresh_hw()
         except Exception:  # noqa: BLE001
             pass
+        # 知识库上云开关
+        try:
+            if hasattr(self, "chk_kb_cloud"):
+                self.chk_kb_cloud.blockSignals(True)
+                self.chk_kb_cloud.setChecked(bool(ctl.config.get("kb_cloud", False)))
+                self.chk_kb_cloud.blockSignals(False)
+        except Exception:  # noqa: BLE001
+            pass
         # 语音命令入口
         try:
             if hasattr(self, "lbl_voice"):
@@ -2934,6 +2961,10 @@ class ControlPanel(QWidget):
         # v3.0.25：这个勾只表示“优先本地”，不再兼任“允许本地兜底”
         self.ctl.config["llm_prefer_local"] = bool(v)
         self.ctl.config["llm_on"] = True
+        self.ctl.save_config()
+
+    def _on_kb_cloud_toggle(self, v: bool):
+        self.ctl.config["kb_cloud"] = bool(v)
         self.ctl.save_config()
 
     def _on_unload_changed(self, v: int):
