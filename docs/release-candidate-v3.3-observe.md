@@ -35,7 +35,7 @@
 | Agent 聊天流分支 | **PASS** | 七条 `agent_chat_flow_ok`（tool_round / cloud_min_tools / local_only_no_cloud_fallback / cloud_history_6 / no_tool_passthrough / web_relearn_history_6 / followup_message_order） |
 | 云端历史窗口 | **PASS（离线 + HTTP mock）** | 普通聊天、工具回填、联网复述最多 6 条；实际 POST body `system + 6 条历史 + 当前问句`；`docs\agent-history-window-v3.3.md`；未做真实 glm-4-flash 复验 |
 | payload 静态完整性 | **PASS（带 1 个缺口）** | `docs\static-audit-v3.3-observe.md`；WGM 运行时哈希未纳入，构建期 ZIP 闸门已补 |
-| 24 h 长稳（安装 payload） | **进行中** | `soak_24h_payload_iso`，18:42:54 启动；20:07:27 第 170 样本，RSS 54.5 MB，CPU 3.9%，FPS 均值 26.10，`healthy=true`；预计 12-01 18:42:54 结束 |
+| 24 h 长稳（安装 payload） | **进行中** | `soak_24h_payload_iso`，18:42:54 启动；20:32:27 第 220 样本，RSS 51.4 MB，CPU 4.4%，FPS 均值 26.22，`healthy=true`；预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | **PASS（仅预跑）** | `docs\soak-observe3-2026-11-30\`，30 样本，FPS 28.08 |
 | 离屏浸泡模式 | **KNOWN FAIL** | 约 60 s 进程消失；不是本轮 24 h 模式 |
 | 面板最小化恢复滚底 | **PASS（offscreen 自动化）** | `tools/test_panel_scroll.py`：可见 30 条后 `max=value=2814`；最小化期间 20 条 pending；恢复后 51 个气泡、`max=value=4834`；`docs\panel-scroll-v3.3.md`；真机视觉复验仍建议做一次 |
