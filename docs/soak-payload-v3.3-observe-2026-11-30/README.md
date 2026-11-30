@@ -6,6 +6,8 @@
 - 现场：同一仓库的并行 decouple 自动化在 18:05–18:18 连续构建 `build\decouple\whale3d-step59..62.exe`；payload 进程在 40 s / 62 s / 100 s / 130 s / 540 s 随机消失，退出码 `-1`，日志末尾 FPS 仍正常，无 WER、无 crash dump。
 - 隔离对照：把安装后的 payload 复制到 `F:\WhaleGirlPetInstallTest\soakpayload_iso`，只把 `whale3d.exe` 改名为 `pet_soak.exe`（字节与哈希不变），`minimized` 跑 10 分钟通过：20 个样本，RSS 145.4–146.5 MB，FPS 19.4–29.1 / 均值 28.14，`alive_after_soak=true`。证据见 `probe_iso10.json`、`probe_iso10.log`。
 - 当前正式长稳：`soak_24h_payload_iso`，2026-11-30 18:42:54 启动，预计 2026-12-01 18:42:54 结束；runner PID 8184，app PID 28384（`pet_soak.exe`），模式 `minimized`。
+- 18:57:27 第 30 个样本：RSS 93.6 MB，CPU 5.6%，FPS 26.3–29.0，进程 `Responding=true`；窗口标题已在运行中改为 `WhaleSoakIso_20261130`，避开外部按「鲸鱼娘」标题清理。
+- 18:57 起 runner 已改为按 PID 找窗口（`find_window(pid)`），不再依赖窗口标题；该改动已提交，但当前 24 h 进程启动时加载的是旧代码，标题已在外部改好。
 
 ## 被测对象
 
