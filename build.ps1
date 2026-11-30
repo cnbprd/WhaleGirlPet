@@ -13,6 +13,7 @@ if (-not (Test-Path $venvPy)) { $venvPy = "python" }
     --hidden-import edge_tts `
     --hidden-import skills `
     --hidden-import secscan `
+    --hidden-import secscan_workers `
     --hidden-import local_llm `
     --hidden-import voice_cmd `
     --hidden-import tasks `
