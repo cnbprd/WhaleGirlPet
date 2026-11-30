@@ -63,7 +63,7 @@ $sources = @(
     $sources `
     "-L$sdlLib" `
     -lSDL3 `
-    -lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32 -lpsapi -lbcrypt `
+    -lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32 -lpsapi -lbcrypt -lcabinet `
     -static-libgcc -static-libstdc++ `
     "-Wl,--gc-sections" `
     -o $out
