@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -70,6 +71,13 @@ def main() -> int:
         )
         ok, message = pet3d_host.verify_wgm(str(exe))
         assert ok and "SHA256" in message, message
+
+        # Host.start must refuse before spawning when the model is bad.
+        bad = make_payload(root, magic=b"NOPE")
+        os.environ["WHALE3D_PET"] = "hosted"
+        host = pet3d_host.Pet3DHost(exe=str(bad))
+        assert host.start() is False
+        assert host.state == "degraded" and "魔数" in host.last_error
 
     print("wgm_preflight_ok")
     return 0
