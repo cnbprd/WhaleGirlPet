@@ -82,7 +82,7 @@ WGM gate 3.3.0-observe: 7249597 bytes, magic WGM1, SHA256 a6cff46c4f28ee99a4aefd
 
 - 这是**构建期闸门**，不是运行时校验；`content.json` 仍只校验 3 个文件，WGM 仍没有运行时哈希。
 - 现有 `WhaleGirlPet-Setup-3.3.0-observe.exe` 是在补闸门之前构建的，哈希不变；重新构建才会经过该闸门。
-- 负例未单独跑；正例已证明 ZIP 内 WGM 能被读取、魔数/大小/哈希均正确。
+- 负例已单独跑：1 MiB 全零 WGM 的临时 ZIP 被拒，报 `negative WGM magic is '', expected 'WGM1'`。
 
 ## 其他观察
 
