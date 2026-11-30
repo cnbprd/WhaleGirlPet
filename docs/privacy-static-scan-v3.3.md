@@ -86,10 +86,29 @@ tools/unify_face_post.py
 
 `tools/test_cloud_payload.py` 用本地 HTTP mock 接住真实 `ChatWorker` 请求，实测普通聊天 body 为 `system + 6 条历史 + 当前问句`，共 8 条 message；`h0..h3` 没有发出。输出：`cloud_payload_ok messages=8 history=6`。
 
+## 工作区补充扫描
+
+除 tracked 文件外，又扫了 `F:\WhaleGirlPet` 和账号目录 `F:\WhaleGirlPetApp\accounts\default` 下的文本文件：
+
+- 范围：`.py/.json/.txt/.log/.md/.ps1/.yml/.yaml/.ini/.cmd/.bat/.toml`，单文件 <5 MB
+- 排除：`.git`、`.venv`、`build`、`node_modules`
+- 文件数：1,610
+
+结果：**没有真实 key**。唯一命中是 `docs/privacy-static-scan-v3.3.md` 里的扫描正则本身（`ghp_...` 模式文本），属于假阳性。
+
+账号配置 `F:\WhaleGirlPetApp\accounts\default\config.json`：
+
+```text
+ai_profiles[0].api_key length = 0
+legacy ai.api_key length = 0
+```
+
+真实 key 仍只在仓库外的 `~/.zhipu_api_key.txt`。
+
 ## 未覆盖
 
 - 未扫描 `3d/engine` 子模块内部；
-- 未扫描 untracked 文件、构建产物、账号目录 `F:\WhaleGirlPetApp\accounts\default\`；
+- 未扫描 `build`、`.venv`、二进制文件和大于 5 MB 的文件；
 - 未做 git 历史全量扫描（`git log -S`）；历史里的旧邮箱/真名是否清理仍未拍板；
 - 未检查 GitHub 网页端的邮箱隐私设置。
 
