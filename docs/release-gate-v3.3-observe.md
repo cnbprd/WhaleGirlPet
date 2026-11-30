@@ -1,0 +1,30 @@
+# v3.3 observe 发布前门禁（2026-11-30）
+
+范围：`feat/v3.3-observe` 的测试安装器与 3.2→3.3 升级路径。**不是公开发布**，没有 tag、没有 GitHub Release。
+
+## 门禁表
+
+| 项目 | 状态 | 证据 |
+| --- | --- | --- |
+| 3D CI（最新 `d65fb60`） | PASS | run `46394219992`，build success |
+| 3.3 测试安装器构建 | PASS | `dist\3d\WhaleGirlPet-Setup-3.3.0-observe.exe`，7,041,236 B，SHA-256 `108A644F…6AE135D` |
+| 隔离 AppId 安装 | PASS | `WhaleGirlPet3D-Test-Observe` 落到 `%LOCALAPPDATA%`，未触碰 `F:\WhaleGirlPetApp` |
+| 安装 payload 校验 | PASS | `whale3d.exe` 1,379,840 B / `56B42DD3…E99BD`；WGM 7,249,597 B / `A6CFF46C…4CDDD` |
+| 3.2→3.3 同 AppId 覆盖升级 | PASS | `docs/upgrade-regression-v3.2-to-v3.3/`，注册表 3.3.0，启动 55,126 三角形 / 65 joints / 4/4 弹簧 |
+| 真实安装未被测试触碰 | PASS | `F:\WhaleGirlPetApp\whale3d.exe` 仍为 3.2.0.0，mtime 2026-11-28 14:33:40 |
+| Agent bridge 工具/预检 | PASS | `agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok preflight_ok` |
+| Agent 聊天流分支 | PASS | 三条 `agent_chat_flow_ok` |
+| 24 h 长稳 | 进行中 | `WhaleGirlSoak24hObserve3`，15 分钟 30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08，`healthy=true` |
+| 离屏浸泡模式 | KNOWN FAIL | 约 60 s 进程消失；同二进制 `visible` 180 s、`minimized` 120 s 均通过；原因未确认 |
+| 面板最小化恢复自动滚底 | 未拿到干净证据 | 代码已加，自动化路径会把面板最小化；可见状态滚底已由 `panel_realmouse.png` 证明 |
+| 安装器签名 | 未完成 | 无代码签名，SmartScreen 未知发布者 |
+| Agent/Python 进安装包 | 未完成 | 3D 测试安装器只含 3D 核心，聊天/记忆/面板仍是源码运行 |
+| 公开发布 | 按设计不做 | 无 tag、无 Release |
+
+## 结论
+
+当前可以继续作为**受控测试候选**使用；不能把 24 h 长稳、离屏稳定性、签名和 Agent 打包写成已完成。24 h 结束后需要把 `WhaleGirlSoak24hObserve3` 的最终 JSON、日志、RSS/FPS 曲线补进 `docs/soak-observe3-2026-11-30/`，并把上表状态改为 PASS/FAIL。
+
+## 备注：引擎子模块
+
+外部流程在 2026-11-30 17:36 把 `3d/engine` 推到 v0.33.1（WGM v6 MSZIP sidecar）。本测试安装器仍对应 `0cdfc60` 的旧引擎 payload；`d65fb60` 只补了 `-lcabinet` 链接，使 v0.33.1 的 CI 重新变绿。若要把 v0.33.1 纳入发布候选，需要重新出 payload、重跑安装与升级回归，不能沿用当前安装器哈希。
