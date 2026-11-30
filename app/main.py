@@ -1985,8 +1985,9 @@ class Controller:
         self.feedback.end_thinking()
         if self._agent_try(content):
             return
-        if "<tool" in (content or "") or "tool name" in (content or ""):
-            content = agent_bridge.parse_tool_calls(content)[0]
+        if getattr(self, "agent_registry", None) is not None:
+            content = agent_bridge.parse_tool_calls(
+                content, known=self.agent_registry.names())[0]
         self._agent_ctx = None
         raw_content = content
         content = self._polish_reply(content)
