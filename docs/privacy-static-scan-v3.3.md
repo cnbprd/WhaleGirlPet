@@ -44,7 +44,7 @@ git grep -l -I -F 'yangjiasanshao@live.com' -- . ':(exclude)3d/engine'
 ## 本机路径
 
 ```powershell
-git grep -l -I -F 'C:\Users\yangmengke' -- . ':(exclude)3d/engine'
+git grep -l -I -F 'C:\Users\<用户名>' -- . ':(exclude)3d/engine'
 ```
 
 命中 16 个 tracked 文件：
