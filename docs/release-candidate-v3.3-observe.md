@@ -38,7 +38,7 @@
 | 24 h 长稳（安装 payload） | **进行中** | `soak_24h_payload_iso`，18:42:54 启动；20:07:27 第 170 样本，RSS 54.5 MB，CPU 3.9%，FPS 均值 26.10，`healthy=true`；预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | **PASS（仅预跑）** | `docs\soak-observe3-2026-11-30\`，30 样本，FPS 28.08 |
 | 离屏浸泡模式 | **KNOWN FAIL** | 约 60 s 进程消失；不是本轮 24 h 模式 |
-| 面板最小化恢复滚底 | **证据不足** | 代码已加，自动化路径会把面板最小化；可见滚底由 `build\panel_realmouse.png` 证明 |
+| 面板最小化恢复滚底 | **PASS（offscreen 自动化）** | `tools/test_panel_scroll.py`：可见 30 条后 `max=value=2814`；最小化期间 20 条 pending；恢复后 51 个气泡、`max=value=4834`；`docs\panel-scroll-v3.3.md`；真机视觉复验仍建议做一次 |
 | 安装器签名 | **未完成** | `Get-AuthenticodeSignature` = `NotSigned` |
 | Agent/Python 进安装包 | **未完成** | 测试安装器只含 3D 核心 |
 | 公开发布 | **按设计不做** | 无 tag、无 Release |
@@ -53,7 +53,7 @@
 ## 其他已知未完成
 
 - 无代码签名，SmartScreen 仍会提示未知发布者。
-- 面板最小化恢复滚底的干净自动化证据仍未拿到。
+- 面板最小化恢复滚底已有 offscreen 自动化证据；真机视觉复验仍建议在最终候选上做一次。
 - 离屏浸泡模式不可用；24 h 使用 `minimized`。
 - 白围裙未绑裙摆链、胸衣上缘仍为水平直线、发色/刘海/VRM meta/脸颊小点等外观项未拍板；这些不在本轮发布工程门禁内，但不能写成已完成。
 - 分支已被外部流程推进到 engine **v0.37.0**（`89f97f5`），当前安装器仍是 `0cdfc60` payload；本轮结果不能外推到 v0.37.0。

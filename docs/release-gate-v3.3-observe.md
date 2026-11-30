@@ -20,7 +20,7 @@
 | 24 h 长稳（安装 payload） | 进行中（隔离副本） | 第一轮 `WhaleGirlSoak24hPayload` 被同仓库并行 decouple 自动化按 `whale3d.exe` 名杀进程，判为假失败；payload 复制到 `soakpayload_iso` 并改名 `pet_soak.exe` 后 10 分钟通过（20 样本 / RSS 145.4–146.5 MB / FPS 28.14 / alive=true）；当前 `soak_24h_payload_iso` 18:42:54 启动，20:07:27 170 样本 / RSS 54.5 MB / CPU 3.9% / FPS 26.10 / `healthy=true`，预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | PASS（仅预跑） | `WhaleGirlSoak24hObserve3`，30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08 |
 | 离屏浸泡模式 | KNOWN FAIL | 约 60 s 进程消失；同二进制 `visible` 180 s、`minimized` 120 s 均通过；原因未确认 |
-| 面板最小化恢复自动滚底 | 未拿到干净证据 | 代码已加，自动化路径会把面板最小化；可见状态滚底已由 `panel_realmouse.png` 证明 |
+| 面板最小化恢复自动滚底 | PASS（offscreen 自动化） | `tools/test_panel_scroll.py`：可见 30 条后 `max=value=2814`；最小化期间 20 条 pending；恢复后 51 个气泡、`max=value=4834`；`docs/panel-scroll-v3.3.md`；真机视觉复验仍建议做一次 |
 | 安装器签名 | 未完成 | 无代码签名，SmartScreen 未知发布者 |
 | Agent/Python 进安装包 | 未完成 | 3D 测试安装器只含 3D 核心，聊天/记忆/面板仍是源码运行 |
 | 公开发布 | 按设计不做 | 无 tag、无 Release |
