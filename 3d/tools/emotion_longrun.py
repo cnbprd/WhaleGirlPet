@@ -39,6 +39,7 @@ if any(ch in TAG for ch in ("/", "\\", ":", "..")):
     raise SystemExit("WHALE3D_LONGRUN_TAG must be a simple filename token")
 OFFSCREEN = os.environ.get("WHALE3D_LONGRUN_OFFSCREEN", "") == "1"
 MINIMIZE = os.environ.get("WHALE3D_LONGRUN_MINIMIZE", "") == "1"
+TITLE = os.environ.get("WHALE3D_LONGRUN_TITLE", "").strip()
 CARD = os.environ.get("WHALE3D_LONGRUN_CARD", "").strip()
 CARD_TTL_MS = int(os.environ.get("WHALE3D_LONGRUN_CARD_TTL", "2600"))
 SWP_NOSIZE = 0x0001
@@ -49,6 +50,13 @@ user32.SetWindowPos.argtypes = [ctypes.wintypes.HWND, ctypes.wintypes.HWND,
 user32.SetWindowPos.restype = ctypes.wintypes.BOOL
 user32.ShowWindow.argtypes = [ctypes.wintypes.HWND, ctypes.c_int]
 user32.ShowWindow.restype = ctypes.wintypes.BOOL
+user32.GetWindowThreadProcessId.argtypes = [ctypes.wintypes.HWND,
+                                            ctypes.POINTER(ctypes.wintypes.DWORD)]
+user32.GetWindowThreadProcessId.restype = ctypes.wintypes.DWORD
+user32.GetWindowTextLengthW.argtypes = [ctypes.wintypes.HWND]
+user32.GetWindowTextLengthW.restype = ctypes.c_int
+user32.SetWindowTextW.argtypes = [ctypes.wintypes.HWND, ctypes.wintypes.LPCWSTR]
+user32.SetWindowTextW.restype = ctypes.wintypes.BOOL
 
 
 def output_path(stem: str) -> Path:
@@ -80,12 +88,35 @@ def write_summary(status: str, **fields) -> None:
                               encoding="utf-8")
 
 
-def find_window(timeout: float = 12.0) -> int:
+def find_window(pid: int, timeout: float = 12.0) -> int:
+    """Find the top-level window owned by this exact PID.
+
+    The 2026-11-30 soak proved that matching by title is unsafe in this repo:
+    the same desktop can host a source build and an installer payload, and a
+    parallel decouple process may also own a window called 鲸鱼娘. Match the
+    child PID instead, then optionally rename the title so external cleanup
+    scripts cannot target it.
+    """
+    found = []
+    enum_proc = ctypes.WINFUNCTYPE(
+        ctypes.wintypes.BOOL, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM
+    )
+
+    def callback(hwnd, _lparam):
+        owner = ctypes.wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user32.GetWindowTextLengthW(hwnd) > 0:
+            found.append(hwnd)
+            return False
+        return True
+
+    cb = enum_proc(callback)
     deadline = time.time() + timeout
     while time.time() < deadline:
-        hwnd = user32.FindWindowW(None, "鲸鱼娘")
-        if hwnd:
-            return hwnd
+        found.clear()
+        user32.EnumWindows(cb, 0)
+        if found:
+            return found[0]
         time.sleep(0.15)
     return 0
 
@@ -166,9 +197,12 @@ def main() -> int:
     started_at = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     write_summary("running", pid=proc.pid, started_at=started_at, samples=[])
     try:
-        hwnd = find_window()
+        hwnd = find_window(proc.pid)
         if not hwnd:
             raise RuntimeError("3D window not found")
+        if TITLE:
+            user32.SetWindowTextW(hwnd, TITLE)
+            time.sleep(0.2)
         if OFFSCREEN:
             if not user32.SetWindowPos(hwnd, 0, -6000, -6000, 0, 0,
                                        SWP_NOSIZE | SWP_NOZORDER):
