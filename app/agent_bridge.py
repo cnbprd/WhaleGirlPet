@@ -38,7 +38,13 @@ def _memory_search(memory):
     def handler(query: str = "", k: int = 4, **_):
         if memory is None:
             return []
-        return memory.search(query, k=max(1, min(8, int(k or 4))))
+        q = (query or "").strip()
+        hits = memory.search(query, k=max(1, min(8, int(k or 4))))
+        # 助手自己说过的旧话不算事实来源；刚写进去的这句提问也不算“记忆”。
+        user_hits = [h for h in hits
+                     if h.get("role") == "user"
+                     and (h.get("content") or "").strip() != q]
+        return user_hits[:max(1, min(8, int(k or 4)))]
     return handler
 
 
@@ -183,3 +189,38 @@ def run_text(text: str, registry: ToolRegistry, gate: PermissionGate, max_steps:
     loop = AgentLoop(registry, gate, max_steps=max_steps)
     result = loop.run(next_call)
     return clean, result
+
+
+# 只覆盖“模型几乎一定答错、又很容易判定”的两类：当前时间、用户自己的旧事。
+# 命中就先拿事实塞进系统提示，不再指望 4B/Flash 级模型记得写工具标签。
+_TIME_RE = re.compile(r"(几点|时间|日期|几号|星期|周几|礼拜几|今天是)")
+_MEM_RE = re.compile(r"(过敏|记得|上次|以前|之前|我说过|我的生日|我住|我叫|我的名字|"
+                     r"我喜欢|我不喜欢|我讨厌)")
+
+
+def preflight(text: str, registry: ToolRegistry, gate: PermissionGate) -> str:
+    """在问模型之前，把确定性事实先查好；返回可直接放进系统提示的短句。"""
+    raw = str(text or "")
+    if not raw or registry is None:
+        return ""
+    calls = []
+    if _TIME_RE.search(raw):
+        calls.append(ToolCall("time_now", {}, purpose="preflight"))
+    if _MEM_RE.search(raw):
+        calls.append(ToolCall("memory_search", {"query": raw[:80], "k": 4},
+                              purpose="preflight"))
+        calls.append(ToolCall("memory_facts", {"n": 8}, purpose="preflight"))
+    chunks = []
+    for call in calls[:3]:
+        try:
+            result = registry.call(call, gate)
+        except Exception:  # noqa: BLE001
+            continue
+        body = json.dumps(result, ensure_ascii=False, default=str)
+        if not result:
+            if call.name == "memory_search":
+                chunks.append(f"{call.name} => 未查到（不要编造）")
+            continue
+        chunks.append(f"{call.name} => {body[:MAX_OBS]}")
+    return "【已知事实】" + "；".join(chunks) if chunks else ""
+

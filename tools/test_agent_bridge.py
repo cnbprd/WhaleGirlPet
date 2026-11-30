@@ -15,6 +15,7 @@ from memory import MemoryStore
 tmp = tempfile.mkdtemp()
 mem = MemoryStore(os.path.join(tmp, "m.db"))
 mem.add_message("user", "我下周三要去拔智齿，有点怕")
+mem.add_message("user", "我对芒果过敏，上次吃了起疹子")
 mem.add_fact("宠物", "一只叫团子的猫")
 
 reg = agent_bridge.build_registry(mem)
@@ -75,5 +76,15 @@ assert result.stopped == "permission_denied"
 
 obs = agent_bridge.render_observation(result)
 assert "【工具结果】" in obs and "权限拒绝" in obs
+
+# 预检：小模型不肯写标签时，时间和旧事都要先查成事实
+pf = agent_bridge.preflight("现在几点了？", reg, gate)
+assert "time_now" in pf and "local" in pf, pf
+pf = agent_bridge.preflight("顺便看看我有什么过敏。", reg, gate)
+assert "memory_search" in pf and "芒果" in pf, pf
+pf = agent_bridge.preflight("我住在哪里？", reg, gate)
+assert "未查到" in pf, pf
+assert agent_bridge.preflight("今天几号", reg, gate).startswith("【已知事实】")
+assert agent_bridge.preflight("哈哈", reg, gate) == ""
 print("agent_bridge_ok", len(prompt.splitlines()), "tools_prompt",
-      len(hits), "hit", "steps_gate_ok")
+      len(hits), "hit", "steps_gate_ok", "preflight_ok")

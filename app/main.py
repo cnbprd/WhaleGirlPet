@@ -1700,8 +1700,26 @@ class Controller:
     def _build_messages(self, user_text: str) -> list:
         msgs = [{"role": "system", "content": self._system_text(user_text, True)}]
         if self.config.get("memory_on", True):
-            msgs.extend(self.memory.recent(6))
+            rec = self.memory.recent(6)
+            # send_chat 已经把本轮用户话写进记忆；这里再拼一次会重复问两遍
+            if rec and rec[-1].get("role") == "user" and rec[-1].get("content") == user_text:
+                rec = rec[:-1]
+            msgs.extend(rec)
         msgs.append({"role": "user", "content": user_text})
+        return msgs
+
+    @staticmethod
+    def _history_clean(msgs: list, facts: str) -> list:
+        """问事实时，把历史里旧的同类自答剔掉，免得模型复读旧幻觉。"""
+        if "time_now" in (facts or ""):
+            stale = re.compile(r"(现在|今天|下午|上午|晚上|\d{1,2}\s*[:：]\s*\d{2}).{0,12}"
+                               r"(点|星期|周[一二三四五六日])")
+            msgs = [m for m in msgs
+                    if not (m.get("role") == "assistant" and stale.search(m.get("content", "")))]
+        if "memory_search" in (facts or "") or "memory_facts" in (facts or ""):
+            claim = re.compile(r"(记得|住|地址|电话|生日|过敏|喜欢|名字|岁数|年龄)")
+            msgs = [m for m in msgs
+                    if not (m.get("role") == "assistant" and claim.search(m.get("content", "")))]
         return msgs
 
     def send_chat(self, text: str, attach: list | None = None, show: bool = True):
@@ -1820,6 +1838,19 @@ class Controller:
         t = str(text or "")
         return any(h in t for h in self.CODE_HINTS)
 
+    def _preflight_block(self, text: str) -> str:
+        """确定性问题先查事实，别指望小模型自己想起来写工具标签。"""
+        if not self.config.get("agent_tools", True):
+            return ""
+        reg = getattr(self, "agent_registry", None)
+        if reg is None:
+            return ""
+        gate = getattr(self, "agent_gate", None) or agent_bridge.PermissionGate()
+        try:
+            return agent_bridge.preflight(text, reg, gate)
+        except Exception:  # noqa: BLE001
+            return ""
+
     def _chat_plain(self, text: str):
         self._fallback_local = False
         self._agent_ctx = {"text": text, "rounds": 0}
@@ -1832,8 +1863,16 @@ class Controller:
                 if role == "tool":
                     # 换模型 = 重启引擎，实测 23.6s，先告诉用户不是在卡死
                     self.pet.bubble.show_text("我要把专写代码的那个脑子叫醒，得等十几二十秒…", 6000)
+                msgs = self._build_messages(text)
+                facts = self._preflight_block(text)
+                msgs = [msgs[0]] + self._history_clean(msgs[1:], facts)
+                if facts:
+                    msgs[0]["content"] += ("\n\n" + facts +
+                                           "\n直接使用上面的事实回答，不要编造数字或日期。"
+                                           "\n写着未查到的，就直说记不清或没听你提过，"
+                                           "不要编造地址、电话、生日、过敏等信息。")
                 self.llm_worker = local_llm.LocalChatWorker(
-                    self.llm, self._build_messages(text), max_tokens=260,
+                    self.llm, msgs, max_tokens=260,
                     temperature=0.8, role=role)
                 self.llm_worker.reply_ready.connect(self._on_local_reply)
                 self.llm_worker.failed.connect(self._on_local_failed)
@@ -1853,10 +1892,22 @@ class Controller:
         if not (prof.get("api_key") or read_zhipu_key()):
             self._on_ai_failed("no_key")
             return
+        sys_prompt = self._system_text(text, False)
+        facts = self._preflight_block(text)
+        if facts:
+            sys_prompt += ("\n\n" + facts +
+                           "\n直接使用上面的事实回答，不要编造数字或日期，也不要再说要去查。"
+                           "\n写着未查到的，就直说记不清或没听你提过，"
+                           "不要编造地址、电话、生日、过敏等信息。")
+        hist = list(self.history)
+        # send_chat 已把本轮用户话压进 history；ChatWorker 还会再拼一次 user_text
+        if hist and hist[-1].get("role") == "user" and hist[-1].get("content") == text:
+            hist = hist[:-1]
+        hist = self._history_clean(hist, facts)
         self.worker = ChatWorker(
             endpoint=prof.get("endpoint", ""), model=prof.get("model", ""),
-            api_key=prof.get("api_key", ""), history=self.history, user_text=text,
-            system_prompt=self._system_text(text, False),
+            api_key=prof.get("api_key", ""), history=hist, user_text=text,
+            system_prompt=sys_prompt,
             api_format=prof.get("api_format", "openai"),
             proxy=prof.get("proxy", ""), extra_headers=prof.get("headers", ""),
             params_override=prof.get("params", ""))
@@ -1920,10 +1971,14 @@ class Controller:
         if has_api:
             try:
                 hist = self.memory.recent(6) + [{"role": "assistant", "content": clean_reply or "（我查一下）"}]
+                sys_prompt = self._system_text(text, False)
+                facts = self._preflight_block(text)
+                if facts:
+                    sys_prompt += "\n\n" + facts + "\n直接使用上面的事实回答，不要编造。"
                 self.worker = ChatWorker(
                     endpoint=prof.get("endpoint", ""), model=prof.get("model", ""),
                     api_key=prof.get("api_key", ""), history=hist, user_text=tail,
-                    system_prompt=self._system_text(text, False),
+                    system_prompt=sys_prompt,
                     api_format=prof.get("api_format", "openai"),
                     proxy=prof.get("proxy", ""), extra_headers=prof.get("headers", ""),
                     params_override=prof.get("params", ""))
@@ -1975,6 +2030,10 @@ class Controller:
         # 半截括号/引号收尾、结尾挂着的逗号
         t = re.sub(r"([「『（(\[【])\s*$", "", t, flags=re.M)
         t = re.sub(r"[，、,;；]\s*$", "。", t)
+        # 模型偶尔把工具名当正文开头（`time_now 现在是...`），按已知工具名剥掉
+        t = re.sub(r"^[ \t]*(?:time_now|memory_search|memory_facts|"
+                   r"security_posture|security_cards)[ \t]*[:：,，-]*[ \t]*",
+                   "", t, flags=re.M)
         # 短回复（<=100 字）把换行也抹平：气泡里本来就是一段话，分行只会显得碎
         t = t.strip()
         if len(t) <= 100:

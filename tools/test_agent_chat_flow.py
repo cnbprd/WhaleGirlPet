@@ -100,6 +100,12 @@ class Flow:
     def _system_text(self, *_a, **_k):
         return "SYS"
 
+    def _preflight_block(self, *_a, **_k):
+        return ""
+
+    def _finish_reply(self, *_a, **_k):
+        pass
+
     def _on_ai_reply(self, *_a):
         pass
 

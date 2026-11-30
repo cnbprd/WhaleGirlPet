@@ -185,6 +185,21 @@ class ControlPanel(QWidget):
             QTimer.singleShot(0, self._load_history_safe)
         else:
             self._flush_pending_chat()
+        QTimer.singleShot(0, self._scroll_chat_bottom)
+        QTimer.singleShot(180, self._scroll_chat_bottom)
+        QTimer.singleShot(500, self._scroll_chat_bottom)
+
+    def changeEvent(self, ev):  # noqa: N802
+        super().changeEvent(ev)
+        # 最小化期间到达的消息，布局高度不会更新；恢复时补一次滚底。
+        from PySide6.QtCore import QEvent
+        if ev.type() == QEvent.WindowStateChange and not self.isMinimized():
+            # 最小化时 append_chat 会把气泡压进 _pending_chat；恢复时要补画。
+            if self._pending_chat:
+                self._flush_pending_chat()
+            QTimer.singleShot(0, self._scroll_chat_bottom)
+            QTimer.singleShot(180, self._scroll_chat_bottom)
+            QTimer.singleShot(500, self._scroll_chat_bottom)
 
     def shutdown_workers(self):
         """退出前收掉面板起的 QThread。
@@ -2136,6 +2151,9 @@ class ControlPanel(QWidget):
 
         self._insert_bubble(entry)
         QTimer.singleShot(0, self._scroll_chat_bottom)
+        # 气泡布局要等一轮事件循环才拿到最终高度；0ms 那次经常滚不到底。
+        QTimer.singleShot(150, self._scroll_chat_bottom)
+        QTimer.singleShot(500, self._scroll_chat_bottom)
 
     def _insert_bubble(self, entry: dict):
         import datetime
@@ -2156,8 +2174,20 @@ class ControlPanel(QWidget):
             QTimer.singleShot(0, self._scroll_chat_bottom)
 
     def _scroll_chat_bottom(self):
+        # 最小化/恢复后布局还没激活时，maximum() 仍是旧值，先强制算一遍。
+        try:
+            self.chat_lay.activate()
+            self.chat_box.adjustSize()
+        except Exception:  # noqa: BLE001
+            pass
         bar = self.chat_scroll.verticalScrollBar()
         bar.setValue(bar.maximum())
+        # 最小化/恢复时 maximum 可能还没算完；直接把这个气泡滚进视口。
+        if self.chat_lay.count() > 1:
+            item = self.chat_lay.itemAt(self.chat_lay.count() - 2)
+            wdt = item.widget() if item is not None else None
+            if wdt is not None:
+                self.chat_scroll.ensureWidgetVisible(wdt, 0, 8)
 
     def _chat_file(self) -> str:
         return os.path.join(paths.account_dir(""), "chat_log.jsonl")
