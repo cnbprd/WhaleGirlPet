@@ -692,7 +692,7 @@ int main(int argc, char** argv) {
     InspectOverlay inspectOverlay;
     bool inspectReady = false;
     if (inspect) {
-        HWND mainHwnd = platform.nativeWindowHandle(win);
+        HWND mainHwnd = static_cast<HWND>(platform.nativeWindowHandle(win));
         if (mainHwnd && inspectOverlay.init(mainHwnd)) {
             inspectReady = true;
             SDL_Log("Inspector: --inspect overlay ready");
