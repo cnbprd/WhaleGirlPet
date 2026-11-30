@@ -35,7 +35,7 @@
 | Agent 聊天流分支 | **PASS** | 七条 `agent_chat_flow_ok`（tool_round / cloud_min_tools / local_only_no_cloud_fallback / cloud_history_6 / no_tool_passthrough / web_relearn_history_6 / followup_message_order） |
 | 云端历史窗口 | **PASS（离线 + HTTP mock）** | 普通聊天、工具回填、联网复述最多 6 条；实际 POST body `system + 6 条历史 + 当前问句`；`docs\agent-history-window-v3.3.md` |
 | 真实 glm-4-flash 连通性 | **PASS（合成最小请求）** | `ChatWorker` 返回 `连通`；`docs\cloud-connectivity-v3.3.md`；完整 Agent/GUI 行为未验证 |
-| GUI Agent 真机（干净 APPDATA） | **PASS（单次合成）** | 空 `APPDATA` 启动真实应用，聊天页空，输入「现在几点」→「现在21:34…」；`docs/gui-agent-clean-v3.3-observe.md`；真实账号未被写入 |
+| GUI Agent 真机（干净 APPDATA） | **PASS（单轮 + 多轮）** | 空 `APPDATA` 单轮「现在几点」→「现在21:34…」；多轮「我刚才问了你什么？」→「你刚才问现在是几点嘛」；`docs/gui-agent-multiturn-v3.3-observe.md`；真实账号未被写入 |
 | 本地知识库上云边界 | **PASS（默认关闭 + 设置页开关）** | 云端路由默认不注入 `kb.context_block()`；`kb_cloud` 默认 False，设置页可切换；`tools/test_kb_cloud_gate.py` 四条通过；`docs\agent-kb-cloud-boundary-v3.3.md` |
 | `security_posture` 纯 Python 导入 | **PASS** | `app/secscan_workers.py` 隔离 Qt；`tools/test_secscan_import.py` 屏蔽 PySide6 后仍能导入 `secscan` |
 | payload 静态完整性 | **PASS（带 1 个缺口）** | `docs\static-audit-v3.3-observe.md`；WGM 运行时哈希未纳入，构建期 ZIP 闸门已补 |

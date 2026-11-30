@@ -9,7 +9,7 @@
 | 3D CI（最新已知 3D 提交 `89f97f5`） | PASS | run `46406432116` success；之后只有 app/docs/test 提交，未改 3D；测试安装器仍是 `0cdfc60` 的旧引擎 payload |
 | 3.3 测试安装器构建 | PASS | `dist\3d\WhaleGirlPet-Setup-3.3.0-observe.exe`，7,041,236 B，SHA-256 `108A644F…6AE135D` |
 | 隔离 AppId 安装 | PASS | `WhaleGirlPet3D-Test-Observe` 落到 `%LOCALAPPDATA%`，未触碰 `F:\WhaleGirlPetApp` |
-| GUI Agent 真机（干净 APPDATA） | PASS（单次合成） | 空 `APPDATA` 启动真实应用，聊天页初始为空，输入「现在几点」→「现在21:34…」；`docs/gui-agent-clean-v3.3-observe.md`；真实账号 chat_log 未被写入 |
+| GUI Agent 真机（干净 APPDATA） | PASS（单轮 + 多轮） | 空 `APPDATA` 启动，聊天页空；单轮「现在几点」→「现在21:34…」；多轮「现在几点」→「我刚才问了你什么？」→「你刚才问现在是几点嘛」；`docs/gui-agent-clean-v3.3-observe.md`、`docs/gui-agent-multiturn-v3.3-observe.md` |
 | 真实云端 Agent 回填 | PASS（单次合成） | `docs/agent-cloud-real-v3.3.md`；真实 `glm-4-flash` 返回「现在都晚上九点多了…2026年11月30日21:22呢」；非 GUI 完整聊天 |
 | Agent 云端回填 body | PASS（本地 mock） | `tools/test_agent_cloud_payload.py`：真实 `_agent_answer` + 真实 `ChatWorker`，body `messages=8 history=6 facts=3 kb=off`；system 含相关 facts，不含 KB/本地记忆上下文 |
 | 宿主层 WGM 预检 | PASS（新增，非完整运行时哈希） | `app/pet3d_host.py` 启动前检查 WGM 存在/≥1 MiB/`WGM1`；有 `runtime_model` 或 `files[]` 哈希时再校验 SHA-256；`tools/test_wgm_preflight.py` 输出 `wgm_preflight_ok`；`docs/wgm-host-preflight-v3.3.md` |
