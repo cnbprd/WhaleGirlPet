@@ -70,6 +70,20 @@ tools/unify_face_post.py
 
 判定：暴露的是 Windows 用户名和目录结构，不是密钥；风险等级低。若以后公开发布，可以选择把证据日志里的绝对路径替换成 `%USERPROFILE%` 或 `<repo>`，但这会改动历史证据，当前不做。
 
+## 云端历史出口审计
+
+`app/main.py` 里 `ChatWorker` 的 `history` 来源共 5 处：
+
+| 行 | 场景 | history |
+|---:|---|---|
+| 1948 | 普通云端聊天 `_chat_cloud` | `_cloud_history(text, facts)`，≤6 条 |
+| 2027 | Agent 工具回填 `_agent_answer` | `memory.recent(5)` + assistant，硬截 6 条 |
+| 2189 | 联网学习复述 `_after_web_relearn` | `_cloud_history(question, "")`，≤6 条 |
+| 2276 | API 连接测试 | `[]` |
+| 3410 | 知识库拉取 | `[]` |
+
+没有发现第四个“全量 `self.history`”出口。
+
 ## 未覆盖
 
 - 未扫描 `3d/engine` 子模块内部；
