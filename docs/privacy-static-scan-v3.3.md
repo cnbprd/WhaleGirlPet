@@ -84,6 +84,8 @@ tools/unify_face_post.py
 
 没有发现第四个“全量 `self.history`”出口。
 
+`tools/test_cloud_payload.py` 用本地 HTTP mock 接住真实 `ChatWorker` 请求，实测普通聊天 body 为 `system + 6 条历史 + 当前问句`，共 8 条 message；`h0..h3` 没有发出。输出：`cloud_payload_ok messages=8 history=6`。
+
 ## 未覆盖
 
 - 未扫描 `3d/engine` 子模块内部；

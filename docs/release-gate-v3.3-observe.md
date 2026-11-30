@@ -15,6 +15,7 @@
 | 真实安装未被测试触碰 | PASS | `F:\WhaleGirlPetApp\whale3d.exe` 仍为 3.2.0.0，mtime 2026-11-28 14:33:40 |
 | Agent bridge 工具/预检 | PASS | `agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok preflight_ok` |
 | Agent 聊天流分支 | PASS | 七条 `agent_chat_flow_ok`：工具回填、云端最小工具集、local-only 不回落云端、云端历史 6 条、未知工具兜底、联网复述历史 6 条、追问顺序 |
+| 云端实际 HTTP payload | PASS（本地 mock） | `tools/test_cloud_payload.py`：普通聊天 body 只有 system + 6 条历史 + 当前问句，共 8 条 message；`cloud_payload_ok messages=8 history=6` |
 | 仓库凭据静态扫描 | PASS（当前 tracked） | 无真实 API key / GitHub token / 私钥 / 已知个人邮箱；2 个 `sk-` 为测试占位；16 个文件含本机用户名路径，低风险；`docs/privacy-static-scan-v3.3.md` |
 | 24 h 长稳（安装 payload） | 进行中（隔离副本） | 第一轮 `WhaleGirlSoak24hPayload` 被同仓库并行 decouple 自动化按 `whale3d.exe` 名杀进程，判为假失败；payload 复制到 `soakpayload_iso` 并改名 `pet_soak.exe` 后 10 分钟通过（20 样本 / RSS 145.4–146.5 MB / FPS 28.14 / alive=true）；当前 `soak_24h_payload_iso` 18:42:54 启动，20:07:27 170 样本 / RSS 54.5 MB / CPU 3.9% / FPS 26.10 / `healthy=true`，预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | PASS（仅预跑） | `WhaleGirlSoak24hObserve3`，30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08 |

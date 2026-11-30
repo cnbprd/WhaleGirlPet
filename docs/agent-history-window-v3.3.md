@@ -1,7 +1,7 @@
 # F2b 云端历史窗口收口（v3.3 observe）
 
 日期：2026-11-30  
-状态：**已实现，离线验证通过**。只改云端请求携带的历史，不清理本地 `self.history`，不改本地记忆，不启动 GUI、不碰 3D 浸泡。
+状态：**已实现，离线 + 本地 HTTP mock 验证通过**。只改云端请求携带的历史，不清理本地 `self.history`，不改本地记忆，不启动 GUI、不碰 3D 浸泡。
 ## 改了什么
 
 ### 1. 云端普通聊天最多带最近 6 条历史
@@ -55,9 +55,10 @@ history=self._cloud_history(question, "")
 
 ```powershell
 .\.venv\Scripts\python.exe tools\test_agent_chat_flow.py
+.\.venv\Scripts\python.exe tools\test_cloud_payload.py
 ```
 
-输出：
+`test_agent_chat_flow.py` 输出：
 
 ```text
 agent_chat_flow_ok tool_round observation 99
@@ -69,11 +70,20 @@ agent_chat_flow_ok web_relearn_history_6
 agent_chat_flow_ok followup_message_order rounds=1 history=6
 ```
 
+`test_cloud_payload.py` 用本地 HTTP mock 接住真实 `ChatWorker` 请求，输出：
+
+```text
+cloud_payload_ok messages=8 history=6
+```
+
+验证的是实际 POST body：`system` + `h4..h9` 六条历史 + 当前问句，共 8 条；`h0..h3` 没有发出，当前问句只出现一次。
+
 新增断言：
 
 - 12 条 history + 当前问句，`_cloud_history()` 只返回最近 6 条，且最后一条是 `m9`，不是当前问句；
 - `_agent_answer()` 的 `ChatWorker.history` 长度恰好 6，最后一条是 assistant；
 - `_after_web_relearn()` 交给 `ChatWorker` 的 history 为 6 条，最后一条是旧 assistant `w9`，当前问句只作为 `user_text`；
+- 普通云端聊天实际发出的 HTTP body 只有 8 条 message；
 - 原有工具接管、云端最小工具集、local-only 不回落云端、追问顺序断言全部保留。
 
 ## 还没解决
