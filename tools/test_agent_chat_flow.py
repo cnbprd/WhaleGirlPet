@@ -14,6 +14,7 @@ from memory import MemoryStore
 mem = MemoryStore(os.path.join(tempfile.mkdtemp(), "m.db"))
 mem.add_message("user", "我对芒果过敏，别给我推荐芒果")
 reg = agent_bridge.build_registry(mem)
+cloud_reg = agent_bridge.build_registry(mem, cloud=True)
 
 
 class Fake:
@@ -26,11 +27,14 @@ class Fake:
         self.final = None
         self.pending = None
 
+    def _agent_registry_for(self, route=""):
+        return self.agent_registry
+
     def _finish_reply(self, content, source=""):
         self.final = content
 
-    def _agent_answer(self, clean, observation):
-        self.pending = (clean, observation)
+    def _agent_answer(self, clean, observation, local_only=False):
+        self.pending = (clean, observation, local_only)
 
 
 f = Fake("我芒果过敏吗")
@@ -38,10 +42,69 @@ took = main.Controller._agent_try(
     f, '我查下。<tool name="memory_search">{"query": "芒果"}</tool>')
 assert took is True
 assert f.final is None
-clean, obs = f.pending
+clean, obs, local_only = f.pending
 assert clean == "我查下。"
 assert "芒果" in obs and "【工具结果】" in obs
+assert local_only is True
 print("agent_chat_flow_ok", "tool_round", "observation", len(obs))
+
+# 云端只拿最小工具集：本机安全/记忆工具连注册表都不进
+class CloudFake:
+    agent_registry_local = reg
+    agent_registry_cloud = cloud_reg
+    agent_gate = agent_bridge.PermissionGate()
+    panel = None
+
+    def __init__(self, text):
+        self._agent_ctx = {"text": text, "rounds": 0}
+        self.final = None
+
+    def _agent_route(self):
+        return "cloud"
+
+    def _agent_registry_for(self, route=""):
+        route = route or self._agent_route()
+        return self.agent_registry_cloud if route == "cloud" else self.agent_registry_local
+
+    def _finish_reply(self, content, source=""):
+        self.final = content
+
+    def _agent_answer(self, clean, observation, local_only=False):
+        raise AssertionError("云端不应该走到 _agent_answer")
+
+
+cf = CloudFake("电脑安全吗")
+assert main.Controller._agent_registry_for(cf, "cloud").names() == [
+    "security_cards", "time_now"]
+assert main.Controller._agent_registry_for(cf, "local").names() == [
+    "memory_facts", "memory_search", "security_cards", "security_posture", "time_now"]
+assert main.Controller._agent_try(
+    cf, '<tool name="security_posture">{}</tool>') is True
+assert cf.final and "没查成" in cf.final
+print("agent_chat_flow_ok", "cloud_min_tools", "local_only_denied")
+
+# 本地模型失败时，本机只读工具的结果不能再回落到云端
+class FailFlow:
+    _agent_ctx = {"text": "看看电脑安全", "rounds": 1, "local_only": True}
+    panel = None
+
+    def __init__(self):
+        self.calls = []
+
+    def _finish_reply(self, content, source=""):
+        self.calls.append(("finish", content))
+
+    def _chat_cloud(self, text):
+        self.calls.append(("cloud", text))
+
+    def _on_ai_failed(self, reason):
+        self.calls.append(("failed", reason))
+
+ff = FailFlow()
+main.Controller._on_local_failed(ff, "timeout")
+assert [c[0] for c in ff.calls] == ["finish"]
+assert "没有发到云端" in ff.calls[0][1]
+print("agent_chat_flow_ok", "local_only_no_cloud_fallback")
 
 # 第二轮（rounds=1）不再接管，交给 _finish_reply 正常显示
 f2 = Fake("现在几点")

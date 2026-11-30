@@ -259,7 +259,9 @@ class Controller:
             pass
         self.memory = mem.MemoryStore()
         self._init_memory_tiers()
-        self.agent_registry = agent_bridge.build_registry(self.memory)
+        self.agent_registry_local = agent_bridge.build_registry(self.memory, cloud=False)
+        self.agent_registry_cloud = agent_bridge.build_registry(self.memory, cloud=True)
+        self.agent_registry = self.agent_registry_local
         self.agent_gate = agent_bridge.PermissionGate()
         self._agent_ctx = None
         self.kb = knowledge.KnowledgeBase()
@@ -1686,7 +1688,9 @@ class Controller:
                 parts.append(ctx)
         if self.config.get("agent_tools", True):
             try:
-                parts.append(agent_bridge.tool_prompt(self.agent_registry))
+                reg = self._agent_registry_for()
+                if reg is not None:
+                    parts.append(agent_bridge.tool_prompt(reg))
             except Exception:  # noqa: BLE001
                 pass
         parts.append("用口语回答，2 到 4 句，不要分点罗列，不要用书面腔；不确定就说不确定。")
@@ -1838,11 +1842,30 @@ class Controller:
         t = str(text or "")
         return any(h in t for h in self.CODE_HINTS)
 
+    def _agent_route(self) -> str:
+        """和 _chat_plain / _chat_cloud 用同一套路由判断。"""
+        try:
+            prof = self.active_profile() or {}
+            has_api = bool(prof.get("api_key") or read_zhipu_key())
+            return local_llm.chat_route(self.config, has_api)
+        except Exception:  # noqa: BLE001
+            return "local"
+
+    def _agent_registry_for(self, route: str = ""):
+        """云端只拿最小工具集；本地保留全部只读工具。"""
+        route = route or self._agent_route()
+        if route == "cloud":
+            reg = getattr(self, "agent_registry_cloud", None)
+            if reg is not None:
+                return reg
+        return (getattr(self, "agent_registry_local", None)
+                or getattr(self, "agent_registry", None))
+
     def _preflight_block(self, text: str) -> str:
         """确定性问题先查事实，别指望小模型自己想起来写工具标签。"""
         if not self.config.get("agent_tools", True):
             return ""
-        reg = getattr(self, "agent_registry", None)
+        reg = self._agent_registry_for()
         if reg is None:
             return ""
         gate = getattr(self, "agent_gate", None) or agent_bridge.PermissionGate()
@@ -1922,7 +1945,7 @@ class Controller:
             return False
         if not content:
             return False
-        reg = getattr(self, "agent_registry", None)
+        reg = self._agent_registry_for()
         if reg is None:
             return False
         clean, calls = agent_bridge.parse_tool_calls(content, known=reg.names())
@@ -1940,15 +1963,19 @@ class Controller:
             else:
                 self._finish_reply("我查了一下没查成，这个先不瞎说。", "工具失败")
             return True
+        local_only = any(step.get("name") in agent_bridge.LOCAL_ONLY_TOOLS
+                         for step in result.trace)
         self.panel and self.panel.set_chat_status("查一下再答……")
-        self._agent_answer(clean, agent_bridge.render_observation(result))
+        self._agent_answer(clean, agent_bridge.render_observation(result),
+                           local_only=local_only)
         return True
 
-    def _agent_answer(self, clean_reply: str, observation: str):
+    def _agent_answer(self, clean_reply: str, observation: str, local_only: bool = False):
         """把工具结果回填给模型，再要一次 1-3 句的最终回答；只回填一轮。"""
         ctx = self._agent_ctx or {}
         text = ctx.get("text", "")
-        self._agent_ctx = {"text": text, "rounds": int(ctx.get("rounds", 0)) + 1}
+        self._agent_ctx = {"text": text, "rounds": int(ctx.get("rounds", 0)) + 1,
+                           "local_only": bool(local_only)}
         tail = (observation + "\n请只根据上面的结果，用 1-3 句口语回答用户刚才的问题，"
                 "不要再输出工具标签。")
         prof = self.active_profile()
@@ -1968,7 +1995,8 @@ class Controller:
                 return
             except Exception:  # noqa: BLE001
                 pass
-        if has_api:
+        # 本机只读工具的结果不能因为本地模型失败就转手发给云端。
+        if has_api and not local_only:
             try:
                 hist = self.memory.recent(6) + [{"role": "assistant", "content": clean_reply or "（我查一下）"}]
                 sys_prompt = self._system_text(text, False)
@@ -1989,13 +2017,21 @@ class Controller:
             except Exception:  # noqa: BLE001
                 pass
         self._agent_ctx = None
-        self._finish_reply(clean_reply or "查到了，不过我一时说不清。", "工具结果")
+        if local_only:
+            self._finish_reply("这项只在本机查，本地模型没答上来；结果没有发到云端。", "工具结果")
+        else:
+            self._finish_reply(clean_reply or "查到了，不过我一时说不清。", "工具结果")
 
     def _on_local_reply(self, content: str):
         self._finish_reply(content, "本地 Qwen3")
 
     def _on_local_failed(self, reason: str):
         self.panel and self.panel.set_chat_status(f"本地模型没答上来（{reason}）……")
+        ctx = getattr(self, "_agent_ctx", None) or {}
+        if ctx.get("local_only"):
+            self._agent_ctx = None
+            self._finish_reply("这项只在本机查，本地模型没答上来；结果没有发到云端。", "工具结果")
+            return
         text = self.history[-1]["content"] if self.history else ""
         prof = self.active_profile()
         if not self._fallback_local and (prof.get("api_key") or read_zhipu_key()):
@@ -2044,9 +2080,10 @@ class Controller:
         self.feedback.end_thinking()
         if self._agent_try(content):
             return
-        if getattr(self, "agent_registry", None) is not None:
+        reg = self._agent_registry_for()
+        if reg is not None:
             content = agent_bridge.parse_tool_calls(
-                content, known=self.agent_registry.names())[0]
+                content, known=reg.names())[0]
         self._agent_ctx = None
         raw_content = content
         content = self._polish_reply(content)
@@ -2298,7 +2335,9 @@ class Controller:
             pass
         self.memory = mem.MemoryStore()
         self._init_memory_tiers()
-        self.agent_registry = agent_bridge.build_registry(self.memory)
+        self.agent_registry_local = agent_bridge.build_registry(self.memory, cloud=False)
+        self.agent_registry_cloud = agent_bridge.build_registry(self.memory, cloud=True)
+        self.agent_registry = self.agent_registry_local
         self.agent_gate = agent_bridge.PermissionGate()
         self._agent_ctx = None
         self.kb = knowledge.KnowledgeBase()
