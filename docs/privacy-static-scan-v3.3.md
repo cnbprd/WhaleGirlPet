@@ -107,6 +107,8 @@ legacy ai.api_key length = 0
 
 另做了一次真实 `glm-4-flash` 最小连通请求，只含合成句 `只回复两个字：连通`，不含用户数据，详见 `docs/cloud-connectivity-v3.3.md`。
 
+本扫描只覆盖仓库与账号配置文件，不覆盖运行时 prompt 出口；本地知识库摘录会上云的问题另见 `docs/agent-kb-cloud-boundary-v3.3.md`。
+
 ## 未覆盖
 
 - 未扫描 `3d/engine` 子模块内部；
