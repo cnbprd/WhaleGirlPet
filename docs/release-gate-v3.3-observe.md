@@ -14,7 +14,8 @@
 | 真实安装未被测试触碰 | PASS | `F:\WhaleGirlPetApp\whale3d.exe` 仍为 3.2.0.0，mtime 2026-11-28 14:33:40 |
 | Agent bridge 工具/预检 | PASS | `agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok preflight_ok` |
 | Agent 聊天流分支 | PASS | 三条 `agent_chat_flow_ok` |
-| 24 h 长稳 | 进行中 | `WhaleGirlSoak24hObserve3`，15 分钟 30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08，`healthy=true` |
+| 24 h 长稳（安装 payload） | 进行中 | `WhaleGirlSoak24hPayload`，17:54:18 启动，被测 exe `56B42DD3…E99BD`，manifest 校验通过，第 5 分钟 10 样本 / RSS 91.4 MB / CPU 4.7% / FPS 27.66 / `healthy=true` |
+| 源码构建 20 分钟预跑 | PASS（仅预跑） | `WhaleGirlSoak24hObserve3`，30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08 |
 | 离屏浸泡模式 | KNOWN FAIL | 约 60 s 进程消失；同二进制 `visible` 180 s、`minimized` 120 s 均通过；原因未确认 |
 | 面板最小化恢复自动滚底 | 未拿到干净证据 | 代码已加，自动化路径会把面板最小化；可见状态滚底已由 `panel_realmouse.png` 证明 |
 | 安装器签名 | 未完成 | 无代码签名，SmartScreen 未知发布者 |
@@ -23,7 +24,9 @@
 
 ## 结论
 
-当前可以继续作为**受控测试候选**使用；不能把 24 h 长稳、离屏稳定性、签名和 Agent 打包写成已完成。24 h 结束后需要把 `WhaleGirlSoak24hObserve3` 的最终 JSON、日志、RSS/FPS 曲线补进 `docs/soak-observe3-2026-11-30/`，并把上表状态改为 PASS/FAIL。
+当前可以继续作为**受控测试候选**使用；不能把 24 h 长稳、离屏稳定性、签名和 Agent 打包写成已完成。24 h 结束后需要把 `WhaleGirlSoak24hPayload` 的最终 JSON、日志、RSS/FPS 曲线补进 `docs\soak-payload-v3.3-observe-2026-11-30\`，并把上表状态改为 PASS/FAIL。
+
+源码目录的 `3d\whale3d.exe`（1,397,760 B / `0A600608…`）与安装器 payload（1,379,840 B / `56B42DD3…`）不是同一文件；源码构建只跑了 20 分钟预跑，最终 24 h 用的是安装后的 payload。
 
 ## 备注：引擎子模块
 
