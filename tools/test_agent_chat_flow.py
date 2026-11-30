@@ -191,6 +191,29 @@ class Flow:
         pass
 
 
+# 联网学习后的云端复述也不能带全量历史
+class WebFlow(Flow):
+    history = ([{"role": "user" if i % 2 == 0 else "assistant", "content": f"w{i}"}
+                for i in range(10)] + [{"role": "user", "content": "现在几点"}])
+    _cloud_history = main.Controller._cloud_history
+    _history_clean = staticmethod(main.Controller._history_clean)
+
+
+DummyWorker.captured.clear()
+orig_web = main.ChatWorker
+main.ChatWorker = DummyWorker
+try:
+    wf = WebFlow()
+    main.Controller._after_web_relearn(wf, "现在几点", "网页参考内容", "草稿")
+finally:
+    main.ChatWorker = orig_web
+kw = DummyWorker.captured[-1]
+assert len(kw["history"]) == 6
+assert kw["history"][-1]["content"] == "w9"
+assert kw["user_text"] == "现在几点" and "网页参考内容" in kw["system_prompt"]
+print("agent_chat_flow_ok", "web_relearn_history_6")
+
+
 orig = main.ChatWorker
 main.ChatWorker = DummyWorker
 try:

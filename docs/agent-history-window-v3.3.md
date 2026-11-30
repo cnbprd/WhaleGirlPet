@@ -2,7 +2,6 @@
 
 日期：2026-11-30  
 状态：**已实现，离线验证通过**。只改云端请求携带的历史，不清理本地 `self.history`，不改本地记忆，不启动 GUI、不碰 3D 浸泡。
-
 ## 改了什么
 
 ### 1. 云端普通聊天最多带最近 6 条历史
@@ -36,7 +35,17 @@ hist = hist[-limit:]
 
 即 `memory.recent(5)` + 1 条 assistant，再硬截到 6 条（`app/main.py:2017-2020`）。
 
-### 3. 本地不变
+### 3. 联网学习后的云端复述也限制 6 条
+
+`_after_web_relearn()` 原来直接 `history=self.history`，是第三个云端历史出口。现在改为：
+
+```python
+history=self._cloud_history(question, "")
+```
+
+即联网检索完成后，交给云端复述时也只带最近 6 条历史，不把整段对话带上去（`app/main.py:2187-2190`）。
+
+### 4. 本地不变
 
 - `self.history` 仍然保留完整对话，供本地模型、面板和记忆写入使用；
 - 本地 `_build_messages()` 不受影响；
@@ -56,6 +65,7 @@ agent_chat_flow_ok cloud_min_tools local_only_denied
 agent_chat_flow_ok local_only_no_cloud_fallback
 agent_chat_flow_ok cloud_history_6
 agent_chat_flow_ok no_tool_passthrough unknown_tool_fallback
+agent_chat_flow_ok web_relearn_history_6
 agent_chat_flow_ok followup_message_order rounds=1 history=6
 ```
 
@@ -63,6 +73,7 @@ agent_chat_flow_ok followup_message_order rounds=1 history=6
 
 - 12 条 history + 当前问句，`_cloud_history()` 只返回最近 6 条，且最后一条是 `m9`，不是当前问句；
 - `_agent_answer()` 的 `ChatWorker.history` 长度恰好 6，最后一条是 assistant；
+- `_after_web_relearn()` 交给 `ChatWorker` 的 history 为 6 条，最后一条是旧 assistant `w9`，当前问句只作为 `user_text`；
 - 原有工具接管、云端最小工具集、local-only 不回落云端、追问顺序断言全部保留。
 
 ## 还没解决
@@ -78,5 +89,5 @@ agent_chat_flow_ok followup_message_order rounds=1 history=6
 
 ## 结论
 
-F2b 的**云端历史出口**已收口：普通聊天和工具回填都不再发送全量 `self.history`，最多 6 条。  
+F2b 的**云端历史出口**已收口：普通聊天、工具回填、联网学习复述都不再发送全量 `self.history`，最多 6 条。
 配合 F1（工具白名单）和 F2（事实相关性），云端现在只剩“当前问句 + 最近 6 条历史 + 最多 3 条相关事实 + 静态安全卡/时间”这几类输入。

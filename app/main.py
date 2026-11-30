@@ -2186,8 +2186,8 @@ class Controller:
         if prof.get("api_key") or read_zhipu_key():
             self.worker = ChatWorker(
                 endpoint=prof.get("endpoint", ""), model=prof.get("model", ""),
-                api_key=prof.get("api_key", ""), history=self.history, user_text=question,
-                system_prompt=sys_prompt)
+                api_key=prof.get("api_key", ""), history=self._cloud_history(question, ""),
+                user_text=question, system_prompt=sys_prompt)
             self.worker.reply_ready.connect(lambda c: self._finish_reply(c, "联网学习后作答"))
             self.worker.failed.connect(lambda r: self._finish_reply(draft, "本地草稿"))
             self.worker.start()
