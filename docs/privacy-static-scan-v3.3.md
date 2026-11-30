@@ -17,9 +17,9 @@ git grep -n -I -E 'sk-[A-Za-z0-9_-]{8,}' -- . ':(exclude)3d/engine'
 
 | 文件 | 值 | 判定 |
 |---|---|---|
-| `tools/shot_api_card.py:21` | `sk-live-xxxx`，长度 12 | 占位符，不是有效 key |
-| `tools/verify_v323.py:77` | `sk-test-dirty`，长度 13 | 测试用假值 |
-| `tools/verify_v323.py:82` | `sk-test-dirty` | 同上 |
+| `tools/shot_api_card.py:21` | 前缀 `sk-live-`，后 4 位占位，总长 12 | 占位符，不是有效 key |
+| `tools/verify_v323.py:77` | 前缀 `sk-test-`，后 5 位占位，总长 13 | 测试用假值 |
+| `tools/verify_v323.py:82` | 同上前缀占位值 | 同上 |
 
 没有命中 `sk-` 后接 20 位以上随机串的形式。
 
