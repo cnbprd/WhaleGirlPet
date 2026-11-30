@@ -6,7 +6,7 @@ This is the ninth 3D footing. It keeps the deliberately small SDL3/OpenGL shell 
 
 - SDL3 creates a borderless, always-on-top, per-pixel transparent window.
 - OpenGL 3.3 core draws a 2,076-triangle skinned low-poly whale girl with idle and walk clips.
-- The primary character file is now `assets/models/whale_girl.vrm` (351,708 B), a minimal **VRM 1.0** container generated from the existing GLB by `tools/make_whale_girl_vrm.py`: 19 humanoid bones and four two-bone spring chains (`hair_side.L/R`, `hair_back`, `tail`).
+- The primary character file is now `assets/models/whale_girl.vrm` (3,117,976 B), a minimal **VRM 1.0** container generated from the existing GLB by `tools/make_whale_girl_vrm.py`: 22 humanoid bones and four spring chains (`hairBack`, `pigL`, `pigR`, `skirt`), with `Skirt1..4` added under Hips for the underskirt.
 - Animation sampling is delegated to **ozz-animation**; the original in-house sampler is kept as a fallback and as an A/B baseline. No glTF importer, game engine, blend tree or IK layer is pulled in.
 - VRM `VRMC_springBone` is parsed at load time and solved every frame as a damped angular spring. Window drag displacement feeds the solver as inertial input; the visual result is independent of the base idle clip. `WHALE3D_SPRING=0` disables the layer for A/B measurement.
 - The face is a 4-frame atlas (open / blink / smile / open-mouth) sampled by a shader UV offset. Auto blink is driven by the shell; `E` toggles smile and `B` triggers a blink.
@@ -46,7 +46,7 @@ The release build uses `-Os -s -ffunction-sections -fdata-sections -Wl,--gc-sect
 F:\WhaleGirlPet\3d\whale3d.exe
 ```
 
-`SDL3.dll` must sit next to `whale3d.exe`; the model is resolved relative to the exe (`assets/models/whale_girl.wgm`), and the tray icon from `assets/ui/pet.ico`. The runtime is **cooked-only** since engine step 26.1: it loads the `.wgm` container and the build has no glTF parser, so `.vrm`/`.glb` are cook inputs, not runtime fallbacks (passing one on the command line fails with `Cooked load failed`). Cook with `whale3d-cook.exe <in.vrm> <out.wgm>` from the engine build; the shipped container is **7,248,784 B** (55,126 triangles, 61 joints, 114 morph targets). An explicit model path can be passed as the first argument.
+`SDL3.dll` must sit next to `whale3d.exe`; the model is resolved relative to the exe (`assets/models/whale_girl.wgm`), and the tray icon from `assets/ui/pet.ico`. The runtime is **cooked-only** since engine step 26.1: it loads the `.wgm` container and the build has no glTF parser, so `.vrm`/`.glb` are cook inputs, not runtime fallbacks (passing one on the command line fails with `Cooked load failed`). Cook with `whale3d-cook.exe <in.vrm> <out.wgm>` from the engine build; the shipped container is **7,249,597 B** (55,126 triangles, 65 joints, 114 morph targets). An explicit model path can be passed as the first argument.
 
 Optional runtime switches:
 
@@ -139,7 +139,7 @@ The old process exit crash was not caused by the tray. It was a double free in `
 
 ## VRM body and spring bones
 
-`whale_girl.vrm` is a minimal VRM 1.0 container, not a full VRM avatar: it declares `VRMC_vrm` (19 humanoid bones) and `VRMC_springBone` (four two-bone chains), and keeps the original mesh, skin, atlas and idle clip. `model.cpp` parses both VRM 1.0 `extensions.VRMC_springBone.springs[].joints` and VRM 0.x `extensions.VRM.springBone.boneGroups[].bones`; if neither exists, it falls back to the named chains in the GLB.
+`whale_girl.vrm` is a minimal VRM 1.0 container, not a full VRM avatar: it declares `VRMC_vrm` (22 humanoid bones) and `VRMC_springBone` (four chains: `hairBack`, `pigL`, `pigR`, `skirt`), and keeps the original mesh, skin, atlas and idle clip. `model.cpp` parses both VRM 1.0 `extensions.VRMC_springBone.springs[].joints` and VRM 0.x `extensions.VRM.springBone.boneGroups[].bones`; if neither exists, it falls back to the named chains in the GLB.
 
 Per frame the solver integrates a damped angular spring with semi-implicit Euler:
 
@@ -168,11 +168,11 @@ Hardware: NVIDIA GTX 1060 6GB, driver 582.78, OpenGL 3.3.0.
 | `whale3d.exe` (v3.1.2 GUI) | 1,323,520 bytes (1.26 MiB), with VRM + spring bones + tray + settings + in-place model cache + alpha region + emotion bus + face cross-fade + version resource; PE subsystem 2 |
 | exe SHA256 (v3.1.2) | `F67F2E00EB1C12CF63A44CEB8A1ADBBD7C61166A6BD4E0D8102A315123E00E84` |
 | `SDL3.dll` | 5,385,103 bytes |
-| `whale_girl.vrm` (v3.3 humanforge, current) | 3,113,116 bytes; SHA256 `3B3B35DBA451B91CC6E3C724B5CBC9F1B9A5B46938E4F4A07245702BEB0567C5`; 61 joints, 114 morph targets; rebuilt hair cap (180° covered), lid band + iris (blink closes), sclera tint + wider iris (iris 1.42 / pupil 1.18), rebuilt bodice (lofted ellipse band, no armpit fin), VRMC_springBone rewritten to the 1.0 schema so the 3 hair chains load, and the strand mesh rebound onto `HairBack1-3` / `PigL1-3` / `PigR1-3` so the solver actually moves hair (lower strands follow the chain, crown stays on Head) |
+| `whale_girl.vrm` (v3.3 humanforge, current) | 3,117,976 bytes; SHA256 `E488B91916F18152398EE111A6289AF76107A48A888D3835E41561F1A1BC5BA7`; 65 joints, 114 morph targets; rebuilt hair cap (180° covered), lid band + iris (blink closes), sclera tint + wider iris (iris 1.42 / pupil 1.18), rebuilt bodice (lofted ellipse band, no armpit fin), VRMC_springBone rewritten to the 1.0 schema so the 4 chains load (3 hair + skirt), the strand mesh rebound onto `HairBack1-3` / `PigL1-3` / `PigR1-3` (lower strands follow the chain, crown stays on Head), and a 4-bone central `Skirt1..4` chain under Hips with the 320 lower `ClothSkirt` verts rebound by height |
 | `whale_girl.vrm` (previous v3.3 step, bodice fin + hair cap) | 3,037,744 bytes; SHA256 `EF3B1923B8775C35367201CB965F0B01066E5F39A759A70B6A8EEB82A53BC6FA` |
 | `whale_girl.vrm` (previous baseline, still in `build/route_b_rebuild/whale_girl_prod_backup.vrm`) | 2,439,756 bytes; SHA256 `9D23817FEA7EBAE9A6BC3D87E44B028B1471B63614A67BD03D78517A14C6907C` |
 | `whale_girl.vrm` (v3.2 stage, historical) | 351,708 bytes; SHA256 `BFD19124F1435E1CD2936F451AB4DEEFF0CABD5CA9A99B72E57E037D2BDECB87` |
-| `whale_girl.wgm` (cooked runtime model, current) | 7,248,784 bytes; SHA256 `622F552237F981FB07E51717A6407B7C11D6A16B46A08AF7E82D8F27309BFCE9`; 55,126 triangles / 61 joints / 114 morph targets; cooked from the VRM above with `whale3d-cook.exe`. **This is the file the runtime loads** |
+| `whale_girl.wgm` (cooked runtime model, current) | 7,249,597 bytes; SHA256 `A6CFF46C4F28EE99A4AEFD5FF6BA27CDCAA7B49B279D4C4C1C53832245F4CDDD`; 55,126 triangles / 65 joints / 114 morph targets; cooked from the VRM above with `whale3d-cook.exe`. **This is the file the runtime loads** |
 | `whale_girl.glb` (v1 low-poly, legacy) | 350,332 bytes; 28 joints, 0 morph targets — a cook input from the v1 era, not loadable by the cooked-only runtime |
 | Runtime payload (v3.2 step 6 dev exe + DLL + VRM) | 7,069,035 bytes (6.74 MiB) |
 | Spring chains | 4 (`hair_side.L/R`, `hair_back`, `tail`); 19 VRM humanoid bones |
