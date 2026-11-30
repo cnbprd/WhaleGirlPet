@@ -91,7 +91,7 @@ cloud_payload_ok messages=8 history=6
 - 云端仍会收到当前用户这句话，这是聊天必需；
 - `_chat_cloud()` 仍会发送 `system_prompt`（含 3 条相关事实，F2 已收口）；
 - 本地 `self.history` 没有上限，长时间运行仍会增长；这次只限制云端副本，不清理本地状态；
-- 没有真实 `glm-4-flash` 复验，也没有启动 GUI。
+- 已用合成最小请求验证真实 `glm-4-flash` 连通（`docs/cloud-connectivity-v3.3.md`），但未做完整 Agent/GUI 真实回归；本文件的 6 条窗口由离线测试和本地 HTTP mock 证明。
 
 ## 浸泡
 

@@ -33,7 +33,8 @@
 | 真实 3.2 安装未被触碰 | **PASS** | `F:\WhaleGirlPetApp\whale3d.exe` 仍 1,370,112 B / `3.2.0.0` / `74E68569…`，mtime `2026-11-28 14:33:40` |
 | Agent bridge 工具/预检 | **PASS** | `agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok preflight_ok`；`docs\agentic-v3.3.md` |
 | Agent 聊天流分支 | **PASS** | 七条 `agent_chat_flow_ok`（tool_round / cloud_min_tools / local_only_no_cloud_fallback / cloud_history_6 / no_tool_passthrough / web_relearn_history_6 / followup_message_order） |
-| 云端历史窗口 | **PASS（离线 + HTTP mock）** | 普通聊天、工具回填、联网复述最多 6 条；实际 POST body `system + 6 条历史 + 当前问句`；`docs\agent-history-window-v3.3.md`；未做真实 glm-4-flash 复验 |
+| 云端历史窗口 | **PASS（离线 + HTTP mock）** | 普通聊天、工具回填、联网复述最多 6 条；实际 POST body `system + 6 条历史 + 当前问句`；`docs\agent-history-window-v3.3.md` |
+| 真实 glm-4-flash 连通性 | **PASS（合成最小请求）** | `ChatWorker` 返回 `连通`；`docs\cloud-connectivity-v3.3.md`；完整 Agent/GUI 行为未验证 |
 | payload 静态完整性 | **PASS（带 1 个缺口）** | `docs\static-audit-v3.3-observe.md`；WGM 运行时哈希未纳入，构建期 ZIP 闸门已补 |
 | 24 h 长稳（安装 payload） | **进行中** | `soak_24h_payload_iso`，18:42:54 启动；20:32:27 第 220 样本，RSS 51.4 MB，CPU 4.4%，FPS 均值 26.22，`healthy=true`；预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | **PASS（仅预跑）** | `docs\soak-observe3-2026-11-30\`，30 样本，FPS 28.08 |

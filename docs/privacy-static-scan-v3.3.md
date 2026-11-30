@@ -105,6 +105,8 @@ legacy ai.api_key length = 0
 
 真实 key 仍只在仓库外的 `~/.zhipu_api_key.txt`。
 
+另做了一次真实 `glm-4-flash` 最小连通请求，只含合成句 `只回复两个字：连通`，不含用户数据，详见 `docs/cloud-connectivity-v3.3.md`。
+
 ## 未覆盖
 
 - 未扫描 `3d/engine` 子模块内部；
