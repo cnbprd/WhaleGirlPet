@@ -259,7 +259,11 @@ int main(int argc, char** argv) {
     // deliberately exempt so CI can run while the desktop pet is open.
     Platform platform;
     PetShell shell;
-    if (!headless && !shell.claimInstance()) {
+    // QA escape hatch: a soak or install-test copy can hold the mutex while a
+    // build needs one windowed run. Set WHALE3D_MULTI_INSTANCE=1 for that case;
+    // normal launches still go through the guard.
+    const bool multiInstance = std::getenv("WHALE3D_MULTI_INSTANCE") != nullptr;
+    if (!headless && !multiInstance && !shell.claimInstance()) {
         // Same silent exit as before: an already-running pet keeps the mutex.
         return 0;
     }
@@ -911,6 +915,12 @@ int main(int argc, char** argv) {
     int updateFrames = 0;
     float lastT = 0.0f;
 
+    // Fixed-step interactive clock. Same Runtime the headless path uses, so the
+    // animation advances by whole steps and a slow paint no longer slows the
+    // character down (or speeds it up when vsync is off).
+    Runtime runtime = Runtime::withStep(fixedDt);
+    uint64_t lastStepCounter = SDL_GetPerformanceCounter();
+
     // Alt+left drag orbits; the camera keeps its authored pose until the first
     // gesture, so default framing and pixel baselines stay untouched.
     OrbitCamera orbitCamera;
@@ -927,6 +937,14 @@ int main(int argc, char** argv) {
         }
         perf.beginFrame();
         passRenderer.beginFrame();
+        {
+            const uint64_t nowCounter = SDL_GetPerformanceCounter();
+            const double frameDt =
+                static_cast<double>(nowCounter - lastStepCounter) / static_cast<double>(perfFreq);
+            lastStepCounter = nowCounter;
+            runtime.startFrame();
+            runtime.tick(frameDt, [](double, const InputState&) {});
+        }
         SDL_Event ev;
         while (SDL_PollEvent(&ev)) {
             if (ev.type == SDL_EVENT_QUIT) {
@@ -1045,7 +1063,7 @@ int main(int argc, char** argv) {
         lastWinX = winX;
         lastWinY = winY;
 
-        float t = static_cast<float>(SDL_GetTicks() - start) / 1000.0f;
+        float t = static_cast<float>(runtime.elapsed());
         float dt = std::clamp(t - lastT, 0.0f, 0.1f);
         lastT = t;
         if (animationReady) {
@@ -1299,6 +1317,10 @@ int main(int argc, char** argv) {
         Uint64 elapsed = SDL_GetTicks() - now;
         if (elapsed < target) SDL_Delay(static_cast<Uint32>(target - elapsed));
     }
+
+    SDL_Log("fixed-step: ticks=%llu elapsed=%.4f step=%.6f",
+            static_cast<unsigned long long>(runtime.ticks()), runtime.elapsed(),
+            runtime.stepSeconds());
 
     if (spriteOverlay && overlayWin && overlayCtx) {
         SDL_GL_MakeCurrent(overlayWin, overlayCtx);
