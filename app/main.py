@@ -19,6 +19,7 @@ from PySide6.QtGui import (QAction, QDesktopServices, QIcon, QKeySequence,
 from PySide6.QtWidgets import (QApplication, QMenu, QMessageBox, QSystemTrayIcon)
 
 import accounts
+import agent_bridge
 import ambient
 import asr_service
 import asset_bridge as asset_mod
@@ -130,6 +131,8 @@ DEFAULT_CONFIG = {
     "ollama_model": local_llm.OLLAMA_DEFAULT_MODEL,
     "llm_autostart": False,
     "memory_on": True, "websearch_on": True, "kb_on": True,
+    # v3.3：只读工具（时间/记忆检索/安全体检）允许模型按需调用，写操作不开放
+    "agent_tools": True,
     "boot_report_on": True, "boot_report_day": "",
     # v2.2.0 安全防御
     "av_on": True, "av_autoupdate": True, "av_check_day": "",
@@ -256,6 +259,9 @@ class Controller:
             pass
         self.memory = mem.MemoryStore()
         self._init_memory_tiers()
+        self.agent_registry = agent_bridge.build_registry(self.memory)
+        self.agent_gate = agent_bridge.PermissionGate()
+        self._agent_ctx = None
         self.kb = knowledge.KnowledgeBase()
         self.usage = UsageTracker()
         self.tts = TTSService(self.config, self.audio)
@@ -1678,6 +1684,11 @@ class Controller:
             ctx = self.kb.context_block(user_text, k=2)
             if ctx:
                 parts.append(ctx)
+        if self.config.get("agent_tools", True):
+            try:
+                parts.append(agent_bridge.tool_prompt(self.agent_registry))
+            except Exception:  # noqa: BLE001
+                pass
         parts.append("用口语回答，2 到 4 句，不要分点罗列，不要用书面腔；不确定就说不确定。")
         if getattr(self, "emotion_bridge", None) is not None and self.emotion_bridge.enabled:
             parts.append("如果这句话有明显的情绪，在最后单独一行只写一个隐藏标签，"
@@ -1811,6 +1822,7 @@ class Controller:
 
     def _chat_plain(self, text: str):
         self._fallback_local = False
+        self._agent_ctx = {"text": text, "rounds": 0}
         prof = self.active_profile()
         has_api = bool(prof.get("api_key") or read_zhipu_key())
         route = local_llm.chat_route(self.config, has_api)
@@ -1851,6 +1863,78 @@ class Controller:
         self.worker.reply_ready.connect(self._on_ai_reply)
         self.worker.failed.connect(self._on_ai_failed)
         self.worker.start()
+
+    def _agent_try(self, content: str) -> bool:
+        """模型输出里有工具标签时接管本轮；返回 True 表示不要再显示原文。"""
+        ctx = self._agent_ctx
+        if not ctx or int(ctx.get("rounds", 0)) >= 1:
+            return False
+        if not content:
+            return False
+        reg = getattr(self, "agent_registry", None)
+        if reg is None:
+            return False
+        clean, calls = agent_bridge.parse_tool_calls(content, known=reg.names())
+        if not calls:
+            return False
+        gate = getattr(self, "agent_gate", None) or agent_bridge.PermissionGate()
+        try:
+            _clean, result = agent_bridge.run_text(content, reg, gate, max_steps=2)
+        except Exception:  # noqa: BLE001
+            return False
+        if not any(step.get("ok") for step in result.trace):
+            self._agent_ctx = None
+            if clean:
+                self._finish_reply(clean, "工具失败")
+            else:
+                self._finish_reply("我查了一下没查成，这个先不瞎说。", "工具失败")
+            return True
+        self.panel and self.panel.set_chat_status("查一下再答……")
+        self._agent_answer(clean, agent_bridge.render_observation(result))
+        return True
+
+    def _agent_answer(self, clean_reply: str, observation: str):
+        """把工具结果回填给模型，再要一次 1-3 句的最终回答；只回填一轮。"""
+        ctx = self._agent_ctx or {}
+        text = ctx.get("text", "")
+        self._agent_ctx = {"text": text, "rounds": int(ctx.get("rounds", 0)) + 1}
+        tail = (observation + "\n请只根据上面的结果，用 1-3 句口语回答用户刚才的问题，"
+                "不要再输出工具标签。")
+        prof = self.active_profile()
+        has_api = bool(prof.get("api_key") or read_zhipu_key())
+        route = local_llm.chat_route(self.config, has_api)
+        self.feedback.start_thinking(700)
+        if route == "local":
+            try:
+                msgs = self._build_messages(text)
+                msgs.append({"role": "assistant", "content": clean_reply or "（我查一下）"})
+                msgs.append({"role": "user", "content": tail})
+                self.llm_worker = local_llm.LocalChatWorker(
+                    self.llm, msgs, max_tokens=240, temperature=0.7, role="brain")
+                self.llm_worker.reply_ready.connect(self._on_local_reply)
+                self.llm_worker.failed.connect(self._on_local_failed)
+                self.llm_worker.start()
+                return
+            except Exception:  # noqa: BLE001
+                pass
+        if has_api:
+            try:
+                hist = self.memory.recent(6) + [{"role": "assistant", "content": clean_reply or "（我查一下）"}]
+                self.worker = ChatWorker(
+                    endpoint=prof.get("endpoint", ""), model=prof.get("model", ""),
+                    api_key=prof.get("api_key", ""), history=hist, user_text=tail,
+                    system_prompt=self._system_text(text, False),
+                    api_format=prof.get("api_format", "openai"),
+                    proxy=prof.get("proxy", ""), extra_headers=prof.get("headers", ""),
+                    params_override=prof.get("params", ""))
+                self.worker.reply_ready.connect(self._on_ai_reply)
+                self.worker.failed.connect(self._on_ai_failed)
+                self.worker.start()
+                return
+            except Exception:  # noqa: BLE001
+                pass
+        self._agent_ctx = None
+        self._finish_reply(clean_reply or "查到了，不过我一时说不清。", "工具结果")
 
     def _on_local_reply(self, content: str):
         self._finish_reply(content, "本地 Qwen3")
@@ -1899,6 +1983,11 @@ class Controller:
 
     def _finish_reply(self, content: str, source: str = ""):
         self.feedback.end_thinking()
+        if self._agent_try(content):
+            return
+        if "<tool" in (content or "") or "tool name" in (content or ""):
+            content = agent_bridge.parse_tool_calls(content)[0]
+        self._agent_ctx = None
         raw_content = content
         content = self._polish_reply(content)
         if not content:
@@ -2149,6 +2238,9 @@ class Controller:
             pass
         self.memory = mem.MemoryStore()
         self._init_memory_tiers()
+        self.agent_registry = agent_bridge.build_registry(self.memory)
+        self.agent_gate = agent_bridge.PermissionGate()
+        self._agent_ctx = None
         self.kb = knowledge.KnowledgeBase()
         self.usage = UsageTracker()
         self.audio = AudioManager(self.config)

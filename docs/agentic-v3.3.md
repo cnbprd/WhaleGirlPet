@@ -1,7 +1,7 @@
 # v3.3.x Agentic 薄层（设计 + 当前实现）
 
 日期：2026-11-27  
-状态：**骨架已落代码并有回归测试；尚未接进聊天主流程。**
+状态：**只读工具已接进聊天主流程；写操作仍未开放。**
 
 ## 用户约束（原话落地）
 
@@ -14,9 +14,12 @@
 | 文件 | 职责 |
 |---|---|
 | `app/agentic_runtime.py` | 工具元数据、懒加载注册表、权限门、有限步循环 |
-| `app/agentic_tools.py` | 把现有只读能力（安全体检/防守知识）注册成工具，**不提前 import 业务模块** |
+| `app/agentic_tools.py` | 早期两个只读工具（安全体检/防守知识），保持懒加载 |
+| `app/agent_bridge.py` | 模型输出 → `ToolCall` 解析、只读工具注册（时间/记忆检索/安全）、观察结果回填 |
 | `tools/test_agentic_runtime.py` | 懒加载计数、读/写/危险三态、循环停止条件 |
 | `tools/test_agentic_tools.py` | `describe()` 不加载业务模块，`call()` 才加载 |
+| `tools/test_agent_bridge.py` | 标签解析、坏 JSON、未知工具、写工具被权限门拒绝 |
+| `tools/test_agent_chat_flow.py` | 不启动 GUI，验 `Controller._agent_try` 的接管/回填/失败兜底 |
 
 ## 懒加载
 
@@ -53,20 +56,77 @@ agentic_tools_ok 14 cards lazy_ok
 
 只做“取下一步 → 过门 → 调用 → 记录”，不接管模型、提示词、记忆和 UI；换模型不需要改这个类。
 
+## 接进聊天（v3.3，2026-11-30）
+
+`Controller.__init__` 建一份 `agent_bridge.build_registry(self.memory)` 与 `PermissionGate()`；`_system_text()` 在 `agent_tools` 开着时把 `tool_prompt()` 追加进系统提示。提示只列 5 个只读工具（`time_now`、`memory_search`、`memory_facts`、`security_posture`、`security_cards`），并要求模型用固定格式：
+
+```text
+<tool name="memory_search">{"query": "芒果"}</tool>
+```
+
+流程：
+
+1. `_chat_plain` 记下本轮 `_agent_ctx={text, rounds:0}`；
+2. 模型回复进 `_finish_reply`，先过 `_agent_try`；没有标签就照旧显示；
+3. 有标签 → `agent_bridge.run_text` 解析并过权限门执行（最多 2 步）；
+4. 至少一步成功 → `_agent_answer` 把 `【工具结果】` 回填，再问一次模型，`rounds=1`；
+5. 第二次回复不再接管，剥掉残留标签后正常显示；
+6. 工具全失败 → 不把标签甩给用户，走「没查成」兜底。
+
+离线实测：
+
+```text
+agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok
+agent_chat_flow_ok tool_round observation 74
+agent_chat_flow_ok no_tool_passthrough unknown_tool_fallback
+```
+
+`memory_search` 的观察结果来自真实 `MemoryStore`（临时库写入「我对芒果过敏」后能检索到）。
+
+### 模型实际会写歪
+
+glm-4-flash 并不会稳定照抄尖括号格式，同一条提示下实测出现过四种：
+
+```text
+<tool name="memory_search">{"query":"过敏"}</tool>
+tool name="memory_search"{"query":"过敏"}
+<memory_search>{"query":"过敏"}</memory_search>
+<time_now></time_now>
+time_now
+{"time": "now"}
+```
+
+解析器只对**已知工具名**放宽：漏尖括号、省 `tool name=`、零参自闭合、名字与 JSON 分两行都接；不在工具表里的 XML/裸名一律当正文，避免误吃。
+
+真实模型两轮直连（不在 GUI 里）：
+
+```text
+问 现在几点了？
+ R1 <time_now></time_now>
+ OBS time_now => {"local": "2026-11-30 15:46", "weekday": "周一"}
+ R2 现在下午三点四十六分，是周一哦。
+
+问 帮我翻一下以前的聊天，我对什么过敏？
+ R1 <memory_search>{"query":"过敏"}</memory_search>
+ OBS memory_search => [{"role":"user","content":"我对芒果过敏，上次吃了起疹子"}]
+ R2 哦，你之前说过你对芒果过敏，吃了会起疹子。
+```
+
 ## 未接的部分
 
-- 聊天主流程还没有把模型输出解析成 `ToolCall`，也没有权限弹窗；当前只有模块和测试。
-- 没有异步/流式/取消；循环是同步的，适合短工具调用，不适合长任务。
+- 写工具（记住一条事实、改设置、动文件）没有注册，也没有审批弹窗；模型编出写工具名只会得到 `unknown tool`。
+- 没有异步/流式/取消；回填只做一轮，长任务不适用。
 - 没有持久化 trace；只在内存里返回。
-- 没有把 `guard_core` 的写操作注册进来；写操作要等 UI 审批链路做好再接。
-- 不引入重型框架，也不把全部工具一次性塞进 prompt；后续只把 `describe()` 的精简清单给模型。
+- 没有把 `guard_core` 的写操作接进来。
 
 ## 验收
 
 ```powershell
-.\.venv\Scripts\python.exe -m py_compile app\agentic_runtime.py app\agentic_tools.py
+.\.venv\Scripts\python.exe -m py_compile app\agentic_runtime.py app\agentic_tools.py app\agent_bridge.py
 .\.venv\Scripts\python.exe tools\test_agentic_runtime.py
 .\.venv\Scripts\python.exe tools\test_agentic_tools.py
+.\.venv\Scripts\python.exe tools\test_agent_bridge.py
+.\.venv\Scripts\python.exe tools\test_agent_chat_flow.py
 ```
 
-预期：`agentic_runtime_ok`、`agentic_tools_ok`，exit 0。
+预期：`agentic_runtime_ok`、`agentic_tools_ok`、`agent_bridge_ok`、`agent_chat_flow_ok`，exit 0。CI 的 `Agentic bridge tests` 步骤跑前四项（不依赖 PySide6）。

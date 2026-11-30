@@ -44,6 +44,17 @@ jobs:
           python .\3d\tools\verify_content.py --content .\build\content\content.json --report .\build\content-verify.json
           if ($LASTEXITCODE -ne 0) { throw "content verify failed ($LASTEXITCODE)" }
 
+      - name: Agentic bridge tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python .\tools\test_agentic_runtime.py
+          if ($LASTEXITCODE -ne 0) { throw "agentic runtime test failed ($LASTEXITCODE)" }
+          python .\tools\test_agentic_tools.py
+          if ($LASTEXITCODE -ne 0) { throw "agentic tools test failed ($LASTEXITCODE)" }
+          python .\tools\test_agent_bridge.py
+          if ($LASTEXITCODE -ne 0) { throw "agent bridge test failed ($LASTEXITCODE)" }
+
       - name: Download w64devkit 2.11.0
         shell: pwsh
         run: |
