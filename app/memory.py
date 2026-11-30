@@ -42,6 +42,22 @@ def _tokens(text: str) -> list:
     return words + grams
 
 
+# 事实的 key 往往和用户问法不同：用户问“我住哪”，库里是“所在地=郑州”。
+# 这里只做少量稳定的中文别名，不做大而全的语义模型。
+_FACT_KEY_HINTS = (
+    ("用户名", ("名字", "叫", "称呼", "谁")),
+    ("名字", ("名字", "叫", "称呼", "谁")),
+    ("所在地", ("住", "在哪", "哪里", "地址", "家", "城市", "地方")),
+    ("年龄", ("岁", "多大", "年龄")),
+    ("生日", ("生日", "出生")),
+    ("过敏", ("过敏", "忌口", "不能吃")),
+    ("宠物", ("宠物", "猫", "狗")),
+    ("喜好", ("喜欢", "爱好", "讨厌")),
+    ("工作", ("工作", "上班", "职业")),
+    ("健康", ("身体", "健康", "病")),
+)
+
+
 class MemoryStore:
     def __init__(self, path: str = ""):
         self.path = path or os.path.join(account_dir(), "memory.db")
@@ -91,6 +107,36 @@ class MemoryStore:
         rows = self.db.execute(
             "SELECT key,value FROM facts ORDER BY weight DESC, ts DESC LIMIT ?", (n,)).fetchall()
         return [{"key": r[0], "value": r[1]} for r in rows]
+
+    def facts_for(self, query: str, n: int = 3) -> list:
+        """只取和当前问题相关的事实；没有命中就返回空，不拿无关事实凑数。"""
+        q = (query or "").strip()
+        if not q:
+            return []
+        qt = set(_tokens(q))
+        rows = self.db.execute(
+            "SELECT key,value,weight,ts FROM facts ORDER BY weight DESC, ts DESC LIMIT 200"
+        ).fetchall()
+        scored = []
+        for key, value, weight, _ts in rows:
+            key, value = str(key or ""), str(value or "")
+            ft = set(_tokens(f"{key}{value}"))
+            overlap = len(qt & ft)
+            hint = 0
+            for hint_key, words in _FACT_KEY_HINTS:
+                if hint_key in key:
+                    hint += sum(1 for w in words if w in q)
+            if key and key in q:
+                hint += 1
+            if value and value in q:
+                hint += 1
+            if overlap == 0 and hint == 0:
+                continue
+            score = overlap * 2.0 + hint * 2.0 + float(weight or 1.0) * 0.1
+            scored.append((score, key, value))
+        scored.sort(key=lambda x: -x[0])
+        limit = max(0, min(5, int(n if n is not None else 3)))
+        return [{"key": k, "value": v} for _s, k, v in scored[:limit]]
 
     def forget_all(self) -> int:
         n = self.count()

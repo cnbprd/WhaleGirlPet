@@ -85,7 +85,7 @@ agentic_tools_ok 14 cards lazy_ok
 
 ## 还没解决
 
-- **F2 未动**：`_system_text()` 仍通过 `memory_tiers.core(n_facts=8)` 每轮注入 8 条事实，`_chat_cloud()` 仍带最近历史。F1 只关了“工具出口”，没有关“记忆注入出口”。
+- **F2 事实注入已收口**：云端 system prompt 只取与当前问题相关的 3 条事实，不带 blocks/notes；见 `docs/agent-memory-scope-v3.3.md`。但 `_chat_cloud()` 仍带 `self.history`，普通对话历史仍是独立出口。
 - **本地模型不可用时的安全问答**：云端不再执行 `security_posture`；如果本地模型也没起来，用户只会收到“这项只在本机查”的提示，拿不到完整安全摘要。后续可做本机直出，不走模型。
 - **未做真实云端复验**：本轮只做离线 fake；没有调用 `glm-4-flash`，避免在浸泡期间引入网络/进程变量。
 - `agentic_tools.py` 的旧注册表未合并；它只被 `tools/test_agentic_tools.py` 使用。
@@ -97,4 +97,4 @@ agentic_tools_ok 14 cards lazy_ok
 ## 结论
 
 F1 的**工具出口**已收口：云端注册表只有 `time_now` / `security_cards`，本机安全/记忆工具只给本地模型。  
-但不能把 Agent 云端隐私写成“全部解决”，F2 的记忆注入仍是独立缺口。
+但不能把 Agent 云端隐私写成“全部解决”：F2 只关了 system prompt 的事实注入，`_chat_cloud()` 的普通历史仍是独立出口。

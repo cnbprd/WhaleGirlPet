@@ -1672,16 +1672,24 @@ class Controller:
         if self.config.get("memory_on", True):
             # v3.0.16：三层记忆的 Core 块（预算 420 字）先注入，facts 只在这一处出现
             core = ""
+            cloud = self._agent_route() == "cloud"
             try:
                 if self.memory_tiers is not None:
-                    core = self.memory_tiers.core(budget=420, n_facts=8)
+                    if cloud:
+                        # 云端只带与当前问题相关的事实；常驻块/笔记不上云。
+                        core = self.memory_tiers.core(
+                            budget=420, n_facts=3, query=user_text,
+                            include_blocks=False, include_notes=False)
+                    else:
+                        core = self.memory_tiers.core(budget=420, n_facts=8)
             except Exception:  # noqa: BLE001
                 core = ""
             if core:
                 parts.append(core)
-            ctx = self.memory.context_block(user_text, n_recent=4, n_facts=0)
-            if ctx:
-                parts.append(ctx)
+            if not cloud:
+                ctx = self.memory.context_block(user_text, n_recent=4, n_facts=0)
+                if ctx:
+                    parts.append(ctx)
         if self.config.get("kb_on", True):
             ctx = self.kb.context_block(user_text, k=2)
             if ctx:
