@@ -17,7 +17,7 @@
 | Agent 聊天流分支 | PASS | 七条 `agent_chat_flow_ok`：工具回填、云端最小工具集、local-only 不回落云端、云端历史 6 条、未知工具兜底、联网复述历史 6 条、追问顺序 |
 | 云端实际 HTTP payload | PASS（本地 mock） | `tools/test_cloud_payload.py`：普通聊天 body 只有 system + 6 条历史 + 当前问句，共 8 条 message；`cloud_payload_ok messages=8 history=6` |
 | 真实 glm-4-flash 连通性 | PASS（合成最小请求） | `ChatWorker` → `glm-4-flash`，合成 prompt `只回复两个字：连通`，返回 `连通`；`docs/cloud-connectivity-v3.3.md`；完整 Agent 行为未验证 |
-| 本地知识库上云边界 | **OPEN** | `_system_text()` 在云端路由仍注入 `kb.context_block()`，本地 KB 摘录最多 700 字会进入 `glm-4-flash` system prompt；`kb_on` 默认 True，无云端开关；`docs/agent-kb-cloud-boundary-v3.3.md` |
+| 本地知识库上云边界 | PASS（默认关闭） | `_system_text()` 云端路由默认不注入 `kb.context_block()`；新增 `kb_cloud` 默认 False，显式 true 才放行；`tools/test_kb_cloud_gate.py` 四条通过；`docs/agent-kb-cloud-boundary-v3.3.md` |
 | 仓库凭据静态扫描 | PASS（tracked + 工作区文本子集） | 无真实 API key / GitHub token / 私钥 / 已知个人邮箱；2 个 `sk-` 为测试占位；16 个文件含本机用户名路径，低风险；另扫 1,610 个工作区文本文件，账号配置 key 长度 0；`docs/privacy-static-scan-v3.3.md` |
 | 24 h 长稳（安装 payload） | 进行中（隔离副本） | 第一轮 `WhaleGirlSoak24hPayload` 被同仓库并行 decouple 自动化按 `whale3d.exe` 名杀进程，判为假失败；payload 复制到 `soakpayload_iso` 并改名 `pet_soak.exe` 后 10 分钟通过（20 样本 / RSS 145.4–146.5 MB / FPS 28.14 / alive=true）；当前 `soak_24h_payload_iso` 18:42:54 启动，20:32:27 220 样本 / RSS 51.4 MB / CPU 4.4% / FPS 26.22 / `healthy=true`，预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | PASS（仅预跑） | `WhaleGirlSoak24hObserve3`，30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08 |

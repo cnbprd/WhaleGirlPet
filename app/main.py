@@ -131,6 +131,8 @@ DEFAULT_CONFIG = {
     "ollama_model": local_llm.OLLAMA_DEFAULT_MODEL,
     "llm_autostart": False,
     "memory_on": True, "websearch_on": True, "kb_on": True,
+    # v3.3 observe：本地知识库摘录默认不发给云端；显式设为 true 才允许上云
+    "kb_cloud": False,
     # v3.3：只读工具（时间/记忆检索/安全体检）允许模型按需调用，写操作不开放
     "agent_tools": True,
     "boot_report_on": True, "boot_report_day": "",
@@ -1666,6 +1668,7 @@ class Controller:
             pass
 
     def _system_text(self, user_text: str, no_think: bool = True) -> str:
+        cloud = self._agent_route() == "cloud"
         key = self.config.get("persona", pers.DEFAULT_PERSONA)
         p = pers.get(key) or {}
         parts = [p.get("system", "").strip()]
@@ -1674,7 +1677,6 @@ class Controller:
         if self.config.get("memory_on", True):
             # v3.0.16：三层记忆的 Core 块（预算 420 字）先注入，facts 只在这一处出现
             core = ""
-            cloud = self._agent_route() == "cloud"
             try:
                 if self.memory_tiers is not None:
                     if cloud:
@@ -1692,7 +1694,7 @@ class Controller:
                 ctx = self.memory.context_block(user_text, n_recent=4, n_facts=0)
                 if ctx:
                     parts.append(ctx)
-        if self.config.get("kb_on", True):
+        if self.config.get("kb_on", True) and (not cloud or self.config.get("kb_cloud", False)):
             ctx = self.kb.context_block(user_text, k=2)
             if ctx:
                 parts.append(ctx)
