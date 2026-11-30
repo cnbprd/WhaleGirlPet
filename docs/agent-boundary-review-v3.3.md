@@ -4,6 +4,8 @@
 范围：`app/agent_bridge.py`、`app/agentic_runtime.py`、`app/main.py` 的 Agent 接线，以及 `tools/test_agent_bridge.py`、`tools/test_agent_chat_flow.py`。  
 方式：静态审查 + 两组无 GUI 测试。没有启动桌宠、没有发 UDP、没有调用云模型、没有改代码。
 
+> 后续：F3/F4 已在 `docs/agent-hardening-v3.3.md` 做小修；F1/F2/F5 未动。本文件保留审查当时的结论。
+
 ## 结论
 
 - **只读工具边界：PASS**。注册表只有 5 个工具，权限全部是 `read`；没有写工具、没有危险工具。
