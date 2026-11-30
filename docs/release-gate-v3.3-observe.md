@@ -6,7 +6,7 @@
 
 | 项目 | 状态 | 证据 |
 | --- | --- | --- |
-| 3D CI（最新 `d65fb60`） | PASS | run `46394219992`，build success |
+| 3D CI（最新 `2581d72`） | PASS | run `46402732149`，build success；分支已含外部 `daf7b2c` 与 engine v0.36.0，但测试安装器仍是 `0cdfc60` payload |
 | 3.3 测试安装器构建 | PASS | `dist\3d\WhaleGirlPet-Setup-3.3.0-observe.exe`，7,041,236 B，SHA-256 `108A644F…6AE135D` |
 | 隔离 AppId 安装 | PASS | `WhaleGirlPet3D-Test-Observe` 落到 `%LOCALAPPDATA%`，未触碰 `F:\WhaleGirlPetApp` |
 | 安装 payload 校验 | PASS | `whale3d.exe` 1,379,840 B / `56B42DD3…E99BD`；WGM 7,249,597 B / `A6CFF46C…4CDDD` |
@@ -34,4 +34,6 @@
 
 ## 备注：引擎子模块
 
-外部流程在 2026-11-30 17:36 把 `3d/engine` 推到 v0.33.1（WGM v6 MSZIP sidecar）。本测试安装器仍对应 `0cdfc60` 的旧引擎 payload；`d65fb60` 只补了 `-lcabinet` 链接，使 v0.33.1 的 CI 重新变绿。若要把 v0.33.1 纳入发布候选，需要重新出 payload、重跑安装与升级回归，不能沿用当前安装器哈希。
+外部流程在 2026-11-30 17:36–18:4x 连续把 `3d/engine` 推到 v0.33.1 → v0.34.1 → v0.34.2 → v0.35.0 → v0.36.0，并在 `daf7b2c` 改了窗口时钟（fixed-step Runtime）。本测试安装器仍对应 `0cdfc60` 的旧引擎 payload；`d65fb60` 只补了 `-lcabinet` 链接，使 v0.33.1 的 CI 变绿。
+
+当前分支是**比测试安装器更新的一条线**，不能把 `2581d72` 的 CI 绿当成安装器 payload 的验证。若要把 v0.36.0 纳入发布候选，需要重新出 payload、重跑安装/升级回归和 24 h 浸泡，不能沿用当前安装器哈希。
