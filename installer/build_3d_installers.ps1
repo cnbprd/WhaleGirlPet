@@ -1,9 +1,11 @@
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
-    [string]$Only = ''
+    [string]$Only = '',
+    [switch]$ValidateOnly
 )
 
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repo = (Resolve-Path -LiteralPath $RepoRoot).Path
 $iscc = Join-Path $repo 'tools\inno\ISCC.exe'
 $iss = Join-Path $repo 'installer\whale3d.iss'
@@ -12,6 +14,53 @@ $outDir = Join-Path $repo 'dist\3d'
 
 if (-not (Test-Path -LiteralPath $iscc)) { throw "Inno Setup compiler not found: $iscc" }
 if (-not (Test-Path -LiteralPath $iss)) { throw "Installer script not found: $iss" }
+
+function Get-ZipWgmInfo {
+    param(
+        [Parameter(Mandatory = $true)][string]$ZipPath,
+        [Parameter(Mandatory = $true)][string]$Label
+    )
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        $entries = @($zip.Entries | Where-Object {
+            $_.FullName -eq 'assets/models/whale_girl.wgm'
+        })
+        if ($entries.Count -ne 1) {
+            throw "$Label zip must contain exactly one assets/models/whale_girl.wgm (found $($entries.Count))"
+        }
+        $entry = $entries[0]
+        if ($entry.Length -lt 1MB) {
+            throw "$Label WGM too small: $($entry.Length) bytes (need >= 1 MiB)"
+        }
+
+        $magicStream = $entry.Open()
+        try {
+            $reader = New-Object System.IO.BinaryReader($magicStream)
+            $magicBytes = $reader.ReadBytes(4)
+        } finally {
+            if ($reader) { $reader.Dispose() } else { $magicStream.Dispose() }
+        }
+        if ($magicBytes.Length -ne 4) { throw "$Label WGM magic tail is incomplete" }
+        $magic = [System.Text.Encoding]::ASCII.GetString($magicBytes)
+        if ($magic -ne 'WGM1') { throw "$Label WGM magic is '$magic', expected 'WGM1'" }
+
+        $hashStream = $entry.Open()
+        try {
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            try {
+                $hash = ([BitConverter]::ToString($sha.ComputeHash($hashStream)) -replace '-', '').ToLowerInvariant()
+            } finally { $sha.Dispose() }
+        } finally { $hashStream.Dispose() }
+
+        return [pscustomobject]@{
+            Bytes = $entry.Length
+            Magic = $magic
+            SHA256 = $hash
+        }
+    } finally {
+        $zip.Dispose()
+    }
+}
 
 $packages = @(
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-observe.zip'; Suffix = '-observe'; PayloadKey = '3.3.0-observe'; AppId = 'WhaleGirlPet3D-Test-Observe' },
@@ -29,13 +78,32 @@ if ($Only) {
 }
 
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
-if (Test-Path -LiteralPath $payloadRoot) { Remove-Item -LiteralPath $payloadRoot -Recurse -Force }
-New-Item -ItemType Directory -Path $payloadRoot -Force | Out-Null
+if (-not $ValidateOnly) {
+    if (Test-Path -LiteralPath $payloadRoot) { Remove-Item -LiteralPath $payloadRoot -Recurse -Force }
+    New-Item -ItemType Directory -Path $payloadRoot -Force | Out-Null
+}
 
 $results = @()
 foreach ($pkg in $packages) {
     $zip = Join-Path $repo $pkg.Zip
     if (-not (Test-Path -LiteralPath $zip)) { throw "Package not found: $zip" }
+
+    $wgm = $null
+    if ($pkg.Version -like '3.3.*') {
+        $wgm = Get-ZipWgmInfo -ZipPath $zip -Label "$($pkg.Version)$($pkg.Suffix)"
+        Write-Host ("WGM gate {0}: {1} bytes, magic {2}, SHA256 {3}" -f `
+            "$($pkg.Version)$($pkg.Suffix)", $wgm.Bytes, $wgm.Magic, $wgm.SHA256)
+    }
+
+    if ($ValidateOnly) {
+        $results += [pscustomobject]@{
+            Version = $pkg.Version
+            Setup = '(validate only)'
+            Bytes = if ($wgm) { $wgm.Bytes } else { 0 }
+            SHA256 = if ($wgm) { $wgm.SHA256 } else { '' }
+        }
+        continue
+    }
 
     $payloadKey = if ($pkg.PayloadKey) { $pkg.PayloadKey } else { $pkg.Version }
     $payload = Join-Path $payloadRoot $payloadKey

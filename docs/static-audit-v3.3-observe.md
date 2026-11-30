@@ -56,6 +56,34 @@
 - `.glb`、`placeholder.glb`、`_whale_girl_atlas.png` 也不在 manifest 覆盖范围；
 - 构建期闸门在 `.github/workflows/3d-build.yml:166-169`（stage 里 WGM1 + ≥1 MB）和 `:187-189`（ZIP 条目 ≥1 MB）。
 
+## 构建脚本补的 ZIP 闸门
+
+`installer/build_3d_installers.ps1` 之前直接 `Expand-Archive`，不复核 ZIP 里的 WGM；本地替换 ZIP 就能绕过 CI 的 `WGM1 + ≥1 MB` 闸门。本轮补了 `Get-ZipWgmInfo`：
+
+- 只对 `3.3.*` 包执行；
+- ZIP 内必须恰好一个 `assets/models/whale_girl.wgm`；
+- 未压缩长度必须 ≥ 1 MiB；
+- 前 4 字节必须是 `WGM1`；
+- 计算并打印 ZIP 内 WGM 的 SHA-256；
+- 新增 `-ValidateOnly`，可只验 ZIP 不构建安装器。
+
+验证命令与输出：
+
+```powershell
+.\installer\build_3d_installers.ps1 -Only 3.3.0-observe -ValidateOnly
+```
+
+```text
+WGM gate 3.3.0-observe: 7249597 bytes, magic WGM1, SHA256 a6cff46c4f28ee99a4aefd5ff6ba27cdcaa7b49b279d4c4c1c53832245f4cddd
+3.3.0   (validate only) 7249597 a6cff46c4f28ee99a4aefd5ff6ba27cdcaa7b49b279d4c4c1c53832245f4cddd
+```
+
+边界：
+
+- 这是**构建期闸门**，不是运行时校验；`content.json` 仍只校验 3 个文件，WGM 仍没有运行时哈希。
+- 现有 `WhaleGirlPet-Setup-3.3.0-observe.exe` 是在补闸门之前构建的，哈希不变；重新构建才会经过该闸门。
+- 负例未单独跑；正例已证明 ZIP 内 WGM 能被读取、魔数/大小/哈希均正确。
+
 ## 其他观察
 
 - 安装目录没有 `assets/shaders`；运行日志显示 `shader: model.frag missing on disk, using built-in fallback`。这是内置 fallback 路径，不是启动失败，但意味着安装版不做磁盘 shader 热更新。
