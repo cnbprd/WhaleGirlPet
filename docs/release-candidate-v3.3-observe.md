@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-安装、隔离、升级、Agent 回归和 payload 结构审计已过；**24 h 长稳仍在跑，当前不能写成 PASS**。另有 2 个 payload 完整性缺口和 1 个产品证据缺口，均不阻塞当前受控测试，但在公开发布前必须拍板。
+安装、隔离、升级、Agent 回归和 payload 结构审计已过；**24 h 长稳仍在跑，当前不能写成 PASS**。payload 完整性还剩 1 个运行时缺口（WGM 不在 `content.json` 哈希内），构建期 ZIP 闸门已补；另有 1 个产品证据缺口，均不阻塞当前受控测试，但在公开发布前必须拍板。
 
 ## 候选对象
 
@@ -32,9 +32,10 @@
 | 3.2 → 3.3 同 AppId 覆盖升级 | **PASS** | `docs\upgrade-regression-v3.2-to-v3.3.md`；注册表 3.3.0；升级后 exe/WGM 哈希一致 |
 | 真实 3.2 安装未被触碰 | **PASS** | `F:\WhaleGirlPetApp\whale3d.exe` 仍 1,370,112 B / `3.2.0.0` / `74E68569…`，mtime `2026-11-28 14:33:40` |
 | Agent bridge 工具/预检 | **PASS** | `agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok preflight_ok`；`docs\agentic-v3.3.md` |
-| Agent 聊天流分支 | **PASS** | 三条 `agent_chat_flow_ok`（tool_round / no_tool_passthrough / followup_message_order） |
-| payload 静态完整性 | **PASS（带缺口）** | `docs\static-audit-v3.3-observe.md`；见下节 |
-| 24 h 长稳（安装 payload） | **进行中** | `soak_24h_payload_iso`，18:42:54 启动；19:27:26 第 90 样本，RSS 94.8 MB，CPU 4.5%，FPS 均值 27.75，`healthy=true`；预计 12-01 18:42:54 结束 |
+| Agent 聊天流分支 | **PASS** | 六条 `agent_chat_flow_ok`（tool_round / cloud_min_tools / local_only_no_cloud_fallback / cloud_history_6 / no_tool_passthrough / followup_message_order） |
+| 云端历史窗口 | **PASS（离线）** | 普通聊天和工具回填最多 6 条；`docs\agent-history-window-v3.3.md`；未做真实 glm-4-flash 复验 |
+| payload 静态完整性 | **PASS（带 1 个缺口）** | `docs\static-audit-v3.3-observe.md`；WGM 运行时哈希未纳入，构建期 ZIP 闸门已补 |
+| 24 h 长稳（安装 payload） | **进行中** | `soak_24h_payload_iso`，18:42:54 启动；19:57:27 第 150 样本，RSS 59.9 MB，CPU 4.2%，FPS 均值 23.84，`healthy=true`；预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | **PASS（仅预跑）** | `docs\soak-observe3-2026-11-30\`，30 样本，FPS 28.08 |
 | 离屏浸泡模式 | **KNOWN FAIL** | 约 60 s 进程消失；不是本轮 24 h 模式 |
 | 面板最小化恢复滚底 | **证据不足** | 代码已加，自动化路径会把面板最小化；可见滚底由 `build\panel_realmouse.png` 证明 |
@@ -42,12 +43,12 @@
 | Agent/Python 进安装包 | **未完成** | 测试安装器只含 3D 核心 |
 | 公开发布 | **按设计不做** | 无 tag、无 Release |
 
-## 静态审计的两个缺口
+## payload 完整性的两个缺口
 
 1. **WGM 不在运行时 `content.json` 哈希校验内**。manifest 只校验 VRM、atlas、sprite manifest 三项；实际加载的是 `assets/models/whale_girl.wgm`（`3d/main.cpp:370`），`content_manifest.cpp:110` 把 `files.size()` 固定为 3，`modelPath` 指向 `.vrm`。构建期有 `WGM1 + ≥1 MB` 闸门（`.github/workflows/3d-build.yml:166-169/187-189`），但运行期不校验 WGM 内容哈希。
-2. **本地安装器构建脚本不复核 ZIP 内 WGM**。WGM 闸门只在 CI；`installer\build_3d_installers.ps1:37-47` 直接展开传入 ZIP。若本地替换 ZIP，会绕过闸门。
+2. **本地安装器构建脚本不复核 ZIP 内 WGM**：已在 `b5b4ca3` 补 `Get-ZipWgmInfo`，对 `3.3.*` 包校验 ZIP 内唯一 WGM、≥1 MiB、`WGM1` 并打印 SHA-256；新增 `-ValidateOnly` 实测通过。现有 `WhaleGirlPet-Setup-3.3.0-observe.exe` 是在补闸门之前构建的，哈希不变；重新构建才会经过闸门。
 
-这两个是 defense-in-depth 问题，不是当前安装失败；修复需要改 manifest 校验逻辑、重出 payload 并重新做 24 h，当前浸泡期间不动。
+第 1 个是 defense-in-depth 问题，不是当前安装失败；修复需要改 manifest 校验逻辑、重出 payload 并重新做 24 h，当前浸泡期间不动。第 2 个已补，但只影响后续构建。
 
 ## 其他已知未完成
 
