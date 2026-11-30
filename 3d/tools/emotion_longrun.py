@@ -156,7 +156,7 @@ def main() -> int:
     err = open(err_path, "w", encoding="utf-8", buffering=1)
     proc = subprocess.Popen(
         [str(EXE)],
-        cwd=str(ROOT),
+        cwd=str(EXE.resolve().parent),
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=err,
@@ -259,7 +259,7 @@ def main() -> int:
             proc.wait(timeout=3)
     except Exception as exc:
         write_summary("error", pid=proc.pid, started_at=started_at,
-                      error=repr(exc), samples=samples)
+                      error=repr(exc), returncode=proc.poll(), samples=samples)
         raise
     finally:
         if proc.poll() is None:

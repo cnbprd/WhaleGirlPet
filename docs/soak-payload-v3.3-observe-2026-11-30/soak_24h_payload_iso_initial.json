@@ -1,0 +1,12 @@
+{
+  "status": "running",
+  "tag": "soak_24h_payload_iso",
+  "duration_s": 86400.0,
+  "sample_interval_s": 30.0,
+  "checkpoint_interval_s": 300.0,
+  "mode": "minimized",
+  "updated_at": "2026-11-30T18:42:54+0800",
+  "pid": 28384,
+  "started_at": "2026-11-30T18:42:54+0800",
+  "samples": []
+}
