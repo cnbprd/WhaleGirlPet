@@ -14,7 +14,7 @@
 | 3.2→3.3 同 AppId 覆盖升级 | PASS | `docs/upgrade-regression-v3.2-to-v3.3/`，注册表 3.3.0，启动 55,126 三角形 / 65 joints / 4/4 弹簧 |
 | 真实安装未被测试触碰 | PASS | `F:\WhaleGirlPetApp\whale3d.exe` 仍为 3.2.0.0，mtime 2026-11-28 14:33:40 |
 | Agent bridge 工具/预检 | PASS | `agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok preflight_ok` |
-| Agent 聊天流分支 | PASS | 七条 `agent_chat_flow_ok`：工具回填、云端最小工具集、local-only 不回落云端、云端历史 6 条、未知工具兜底、联网复述历史 6 条、追问顺序 |
+| Agent 聊天流分支 | PASS | 七条 `agent_chat_flow_ok`：工具回填、云端最小工具集、local-only 不回落云端、云端历史 6 条、未知工具兜底、联网复述历史 6 条、追问顺序；一键回归 `tools/run_agent_regression.ps1` → `agent_regression_ok` |
 | 云端实际 HTTP payload | PASS（本地 mock） | `tools/test_cloud_payload.py`：普通聊天 body 只有 system + 6 条历史 + 当前问句，共 8 条 message；`cloud_payload_ok messages=8 history=6` |
 | 真实 glm-4-flash 连通性 | PASS（合成最小请求） | `ChatWorker` → `glm-4-flash`，合成 prompt `只回复两个字：连通`，返回 `连通`；`docs/cloud-connectivity-v3.3.md`；完整 Agent 行为未验证 |
 | 本地知识库上云边界 | PASS（默认关闭 + 设置页开关） | `_system_text()` 云端路由默认不注入 `kb.context_block()`；新增 `kb_cloud` 默认 False，设置页「自定义模型 → 云端模型与本地数据」提供开关；`tools/test_kb_cloud_gate.py` 四条通过；`docs/agent-kb-cloud-boundary-v3.3.md` |
