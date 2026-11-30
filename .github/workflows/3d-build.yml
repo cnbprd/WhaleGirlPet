@@ -147,6 +147,15 @@ jobs:
           New-Item -ItemType Directory -Force (Join-Path $stage 'assets\ui') | Out-Null
           New-Item -ItemType Directory -Force (Join-Path $stage 'assets\2d_bridge') | Out-Null
           Copy-Item -LiteralPath '3d\assets\models\whale_girl.vrm','3d\assets\models\whale_girl.glb','3d\assets\models\placeholder.glb','3d\assets\models\_whale_girl_atlas.png' -Destination (Join-Path $stage 'assets\models')
+          # Step 26.1 made the runtime cooked-only. Without this file the exe
+          # exits 1 at startup ("Cooked load failed"), which the --no-render
+          # smoke below cannot see because it skips model loading.
+          Copy-Item -LiteralPath '3d\assets\models\whale_girl.wgm' -Destination (Join-Path $stage 'assets\models')
+          $wgm = Join-Path $stage 'assets\models\whale_girl.wgm'
+          if (-not (Test-Path -LiteralPath $wgm)) { throw 'cooked model missing from stage' }
+          $magic = [Text.Encoding]::ASCII.GetString(([IO.File]::ReadAllBytes($wgm))[0..3])
+          if ($magic -ne 'WGM1') { throw "cooked model magic mismatch: $magic" }
+          if ((Get-Item -LiteralPath $wgm).Length -lt 1048576) { throw 'cooked model is suspiciously small' }
           Copy-Item -LiteralPath '3d\assets\ui\pet.ico' -Destination (Join-Path $stage 'assets\ui')
           Copy-Item -LiteralPath 'assets\2d_bridge\atlas.png','assets\2d_bridge\manifest.json' -Destination (Join-Path $stage 'assets\2d_bridge')
           python .\3d\tools\package_content.py --cook .\build\content\content.json --stage $stage --out (Join-Path $stage 'content.json')
@@ -161,6 +170,15 @@ jobs:
           $zipName = "whale3d-whale-girl-v$env:LABEL-ci.zip"
           $zip = Join-Path $PWD $zipName
           Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $entry = $archive.Entries | Where-Object { $_.FullName -eq 'assets/models/whale_girl.wgm' }
+            if (-not $entry) { throw 'cooked model missing from zip' }
+            if ($entry.Length -lt 1048576) { throw "cooked model in zip is too small ($($entry.Length))" }
+          } finally {
+            $archive.Dispose()
+          }
           python .\3d\tools\verify_package_content.py --zip $zip --report .\build\package-content-verify-zip.json
           if ($LASTEXITCODE -ne 0) { throw "package content ZIP verify failed ($LASTEXITCODE)" }
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash

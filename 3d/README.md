@@ -46,7 +46,7 @@ The release build uses `-Os -s -ffunction-sections -fdata-sections -Wl,--gc-sect
 F:\WhaleGirlPet\3d\whale3d.exe
 ```
 
-`SDL3.dll` must sit next to `whale3d.exe`; the model is resolved relative to the exe (`assets/models/whale_girl.vrm`), and the tray icon from `assets/ui/pet.ico`. If the VRM fails, the shell falls back to `whale_girl.glb` (same named spring chains), then `placeholder.glb`. An explicit model path can be passed as the first argument.
+`SDL3.dll` must sit next to `whale3d.exe`; the model is resolved relative to the exe (`assets/models/whale_girl.wgm`), and the tray icon from `assets/ui/pet.ico`. The runtime is **cooked-only** since engine step 26.1: it loads the `.wgm` container and the build has no glTF parser, so `.vrm`/`.glb` are cook inputs, not runtime fallbacks (passing one on the command line fails with `Cooked load failed`). Cook with `whale3d-cook.exe <in.vrm> <out.wgm>` from the engine build; the shipped container is **7,248,784 B** (55,126 triangles, 61 joints, 114 morph targets). An explicit model path can be passed as the first argument.
 
 Optional runtime switches:
 
