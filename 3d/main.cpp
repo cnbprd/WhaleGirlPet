@@ -151,13 +151,32 @@ static bool fileExists(const std::string& p) {
     return static_cast<bool>(f);
 }
 
+// E3 assembly contract: nodes live in the scene by name, so every later edit
+// looks the node up instead of carrying a reference that can outlive it.
+static SceneNode& requireNode(Scene& scene, const char* name) {
+    SceneNode* node = scene.find(name);
+    if (!node) {
+        SDL_Log("Scene: missing node '%s'", name);
+        std::abort();
+    }
+    return *node;
+}
+
 static std::string resolveAssetPath(const std::string& base, const std::string& rel) {
-    if (rel.empty()) return rel;
-    if (rel[0] == '/' || (rel.size() > 1 && rel[1] == ':')) return rel;
-    if (fileExists(rel)) return rel;
-    const std::string joined = base + rel;
-    if (fileExists(joined)) return joined;
-    return rel;
+    std::string out = rel;
+    if (rel.empty()) return out;
+    if (!(rel[0] == '/' || (rel.size() > 1 && rel[1] == ':'))) {
+        if (!fileExists(rel)) {
+            const std::string joined = base + rel;
+            if (fileExists(joined)) out = joined;
+        }
+    }
+    // One spelling per file: the resource manager keys on this string, so
+    // "a/b.wgm" and "a\\b.wgm" must not become two cached copies of one model.
+    for (char& c : out) {
+        if (c == '/') c = '\\';
+    }
+    return out;
 }
 
 int main(int argc, char** argv) {
@@ -173,6 +192,8 @@ int main(int argc, char** argv) {
     double fixedDt = 1.0 / 60.0;
     bool orthoView = false;
     float orthoHeight = 1.15f;
+    float lightDir[3] = {-0.45f, 0.75f, 0.65f};
+    bool lightGiven = false;
     std::string modelArg;
     std::string node2Arg;
     std::string summaryPath;
@@ -201,6 +222,14 @@ int main(int argc, char** argv) {
         } else if (hasPrefix(arg, "--ortho-height=")) {
             const double parsed = parseSeconds(arg + std::strlen("--ortho-height="));
             if (parsed > 0.0 && parsed <= 12.0) orthoHeight = static_cast<float>(parsed);
+        } else if (hasPrefix(arg, "--light=")) {
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (std::sscanf(arg + std::strlen("--light="), "%f,%f,%f", &x, &y, &z) == 3) {
+                lightDir[0] = x;
+                lightDir[1] = y;
+                lightDir[2] = z;
+                lightGiven = true;
+            }
         } else if (hasPrefix(arg, "--summary=")) {
             summaryPath = arg + std::strlen("--summary=");
         } else if (hasPrefix(arg, "--shot=")) {
@@ -364,6 +393,7 @@ int main(int argc, char** argv) {
     // `model` stays a reference, so the rest of the file is untouched.
     auto hMain = modelRes.Adopt(modelPath, std::make_unique<Model>(std::move(modelStorage)));
     Model& model = *modelRes.Get(hMain);
+    if (lightGiven) model.setLightDir(lightDir[0], lightDir[1], lightDir[2]);
     SDL_Log("Model loaded: %s (%d triangles, %d joints, %d morph targets, %d animations)",
             modelPath.c_str(), model.triangleCount(), model.jointCount(),
             model.morphTargetCount(), model.animationCount());
@@ -430,7 +460,7 @@ int main(int argc, char** argv) {
         scene.camera().projectionType = ProjectionType::Orthographic;
         scene.camera().orthoHeight = orthoHeight;
     }
-    SceneNode& mainNode = scene.addNode("whale", &model);
+    scene.addNode("whale", &model);
     std::unique_ptr<Model> model2;
     if (!node2Arg.empty()) {
         const bool sceneJson = node2Arg.size() > 5 &&
@@ -448,6 +478,7 @@ int main(int argc, char** argv) {
                     if (i == 0) {
                         // Object 0 is the CLI-loaded model; its transform still
                         // comes from scene.json so the file is the single source.
+                        SceneNode& mainNode = requireNode(scene, "whale");
                         mainNode.transform().position =
                             wg::vec3(o.translation[0], o.translation[1], o.translation[2]);
                         const float h0 = o.rotationY * 3.14159265f / 180.0f * 0.5f;
@@ -470,6 +501,7 @@ int main(int argc, char** argv) {
                     }
                     Model* m = modelRes.Get(h);
                     sceneHandles.push_back(h);
+                    if (lightGiven) m->setLightDir(lightDir[0], lightDir[1], lightDir[2]);
                     m->setClip("idle");
                     m->setFace("auto");
                     m->setTint(o.color[0], o.color[1], o.color[2], o.color[3]);
@@ -494,7 +526,8 @@ int main(int argc, char** argv) {
             } else {
                 model2->setClip("idle");
                 model2->setFace("auto");
-                SceneNode& node2 = scene.addNode("companion", model2.get());
+                scene.addNode("companion", model2.get());
+                SceneNode& node2 = requireNode(scene, "companion");
                 node2.transform().position = wg::vec3(-0.62f, 0.0f, -0.35f);
                 const float half = 25.0f * 3.14159265f / 180.0f * 0.5f;
                 node2.transform().rotation =
