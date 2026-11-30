@@ -36,6 +36,7 @@
 | 云端历史窗口 | **PASS（离线 + HTTP mock）** | 普通聊天、工具回填、联网复述最多 6 条；实际 POST body `system + 6 条历史 + 当前问句`；`docs\agent-history-window-v3.3.md` |
 | 真实 glm-4-flash 连通性 | **PASS（合成最小请求）** | `ChatWorker` 返回 `连通`；`docs\cloud-connectivity-v3.3.md`；完整 Agent/GUI 行为未验证 |
 | 本地知识库上云边界 | **PASS（默认关闭 + 设置页开关）** | 云端路由默认不注入 `kb.context_block()`；`kb_cloud` 默认 False，设置页可切换；`tools/test_kb_cloud_gate.py` 四条通过；`docs\agent-kb-cloud-boundary-v3.3.md` |
+| `security_posture` 纯 Python 导入 | **PASS** | `app/secscan_workers.py` 隔离 Qt；`tools/test_secscan_import.py` 屏蔽 PySide6 后仍能导入 `secscan` |
 | payload 静态完整性 | **PASS（带 1 个缺口）** | `docs\static-audit-v3.3-observe.md`；WGM 运行时哈希未纳入，构建期 ZIP 闸门已补 |
 | 24 h 长稳（安装 payload） | **进行中** | `soak_24h_payload_iso`，18:42:54 启动；20:32:27 第 220 样本，RSS 51.4 MB，CPU 4.4%，FPS 均值 26.22，`healthy=true`；预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | **PASS（仅预跑）** | `docs\soak-observe3-2026-11-30\`，30 样本，FPS 28.08 |

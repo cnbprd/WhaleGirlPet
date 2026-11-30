@@ -4,7 +4,7 @@
 范围：`app/agent_bridge.py`、`app/agentic_runtime.py`、`app/main.py` 的 Agent 接线，以及 `tools/test_agent_bridge.py`、`tools/test_agent_chat_flow.py`。  
 方式：静态审查 + 两组无 GUI 测试。没有启动桌宠、没有发 UDP、没有调用云模型、没有改代码。
 
-> 后续：F3/F4 已在 `docs/agent-hardening-v3.3.md` 做小修；F1 方案见 `docs/agent-cloud-tool-policy-v3.3.md`，并已落地到 `docs/agent-cloud-allowlist-v3.3.md`；F2 事实注入已收口到 `docs/agent-memory-scope-v3.3.md`，云端历史已收口到 `docs/agent-history-window-v3.3.md`；F5 未动。本文件保留审查当时的结论。
+> 后续：F3/F4 已在 `docs/agent-hardening-v3.3.md` 做小修；F1 方案见 `docs/agent-cloud-tool-policy-v3.3.md`，并已落地到 `docs/agent-cloud-allowlist-v3.3.md`；F2 事实注入已收口到 `docs/agent-memory-scope-v3.3.md`，云端历史已收口到 `docs/agent-history-window-v3.3.md`；F5 已把 Qt Worker 拆到 `app/secscan_workers.py`。本文件保留审查当时的结论。
 
 ## 结论
 
@@ -84,11 +84,15 @@ python tools\test_agent_bridge.py
 
 建议：入口处 `q = q[:200]`，并给 `query` 加一个最大 token/字符校验；`k` 已有 1-8 的钳制，`n` 已有 1-20 的钳制，保留。
 
-### F5｜LOW：`security_posture` 不是严格“纯 Python”
+### F5｜LOW：`security_posture` 不是严格“纯 Python”（已修）
 
-`secscan.py:19` 在模块顶层 `from PySide6.QtCore import QThread, Signal`。`security_posture()` 本身只读注册表，但调用它会连带加载 Qt；在没有 PySide6 的环境里，这个工具会加载失败。当前应用环境有 PySide6，所以不影响桌面端。
+`secscan.py:19` 原来在模块顶层 `from PySide6.QtCore import QThread, Signal`。`security_posture()` 本身只读注册表，但调用它会连带加载 Qt；在没有 PySide6 的环境里，这个工具会加载失败。当前应用环境有 PySide6，所以不影响桌面端。
 
-建议：把只读检查与 Qt Worker 拆开，`security_posture` 不依赖 Qt；或者把 Qt import 延迟到 Worker 类内部。
+后续：Qt Worker 已拆到 `app/secscan_workers.py`，`secscan.py` 用模块级 `__getattr__` 延迟导入；`tools/test_secscan_import.py` 在屏蔽 PySide6 的导入钩子下运行通过：
+
+```text
+secscan_pure_import_ok
+```
 
 ## 未覆盖
 

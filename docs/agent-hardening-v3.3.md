@@ -48,7 +48,7 @@ agent_chat_flow_ok followup_message_order rounds=1
 
 - **F1 云端数据边界未动**：`security_posture` / `memory_facts` 仍会进入云端 prompt；需要产品拍板是否允许。
 - **F2 事实过注入未动**：预检仍会取最多 8 条事实，`memory_tiers.core` 每轮仍注入 8 条；需要相关性筛选和真机对话验证。
-- **F5 Qt 依赖未动**：`secscan.py:19` 仍在模块顶层 import PySide6。
+- **F5 已修**：Qt Worker 拆到 `app/secscan_workers.py`，`secscan.py` 不再顶层 import PySide6；`tools/test_secscan_import.py` 在屏蔽 Qt 的钩子下通过。
 - F3 只做了提示层隔离，没有对 observation 做 HTML/标签转义；如果以后加写工具，需要升级成结构化数据通道。
 
 ## 浸泡
