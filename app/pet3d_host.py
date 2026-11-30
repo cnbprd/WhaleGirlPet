@@ -19,6 +19,8 @@ first, not just this module.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -30,6 +32,9 @@ import proc_guard
 
 DEFAULT_PORT = 47832
 CREATE_NO_WINDOW = 0x08000000
+WGM_RELATIVE = ("assets", "models", "whale_girl.wgm")
+WGM_MAGIC = b"WGM1"
+WGM_MIN_BYTES = 1024 * 1024
 
 # Inno Setup writes this key for the 3D package (installer/whale3d.iss:24).
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\WhaleGirlPet3D_is1"
@@ -56,6 +61,67 @@ def _registry_install_dir() -> str:
         return str(value or "")
     except Exception:  # noqa: BLE001
         return ""
+
+
+def _expected_wgm_sha256(exe_dir: str) -> str:
+    """Read an optional expected hash from the adjacent package manifest."""
+    manifest = os.path.join(exe_dir, "content.json")
+    try:
+        with open(manifest, "r", encoding="utf-8") as stream:
+            data = json.load(stream)
+    except (OSError, ValueError):
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    runtime = data.get("runtime_model")
+    if isinstance(runtime, dict) and runtime.get("sha256"):
+        return str(runtime["sha256"]).strip().upper()
+    files = data.get("files")
+    if isinstance(files, list):
+        target = "/".join(WGM_RELATIVE)
+        for item in files:
+            if isinstance(item, dict) and item.get("path") == target:
+                return str(item.get("sha256", "")).strip().upper()
+    return ""
+
+
+def verify_wgm(exe_path: str) -> tuple[bool, str]:
+    """Check the cooked model next to the renderer before spawning it.
+
+    The C++ runtime still has no WGM hash check, so this is the host-layer
+    guard: missing/truncated/wrong-magic models fail here instead of spawning
+    a renderer that exits with "Cooked load failed". When the package manifest
+    carries a WGM hash (or a ``runtime_model`` block), the full SHA-256 is
+    checked too; older packages without that metadata still get magic + size.
+    """
+    exe_dir = os.path.dirname(os.path.abspath(exe_path))
+    path = os.path.join(exe_dir, *WGM_RELATIVE)
+    if not os.path.isfile(path):
+        return False, "3D 模型不存在：assets/models/whale_girl.wgm"
+    try:
+        size = os.path.getsize(path)
+        with open(path, "rb") as stream:
+            magic = stream.read(len(WGM_MAGIC))
+    except OSError as exc:
+        return False, f"3D 模型读取失败：{exc}"
+    if size < WGM_MIN_BYTES:
+        return False, f"3D 模型过小：{size} B"
+    if magic != WGM_MAGIC:
+        return False, f"3D 模型魔数错误：{magic!r}，应为 WGM1"
+    expected = _expected_wgm_sha256(exe_dir)
+    if expected:
+        digest = hashlib.sha256()
+        try:
+            with open(path, "rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+        except OSError as exc:
+            return False, f"3D 模型哈希读取失败：{exc}"
+        actual = digest.hexdigest().upper()
+        if actual != expected:
+            return False, f"3D 模型哈希不符：{actual[:12]}… != {expected[:12]}…"
+        return True, f"3D 模型校验通过（WGM1，{size} B，SHA256 {actual[:12]}…）"
+    return True, f"3D 模型校验通过（WGM1，{size} B；包清单无 WGM 哈希）"
 
 
 def find_exe(explicit: Optional[str] = None) -> str:
@@ -129,6 +195,10 @@ class Pet3DHost:
         self.exe = find_exe(self._explicit_exe)
         if not self.exe:
             self._degrade("找不到 whale3d.exe，先用 2D 形象")
+            return False
+        ok, message = verify_wgm(self.exe)
+        if not ok:
+            self._degrade(message)
             return False
         if not self._spawn():
             return False

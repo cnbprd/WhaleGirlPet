@@ -9,6 +9,7 @@
 | 3D CI（最新已知 3D 提交 `89f97f5`） | PASS | run `46406432116` success；之后只有 app/docs/test 提交，未改 3D；测试安装器仍是 `0cdfc60` 的旧引擎 payload |
 | 3.3 测试安装器构建 | PASS | `dist\3d\WhaleGirlPet-Setup-3.3.0-observe.exe`，7,041,236 B，SHA-256 `108A644F…6AE135D` |
 | 隔离 AppId 安装 | PASS | `WhaleGirlPet3D-Test-Observe` 落到 `%LOCALAPPDATA%`，未触碰 `F:\WhaleGirlPetApp` |
+| 宿主层 WGM 预检 | PASS（新增，非完整运行时哈希） | `app/pet3d_host.py` 启动前检查 WGM 存在/≥1 MiB/`WGM1`；有 `runtime_model` 或 `files[]` 哈希时再校验 SHA-256；`tools/test_wgm_preflight.py` 输出 `wgm_preflight_ok`；`docs/wgm-host-preflight-v3.3.md` |
 | 安装 payload 校验 | PASS | `whale3d.exe` 1,379,840 B / `56B42DD3…E99BD`；WGM 7,249,597 B / `A6CFF46C…4CDDD` |
 | 本地 ZIP WGM 闸门 | PASS（新增） | `build_3d_installers.ps1 -ValidateOnly` 校验 observe ZIP 内唯一 `assets/models/whale_girl.wgm`、≥1 MiB、`WGM1`、SHA `A6CFF46C…`；只影响重新构建，现有安装器哈希不变；negface-dev 只有 VRM，明确不套 WGM 闸门 |
 | 3.2→3.3 同 AppId 覆盖升级 | PASS | `docs/upgrade-regression-v3.2-to-v3.3/`，注册表 3.3.0，启动 55,126 三角形 / 65 joints / 4/4 弹簧 |

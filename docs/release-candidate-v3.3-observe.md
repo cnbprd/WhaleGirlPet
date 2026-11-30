@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-安装、隔离、升级、Agent 回归和 payload 结构审计已过；**24 h 长稳仍在跑，当前不能写成 PASS**。payload 完整性还剩 1 个运行时缺口（WGM 不在 `content.json` 哈希内），构建期 ZIP 闸门已补；面板最小化恢复滚底已补 offscreen 自动化，真机视觉复验建议在最终候选上补一次。
+安装、隔离、升级、Agent 回归和 payload 结构审计已过；**24 h 长稳仍在跑，当前不能写成 PASS**。payload 完整性还剩 1 个 C++ 运行时缺口（WGM 不在 `content.json` 哈希内）；宿主层已补启动前 WGM 魔数/大小预检，构建期 ZIP 闸门已补；面板最小化恢复滚底已补 offscreen 自动化，真机视觉复验建议在最终候选上补一次。
 
 ## 候选对象
 
@@ -48,10 +48,10 @@
 
 ## payload 完整性的两个缺口
 
-1. **WGM 不在运行时 `content.json` 哈希校验内**。manifest 只校验 VRM、atlas、sprite manifest 三项；实际加载的是 `assets/models/whale_girl.wgm`（`3d/main.cpp:370`），`content_manifest.cpp:110` 把 `files.size()` 固定为 3，`modelPath` 指向 `.vrm`。构建期有 `WGM1 + ≥1 MB` 闸门（`.github/workflows/3d-build.yml:166-169/187-189`），但运行期不校验 WGM 内容哈希。
+1. **WGM 不在 C++ 运行时 `content.json` 哈希校验内**。manifest 只校验 VRM、atlas、sprite manifest 三项；实际加载的是 `assets/models/whale_girl.wgm`（`3d/main.cpp:370`），`content_manifest.cpp:110` 把 `files.size()` 固定为 3，`modelPath` 指向 `.vrm`。构建期有 `WGM1 + ≥1 MB` 闸门（`.github/workflows/3d-build.yml:166-169/187-189`），但 C++ 运行期不校验 WGM 内容哈希。宿主层 `app/pet3d_host.py` 已加启动前 WGM 存在/≥1 MiB/`WGM1` 检查，并支持可选 manifest SHA-256；直接启动 `whale3d.exe` 仍绕过该检查。
 2. **本地安装器构建脚本不复核 ZIP 内 WGM**：已在 `b5b4ca3` 补 `Get-ZipWgmInfo`，对 `3.3.*` 包校验 ZIP 内唯一 WGM、≥1 MiB、`WGM1` 并打印 SHA-256；新增 `-ValidateOnly` 实测通过。现有 `WhaleGirlPet-Setup-3.3.0-observe.exe` 是在补闸门之前构建的，哈希不变；重新构建才会经过闸门。
 
-第 1 个是 defense-in-depth 问题，不是当前安装失败；修复需要改 manifest 校验逻辑、重出 payload 并重新做 24 h，当前浸泡期间不动。第 2 个已补，但只影响后续构建。
+第 1 个是 defense-in-depth 问题，不是当前安装失败；完整修复需要改 C++ manifest 校验逻辑、重出 payload 并重新做 24 h，当前浸泡期间不动；宿主层预检已补，但只覆盖经 `Pet3DHost` 启动的路径。第 2 个已补，但只影响后续构建。
 
 ## 其他已知未完成
 
