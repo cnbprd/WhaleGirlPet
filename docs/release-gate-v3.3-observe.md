@@ -14,7 +14,7 @@
 | 真实安装未被测试触碰 | PASS | `F:\WhaleGirlPetApp\whale3d.exe` 仍为 3.2.0.0，mtime 2026-11-28 14:33:40 |
 | Agent bridge 工具/预检 | PASS | `agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok preflight_ok` |
 | Agent 聊天流分支 | PASS | 三条 `agent_chat_flow_ok` |
-| 24 h 长稳（安装 payload） | 进行中（隔离副本） | 第一轮 `WhaleGirlSoak24hPayload` 被同仓库并行 decouple 自动化按 `whale3d.exe` 名杀进程，判为假失败；payload 复制到 `soakpayload_iso` 并改名 `pet_soak.exe` 后 10 分钟通过（20 样本 / RSS 145.4–146.5 MB / FPS 28.14 / alive=true）；当前 `soak_24h_payload_iso` 18:42:54 启动，预计 12-01 18:42:54 结束 |
+| 24 h 长稳（安装 payload） | 进行中（隔离副本） | 第一轮 `WhaleGirlSoak24hPayload` 被同仓库并行 decouple 自动化按 `whale3d.exe` 名杀进程，判为假失败；payload 复制到 `soakpayload_iso` 并改名 `pet_soak.exe` 后 10 分钟通过（20 样本 / RSS 145.4–146.5 MB / FPS 28.14 / alive=true）；当前 `soak_24h_payload_iso` 18:42:54 启动，30 分钟 60 样本 / RSS 89.3 MB / CPU 5.7% / FPS 28.32 / `healthy=true`，预计 12-01 18:42:54 结束 |
 | 源码构建 20 分钟预跑 | PASS（仅预跑） | `WhaleGirlSoak24hObserve3`，30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08 |
 | 离屏浸泡模式 | KNOWN FAIL | 约 60 s 进程消失；同二进制 `visible` 180 s、`minimized` 120 s 均通过；原因未确认 |
 | 面板最小化恢复自动滚底 | 未拿到干净证据 | 代码已加，自动化路径会把面板最小化；可见状态滚底已由 `panel_realmouse.png` 证明 |
