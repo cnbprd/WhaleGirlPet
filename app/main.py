@@ -40,6 +40,7 @@ import models_catalog
 import ollama_hub
 import paths
 import persona as pers
+import pet3d_host
 import snacks as snack_catalog
 import splash as splash_mod
 import theme
@@ -157,6 +158,11 @@ class _GlobalHotkeyBridge(QObject):
     triggered = Signal(int)
 
 
+class _Pet3DBridge(QObject):
+    """v3.3 step 1: renderer watchdog events (worker thread) -> Qt main thread."""
+    event = Signal(str, str)
+
+
 class Controller:
     def __init__(self, app: QApplication, defer_show: bool = False):
         self.app = app
@@ -209,6 +215,14 @@ class Controller:
         except Exception as exc:  # noqa: BLE001
             self.asset_bridge = None
             print(f"[asset_bridge] disabled: {type(exc).__name__}: {exc}")
+        # v3.3 step 1: this process owns the renderer's lifetime. Hosted mode
+        # is opt-in (WHALE3D_PET=hosted); the watchdog events arrive on a
+        # worker thread and are marshalled back with a Qt signal.
+        self._pet3d_bridge = _Pet3DBridge(self.app)
+        self._pet3d_bridge.event.connect(self._on_pet3d_event)
+        self._pet3d_hint_shown = False
+        self.pet3d = pet3d_host.Pet3DHost(
+            on_event=lambda kind, msg: self._pet3d_bridge.event.emit(kind, msg))
         # v3.2 step 3: hold the reply emotion while TTS is actually speaking.
         self.audio.speechStarted.connect(self._on_speech_started)
         self.audio.speechFinished.connect(self._on_speech_finished)
@@ -236,6 +250,8 @@ class Controller:
             self.app.aboutToQuit.connect(self.emotion_bridge.close)
             if self.asset_bridge is not None:
                 self.app.aboutToQuit.connect(self.asset_bridge.close)
+            # 崩溃/直接关窗时也把 3D 子进程带走（Job Object 之外的软兜底）
+            self.app.aboutToQuit.connect(self.pet3d.stop)
         except Exception:  # noqa: BLE001
             pass
         self.memory = mem.MemoryStore()
@@ -3916,6 +3932,43 @@ class Controller:
         """启动屏结束后统一露脸（v2.9.5）：位置在构造时已 clamp，直接 show 再置顶。"""
         self.pet.show()
         self.pet.raise_()
+        self._start_pet3d()
+
+    def _start_pet3d(self):
+        """v3.3 step 1：宿主模式下由本进程拉起 3D，并把 2D 形象让出画面。
+
+        只在 WHALE3D_PET=hosted 时生效；默认仍旧是“2D 桌宠 + 可选手动起 3D”，
+        与当前公开版行为一致。翻转默认值要等视觉验收，不是这个改动的事。
+        """
+        if not pet3d_host.want_hosted():
+            return
+        if not self.pet3d.start():
+            return
+        self._yield_to_renderer()
+
+    def _yield_to_renderer(self):
+        # 一块屏幕上只留一个形象：3D 起来后 2D 窗口退成纯控制器，
+        # 托盘、设置、聊天仍然由本进程提供。
+        self._user_hidden = True
+        self.pet.hide()
+
+    def _on_pet3d_event(self, kind: str, message: str):
+        if kind == "external":
+            # 已经有一个 3D 窗口在跑（PetShell 的单实例锁），沿用它，别再起。
+            self._yield_to_renderer()
+        elif kind == "degraded":
+            # 3D 起不来就退回 2D，不在屏幕上留空白。
+            if self._user_hidden:
+                self._user_hidden = False
+                self.pet.show()
+                self.pet.raise_()
+            if not self._pet3d_hint_shown:
+                self._pet3d_hint_shown = True
+                try:
+                    self.tray.showMessage(APP_NAME, message,
+                                          QSystemTrayIcon.MessageIcon.Warning, 6000)
+                except Exception:  # noqa: BLE001
+                    pass
 
     def toggle_visibility(self):
         if self.pet.isVisible():
@@ -3962,6 +4015,12 @@ class Controller:
         except Exception:  # noqa: BLE001
             pass
         self.tray.hide()
+        # v3.3 step 1: the renderer dies with this process (Job Object does the
+        # same if we are killed outright; this is the polite path).
+        try:
+            self.pet3d.stop()
+        except Exception:  # noqa: BLE001
+            pass
         if self.panel is not None:
             try:
                 self.panel.shutdown_workers()

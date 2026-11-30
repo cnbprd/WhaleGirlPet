@@ -21,6 +21,16 @@ namespace {
 constexpr UINT kTrayMessage = WM_APP + 42;
 constexpr UINT kTrayId = 1;
 
+// Hosted mode: the desktop app (app/main.py) owns the tray, the settings page
+// and the process lifetime, so this renderer must not register a second icon.
+// Set by pet3d_host.py as WHALE3D_HOSTED=1. Direct launches keep the tray.
+bool g_hosted = false;
+
+bool hostedMode() {
+    const char* raw = std::getenv("WHALE3D_HOSTED");
+    return raw && *raw && std::strcmp(raw, "0") != 0;
+}
+
 enum CommandId {
     ID_TRAY_SHOW = 1001,
     ID_TRAY_CLIP = 1002,
@@ -168,6 +178,14 @@ bool ShellUi::init(SDL_Window* window, Model* model, const std::string& iconPath
         icon_ = LoadIconW(nullptr, reinterpret_cast<LPCWSTR>(IDI_APPLICATION));
         ownsIcon_ = false;
         SDL_Log("ShellUi: tray icon file missing, using IDI_APPLICATION");
+    }
+
+    g_hosted = hostedMode();
+    if (g_hosted) {
+        // The window subclass and hit-test above stay installed; only the
+        // tray icon, its menu and the double-click settings entry are skipped.
+        SDL_Log("ShellUi: hosted mode, tray suppressed (parent owns tray)");
+        return true;
     }
 
     if (!addTrayIcon()) {
@@ -416,7 +434,9 @@ bool ShellUi::handleWindowMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPa
         return false;
     }
     if (taskbarCreated && msg == taskbarCreated) {
-        addTrayIcon();
+        // Explorer restarted. In hosted mode the parent app still owns the
+        // only icon, so re-adding one here would resurrect the duplicate.
+        if (!g_hosted) addTrayIcon();
         result = 0;
         return true;
     }
