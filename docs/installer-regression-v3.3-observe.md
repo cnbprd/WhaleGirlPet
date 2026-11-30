@@ -31,7 +31,7 @@
 
 ## 未覆盖
 
-- 没有从真实 3.2.0 安装做覆盖升级；测试包用独立 AppId，升级路径需另测。
+- 没有从真实 `WhaleGirlPet3D` 安装做覆盖升级；独立 AppId 的 3.2→3.3 覆盖升级已另测，见 `docs/upgrade-regression-v3.2-to-v3.3.md`。
 - 安装器仍未签名，Windows SmartScreen 仍会提示未知发布者。
 - 没有跑 24 h 浸泡；安装器回归不等于长稳通过。
 - Python 应用/Agent 没有进安装包，真机聊天验收是源码运行，不是安装版。

@@ -1,0 +1,146 @@
+﻿2026-11-30 17:11:30.071   Log opened. (Time zone: UTC+08:00)
+2026-11-30 17:11:30.071   Setup version: Inno Setup version 6.7.4
+2026-11-30 17:11:30.071   Original Setup EXE: F:\WhaleGirlPet\dist\3d\WhaleGirlPet-Setup-3.3.0-upgrade-to.exe
+2026-11-30 17:11:30.071   Setup command line: /SL5="$9600DC,5794353,847360,F:\WhaleGirlPet\dist\3d\WhaleGirlPet-Setup-3.3.0-upgrade-to.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=F:\WhaleGirlPet\build\upgrade_install_330.log
+2026-11-30 17:11:30.071   Windows version: 10.0.26300
+2026-11-30 17:11:30.071   Windows architecture: x64 (64-bit)
+2026-11-30 17:11:30.072   Machine types supported by system: x86 x64
+2026-11-30 17:11:30.072   User privileges: None
+2026-11-30 17:11:30.077   Administrative install mode: No
+2026-11-30 17:11:30.077   Install mode root key: HKEY_CURRENT_USER
+2026-11-30 17:11:30.077   64-bit install mode: Yes
+2026-11-30 17:11:30.078   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-11-30 17:11:30.079   Created temporary directory: C:\Users\YANGME~1\AppData\Local\Temp\is-1OHQFDIG83.tmp
+2026-11-30 17:11:30.237   Extracting temporary file: C:\Users\YANGME~1\AppData\Local\Temp\is-1OHQFDIG83.tmp\whale.png
+2026-11-30 17:11:30.505   Extracting temporary file: C:\Users\YANGME~1\AppData\Local\Temp\is-1OHQFDIG83.tmp\migrate_legacy.ps1
+2026-11-30 17:11:30.811   PrepareToInstall: existing3d=1 legacy=0 app=F:\WhaleGirlPetInstallTest\upgrade legacyDir=
+2026-11-30 17:11:30.822   Found 2 files to register with RestartManager.
+2026-11-30 17:11:30.822   Calling RestartManager's RmGetList.
+2026-11-30 17:11:30.831   RmGetList finished successfully.
+2026-11-30 17:11:30.831   RestartManager found no applications using one of our files.
+2026-11-30 17:11:30.866   Starting the installation process.
+2026-11-30 17:11:30.875   Directory for uninstall files: F:\WhaleGirlPetInstallTest\upgrade
+2026-11-30 17:11:30.875   Will append to existing uninstall log: F:\WhaleGirlPetInstallTest\upgrade\unins000.dat
+2026-11-30 17:11:30.881   -- File entry --
+2026-11-30 17:11:30.882   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\unins000.exe
+2026-11-30 17:11:30.882   Non-default bitness: 32-bit
+2026-11-30 17:11:30.885   Time stamp of our file: 2026-11-30 17:11:29.824
+2026-11-30 17:11:30.885   Dest file exists.
+2026-11-30 17:11:30.885   Time stamp of existing file: 2026-11-30 17:11:14.801
+2026-11-30 17:11:30.885   Version of our file: 51.1054.0.0
+2026-11-30 17:11:30.885   Version of existing file: 51.1054.0.0
+2026-11-30 17:11:30.885   Installing the file.
+2026-11-30 17:11:30.898   Leaving temporary file in place for now.
+2026-11-30 17:11:30.898   -- File entry --
+2026-11-30 17:11:30.899   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\content.json
+2026-11-30 17:11:30.900   Time stamp of our file: 2026-11-30 08:50:50.000
+2026-11-30 17:11:30.900   Installing the file.
+2026-11-30 17:11:30.901   Successfully installed the file.
+2026-11-30 17:11:30.901   -- File entry --
+2026-11-30 17:11:30.902   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\README.md
+2026-11-30 17:11:30.902   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:30.902   Dest file exists.
+2026-11-30 17:11:30.902   Time stamp of existing file: 2026-11-27 13:31:14.000
+2026-11-30 17:11:30.902   Installing the file.
+2026-11-30 17:11:30.905   Successfully installed the file.
+2026-11-30 17:11:30.905   -- File entry --
+2026-11-30 17:11:30.906   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\SDL3.dll
+2026-11-30 17:11:30.906   Time stamp of our file: 2026-11-03 17:45:30.000
+2026-11-30 17:11:30.906   Dest file exists.
+2026-11-30 17:11:30.906   Time stamp of existing file: 2026-11-03 17:45:30.000
+2026-11-30 17:11:30.907   Installing the file.
+2026-11-30 17:11:31.094   Successfully installed the file.
+2026-11-30 17:11:31.094   -- File entry --
+2026-11-30 17:11:31.095   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\THIRD_PARTY_NOTICES.txt
+2026-11-30 17:11:31.095   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.095   Dest file exists.
+2026-11-30 17:11:31.095   Time stamp of existing file: 2026-11-26 18:31:22.000
+2026-11-30 17:11:31.095   Installing the file.
+2026-11-30 17:11:31.096   Successfully installed the file.
+2026-11-30 17:11:31.096   -- File entry --
+2026-11-30 17:11:31.097   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\whale3d.exe
+2026-11-30 17:11:31.097   Time stamp of our file: 2026-11-30 08:50:42.000
+2026-11-30 17:11:31.097   Dest file exists.
+2026-11-30 17:11:31.097   Time stamp of existing file: 2026-11-28 14:33:40.000
+2026-11-30 17:11:31.097   Installing the file.
+2026-11-30 17:11:31.142   Successfully installed the file.
+2026-11-30 17:11:31.142   -- File entry --
+2026-11-30 17:11:31.143   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\assets\2d_bridge\atlas.png
+2026-11-30 17:11:31.144   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.144   Dest file exists.
+2026-11-30 17:11:31.144   Time stamp of existing file: 2026-11-27 05:18:52.000
+2026-11-30 17:11:31.144   Installing the file.
+2026-11-30 17:11:31.151   Successfully installed the file.
+2026-11-30 17:11:31.151   -- File entry --
+2026-11-30 17:11:31.152   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\assets\2d_bridge\manifest.json
+2026-11-30 17:11:31.152   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.152   Dest file exists.
+2026-11-30 17:11:31.152   Time stamp of existing file: 2026-11-27 05:18:52.000
+2026-11-30 17:11:31.153   Installing the file.
+2026-11-30 17:11:31.154   Successfully installed the file.
+2026-11-30 17:11:31.154   -- File entry --
+2026-11-30 17:11:31.155   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\assets\models\placeholder.glb
+2026-11-30 17:11:31.156   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.156   Dest file exists.
+2026-11-30 17:11:31.156   Time stamp of existing file: 2026-11-26 17:21:12.000
+2026-11-30 17:11:31.156   Installing the file.
+2026-11-30 17:11:31.157   Successfully installed the file.
+2026-11-30 17:11:31.158   -- File entry --
+2026-11-30 17:11:31.158   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\assets\models\whale_girl.glb
+2026-11-30 17:11:31.159   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.159   Dest file exists.
+2026-11-30 17:11:31.159   Time stamp of existing file: 2026-11-26 18:51:58.000
+2026-11-30 17:11:31.159   Installing the file.
+2026-11-30 17:11:31.168   Successfully installed the file.
+2026-11-30 17:11:31.168   -- File entry --
+2026-11-30 17:11:31.169   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\assets\models\whale_girl.vrm
+2026-11-30 17:11:31.169   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.169   Dest file exists.
+2026-11-30 17:11:31.169   Time stamp of existing file: 2026-11-26 21:43:30.000
+2026-11-30 17:11:31.170   Installing the file.
+2026-11-30 17:11:31.298   Successfully installed the file.
+2026-11-30 17:11:31.299   -- File entry --
+2026-11-30 17:11:31.300   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\assets\models\whale_girl.wgm
+2026-11-30 17:11:31.300   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.300   Installing the file.
+2026-11-30 17:11:31.429   Successfully installed the file.
+2026-11-30 17:11:31.429   -- File entry --
+2026-11-30 17:11:31.430   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\assets\models\_whale_girl_atlas.png
+2026-11-30 17:11:31.430   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.430   Dest file exists.
+2026-11-30 17:11:31.430   Time stamp of existing file: 2026-11-26 18:51:58.000
+2026-11-30 17:11:31.430   Installing the file.
+2026-11-30 17:11:31.434   Successfully installed the file.
+2026-11-30 17:11:31.434   -- File entry --
+2026-11-30 17:11:31.435   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\assets\ui\pet.ico
+2026-11-30 17:11:31.435   Time stamp of our file: 2026-11-30 08:49:36.000
+2026-11-30 17:11:31.435   Dest file exists.
+2026-11-30 17:11:31.435   Time stamp of existing file: 2026-11-26 19:03:28.000
+2026-11-30 17:11:31.435   Installing the file.
+2026-11-30 17:11:31.437   Successfully installed the file.
+2026-11-30 17:11:31.438   -- File entry --
+2026-11-30 17:11:31.439   Dest filename: F:\WhaleGirlPetInstallTest\upgrade\LICENSE
+2026-11-30 17:11:31.439   Time stamp of our file: 2026-11-28 21:30:32.000
+2026-11-30 17:11:31.439   Dest file exists.
+2026-11-30 17:11:31.439   Time stamp of existing file: 2026-11-28 21:30:32.000
+2026-11-30 17:11:31.439   Installing the file.
+2026-11-30 17:11:31.440   Successfully installed the file.
+2026-11-30 17:11:31.441   -- Icon entry --
+2026-11-30 17:11:31.441   Dest filename: C:\Users\yangmengke\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\鲸鱼娘\鲸鱼娘.lnk
+2026-11-30 17:11:31.444   Creating the icon.
+2026-11-30 17:11:31.498   Successfully created the icon.
+2026-11-30 17:11:31.714   -- Icon entry --
+2026-11-30 17:11:31.714   Dest filename: C:\Users\yangmengke\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\鲸鱼娘\卸载 鲸鱼娘.lnk
+2026-11-30 17:11:31.717   Creating the icon.
+2026-11-30 17:11:31.723   Successfully created the icon.
+2026-11-30 17:11:31.780   Saving uninstall information.
+2026-11-30 17:11:31.780   Renaming uninstaller.
+2026-11-30 17:11:31.781   Deleting uninstall key left over from previous non administrative install.
+2026-11-30 17:11:31.782   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\WhaleGirlPet3D-Test-Upgrade_is1
+2026-11-30 17:11:31.782   Writing uninstall key values.
+2026-11-30 17:11:31.783   Detected previous administrative 64-bit install? No
+2026-11-30 17:11:31.783   Detected previous administrative 32-bit install? No
+2026-11-30 17:11:32.111   Installation process succeeded.
+2026-11-30 17:11:32.125   Need to restart Windows? No
+2026-11-30 17:11:32.143   Deinitializing Setup.
+2026-11-30 17:11:32.160   Log closed.

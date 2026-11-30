@@ -24,6 +24,8 @@
 
 | 13 3D 测试安装器 | `installer/build_3d_installers.ps1` 新增 `3.3.0-observe` 包项，用 CI `46384981423` 的 ZIP 作 payload，AppId 隔离为 `WhaleGirlPet3D-Test-Observe`；测试构建默认目录改为 `%LOCALAPPDATA%\{AppId}`，不再落到真实 `F:\WhaleGirlPetApp` | Setup **7,041,236 B** / SHA256 `108A644FC82B2EC572FC088BAC07ADAD0D5CB50E73FECD48E4AEC5F4C6AE135D`；静默安装 exit 0，安装目录 `whale3d.exe` **1,379,840 B** / `56B42DD3...E99BD`、`whale_girl.wgm` **7,249,597 B** / `A6CFF46C...4CDDD`，与 payload 逐字节一致；真实安装时间戳前后不变；`--headless --frames=60 --no-render` exit 0 且 `Content manifest: verified package hashes`；同 payload 真实启动 28.6–29.5 fps、`Springs mapped: 4/4 chains`、`65 joints`、55,126 三角形；卸载 exit 0、注册表键删除、payload 清空。证据 `docs/installer-regression-v3.3-observe/` |
 
+| 14 覆盖升级 | 独立 AppId `WhaleGirlPet3D-Test-Upgrade` 先装 3.2.0-sprite，再不传 `/DIR` 覆盖安装 3.3.0-observe，验证安装器能通过已有 AppId 认出旧目录而不是落到测试默认的 LocalAppData | 3.2 安装 exit 0（`whale3d.exe` 1,370,112 B / `3.2.0.0`）；3.3 覆盖 exit 0，同目录升级为 `whale3d.exe` 1,379,840 B / `3.3.0.0` / `56B42DD3...E99BD`、`whale_girl.wgm` 7,249,597 B / `A6CFF46C...4CDDD`，注册表版本 `3.3.0`；headless 60 帧 exit 0、`Content manifest: verified package hashes`；真实启动 `Springs mapped: 4/4 chains`、65 joints、55,126 三角形、26.2–28.9 fps；卸载 exit 0、键删除、payload 清空；真实 `F:\WhaleGirlPetApp` 全程保持 3.2.0.0 / 时间戳不变。证据 `docs/upgrade-regression-v3.2-to-v3.3/` |
+
 边界：只在本机分支验证，未发 Release。3D 测试安装器已打包并回归；Python/Agent 不在这个安装包里。仍存在——眼缝与巩膜交界的暗环（像眼线）、闭眼褶的细亮线、无睫毛；额头正上方刘海卡边缘的深色横条；脸颊小暗斑；白围裙 2–3 个针孔点；胯部顶出约 4 px。胸衣上缘现在是**水平直线**，与原设计的宽弧领不同，恢复弧线需要"上缘贴体曲线 + 局部补面"。白围裙仍是硬片、没绑裙摆链。只读工具已在真实聊天窗口跑过：时间正确、记忆查空不编；双击开面板/单击摸头/拖拽位移也已实测。面板最小化期间到达的回复气泡，恢复后补画仍待复验。
 
 ## v3.2.0-sprite（2026-11-27，本地候选，未发布）
