@@ -1,0 +1,73 @@
+# v3.3.0-observe 发布候选证据表
+
+日期：2026-11-30  
+状态：**受控测试候选**。无 tag、无 GitHub Release；不对外发布。  
+范围：3D 核心测试安装器 `WhaleGirlPet-Setup-3.3.0-observe.exe`，以及 3.2.0-sprite → 3.3.0-observe 的覆盖升级。Python 应用/Agent 不在这个安装包内。
+
+## 一句话结论
+
+安装、隔离、升级、Agent 回归和 payload 结构审计已过；**24 h 长稳仍在跑，当前不能写成 PASS**。另有 2 个 payload 完整性缺口和 1 个产品证据缺口，均不阻塞当前受控测试，但在公开发布前必须拍板。
+
+## 候选对象
+
+| 项 | 值 |
+|---|---|
+| 安装器 | `dist\3d\WhaleGirlPet-Setup-3.3.0-observe.exe`，7,041,236 B，SHA-256 `108A644FC82B2EC572FC088BAC07ADAD0D5CB50E73FECD48E4AEC5F4C6AE135D` |
+| payload exe | 1,379,840 B，`3.3.0.0`，SHA-256 `56B42DD3BAB62F41995DB363CD4F6BEA79911DA234BB00F57E0646DCBC1E99BD` |
+| cooked WGM | 7,249,597 B，魔数 `WGM1`，SHA-256 `A6CFF46C4F28EE99A4AEFD5FF6BA27CDCAA7B49B279D4C4C1C53832245F4CDDD` |
+| 来源 CI | run `46384981423`，commit `0cdfc60`，全绿 |
+| AppId | `WhaleGirlPet3D-Test-Observe` |
+| 签名 | `NotSigned`（安装器与 payload 均未签名） |
+
+## 门禁表
+
+| 项目 | 状态 | 证据 |
+|---|---|---|
+| 3D 测试安装器构建 | **PASS** | 上面的 7,041,236 B / `108A644F…6AE135D`；`docs\installer-regression-v3.3-observe.md` |
+| 测试构建默认目录隔离 | **PASS** | `BuildSuffix` 非空时 `{localappdata}\{AppId}`；`installer\whale3d.iss` 的 `GetPreferredDir` |
+| 静默安装（不带 `/DIR`） | **PASS** | exit 0，落 `WhaleGirlPet3D-Test-Observe`；`docs\installer-regression-v3.3-observe\install_observe.log` |
+| 安装 payload 哈希 | **PASS** | exe `56B42DD3…`、WGM `A6CFF46C…`，与 ZIP/CI 一致 |
+| 包内 manifest | **PASS** | `--headless --frames=60 --no-render` exit 0，`Content manifest: verified package hashes`；`whale3d_default.log` |
+| 真实渲染启动 | **PASS** | 55,126 triangles、65 joints、114 morph、`Springs mapped: 4/4 chains`、`Spring bones: 4 chains`；`whale3d.log` |
+| 3.2 → 3.3 同 AppId 覆盖升级 | **PASS** | `docs\upgrade-regression-v3.2-to-v3.3.md`；注册表 3.3.0；升级后 exe/WGM 哈希一致 |
+| 真实 3.2 安装未被触碰 | **PASS** | `F:\WhaleGirlPetApp\whale3d.exe` 仍 1,370,112 B / `3.2.0.0` / `74E68569…`，mtime `2026-11-28 14:33:40` |
+| Agent bridge 工具/预检 | **PASS** | `agent_bridge_ok 7 tools_prompt 1 hit steps_gate_ok preflight_ok`；`docs\agentic-v3.3.md` |
+| Agent 聊天流分支 | **PASS** | 三条 `agent_chat_flow_ok`（tool_round / no_tool_passthrough / followup_message_order） |
+| payload 静态完整性 | **PASS（带缺口）** | `docs\static-audit-v3.3-observe.md`；见下节 |
+| 24 h 长稳（安装 payload） | **进行中** | `soak_24h_payload_iso`，18:42:54 启动；19:27:26 第 90 样本，RSS 94.8 MB，CPU 4.5%，FPS 均值 27.75，`healthy=true`；预计 12-01 18:42:54 结束 |
+| 源码构建 20 分钟预跑 | **PASS（仅预跑）** | `docs\soak-observe3-2026-11-30\`，30 样本，FPS 28.08 |
+| 离屏浸泡模式 | **KNOWN FAIL** | 约 60 s 进程消失；不是本轮 24 h 模式 |
+| 面板最小化恢复滚底 | **证据不足** | 代码已加，自动化路径会把面板最小化；可见滚底由 `build\panel_realmouse.png` 证明 |
+| 安装器签名 | **未完成** | `Get-AuthenticodeSignature` = `NotSigned` |
+| Agent/Python 进安装包 | **未完成** | 测试安装器只含 3D 核心 |
+| 公开发布 | **按设计不做** | 无 tag、无 Release |
+
+## 静态审计的两个缺口
+
+1. **WGM 不在运行时 `content.json` 哈希校验内**。manifest 只校验 VRM、atlas、sprite manifest 三项；实际加载的是 `assets/models/whale_girl.wgm`（`3d/main.cpp:370`），`content_manifest.cpp:110` 把 `files.size()` 固定为 3，`modelPath` 指向 `.vrm`。构建期有 `WGM1 + ≥1 MB` 闸门（`.github/workflows/3d-build.yml:166-169/187-189`），但运行期不校验 WGM 内容哈希。
+2. **本地安装器构建脚本不复核 ZIP 内 WGM**。WGM 闸门只在 CI；`installer\build_3d_installers.ps1:37-47` 直接展开传入 ZIP。若本地替换 ZIP，会绕过闸门。
+
+这两个是 defense-in-depth 问题，不是当前安装失败；修复需要改 manifest 校验逻辑、重出 payload 并重新做 24 h，当前浸泡期间不动。
+
+## 其他已知未完成
+
+- 无代码签名，SmartScreen 仍会提示未知发布者。
+- 面板最小化恢复滚底的干净自动化证据仍未拿到。
+- 离屏浸泡模式不可用；24 h 使用 `minimized`。
+- 白围裙未绑裙摆链、胸衣上缘仍为水平直线、发色/刘海/VRM meta/脸颊小点等外观项未拍板；这些不在本轮发布工程门禁内，但不能写成已完成。
+- 分支已被外部流程推进到 engine **v0.37.0**（`89f97f5`），当前安装器仍是 `0cdfc60` payload；本轮结果不能外推到 v0.37.0。
+
+## 24 h 结束后的唯一动作
+
+```powershell
+.\.venv\Scripts\python.exe 3d\tools\check_soak_final.py --tag soak_24h_payload_iso --json
+```
+
+只有 `valid=true`、`status=done`、`alive_after_soak=true`、样本数约 2881，才把本表 24 h 行改为 **PASS**；否则改为 **FAIL / 未完成**，并归档现场。完整步骤见 `docs\soak-finalize-v3.3-observe.md`。
+
+## 明确不做
+
+- 不创建 tag、不创建 Release、不上传任何资产。
+- 不把 24 h 写成已通过。
+- 不把当前安装器结果外推到 v0.37.0。
+- 不在浸泡期间启动第二个 3D、编译、cook 或发 UDP 47832。
