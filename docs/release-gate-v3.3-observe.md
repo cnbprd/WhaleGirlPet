@@ -24,7 +24,7 @@
 | 本地知识库上云边界 | PASS（默认关闭 + 设置页开关） | `_system_text()` 云端路由默认不注入 `kb.context_block()`；新增 `kb_cloud` 默认 False，设置页「自定义模型 → 云端模型与本地数据」提供开关；`tools/test_kb_cloud_gate.py` 四条通过；`docs/agent-kb-cloud-boundary-v3.3.md` |
 | `security_posture` 纯 Python 导入 | PASS | Qt Worker 拆到 `app/secscan_workers.py`；`tools/test_secscan_import.py` 在屏蔽 PySide6 的导入钩子下输出 `secscan_pure_import_ok` |
 | 仓库凭据静态扫描 | PASS（tracked + 工作区文本子集） | 无真实 API key / GitHub token / 私钥 / 已知个人邮箱；2 个 `sk-` 为测试占位；16 个文件含本机用户名路径，低风险；另扫 1,610 个工作区文本文件，账号配置 key 长度 0；`docs/privacy-static-scan-v3.3.md` |
-| 24 h 长稳（安装 payload） | 进行中（rerun #2） | 首轮 `soak_24h_payload_iso` 在 11.4 h 中断，见 `docs/soak-abort-2026-12-01.md`；#2 `soak_24h_payload_iso2` 于 2026-12-01 15:09:01 从零启动，app PID 31452，预计 12-02 15:09:01 结束；runner 已补 `.beat` 和 `NoSuchProcess` 退出捕获；当前不是 PASS，见 `docs/soak-rerun-2-v3.3-observe.md` |
+| 24 h 长稳（安装 payload） | 进行中（rerun #3） | 首轮 11.4 h 中断（`docs/soak-abort-2026-12-01.md`）；#2 32 分钟中断，app/runner/monitor 同时消失、monitor 无 `app_gone`，指向进程树清理（`docs/soak-abort-2-2026-12-01.md`）；#3 改由计划任务 `WhaleGirlSoak24hPayload2` 启动，2026-12-01 19:43:22 起，app PID 31828，预计 12-02 19:43:22 结束；当前不是 PASS，见 `docs/soak-rerun-3-v3.3-observe.md` |
 | 源码构建 20 分钟预跑 | PASS（仅预跑） | `WhaleGirlSoak24hObserve3`，30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08 |
 | 离屏浸泡模式 | KNOWN FAIL | 约 60 s 进程消失；同二进制 `visible` 180 s、`minimized` 120 s 均通过；原因未确认 |
 | 面板最小化恢复自动滚底 | PASS（offscreen 自动化） | `tools/test_panel_scroll.py`：可见 30 条后 `max=value=2814`；最小化期间 20 条 pending；恢复后 51 个气泡、`max=value=4834`；`docs/panel-scroll-v3.3.md`；真机视觉复验仍建议做一次 |

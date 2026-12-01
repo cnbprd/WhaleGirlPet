@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-安装、隔离、升级、Agent 回归和 payload 结构审计已过；**24 h 首轮在 11.4 h 中断，已从零重跑 #2，当前不能写成 PASS**。payload 完整性还剩 1 个 C++ 运行时缺口（WGM 不在 `content.json` 哈希内）；宿主层已补启动前 WGM 魔数/大小预检，构建期 ZIP 闸门已补；面板最小化恢复滚底已补 offscreen 自动化，真机视觉复验建议在最终候选上补一次。
+安装、隔离、升级、Agent 回归和 payload 结构审计已过；**24 h 前两轮均中断，已改用计划任务重跑 #3，当前不能写成 PASS**。payload 完整性还剩 1 个 C++ 运行时缺口（WGM 不在 `content.json` 哈希内）；宿主层已补启动前 WGM 魔数/大小预检，构建期 ZIP 闸门已补；面板最小化恢复滚底已补 offscreen 自动化，真机视觉复验建议在最终候选上补一次。
 
 ## 候选对象
 
@@ -39,7 +39,7 @@
 | 本地知识库上云边界 | **PASS（默认关闭 + 设置页开关）** | 云端路由默认不注入 `kb.context_block()`；`kb_cloud` 默认 False，设置页可切换；`tools/test_kb_cloud_gate.py` 四条通过；`docs\agent-kb-cloud-boundary-v3.3.md` |
 | `security_posture` 纯 Python 导入 | **PASS** | `app/secscan_workers.py` 隔离 Qt；`tools/test_secscan_import.py` 屏蔽 PySide6 后仍能导入 `secscan` |
 | payload 静态完整性 | **PASS（带 1 个缺口）** | `docs\static-audit-v3.3-observe.md`；WGM 运行时哈希未纳入，构建期 ZIP 闸门已补 |
-| 24 h 长稳（安装 payload） | **进行中（rerun #2）** | 首轮 11.4 h 中断；#2 `soak_24h_payload_iso2` 15:09:01 从零启动，app PID 31452，预计 12-02 15:09:01 结束；runner 已补 `.beat` 和退出捕获；当前不能写成 PASS；见 `docs/soak-rerun-2-v3.3-observe.md` |
+| 24 h 长稳（安装 payload） | **进行中（rerun #3）** | 首轮 11.4 h、#2 32 分钟均中断；#3 由计划任务 `WhaleGirlSoak24hPayload2` 于 19:43:22 启动，app PID 31828，预计 12-02 19:43:22 结束；当前不能写成 PASS；见 `docs/soak-rerun-3-v3.3-observe.md` |
 | 源码构建 20 分钟预跑 | **PASS（仅预跑）** | `docs\soak-observe3-2026-11-30\`，30 样本，FPS 28.08 |
 | 离屏浸泡模式 | **KNOWN FAIL** | 约 60 s 进程消失；不是本轮 24 h 模式 |
 | 面板最小化恢复滚底 | **PASS（offscreen 自动化）** | `tools/test_panel_scroll.py`：可见 30 条后 `max=value=2814`；最小化期间 20 条 pending；恢复后 51 个气泡、`max=value=4834`；`docs\panel-scroll-v3.3.md`；真机视觉复验仍建议做一次 |
