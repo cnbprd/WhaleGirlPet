@@ -88,6 +88,23 @@ def write_summary(status: str, **fields) -> None:
                               encoding="utf-8")
 
 
+def write_heartbeat(pid: int, elapsed: float, rss: int, cpu: float) -> None:
+    """Write a per-sample heartbeat independent of the 5-minute checkpoint.
+
+    If the app or runner is terminated between checkpoints, this file still
+    shows the last known sample and wall-clock time.
+    """
+    path = summary_path().with_suffix(".beat")
+    path.write_text(json.dumps({
+        "tag": TAG,
+        "pid": pid,
+        "elapsed_s": round(elapsed, 1),
+        "rss": rss,
+        "cpu": cpu,
+        "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }, ensure_ascii=False), encoding="utf-8")
+
+
 def find_window(pid: int, timeout: float = 12.0) -> int:
     """Find the top-level window owned by this exact PID.
 
@@ -247,8 +264,15 @@ def main() -> int:
                     next_pose = start + idx * CYCLE + (6.0 if phase == 1 else
                                                       12.0 if phase == 2 else 16.0)
             if now >= next_sample:
-                samples.append((round(elapsed, 1), ps.memory_info().rss,
-                                ps.cpu_percent(interval=None)))
+                try:
+                    rss = ps.memory_info().rss
+                    cpu = ps.cpu_percent(interval=None)
+                except psutil.NoSuchProcess as exc:
+                    raise RuntimeError(
+                        f"app process disappeared at {elapsed:.1f}s"
+                    ) from exc
+                samples.append((round(elapsed, 1), rss, cpu))
+                write_heartbeat(proc.pid, elapsed, rss, cpu)
                 next_sample += SAMPLE_INTERVAL
                 if len(samples) % 10 == 0:
                     write_summary("running", pid=proc.pid, started_at=started_at,
@@ -292,8 +316,13 @@ def main() -> int:
             proc.terminate()
             proc.wait(timeout=3)
     except Exception as exc:
+        last_elapsed = samples[-1][0] if samples else 0.0
         write_summary("error", pid=proc.pid, started_at=started_at,
-                      error=repr(exc), returncode=proc.poll(), samples=samples)
+                      error=repr(exc), error_type=type(exc).__name__,
+                      last_elapsed_s=last_elapsed,
+                      returncode=proc.poll(),
+                      finished_at=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                      samples=samples)
         raise
     finally:
         if proc.poll() is None:
