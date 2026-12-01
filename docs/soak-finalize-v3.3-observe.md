@@ -1,12 +1,12 @@
 # v3.3 observe 24 h 浸泡收尾清单
 
-用途：`soak_24h_payload_iso` 结束后，按顺序判定、归档、更新门禁。**24 h 未结束前不要执行判定，也不要把门禁写成 PASS。**
+用途：`soak_24h_payload_iso3` 结束后，按顺序判定、归档、更新门禁。**24 h 未结束前不要执行判定，也不要把门禁写成 PASS。**
 
 ## 1. 判定
 
 ```powershell
 Set-Location 'F:\WhaleGirlPet'
-& .\.venv\Scripts\python.exe 3d\tools\check_soak_final.py --tag soak_24h_payload_iso --json
+& .\.venv\Scripts\python.exe 3d\tools\check_soak_final.py --tag soak_24h_payload_iso3 --json
 ```
 
 必须全部满足才可写“24 h 通过”：
@@ -24,10 +24,12 @@ Set-Location 'F:\WhaleGirlPet'
 ## 2. 归档
 
 ```powershell
-$d = 'docs\soak-payload-v3.3-observe-2026-11-30'
-Copy-Item 3d\longrun_soak_24h_payload_iso.json "$d\final.json" -Force
-Copy-Item 3d\longrun_soak_24h_payload_iso.log "$d\final.log" -Force
-Copy-Item 3d\longrun_soak_24h_payload_iso.err.log "$d\final.err.log" -Force
+$d = 'docs\soak-payload-v3.3-observe-2026-12-01'
+New-Item -ItemType Directory -Force $d | Out-Null
+Copy-Item 3d\longrun_soak_24h_payload_iso3.json "$d\final.json" -Force
+Copy-Item 3d\longrun_soak_24h_payload_iso3.log "$d\final.log" -Force
+Copy-Item 3d\longrun_soak_24h_payload_iso3.err.log "$d\final.err.log" -Force
+Copy-Item 3d\longrun_soak_24h_payload_iso3.beat "$d\final.beat" -Force
 ```
 
 同时保存 `check_soak_final.py --json` 的完整输出为 `final-check.json`，并把 `final.json` 的 `samples` 长度、首末 RSS、FPS min/max/avg 写进 `README.md`。
@@ -42,4 +44,6 @@ Copy-Item 3d\longrun_soak_24h_payload_iso.err.log "$d\final.err.log" -Force
 
 - 本轮只覆盖测试安装器 `WhaleGirlPet-Setup-3.3.0-observe.exe` 的 payload（`0cdfc60`，exe `56B42DD3…`，WGM `A6CFF46C…`）。
 - 分支已含外部 engine v0.37.0 / `daf7b2c` 等更新；**不能**把本轮结果外推到 v0.37.0。若要把 v0.37.0 当发布候选，需重出 payload、重跑安装/升级回归和新的 24 h 浸泡。
-- 首轮 `WhaleGirlSoak24hPayload` 的失败已判定为并行 decouple 自动化清 `whale3d.exe` 导致的假失败；最终证据以隔离副本 `pet_soak.exe` 为准。
+- 更早的 `WhaleGirlSoak24hPayload` 在 40 s–540 s 随机退出，是并行 decouple 自动化按 `whale3d.exe` 清进程导致的假失败；后续用隔离副本 `pet_soak.exe` 解决。**它不是 11.4 h 的 `soak_24h_payload_iso`。**
+- 11.4 h 的 `soak_24h_payload_iso` 已证实为 agent runtime `destroy_instance` / `instance_group:destroy`；#2 已证实为豆包客户端更新重启清理 agent 进程树。两者都不是 payload 崩溃。
+- #3 `soak_24h_payload_iso3` 由 Windows 计划任务启动，父链脱离 agent shell；前两轮数据不能复用，最终只认 #3 的 24 h 结果。
