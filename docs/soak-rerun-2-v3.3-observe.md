@@ -36,4 +36,4 @@ returncode=4294967295
 
 ## 当前
 
-15:09:34 首个心跳：`elapsed_s=30.1`，RSS 99.6 MB；监控 15:09:54 记录 `alive`、`runner_alive=True`。24 h 尚未完成，不能写 PASS。
+15:09:34 首个心跳：`elapsed_s=30.1`，RSS 99.6 MB；监控 15:09:54 记录 `alive`、`runner_alive=True`。\n\n15:13:34 首个 checkpoint：10 样本、`elapsed_s=270.2`、RSS 94.8 MB、CPU 24.4%、FPS 18.7、`healthy=true`；app 31452 / runner 2668 均存活。24 h 尚未完成，不能写 PASS。
