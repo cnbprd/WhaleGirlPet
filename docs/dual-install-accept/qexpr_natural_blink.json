@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "mode": "WHALE3D_FACE=auto",
+  "blink_hold": false,
+  "model": "build/qform/expr/whale_girl_chibi.wgm",
+  "morph_targets": 165,
+  "frames": 140,
+  "duration_s": 21.0,
+  "blink_log_lines": 2,
+  "candidate_frames": {
+    "open_baseline": {"frame": "f000", "time": "05:44:13.345", "pale_eye_pixels": 733},
+    "entering": {"frame": "f010", "time": "05:44:16.718", "pale_eye_pixels": 184},
+    "closed": {"frame": "f081", "time": "05:44:27.938", "pale_eye_pixels": 104},
+    "exiting": {"frame": "f127", "time": "05:44:34.354", "pale_eye_pixels": 165}
+  },
+  "note": "pale_eye_pixels counts near-cream eye-white pixels in the fixed eye crop; lower means eyes closing. Full closure was confirmed visually in f081.",
+  "evidence": [
+    "docs/qform-accept/q_natural_blink.png",
+    "docs/dual-install-accept/qexpr_natural_blink.log"
+  ]
+}

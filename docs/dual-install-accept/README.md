@@ -62,9 +62,11 @@ pwsh -File installer\build_3d_installers.ps1 -Only 3.3.0-dual-dev
 - 安装版单形态加载 Q WGM：日志 `17844 triangles, 28 joints, 165 morph targets`。
 - 双形态窗口：成年 → `set_form chibi` → Q → `set_form adult`，两次切换均 `True`；成年仍是 65 joints / 114 morphs。
 - Q 表情四态：neutral、blink（`WHALE3D_BLINK_HOLD=1`）、happy（UDP emotion）、sad（UDP emotion）；眼睛不再飞离头部，blink 闭合、happy 嘴角上扬、sad 嘴角下压。
-- 证据：`q_expr_compare.png`（1740×698）、`installed_qexpr_compare.png`（1308×698）、`qexpr_installed.json`、`qexpr_installed_*.log`。
+- 自然 blink 调度：`WHALE3D_FACE=auto` 连续抓 140 帧，约 21 秒内多次 `face=blink`，其中单帧完全闭合；证据 `q_natural_blink.png`。
+- 初步性能 A/B：同一单形态场景，0 morph `update_us_avg=60.55`，165 morph `update_us_avg=103.64`（3 次抓帧、样本 4/6，不是浸泡结论）；约多 43 µs/帧。
+- 证据：`q_expr_compare.png`（1740×698）、`q_natural_blink.png`（1900×416）、`installed_qexpr_compare.png`（1308×698）、`qexpr_installed.json`、`qexpr_installed_*.log`。
 
-边界：这仍是隔离测试候选，没有替换生产 `3d/whale3d.exe`；包里没有 `passes.json`，安装版不画 outline；`WHALE3D_BLINK_HOLD` 只是 QA 入口，真实眨眼调度还需实时验证；165 targets 的体积/性能取舍未定；`content.json` 仍不哈希 WGM，安装器未签名。
+边界：这仍是隔离测试候选，没有替换生产 `3d/whale3d.exe`；包里没有 `passes.json`，安装版不画 outline；`WHALE3D_BLINK_HOLD` 只是 QA 入口，自然调度已过 21 秒抓帧但没做长稳；165 targets 的体积/性能取舍未定；`content.json` 仍不哈希 WGM，安装器未签名。
 
 ## 边界与未完成
 

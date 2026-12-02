@@ -1,0 +1,46 @@
+Log: F:\WhaleGirlPet\build\qform\engine_test\qrealblink_auto.log (append=0)
+Content manifest: verified package hashes
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag from assets/shaders/model.frag
+shader: model.vert from assets/shaders/model.vert
+self animator ready: 28 joints, clips=idle/walk (cooked)
+Springs mapped: 3/3 chains (noRoot=0, noSelf=0)
+draw plan: primitives=15 batches=15 merged=0 max_batch=1
+Cooked model loaded: F:\WhaleGirlPet\build\qform\expr\whale_girl_chibi.wgm (17844 triangles, 30 joints, 1 meshes)
+Model loaded: F:\WhaleGirlPet\build\qform\expr\whale_girl_chibi.wgm (17844 triangles, 28 joints, 165 morph targets, 0 animations)
+Spring bones: 3 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:47832
+ShellUi: tray promotion set for key=15765935027975066156
+Tray icon ready: rect=(1586,0)-(1618,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite layer: ready (overlay F:\WhaleGirlPet\build\dual-dev\expr-payload\assets/2d_bridge)
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=11.8 triangles=17844 update_us=102.93 animator=self clip=idle face=open passes model=1.34ms hitmask=25.96ms sprite=0.00ms region=4.19ms frame_last=1.66ms
+fps=16.5 triangles=17844 update_us=106.93 animator=self clip=idle face=open passes model=0.71ms hitmask=15.37ms sprite=0.00ms region=4.36ms frame_last=1.73ms
+fps=17.9 triangles=17844 update_us=107.00 animator=self clip=idle face=open passes model=0.54ms hitmask=12.99ms sprite=0.00ms region=5.02ms frame_last=1.49ms
+fps=27.8 triangles=17844 update_us=108.34 animator=self clip=idle face=open passes model=0.44ms hitmask=8.69ms sprite=0.00ms region=3.40ms frame_last=1.42ms
+fps=26.6 triangles=17844 update_us=101.17 animator=self clip=idle face=open passes model=0.40ms hitmask=6.72ms sprite=0.00ms region=2.63ms frame_last=29.10ms
+fps=14.8 triangles=17844 update_us=102.29 animator=self clip=idle face=open passes model=0.39ms hitmask=7.31ms sprite=0.00ms region=3.11ms frame_last=1.04ms
+fps=16.8 triangles=17844 update_us=112.22 animator=self clip=idle face=open passes model=0.37ms hitmask=6.93ms sprite=0.00ms region=3.22ms frame_last=35.27ms
+fps=17.2 triangles=17844 update_us=104.57 animator=self clip=idle face=open passes model=0.36ms hitmask=6.52ms sprite=0.00ms region=3.52ms frame_last=40.19ms
+fps=15.9 triangles=17844 update_us=103.39 animator=self clip=idle face=open passes model=0.35ms hitmask=6.57ms sprite=0.00ms region=3.88ms frame_last=42.44ms
+fps=17.6 triangles=17844 update_us=102.52 animator=self clip=idle face=open passes model=0.34ms hitmask=6.23ms sprite=0.00ms region=3.90ms frame_last=39.06ms
+fps=16.9 triangles=17844 update_us=105.21 animator=self clip=idle face=open passes model=0.34ms hitmask=6.10ms sprite=0.00ms region=3.97ms frame_last=2.32ms
+fps=16.2 triangles=17844 update_us=101.69 animator=self clip=idle face=open passes model=0.33ms hitmask=5.91ms sprite=0.00ms region=4.04ms frame_last=39.02ms
+fps=17.8 triangles=17844 update_us=101.04 animator=self clip=idle face=open passes model=0.33ms hitmask=5.99ms sprite=0.00ms region=3.92ms frame_last=2.34ms
+fps=17.0 triangles=17844 update_us=106.64 animator=self clip=idle face=open passes model=0.33ms hitmask=5.86ms sprite=0.00ms region=3.84ms frame_last=32.88ms
+fps=15.4 triangles=17844 update_us=105.93 animator=self clip=idle face=blink passes model=0.33ms hitmask=6.59ms sprite=0.00ms region=3.72ms frame_last=104.67ms
+fps=17.4 triangles=17844 update_us=107.59 animator=self clip=idle face=open passes model=0.32ms hitmask=6.53ms sprite=0.00ms region=3.64ms frame_last=33.09ms
+fps=17.9 triangles=17844 update_us=109.53 animator=self clip=idle face=open passes model=0.32ms hitmask=6.40ms sprite=0.00ms region=3.68ms frame_last=34.73ms
+fps=16.6 triangles=17844 update_us=101.14 animator=self clip=idle face=blink passes model=0.32ms hitmask=6.42ms sprite=0.00ms region=3.75ms frame_last=27.53ms
+fps=16.8 triangles=17844 update_us=102.28 animator=self clip=idle face=open passes model=0.32ms hitmask=6.45ms sprite=0.00ms region=3.67ms frame_last=18.27ms
+fps=13.7 triangles=17844 update_us=121.21 animator=self clip=idle face=open passes model=0.32ms hitmask=6.75ms sprite=0.00ms region=3.69ms frame_last=30.13ms
+fps=16.9 triangles=17844 update_us=104.44 animator=self clip=idle face=open passes model=0.31ms hitmask=6.74ms sprite=0.00ms region=3.66ms frame_last=33.72ms
+fps=17.3 triangles=17844 update_us=102.64 animator=self clip=idle face=open passes model=0.31ms hitmask=6.83ms sprite=0.00ms region=3.54ms frame_last=35.37ms
+fps=13.7 triangles=17844 update_us=109.47 animator=self clip=idle face=open passes model=0.31ms hitmask=7.28ms sprite=0.00ms region=3.53ms frame_last=71.33ms
+fixed-step: ticks=1404 elapsed=23.4000 step=0.016667
