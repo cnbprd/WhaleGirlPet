@@ -4,6 +4,8 @@
 
 > **项目状态（2026-11-28）**：3D 主线已公开 `v3.2.0-sprite`；2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
 
+> **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
+
 <p align="center">
   <img src="docs/demo/whale3d-demo.gif" width="380" alt="3D 桌宠演示：角色与 2D 卡面">
   <br>
@@ -125,16 +127,16 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 | `WhaleGirlPet-x.y.z-source.zip` | 源码快照（历史） |
 | `*.sha256` | 校验值，`certutil -hashfile <文件> SHA256` 对比 |
 
-### 方式二：3D 源码构建
+### 方式二：3D 运行（预编译）
+
+3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases/latest) 下载安装包/便携包，直接运行其中的 `whale3d.exe`。
 
 ```powershell
-git clone https://github.com/cnbprd/WhaleGirlPet.git
-cd WhaleGirlPet
-powershell -ExecutionPolicy Bypass -File 3d\build.ps1
-.\3d\whale3d.exe
+# 解压便携包后
+.\whale3d.exe
 ```
 
-工具链、SDL3、ozz 静态库和模型说明见 [`3d/README.md`](3d/README.md)。`3d\build.ps1` 编译 `main.cpp` / `model.cpp` / `shell_ui.cpp` / `sprite.cpp`，不依赖 Qt 或 Python。
+`whale3d.exe`、`wg3d.dll`、`SDL3.dll` 必须在同一目录；安装器会处理。想复现旧版源码，请 checkout `v3.2.0-sprite` tag（当时仍是 MIT）；新版本的应用层与预编译 DLL 构建见 `feat/v3.3-observe` 分支的 `vendor/wg3d/`。
 
 ### 方式三：2D 源码运行（历史归档）
 
@@ -246,7 +248,7 @@ WhaleGirlPet/
 
 ## 许可与声明
 
-代码以 [MIT](LICENSE) 许可开源。
+本分支（`main`）是 MIT 历史归档：当前内容和 `v3.2.0-sprite` 及更早版本按 [MIT](LICENSE) 授权；已发布的 MIT 副本无法收回。新版本（`feat/v3.3-observe` 及后续 Release）改为 PolyForm Noncommercial 1.0.0，允许学习/修改/非商业内部部署/非营利生态扩展，禁止收费 SaaS、售卖源码、收费产品与增值服务。分界见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
 - 角色形象为 DeepSeek 鲸鱼娘（社区昵称「大肥鱼」）的同人二创，**角色相关权利归原权利方**，本仓库不主张任何角色版权。
 - 立绘与音效由生成/公开素材整理而来，仅供个人非商业使用；商业用途请自行确认授权。

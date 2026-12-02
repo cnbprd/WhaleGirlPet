@@ -23,7 +23,7 @@ SignPath Foundation 拒绝的理由不是代码质量，而是“公开信任与
 | Discussions | 已开启 |
 | README | 已改成“下载优先 + 3D 主线 + Star 理由 + 真实运行 GIF” |
 | 演示素材 | `docs/demo/whale3d-demo.gif`（7 帧真实运行录屏）、`social-preview.png` |
-| 许可证 | 纯 MIT 文本；GitHub 已识别为 MIT（此前为 `Other`） |
+| 许可证 | `main` 为 MIT 历史归档；新版本分支/Release 改为 PolyForm Noncommercial，见 `LICENSE-SCOPE.md` |
 | SignPath | 2026-11-27 拒绝；门户无组织 |
 
 ## 90 天目标（可核验）

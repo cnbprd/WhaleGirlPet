@@ -55,11 +55,11 @@ SmartScreen 校验的是 Authenticode 签名及其证书链，不读取安装脚
 
 > OV/EV 签名解决“未知发布者”，但 SmartScreen 信誉仍需时间积累；不能承诺签名后所有机器立刻零提示。
 
-## 最短路径（当前 MIT 公开仓库）
+## 最短路径（当前许可状态）
 
-1. 用仓库所有者账号登录 [SignPath Foundation](https://signpath.org/)，提交项目：公开仓库 `cnbprd/WhaleGirlPet`、MIT 许可证、构建脚本 `.github/workflows/3d-build.yml`（`3d/build.ps1` 的 CI 封装）。
-2. 审核通过后，把 `whale3d.exe` 与 Setup 的签名步骤接入 GitHub Actions 或 SignPath 的托管构建；签名后再上传 Release。
-3. 若不想走审核，则购买 OV 证书（DigiCert / Sectigo / Certum 等），把 PFX + 密码或证书指纹交给我，我在本机按上面的顺序签。
+1. SignPath Foundation 主要面向开源项目。本仓库 `main` 是 MIT 历史归档，但新版本已改为 source-available / PolyForm Noncommercial，**不要以 MIT 开源项目名义为新版本申请 Foundation 免费签名**；是否仍符合资格需按对方规则如实说明。
+2. 商业签名走 OV/EV 证书（DigiCert / Sectigo / Certum 等），把 PFX + 密码或证书指纹交给维护者，按上面的顺序签。
+3. 若只想签 MIT 历史版本，可基于 `v3.2.0-sprite` tag 单独申请，并在申请里写明签名范围仅限该 MIT 版本。
 
 ## 需要提供的信息
 
