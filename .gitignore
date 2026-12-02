@@ -32,7 +32,7 @@ tools/_guard_samples/
 
 # 3D 便携工具链与本地构建产物（不进仓库）
 .toolchains/
-# 引擎源码是私有仓；公开仓只用 vendor/wg3d 的预编译库和公共头
+# 引擎源码是私有仓；公开仓只用 vendor/wg3d 的预编译 DLL 和公共头
 3d/engine/
 3d/*.exe
 3d/*.dll

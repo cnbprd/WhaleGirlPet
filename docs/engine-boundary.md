@@ -22,15 +22,17 @@ GitHub API 查询时 `WhaleGirl3DEngine` 和 `WhaleGirlPet` 当前都没有公�
 - 删除 `.gitmodules` 里的 `3d/engine` 条目；
 - 新增 `vendor/wg3d/`：
   - `include/`：应用层编译需要的公共头；
-  - `lib/libwg3d.a`：从私有引擎源码重编的静态库；
-  - `engine-manifest.json`：私有 commit、工具链、字节数和 SHA-256；
+  - `bin/wg3d.dll`：从私有引擎源码重编的运行时 DLL；
+  - `lib/libwg3d.dll.a`：DLL 的导入库，不含引擎实现；
+  - `engine-manifest.json`：私有 commit、工具链、DLL/导入库字节数和 SHA-256；
   - `README.md`：公开构建说明与策略。
 - `3d/build.ps1` 不再编译 `engine/src/model.cpp`、`render_device.cpp`、
-  `platform.cpp`，改为链接 `vendor/wg3d/lib/libwg3d.a`；
+  `platform.cpp`，改为链接 `vendor/wg3d/lib/libwg3d.dll.a` 并把
+  `vendor/wg3d/bin/wg3d.dll` 部署到 exe 旁边；
 - `3d/scene_json.h` 收归应用层（JSON 场景描述是应用数据层，不是引擎实现）；
 - 新增 `tools/check_engine_boundary.py`：CI 在构建前检查公开树里没有
   `3d/engine`、没有 `.gitmodules` 引擎引用、没有 `vendor` 下的 `.cpp`、
-  公共头没有 `../../src/` 别名、静态库哈希与 manifest 一致。
+  公共头没有 `../../src/` 别名、DLL/导入库哈希与 manifest 一致。
 
 当前私有引擎提交：
 
@@ -39,23 +41,29 @@ GitHub API 查询时 `WhaleGirl3DEngine` 和 `WhaleGirlPet` 当前都没有公�
 feat(v3.4): drive ARKit eye-look targets from gaze and idle saccade
 ```
 
-当前预编译库：
+当前预编译 DLL：
 
 ```
-vendor/wg3d/lib/libwg3d.a
-1,338,390 bytes
-SHA256 4EBEAD111BB19916DC44D8BCC0D7E43079E1DD49981D58283A86E3B5FBA9FA35
+vendor/wg3d/bin/wg3d.dll
+3,452,255 bytes
+SHA256 84F5F66E502D73C75C476E5910824F7BAD3D2D5BE993D893F2A3F97478F69ADE
+
+vendor/wg3d/lib/libwg3d.dll.a
+355,944 bytes
+SHA256 D0BE187C676DAC73C7E074CA18C8D1101371557FBC3A65B71ACD4D04544D9409
 ```
 
-## 3. 为什么先静态库，不直接 DLL
+## 3. DLL 已落地，C ABI 还没
 
-当前公开 API 是 C++ 类 + STL：
+当前公开 API 仍是 C++ 类 + STL：
 `Model` 的 `std::string` / `std::vector` / `PoseFrame`，`RenderDevice` 的 GL 类型，
-以及 `Scene` 的 header-only 结构。直接做成 DLL 会把这些 ABI 固定死；
-换一个编译器或 STL 版本就可能出现“链接过了、运行崩”的问题。
+以及 `Scene` 的 header-only 结构。`wg3d.dll` 直接导出这些 C++ 符号，因此：
 
-所以这一步先做 **预编译静态库 + 公共头**，它已经满足“公开仓不放引擎实现源码”。
-下一步如果要做 DLL，先加一层 C ABI：
+- 公开仓已经不再包含引擎实现源码，运行时走 DLL + 导入库；
+- 但 DLL 不是稳定的 C ABI，必须用同一 w64devkit 2.11.0 / 同一 C++ 运行时构建；
+- 换编译器、换 STL 版本或混用静态 libstdc++ 可能出现“链接过了、运行崩”。
+
+下一步的 C ABI 层仍然独立：
 
 - `wg3d_create_model` / `wg3d_destroy_model`
 - `wg3d_load_cooked` / `wg3d_update` / `wg3d_draw`
@@ -87,21 +95,25 @@ pwsh -File .\3d\build.ps1 `
 不需要 `git submodule update`。公开克隆只需要：
 
 - `vendor/wg3d/include/`
-- `vendor/wg3d/lib/libwg3d.a`
+- `vendor/wg3d/bin/wg3d.dll`
+- `vendor/wg3d/lib/libwg3d.dll.a`
 - w64devkit 2.11.0
 - SDL3 3.4.20 MinGW x86_64
 
-已验证：用上述命令构建出 `build/perf/whale3d_vendor3.exe`（1,545,728 B），
-headless 30 帧能加载 `whale_girl.wgm`（67,928 triangles，65 joints，114 morph
-targets），`clip=idle`，无崩溃。
+已验证：用上述命令构建出 `build/perf/whale3d_dll_build.exe`（1,308,160 B）+
+`wg3d.dll`（3,452,255 B），headless 30 帧加载 `whale_girl.wgm`（67,928
+triangles，65 joints，114 morph targets），`clip=idle`，`gl_error=0x0`，无崩溃。
+另把本地私有目录 `3d/engine` 临时改名后重建，仍得到
+`build/vendor-link/whale3d_dll_no_engine.exe`（1,308,160 B），证明公开树不依赖
+引擎源码。
 
 ## 6. 以后每次改引擎的流程
 
 1. 在私有 `WhaleGirl3DEngine` 提交；
-2. 用同一 w64devkit 重编 `libwg3d.a`；
-3. 只把 `libwg3d.a` + 需要的公共头 + 更新后的 `engine-manifest.json` 带到公开仓；
+2. 用同一 w64devkit 重编 `wg3d.dll` 和导入库 `libwg3d.dll.a`；
+3. 只把 DLL、导入库、需要的公共头、更新后的 `engine-manifest.json` 带到公开仓；
 4. `python tools/check_engine_boundary.py` 必须 `ok: true`；
-5. 公开仓 commit 只包含应用层、库、头、manifest、文档；
+5. 公开仓 commit 只包含应用层、DLL、导入库、头、manifest、文档；
 6. 永不把 `3d/engine/src`、`.gitmodules` 引擎条目或 `WhaleGirl3DEngine` 的源码
    重新加回公开仓。
 

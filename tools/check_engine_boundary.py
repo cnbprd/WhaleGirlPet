@@ -16,7 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "vendor" / "wg3d"
 MANIFEST = VENDOR / "engine-manifest.json"
-LIB = VENDOR / "lib" / "libwg3d.a"
+DLL = VENDOR / "bin" / "wg3d.dll"
+IMPLIB = VENDOR / "lib" / "libwg3d.dll.a"
 HEADERS = VENDOR / "include"
 
 
@@ -42,8 +43,10 @@ def main() -> int:
 
     if not MANIFEST.is_file():
         errors.append("missing vendor/wg3d/engine-manifest.json")
-    if not LIB.is_file():
-        errors.append("missing vendor/wg3d/lib/libwg3d.a")
+    if not DLL.is_file():
+        errors.append("missing vendor/wg3d/bin/wg3d.dll")
+    if not IMPLIB.is_file():
+        errors.append("missing vendor/wg3d/lib/libwg3d.dll.a")
     if not HEADERS.is_dir():
         errors.append("missing vendor/wg3d/include")
 
@@ -57,18 +60,21 @@ def main() -> int:
     if manifest.get("source_visibility") != "private":
         errors.append("manifest.source_visibility must be 'private'")
 
-    if LIB.is_file():
-        expected = str(manifest.get("library", {}).get("sha256", "")).upper()
-        actual = sha256(LIB)
+    for artifact, key in ((DLL, "runtime"), (IMPLIB, "import_library")):
+        if not artifact.is_file():
+            continue
+        section = manifest.get(key, {})
+        expected = str(section.get("sha256", "")).upper()
+        actual = sha256(artifact)
         if expected and actual != expected:
-            errors.append(f"libwg3d.a SHA256 mismatch: {actual} != {expected}")
-        expected_bytes = manifest.get("library", {}).get("bytes")
-        if expected_bytes is not None and LIB.stat().st_size != expected_bytes:
+            errors.append(f"{artifact.name} SHA256 mismatch: {actual} != {expected}")
+        expected_bytes = section.get("bytes")
+        if expected_bytes is not None and artifact.stat().st_size != expected_bytes:
             errors.append(
-                f"libwg3d.a size mismatch: {LIB.stat().st_size} != {expected_bytes}"
+                f"{artifact.name} size mismatch: {artifact.stat().st_size} != {expected_bytes}"
             )
-        if LIB.relative_to(ROOT).as_posix() not in tracked:
-            warnings.append("vendor/wg3d/lib/libwg3d.a is not tracked yet")
+        if artifact.relative_to(ROOT).as_posix() not in tracked:
+            warnings.append(f"{artifact.relative_to(ROOT).as_posix()} is not tracked yet")
 
     for rel in tracked:
         if rel == "3d/engine" or rel.startswith("3d/engine/"):
@@ -93,8 +99,10 @@ def main() -> int:
     build_script = ROOT / "3d" / "build.ps1"
     if build_script.is_file():
         text = build_script.read_text(encoding="utf-8", errors="replace")
-        if "vendor\\wg3d\\lib\\libwg3d.a" not in text:
-            errors.append("3d/build.ps1 does not link vendor/wg3d/lib/libwg3d.a")
+        if "vendor\\wg3d\\lib\\libwg3d.dll.a" not in text:
+            errors.append("3d/build.ps1 does not link vendor/wg3d/lib/libwg3d.dll.a")
+        if "vendor\\wg3d\\bin\\wg3d.dll" not in text:
+            errors.append("3d/build.ps1 does not deploy vendor/wg3d/bin/wg3d.dll")
         if "engine\\src" in text:
             errors.append("3d/build.ps1 still compiles engine/src")
 
@@ -105,8 +113,10 @@ def main() -> int:
         "tracked_engine_paths": [
             rel for rel in tracked if rel == "3d/engine" or rel.startswith("3d/engine/")
         ],
-        "library_sha256": sha256(LIB) if LIB.is_file() else None,
-        "library_bytes": LIB.stat().st_size if LIB.is_file() else None,
+        "runtime_sha256": sha256(DLL) if DLL.is_file() else None,
+        "runtime_bytes": DLL.stat().st_size if DLL.is_file() else None,
+        "import_library_sha256": sha256(IMPLIB) if IMPLIB.is_file() else None,
+        "import_library_bytes": IMPLIB.stat().st_size if IMPLIB.is_file() else None,
         "manifest_commit": manifest.get("source_commit"),
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))

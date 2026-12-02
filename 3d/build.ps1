@@ -43,12 +43,16 @@ if (-not (Test-Path -LiteralPath $ozzSrc)) {
     Write-Host "note: third_party/ozz-animation-master is absent; the build no longer needs it"
 }
 $engineInclude = Join-Path $root 'vendor\wg3d\include'
-$engineLib = Join-Path $root 'vendor\wg3d\lib\libwg3d.a'
+$engineLib = Join-Path $root 'vendor\wg3d\lib\libwg3d.dll.a'
+$engineDll = Join-Path $root 'vendor\wg3d\bin\wg3d.dll'
 if (-not (Test-Path -LiteralPath $engineInclude)) {
     throw "engine SDK headers not found: $engineInclude"
 }
 if (-not (Test-Path -LiteralPath $engineLib)) {
-    throw "prebuilt engine library not found: $engineLib"
+    throw "engine import library not found: $engineLib"
+}
+if (-not (Test-Path -LiteralPath $engineDll)) {
+    throw "engine runtime DLL not found: $engineDll"
 }
 $sources = @(
     (Join-Path $PSScriptRoot 'main.cpp'),
@@ -76,7 +80,13 @@ if ($LASTEXITCODE -ne 0) { throw "g++ failed with exit code $LASTEXITCODE" }
 
 Copy-Item -LiteralPath (Join-Path $sdlBin 'SDL3.dll') -Destination (Join-Path $PSScriptRoot 'SDL3.dll') -Force
 
-Get-Item -LiteralPath $out, (Join-Path $PSScriptRoot 'SDL3.dll') |
+# The engine is a private DLL: the public tree only carries this runtime and
+# the import library, never the engine implementation.
+$outDir = Split-Path -Parent $out
+Copy-Item -LiteralPath $engineDll -Destination (Join-Path $outDir 'wg3d.dll') -Force
+Copy-Item -LiteralPath $engineDll -Destination (Join-Path $PSScriptRoot 'wg3d.dll') -Force
+
+Get-Item -LiteralPath $out, (Join-Path $PSScriptRoot 'SDL3.dll'), (Join-Path $PSScriptRoot 'wg3d.dll') |
     Select-Object Name, @{n='MB';e={[math]::Round($_.Length / 1MB, 2)}}, Length |
     Format-Table -AutoSize
 

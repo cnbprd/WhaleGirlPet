@@ -11,10 +11,15 @@
     "sdl": "SDL3 3.4.20 x86_64-w64-mingw32",
     "flags": "-std=c++17 -O2 -Wall -Wextra -ffunction-sections -fdata-sections"
   },
-  "library": {
-    "path": "vendor/wg3d/lib/libwg3d.a",
-    "bytes": 1338390,
-    "sha256": "4EBEAD111BB19916DC44D8BCC0D7E43079E1DD49981D58283A86E3B5FBA9FA35"
+  "runtime": {
+    "path": "vendor/wg3d/bin/wg3d.dll",
+    "bytes": 3452255,
+    "sha256": "84F5F66E502D73C75C476E5910824F7BAD3D2D5BE993D893F2A3F97478F69ADE"
+  },
+  "import_library": {
+    "path": "vendor/wg3d/lib/libwg3d.dll.a",
+    "bytes": 355944,
+    "sha256": "D0BE187C676DAC73C7E074CA18C8D1101371557FBC3A65B71ACD4D04544D9409"
   },
   "public_headers": [
     "include/model.h",

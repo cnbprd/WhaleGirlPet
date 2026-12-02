@@ -160,7 +160,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $PWD 'ci-package'
           New-Item -ItemType Directory -Force $stage | Out-Null
-          Copy-Item -LiteralPath '3d\whale3d.exe','3d\SDL3.dll','3d\README.md','3d\THIRD_PARTY_NOTICES.txt' -Destination $stage
+          Copy-Item -LiteralPath '3d\whale3d.exe','3d\SDL3.dll','3d\wg3d.dll','3d\README.md','3d\THIRD_PARTY_NOTICES.txt' -Destination $stage
           New-Item -ItemType Directory -Force (Join-Path $stage 'assets\models') | Out-Null
           New-Item -ItemType Directory -Force (Join-Path $stage 'assets\ui') | Out-Null
           New-Item -ItemType Directory -Force (Join-Path $stage 'assets\2d_bridge') | Out-Null
@@ -212,4 +212,5 @@ jobs:
             ${{ steps.package.outputs.zip_name }}
             ${{ steps.package.outputs.zip_name }}.sha256
             3d/whale3d.exe
+            3d/wg3d.dll
           if-no-files-found: error

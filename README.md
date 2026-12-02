@@ -138,9 +138,9 @@ powershell -ExecutionPolicy Bypass -File 3d\build.ps1
 ```
 
 `3d\build.ps1` 编译应用层 `main.cpp` / `shell_ui.cpp` / `sprite.cpp` 等，并链接
-`vendor/wg3d/lib/libwg3d.a`；引擎实现源码在私有仓 `WhaleGirl3DEngine`，不在公开仓，
-也不需要 `git submodule update`。工具链、SDL3、预编译库版本和边界说明见
-[`vendor/wg3d/README.md`](vendor/wg3d/README.md) 与
+`vendor/wg3d/lib/libwg3d.dll.a` 导入库，运行时加载 `vendor/wg3d/bin/wg3d.dll`；引擎实现源码
+在私有仓 `WhaleGirl3DEngine`，不在公开仓，也不需要 `git submodule update`。工具链、SDL3、
+预编译 DLL 版本和边界说明见 [`vendor/wg3d/README.md`](vendor/wg3d/README.md) 与
 [`docs/engine-boundary.md`](docs/engine-boundary.md)。
 
 ### 方式三：2D 源码运行（历史归档）
