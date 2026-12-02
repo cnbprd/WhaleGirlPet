@@ -22,33 +22,12 @@ EXE = PERF / "whale3d_dual.exe"
 CHIBI = ROOT / "build" / "qform" / "whale_girl_chibi.wgm"
 OUT = ROOT / "docs" / "qform-accept"
 PORT = 47835
-PASSES = PERF / "assets" / "passes.json"
-PASSES_BAK = PERF / "assets" / "passes.json.qform-bak"
 FORM2_SCALE = 1.30
 FORM2_Y = -0.02
 
 
-def disable_outline():
-    """Candidate passes.json puts an inverted-hull outline over *every* model.
-
-    In this build the hull covers the whole silhouette instead of only the
-    rim, so a color-form capture needs the plain model pass. Production assets
-    are untouched; the candidate file is restored in close().
-    """
-    if PASSES_BAK.exists() and not PASSES.exists():
-        PASSES_BAK.replace(PASSES)
-    if PASSES.exists():
-        PASSES.replace(PASSES_BAK)
-
-
-def restore_outline():
-    if PASSES_BAK.exists():
-        PASSES_BAK.replace(PASSES)
-
-
 def launch():
     OUT.mkdir(parents=True, exist_ok=True)
-    disable_outline()
     env = os.environ.copy()
     env["WHALE3D_FACE"] = "open"
     env["WHALE3D_CLIP"] = "idle"
@@ -73,7 +52,6 @@ def launch():
             stderr=log,
         )
     except Exception:
-        restore_outline()
         log.close()
         raise
     hwnd = None
@@ -87,7 +65,6 @@ def launch():
     if not hwnd:
         proc.terminate()
         log.close()
-        restore_outline()
         raise RuntimeError(f"window not found for pid {proc.pid}")
     from performance_accept import user32, HWND_TOPMOST, SWP_NOSIZE, SWP_SHOWWINDOW
     user32.SetWindowPos(hwnd, HWND_TOPMOST, 20, 20, 0, 0,
@@ -98,16 +75,13 @@ def launch():
 
 def close(proc, hwnd, log) -> None:
     from performance_accept import user32, WM_CLOSE
+    user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
     try:
-        user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
-        try:
-            proc.wait(timeout=4)
-        except subprocess.TimeoutExpired:
-            proc.terminate()
-            proc.wait(timeout=3)
-        log.close()
-    finally:
-        restore_outline()
+        proc.wait(timeout=4)
+    except subprocess.TimeoutExpired:
+        proc.terminate()
+        proc.wait(timeout=3)
+    log.close()
 
 
 def main() -> int:
@@ -143,7 +117,7 @@ def main() -> int:
             "asset_bytes": CHIBI.stat().st_size,
             "asset_sha256": hashlib.sha256(CHIBI.read_bytes()).hexdigest().upper(),
             "port": PORT,
-            "capture_mode": "no-outline (candidate outline pass covers the full model)",
+            "capture_mode": "outline-on (candidate passes.json)",
             "form2_scale": FORM2_SCALE,
             "form2_y": FORM2_Y,
             "triangles": int(shape.group(1)) if shape else None,

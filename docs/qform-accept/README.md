@@ -6,7 +6,8 @@
 
 - 同一 `whale3d_dual.exe` 能同时加载成年与 Q 版两副身体，`Scene: 2 nodes`。
 - `form=chibi` / `form=adult` 双向切换成功，Python `set_form` 返回 true。
-- 成年→Q 版全图平均差 `5.955`；切回成年残差 `0.238`。
+- 成年→Q 版全图平均差 `5.276`；切回成年残差 `0.160`。
+- 候选 `outline` pass 已随验收开启，人物保持彩色；成年单帧开/关描边的差异只落在轮廓边缘（1,475 个像素有变化，包围盒 106×371）。
 - 五个识别点都在：深蓝发、鳍耳、鲸尾、白围裙、鲸鱼刺绣。
 - Q 版 28 joints，低于 30 的上限；成年 65 joints / 114 morphs 未被改动。
 
@@ -59,11 +60,19 @@ Copy-Item build\qform\whale_girl_chibi.wgm `
 - `qform_reference_board.png`：造型参考板，不作为资产贴图。
 - `chibi_form.log` / `chibi_form.err.log`：切换与渲染日志。
 
-## 捕获注意
+## 描边 pass
 
-候选 `build/perf/assets/passes.json` 的 inverted-hull 描边在这个构建里会把整个人物盖成近黑剪影。验收脚本启动前把它改名为 `passes.json.qform-bak`，退出时恢复，并在 JSON 里写 `capture_mode=no-outline`。
+`build/perf/assets/passes.json` 的 inverted-hull 描边现在随验收开启，JSON 写 `capture_mode=outline-on (candidate passes.json)`。
 
-这是候选描边 pass 的问题，不是 Q 版 `COLOR_0`、材质或顶点色的问题：禁用 outline 后，成年和 Q 版都能正常彩色；生产 `3d/assets` 没有这个候选 pass。描边根因还没修，不能随 v3.3 生产提升。
+旧候选 `whale3d_dual.exe` 是**静态链接引擎**的 1,411,072 B 构建，内嵌的旧引擎在 outline 开启时把整个人物铺成黑壳。当前 `3d/build.ps1` 产出的候选是动态链接 `wg3d.dll` 的 1,308,160 B 构建；同一份 `passes.json`、同一份 WGM、同一个 `wg3d.dll` 下，成年和 Q 版都保持彩色，描边只在边缘。根因是旧候选内嵌的静态旧引擎，不是 Q 版 `COLOR_0`、材质或顶点色，也不是 `wg3d.dll`。
+
+重建候选：
+
+```powershell
+pwsh 3d/build.ps1 -OutFile build/perf/whale3d_dual.exe
+```
+
+验收脚本不再临时移走 `passes.json`。
 
 ## 已知限制
 
