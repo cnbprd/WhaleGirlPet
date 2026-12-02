@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://github.com/cnbprd/WhaleGirlPet/releases/latest"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?style=flat&logo=github&color=6e40c9" alt="Latest Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-8957e5?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat&logo=github" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
@@ -256,7 +256,7 @@ WhaleGirlPet/
 
 ## 许可与声明
 
-代码以 [MIT](LICENSE) 许可开源。
+从本文件首次提交所在的 commit 起，新版本代码按 [PolyForm Noncommercial 1.0.0](LICENSE) 授权：允许学习、修改、非商业内部部署和非营利生态扩展；禁止收费 SaaS、售卖源码、收费产品/增值服务。此前已发布的版本仍按 [MIT](LICENSE-MIT) 授权，旧副本无法收回。完整边界见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
 - 角色形象为 DeepSeek 鲸鱼娘（社区昵称「大肥鱼」）的同人二创，**角色相关权利归原权利方**，本仓库不主张任何角色版权。
 - 立绘与音效由生成/公开素材整理而来，仅供个人非商业使用；商业用途请自行确认授权。
