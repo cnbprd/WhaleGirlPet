@@ -1,0 +1,19 @@
+{
+  "asset": "build/qform/whale_girl_chibi.wgm",
+  "asset_bytes": 1423023,
+  "asset_sha256": "B8BDDCC06536A9E46ABE1BFA6A171AA14993D5D8566D1F5C70A56D790AE9B568",
+  "port": 47835,
+  "capture_mode": "no-outline (candidate outline pass covers the full model)",
+  "form2_scale": 1.3,
+  "form2_y": -0.02,
+  "triangles": 17844,
+  "joints": 28,
+  "second_body_ready": true,
+  "scene_two_nodes": true,
+  "switch_chibi_logged": true,
+  "switch_adult_logged": true,
+  "python_set_form_chibi": true,
+  "python_set_form_adult": true,
+  "adult_to_chibi_delta": 5.955,
+  "adult_to_adult_back_delta": 0.238
+}
