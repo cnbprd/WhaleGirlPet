@@ -9,6 +9,8 @@ uniform mat4 uMVP;
 uniform mat4 uModel;
 uniform mat4 uJoints[128];
 uniform int uSkinned;
+uniform int uOutline;
+uniform float uOutlineWidth;
 out vec3 vNormal;
 out vec2 vUV;
 out vec4 vColor;
@@ -23,6 +25,11 @@ void main() {
             aWeights.w * uJoints[int(aJoints.w)];
         p = skin * p;
         n = mat3(skin) * n;
+    }
+    // Inverted-hull pass: expand the mesh along its model-space normal. The
+    // main pass leaves uOutline at 0, so its vertex positions are unchanged.
+    if (uOutline != 0) {
+        p.xyz += normalize(n) * uOutlineWidth;
     }
     vNormal = mat3(uModel) * n;
     vUV = aUV;

@@ -61,15 +61,24 @@ void main() {
     }
     vec3 n = normalize(vNormal);
     vec3 L = normalize(uLightDir);
-    // Half-Lambert: a straight ndl gave a chalky terminator down the cheek and
-    // neck at 420 px. Wrapping the light keeps the falloff gradual.
+    // Toon ramp: three hard bands instead of half-Lambert's continuous
+    // falloff. The transitions stay narrow (0.04 wide) so the terminator is
+    // readable at 420 px without looking like stair-stepped pixel art.
     float wrap = dot(n, L) * 0.5 + 0.5;
-    // Hemisphere ambient: cool sky from above, warm bounce from below, so an
-    // unlit side still carries form instead of going flat.
+    float shadowStep = smoothstep(0.30, 0.34, wrap);
+    float lightStep = smoothstep(0.64, 0.68, wrap);
+    float band = shadowStep * 0.64 + lightStep * 0.36;
+    // Hemisphere ambient still carries form in the dark band, but at a lower
+    // level than the old half-Lambert so the shadow side reads as a shadow.
     float up = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 ambient = mix(vec3(0.26, 0.24, 0.24), vec3(0.34, 0.37, 0.42), up);
-    vec3 key = albedo.rgb * (ambient + vec3(0.86, 0.84, 0.82) * pow(wrap, 1.6) * 0.62);
-    float rim = pow(1.0 - max(dot(n, vec3(0.0, 0.0, 1.0)), 0.0), 2.5);
-    vec3 lit = key + vec3(0.16, 0.30, 0.38) * rim * 0.30;
+    vec3 ambient = mix(vec3(0.26, 0.25, 0.26), vec3(0.31, 0.34, 0.39), up) * 0.82;
+    // Cool the shadow side slightly; warm the lit band. This is the cheap
+    // "anime cel" color separation, not a second light.
+    vec3 shadowTint = mix(vec3(0.78, 0.83, 1.0), vec3(1.0, 1.0, 1.0), shadowStep);
+    vec3 key = albedo.rgb * vec3(1.02, 1.00, 0.97) * band * 0.68;
+    vec3 lit = albedo.rgb * ambient * shadowTint + key;
+    // Thin rim light; the old broad pow() rim was reading as plastic sheen.
+    float rim = pow(1.0 - max(dot(n, vec3(0.0, 0.0, 1.0)), 0.0), 3.0);
+    lit += vec3(0.18, 0.30, 0.38) * smoothstep(0.55, 0.95, rim) * 0.28;
     fragColor = vec4(lit, albedo.a);
 }
