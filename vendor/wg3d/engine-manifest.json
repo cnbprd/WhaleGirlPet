@@ -2,9 +2,9 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "b6543277410a1e55c12b85c7026a4d90b1588333",
-  "source_commit_subject": "tune(v3.4): strengthen happy/sad/angry expression presets",
-  "built_at": "2026-12-03T03:20:00+0800",
+  "source_commit": "fe29b02d656d978a45c6a4117234268d7f333274",
+  "source_commit_subject": "merge: integrate v3.4 morph API with P0-C second batch",
+  "built_at": "2026-12-03T03:40:00+0800",
   "built_by": "cnbprd",
   "toolchain": {
     "compiler": "w64devkit 2.11.0 g++",
@@ -13,13 +13,13 @@
   },
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3468422,
-    "sha256": "B47B5A88100D57AD61CAFC4390BB63B6AD5BCAAE79DC5FDC41616C28D751D7D0"
+    "bytes": 3463302,
+    "sha256": "6D2B156EA376D9BAED5091A0E88990AFA553D4355152907A6913FD036ED1A3E7"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 364908,
-    "sha256": "29FEF67D9EF78F290C061155E01078623F0DCCCE7ACF5E07F3EE4A52715A2333"
+    "sha256": "24739B19254919B16D9927D85D9CD54EA0C8FF8F84DB0C606AB43C61E163FBBD"
   },
   "public_headers": [
     "include/model.h",
