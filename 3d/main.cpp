@@ -196,6 +196,9 @@ int main(int argc, char** argv) {
     bool lightGiven = false;
     std::string modelArg;
     std::string node2Arg;
+    std::string form2Arg;
+    float form2Scale = 0.72f;
+    float form2Y = 0.0f;
     std::string summaryPath;
     std::string shotPath;
     std::string cookPath;
@@ -246,6 +249,16 @@ int main(int argc, char** argv) {
             // own Model and transform. Absent by default, so shipping behavior
             // stays one character.
             node2Arg = arg + std::strlen("--node2=");
+        } else if (hasPrefix(arg, "--form2=")) {
+            // v3.3.2 dual-form lab: second body, hidden until a form packet
+            // asks for it. Not used by production installers yet.
+            form2Arg = arg + std::strlen("--form2=");
+        } else if (hasPrefix(arg, "--form2-scale=")) {
+            const double parsed = parseSeconds(arg + std::strlen("--form2-scale="));
+            if (parsed > 0.1 && parsed <= 3.0) form2Scale = static_cast<float>(parsed);
+        } else if (hasPrefix(arg, "--form2-y=")) {
+            const double parsed = parseSeconds(arg + std::strlen("--form2-y="));
+            if (parsed >= -2.0 && parsed <= 2.0) form2Y = static_cast<float>(parsed);
         } else if (arg[0] != '-') {
             modelArg = arg;
         }
@@ -466,6 +479,8 @@ int main(int argc, char** argv) {
     }
     scene.addNode("whale", &model);
     std::unique_ptr<Model> model2;
+    std::unique_ptr<Model> formModel;
+    SceneNode* formNode = nullptr;
     if (!node2Arg.empty()) {
         const bool sceneJson = node2Arg.size() > 5 &&
             node2Arg.compare(node2Arg.size() - 5, 5, ".json") == 0;
@@ -542,6 +557,25 @@ int main(int argc, char** argv) {
             }
         }
     }
+    if (!form2Arg.empty()) {
+        formModel = std::make_unique<Model>();
+        if (!formModel->loadCookedAsset(form2Arg)) {
+            SDL_Log("Form: second body load failed: %s", formModel->error().c_str());
+            formModel.reset();
+        } else {
+            if (lightGiven) formModel->setLightDir(lightDir[0], lightDir[1], lightDir[2]);
+            formModel->setClip("idle");
+            formModel->setFace("auto");
+            SceneNode& n = scene.addNode("form_chibi", formModel.get());
+            n.transform().position = wg::vec3(0.0f, form2Y, 0.0f);
+            n.transform().scale = wg::vec3(form2Scale, form2Scale, form2Scale);
+            n.setVisible(false);
+            formNode = &n;
+            SDL_Log("Form: second body ready %s (%.2fx, y=%.2f, %d triangles, %d joints)",
+                    form2Arg.c_str(), form2Scale, form2Y,
+                    formModel->triangleCount(), formModel->jointCount());
+        }
+    }
     SDL_Log("Scene: %d nodes", scene.nodeCount());
 
     if (headless) {
@@ -560,6 +594,7 @@ int main(int argc, char** argv) {
             SDL_Log("headless: invalid drawable %dx%d", pw, ph);
             model.shutdown();
             if (model2) model2->shutdown();
+            if (formModel) formModel->shutdown();
             SDL_GL_DestroyContext(ctx);
             SDL_DestroyWindow(win);
             SDL_Quit();
@@ -643,6 +678,7 @@ int main(int argc, char** argv) {
 
         model.shutdown();
         if (model2) model2->shutdown();
+        if (formModel) formModel->shutdown();
         SDL_GL_DestroyContext(ctx);
         SDL_DestroyWindow(win);
         SDL_Quit();
@@ -1024,23 +1060,67 @@ int main(int argc, char** argv) {
             if (emotionFrames.size() > 1) {
                 SDL_Log("Emotion batch: %d frames", static_cast<int>(emotionFrames.size()));
             }
+            bool formMissingLogged = false;
             for (const auto& emotion : emotionFrames) {
-                if (model.applyEmotion(emotion.emotion, emotion.intensity,
-                                       emotion.attackMs, emotion.releaseMs)) {
-                    model.setSpeaking(emotion.speaking, emotion.level);
-                    model.applyGazeLean(emotion.gazeX, emotion.gazeY, emotion.gazeWeight,
-                                        emotion.leanX, emotion.leanY, emotion.leanWeight);
+                PerformanceParams perf;
+                perf.breathRate = emotion.performance.breathRate;
+                perf.breathDepth = emotion.performance.breathDepth;
+                perf.swayAmp = emotion.performance.swayAmp;
+                perf.headTilt = emotion.performance.headTilt;
+                perf.springStiffness = emotion.performance.springStiffness;
+                perf.springDrag = emotion.performance.springDrag;
+                auto applyTo = [&](Model& target) {
+                    if (!target.applyEmotion(emotion.emotion, emotion.intensity,
+                                             emotion.attackMs, emotion.releaseMs)) {
+                        return false;
+                    }
+                    target.setSpeaking(emotion.speaking, emotion.level);
+                    target.applyGazeLean(emotion.gazeX, emotion.gazeY, emotion.gazeWeight,
+                                         emotion.leanX, emotion.leanY, emotion.leanWeight);
+                    target.applyPerformance(perf, emotion.attackMs, emotion.releaseMs);
+                    return true;
+                };
+                const bool applied = applyTo(model);
+                if (formModel) applyTo(*formModel);
+
+                if (!emotion.form.empty()) {
+                    if (emotion.form == "adult" || emotion.form == "chibi") {
+                        if (formNode) {
+                            const bool chibi = emotion.form == "chibi";
+                            requireNode(scene, "whale").setVisible(!chibi);
+                            formNode->setVisible(chibi);
+                            SDL_Log("Form: %s", chibi ? "chibi" : "adult");
+                        } else if (emotion.form == "chibi" && !formMissingLogged) {
+                            SDL_Log("Form ignored: chibi (no --form2)");
+                            formMissingLogged = true;
+                        }
+                    } else {
+                        SDL_Log("Form ignored: %s (expected adult|chibi)",
+                                emotion.form.c_str());
+                    }
+                }
+
+                if (applied) {
+                    Model& active = (formNode && formNode->visible())
+                                        ? *formModel : model;
                     SDL_Log("Emotion: %s intensity=%.2f attack=%.0fms release=%.0fms "
                             "gaze=(%.2f,%.2f)@%.2f lean=(%.2f,%.2f)@%.2f source=%s face=%s "
-                            "card=%s card_ttl=%.0fms speaking=%d level=%.2f mouth=%.2f",
+                            "card=%s card_ttl=%.0fms speaking=%d level=%.2f mouth=%.2f "
+                            "perf=%.2fx/%.2f/%.2f/%.2f/%.2fx/%.2fx",
                             emotion.emotion.c_str(), emotion.intensity,
                             emotion.attackMs, emotion.releaseMs,
                             emotion.gazeX, emotion.gazeY, emotion.gazeWeight,
                             emotion.leanX, emotion.leanY, emotion.leanWeight,
                             emotion.source.empty() ? "unknown" : emotion.source.c_str(),
-                            model.faceName(), emotion.card.empty() ? "-" : emotion.card.c_str(),
+                            active.faceName(), emotion.card.empty() ? "-" : emotion.card.c_str(),
                             emotion.cardTtlMs, emotion.speaking ? 1 : 0, emotion.level,
-                            model.mouthOpen());
+                            active.mouthOpen(),
+                            emotion.performance.breathRate,
+                            emotion.performance.breathDepth,
+                            emotion.performance.swayAmp,
+                            emotion.performance.headTilt,
+                            emotion.performance.springStiffness,
+                            emotion.performance.springDrag);
                 } else {
                     SDL_Log("Emotion ignored: %s (raw %.80s)", emotion.emotion.c_str(),
                             emotion.raw.c_str());
@@ -1058,8 +1138,10 @@ int main(int argc, char** argv) {
 
         int winX = 0, winY = 0;
         SDL_GetWindowPosition(win, &winX, &winY);
-        model.setMotionInput(static_cast<float>(winX - lastWinX),
-                             static_cast<float>(winY - lastWinY));
+        const float motionX = static_cast<float>(winX - lastWinX);
+        const float motionY = static_cast<float>(winY - lastWinY);
+        model.setMotionInput(motionX, motionY);
+        if (formModel) formModel->setMotionInput(motionX, motionY);
         lastWinX = winX;
         lastWinY = winY;
 
@@ -1335,6 +1417,7 @@ int main(int argc, char** argv) {
     emotionBus.stop();
     model.shutdown();
     if (model2) model2->shutdown();
+    if (formModel) formModel->shutdown();
     SDL_GL_DestroyContext(ctx);
     SDL_DestroyWindow(win);
     SDL_Quit();

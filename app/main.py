@@ -284,6 +284,10 @@ class Controller:
         self.scheduler.night_remind.connect(self._on_night_remind)
 
         self.pet = PetWindow(self, show_now=not defer_show)
+        # 启动时把已保存的 2D 形态对齐到 3D 桥；不在这里额外发 UDP，
+        # 等第一个真实情绪包把 form 一起带出去。
+        self.emotion_bridge.form = (
+            "chibi" if self.pet.current_form() == "loli" else "adult")
 
         # v3.0.27 anim 第四阶段：反馈分级 / 泊松节流 / thinking 占位
         self.feedback = feedback_mod.FeedbackBus(self)
@@ -2302,6 +2306,12 @@ class Controller:
     # ================= 形态切换 =================
     def set_form(self, form: str):
         self.pet.set_form(form)
+        # 2D 存档沿用 loli/mature；3D 双形态用 chibi/adult。未知形态不发 form，
+        # 渲染器保持当前身体，避免旧配置把 3D 侧切空。
+        form3d = {"loli": "chibi", "mature": "adult",
+                  "chibi": "chibi", "adult": "adult"}.get(form, "")
+        if form3d:
+            self.emotion_bridge.set_form(form3d)
 
     def on_form_change(self, form: str, skin: str):
         # v2.9.2 形态切换不再语音播报：切换频繁时太吵，也会打断正在说的话
