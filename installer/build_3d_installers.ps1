@@ -133,7 +133,7 @@ $packages = @(
         'assets/shaders/model.frag' = '240A25F404B69E51D9BAE65E7E8A523DFC9BA4E4C23870DA49EDC8FC07C9E8DA'
         'assets/shaders/outline.frag' = '9CD661371F82E9159394D490FCA17615A2E1882A2B125F043946F2588E7D4FFD'
         'assets/passes.json' = '482BB103560E87CFD3C43F8308348F9EFFFF8F19B4FBAF095C205142D0045D05'
-    } },
+    }; ContentGate = '44D1FD2105D144438EBA5010531704E60CEB231A99CE054FFAA2CC710FD9060E' },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-dual-dev.zip'; Suffix = '-dual-dev'; PayloadKey = '3.3.0-dual-dev'; AppId = 'WhaleGirlPet3D-Test-Dual'; WgmGate = 'dual' },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-dual-expr-dev.zip'; Suffix = '-dual-expr-dev'; PayloadKey = '3.3.0-dual-expr-dev'; AppId = 'WhaleGirlPet3D-Test-Dual-Expr'; WgmGate = 'dual' },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-observe.zip'; Suffix = '-observe'; PayloadKey = '3.3.0-observe'; AppId = 'WhaleGirlPet3D-Test-Observe'; WgmGate = $true },
@@ -184,6 +184,16 @@ foreach ($pkg in $packages) {
         }
     }
 
+    $content = $null
+    if ($pkg.ContentGate) {
+        $content = Get-ZipEntryInfo -ZipPath $zip -Name 'content.json'
+        if ($content.SHA256 -ne $pkg.ContentGate.ToUpperInvariant()) {
+            throw "$($pkg.Version)$($pkg.Suffix) content gate hash mismatch: content.json is $($content.SHA256), expected $($pkg.ContentGate)"
+        }
+        Write-Host ("Content gate {0}/content.json: {1} bytes, SHA256 {2}" -f `
+            "$($pkg.Version)$($pkg.Suffix)", $content.Bytes, $content.SHA256)
+    }
+
     if ($ValidateOnly) {
         $results += [pscustomobject]@{
             Version = $pkg.Version
@@ -192,6 +202,7 @@ foreach ($pkg in $packages) {
             SHA256 = if ($wgm) { $wgm[0].SHA256 } else { '' }
             Wgms = if ($wgm) { ($wgm | ForEach-Object { "$([IO.Path]::GetFileName($_.Path))=$($_.Bytes)" }) -join '; ' } else { '' }
             Toon = if ($toon) { 'outline=on' } else { '' }
+            Content = if ($content) { 'verified' } else { '' }
         }
         continue
     }
@@ -218,6 +229,7 @@ foreach ($pkg in $packages) {
         SHA256 = $hash
         Wgms = if ($wgm) { ($wgm | ForEach-Object { "$([IO.Path]::GetFileName($_.Path))=$($_.Bytes)" }) -join '; ' } else { '' }
         Toon = if ($toon) { 'outline=on' } else { '' }
+        Content = if ($content) { 'verified' } else { '' }
     }
 }
 
