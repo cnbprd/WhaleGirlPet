@@ -2,9 +2,9 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "0b48f5d3495d0566a6f3fd77b68874271cb2a188",
-  "source_commit_subject": "feat(v3.3): toon outline pass, idle base pose, morph/eye calibration",
-  "built_at": "2026-12-03T02:08:55+0800",
+  "source_commit": "02f86005b9bf7e69dbf22d835cb4b347f05e82ce",
+  "source_commit_subject": "feat(v3.4): drive ARKit eye-look targets from gaze and idle saccade",
+  "built_at": "2026-12-03T02:16:28+0800",
   "built_by": "cnbprd",
   "toolchain": {
     "compiler": "w64devkit 2.11.0 g++",
@@ -13,8 +13,8 @@
   },
   "library": {
     "path": "vendor/wg3d/lib/libwg3d.a",
-    "bytes": 1336280,
-    "sha256": "AA4DCC7653D8DFE939283A3A38847FA2CAB309A8FAAB4476AEC196FC00528B67"
+    "bytes": 1338390,
+    "sha256": "4EBEAD111BB19916DC44D8BCC0D7E43079E1DD49981D58283A86E3B5FBA9FA35"
   },
   "public_headers": [
     "include/model.h",

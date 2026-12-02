@@ -35,16 +35,16 @@ GitHub API 查询时 `WhaleGirl3DEngine` 和 `WhaleGirlPet` 当前都没有公�
 当前私有引擎提交：
 
 ```
-0b48f5d3495d0566a6f3fd77b68874271cb2a188
-feat(v3.3): toon outline pass, idle base pose, morph/eye calibration
+02f86005b9bf7e69dbf22d835cb4b347f05e82ce
+feat(v3.4): drive ARKit eye-look targets from gaze and idle saccade
 ```
 
 当前预编译库：
 
 ```
 vendor/wg3d/lib/libwg3d.a
-1,336,280 bytes
-SHA256 AA4DCC7653D8DFE939283A3A38847FA2CAB309A8FAAB4476AEC196FC00528B67
+1,338,390 bytes
+SHA256 4EBEAD111BB19916DC44D8BCC0D7E43079E1DD49981D58283A86E3B5FBA9FA35
 ```
 
 ## 3. 为什么先静态库，不直接 DLL
@@ -91,9 +91,9 @@ pwsh -File .\3d\build.ps1 `
 - w64devkit 2.11.0
 - SDL3 3.4.20 MinGW x86_64
 
-已验证：用上述命令构建出 `build/perf/whale3d_vendor2.exe`（1,544,704 B），
+已验证：用上述命令构建出 `build/perf/whale3d_vendor3.exe`（1,545,728 B），
 headless 30 帧能加载 `whale_girl.wgm`（67,928 triangles，65 joints，114 morph
-targets），`clip=idle`，`gl_error=0x0`，无崩溃。
+targets），`clip=idle`，无崩溃。
 
 ## 6. 以后每次改引擎的流程
 
