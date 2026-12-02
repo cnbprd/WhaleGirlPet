@@ -1,0 +1,173 @@
+#pragma once
+
+// v3.3 decouple step 4: a per-context render device.
+//
+// Two facts force the design:
+//   1. main window and the card overlay create *separate, unshared* GL
+//      contexts (SDL_GL_CreateContext called twice with no share argument).
+//      A process-wide device or handle cache would silently break in the
+//      overlay. So a RenderDevice binds to one SDL_GLContext at init() and
+//      refuses to be used from another.
+//   2. opengl32 only exports the GL 1.1 entry points; everything newer has to
+//      be resolved through SDL_GL_GetProcAddress. That table used to live
+//      inside model.cpp and sprite.cpp, duplicated. It lives here now.
+//
+// Scope is deliberately "wrap, do not redesign": no command buffers, no
+// deferred submission, no second backend.
+
+#include <SDL3/SDL.h>
+#include <GL/gl.h>
+
+#include <cstddef>
+
+typedef ptrdiff_t GLsizeiptr;
+typedef ptrdiff_t GLintptr;
+typedef char GLchar;
+
+typedef void (APIENTRY* PFNGLGENVERTEXARRAYS)(GLsizei, GLuint*);
+typedef void (APIENTRY* PFNGLBINDVERTEXARRAY)(GLuint);
+typedef void (APIENTRY* PFNGLDELETEVERTEXARRAYS)(GLsizei, const GLuint*);
+typedef void (APIENTRY* PFNGLGENBUFFERS)(GLsizei, GLuint*);
+typedef void (APIENTRY* PFNGLBINDBUFFER)(GLenum, GLuint);
+typedef void (APIENTRY* PFNGLBUFFERDATA)(GLenum, GLsizeiptr, const void*, GLenum);
+typedef void (APIENTRY* PFNGLDELETEBUFFERS)(GLsizei, const GLuint*);
+typedef void (APIENTRY* PFNGLVERTEXATTRIBPOINTER)(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*);
+typedef void (APIENTRY* PFNGLENABLEVERTEXATTRIBARRAY)(GLuint);
+typedef GLuint (APIENTRY* PFNGLCREATESHADER)(GLenum);
+typedef void (APIENTRY* PFNGLSHADERSOURCE)(GLuint, GLsizei, const GLchar* const*, const GLint*);
+typedef void (APIENTRY* PFNGLCOMPILESHADER)(GLuint);
+typedef void (APIENTRY* PFNGLGETSHADERIV)(GLuint, GLenum, GLint*);
+typedef void (APIENTRY* PFNGLGETSHADERINFOLOG)(GLuint, GLsizei, GLsizei*, GLchar*);
+typedef void (APIENTRY* PFNGLDELETESHADER)(GLuint);
+typedef GLuint (APIENTRY* PFNGLCREATEPROGRAM)(void);
+typedef void (APIENTRY* PFNGLATTACHSHADER)(GLuint, GLuint);
+typedef void (APIENTRY* PFNGLLINKPROGRAM)(GLuint);
+typedef void (APIENTRY* PFNGLGETPROGRAMIV)(GLuint, GLenum, GLint*);
+typedef void (APIENTRY* PFNGLGETPROGRAMINFOLOG)(GLuint, GLsizei, GLsizei*, GLchar*);
+typedef void (APIENTRY* PFNGLDELETEPROGRAM)(GLuint);
+typedef void (APIENTRY* PFNGLUSEPROGRAM)(GLuint);
+typedef GLint (APIENTRY* PFNGLGETUNIFORMLOCATION)(GLuint, const GLchar*);
+typedef void (APIENTRY* PFNGLUNIFORMMATRIX4FV)(GLint, GLsizei, GLboolean, const GLfloat*);
+typedef void (APIENTRY* PFNGLUNIFORM1I)(GLint, GLint);
+typedef void (APIENTRY* PFNGLUNIFORM1F)(GLint, GLfloat);
+typedef void (APIENTRY* PFNGLUNIFORM4F)(GLint, GLfloat, GLfloat, GLfloat, GLfloat);
+typedef void (APIENTRY* PFNGLUNIFORM3F)(GLint, GLfloat, GLfloat, GLfloat);
+typedef void (APIENTRY* PFNGLACTIVETEXTURE)(GLenum);
+typedef void (APIENTRY* PFNGLGENERATEMIPMAP)(GLenum);
+typedef void (APIENTRY* PFNGLBUFFERSUBDATA)(GLenum, GLintptr, GLsizeiptr, const void*);
+typedef void (APIENTRY* PFNGLBLENDFUNCSEPARATE)(GLenum, GLenum, GLenum, GLenum);
+typedef void* (APIENTRY* PFNGLMAPBUFFERRANGE)(GLenum, GLintptr, GLsizeiptr, GLbitfield);
+typedef GLboolean (APIENTRY* PFNGLUNMAPBUFFER)(GLenum);
+typedef void (APIENTRY* PFNGLGETBUFFERPARAMETERIV)(GLenum, GLenum, GLint*);
+
+// Entry points that opengl32 does not export on Windows. Loaded once per
+// device, i.e. once per GL context.
+struct GlApi {
+    PFNGLGENVERTEXARRAYS genVertexArrays = nullptr;
+    PFNGLBINDVERTEXARRAY bindVertexArray = nullptr;
+    PFNGLDELETEVERTEXARRAYS deleteVertexArrays = nullptr;
+    PFNGLGENBUFFERS genBuffers = nullptr;
+    PFNGLBINDBUFFER bindBuffer = nullptr;
+    PFNGLBUFFERDATA bufferData = nullptr;
+    PFNGLBUFFERSUBDATA bufferSubData = nullptr;
+    PFNGLDELETEBUFFERS deleteBuffers = nullptr;
+    PFNGLVERTEXATTRIBPOINTER vertexAttribPointer = nullptr;
+    PFNGLENABLEVERTEXATTRIBARRAY enableVertexAttribArray = nullptr;
+    PFNGLCREATESHADER createShader = nullptr;
+    PFNGLSHADERSOURCE shaderSource = nullptr;
+    PFNGLCOMPILESHADER compileShader = nullptr;
+    PFNGLGETSHADERIV getShaderiv = nullptr;
+    PFNGLGETSHADERINFOLOG getShaderInfoLog = nullptr;
+    PFNGLDELETESHADER deleteShader = nullptr;
+    PFNGLCREATEPROGRAM createProgram = nullptr;
+    PFNGLATTACHSHADER attachShader = nullptr;
+    PFNGLLINKPROGRAM linkProgram = nullptr;
+    PFNGLGETPROGRAMIV getProgramiv = nullptr;
+    PFNGLGETPROGRAMINFOLOG getProgramInfoLog = nullptr;
+    PFNGLDELETEPROGRAM deleteProgram = nullptr;
+    PFNGLUSEPROGRAM useProgram = nullptr;
+    PFNGLGETUNIFORMLOCATION getUniformLocation = nullptr;
+    PFNGLUNIFORMMATRIX4FV uniformMatrix4fv = nullptr;
+    PFNGLUNIFORM1I uniform1i = nullptr;
+    PFNGLUNIFORM1F uniform1f = nullptr;
+    PFNGLUNIFORM4F uniform4f = nullptr;
+    PFNGLUNIFORM3F uniform3f = nullptr;
+    PFNGLACTIVETEXTURE activeTexture = nullptr;
+    PFNGLGENERATEMIPMAP generateMipmap = nullptr;
+    PFNGLBLENDFUNCSEPARATE blendFuncSeparate = nullptr;
+    PFNGLMAPBUFFERRANGE mapBufferRange = nullptr;
+    PFNGLUNMAPBUFFER unmapBuffer = nullptr;
+};
+
+class RenderDevice {
+public:
+    // Binds to the GL context that is current right now. Returns false when
+    // there is no current context or an entry point is missing.
+    bool init();
+
+    bool valid() const { return ctx_ != nullptr; }
+    // True when the calling thread's current context is still ours. Callers
+    // that draw outside this check risk submitting handles into a foreign
+    // context, which fails silently on some drivers.
+    bool isCurrent() const;
+
+    SDL_GLContext context() const { return ctx_; }
+    GlApi& api() { return api_; }
+    const GlApi& api() const { return api_; }
+
+    // --- textures (GL 1.1, no PFN needed) ---
+    GLuint createTexture2D(int width, int height, const void* rgba);
+    void deleteTexture(GLuint& tex);
+    void bindTexture2D(GLuint tex);
+    void activeTexture0();
+
+    // --- frame / state ---
+    void viewport(int x, int y, int w, int h);
+    void clear(float r, float g, float b, float a);
+    void enable(GLenum cap);
+    void disable(GLenum cap);
+    GLboolean isEnabled(GLenum cap);
+    void getInteger(GLenum name, GLint* out);
+    void depthMask(GLboolean on);
+    void blendFunc(GLenum src, GLenum dst);
+    void blendFuncSeparate(GLint srcRgb, GLint dstRgb, GLint srcAlpha, GLint dstAlpha);
+    void cullFace(GLenum mode);
+    void activeTextureSlot(GLenum unit);
+    void readBuffer(GLenum mode);
+    const char* getString(GLenum name);
+    void finish();
+
+    // --- submission ---
+    void drawElements(GLenum mode, GLsizei count, GLenum type, const void* indices);
+    void drawArrays(GLenum mode, GLint first, GLsizei count);
+    void readPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum fmt, GLenum type, void* out);
+    GLenum getError();
+
+    // --- async pixel readback (the per-frame hit mask) ---
+    // Why: glReadPixels blocks until the GPU has finished the frame, and the
+    // hit mask asks for 1 MB every frame just to rebuild a window region every
+    // sixth frame. Two PBOs turn that stall into a one-frame-late copy.
+    // Usage per frame: fetchReadback() (previous frame), then requestReadback().
+    bool initReadback(int width, int height);
+    void destroyReadback();
+    bool readbackAvailable() const { return readbackPbo_[0] != 0; }
+    void requestReadback(GLint x, GLint y, GLsizei w, GLsizei h);
+    // Returns false when no finished buffer is ready (first frame after init).
+    bool fetchReadback(unsigned char* out, size_t bytes);
+
+    // --- caps ---
+    int maxVertexUniformComponents();
+
+private:
+    SDL_GLContext ctx_ = nullptr;
+    GlApi api_{};
+    int maxVertexUniforms_ = 0;
+
+    // Async readback state. `pendingIndex_` is the PBO the GPU is filling from
+    // the previous request; `nextIndex_` is the one we write into this frame.
+    GLuint readbackPbo_[2] = {0, 0};
+    int readbackWidth_ = 0;
+    int readbackHeight_ = 0;
+    int pendingIndex_ = -1;
+    int nextIndex_ = 0;
+};

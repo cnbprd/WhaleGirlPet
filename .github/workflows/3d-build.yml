@@ -9,10 +9,14 @@ on:
   push:
     paths:
       - '3d/**'
+      - 'vendor/wg3d/**'
+      - 'tools/check_engine_boundary.py'
       - '.github/workflows/3d-build.yml'
   pull_request:
     paths:
       - '3d/**'
+      - 'vendor/wg3d/**'
+      - 'tools/check_engine_boundary.py'
       - '.github/workflows/3d-build.yml'
 
 permissions:
@@ -26,10 +30,13 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-        with:
-          # 3d/engine is a submodule; without this the engine sources are absent
-          # and the compile step dies on "model.h: No such file".
-          submodules: recursive
+
+      - name: Verify engine boundary
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python .\tools\check_engine_boundary.py
+          if ($LASTEXITCODE -ne 0) { throw "engine boundary check failed ($LASTEXITCODE)" }
 
       - name: Asset cook and fixture tests
         shell: pwsh

@@ -1,0 +1,209 @@
+#pragma once
+
+// v3.3 decouple step 1: one minimal math library for the 3D shell.
+//
+// Before this header the project carried two independent copies of the same
+// column-major matrix code: main.cpp owned camera math (identity / multiply /
+// perspective / lookAt) and model.cpp owned skinning math (matIdentity /
+// matMultiply / matFromQuat / quatSlerp ...).  Both were column-major with the
+// same element order m[c * 4 + row]; this file keeps exactly that layout so
+// existing call sites and shader uniforms stay valid.
+//
+// Deliberately not included: vectors beyond a basic Vec3, SIMD, or anything
+// ozz-specific.  ozz still owns its own SIMD types; model.cpp keeps a single
+// matFromOzz() bridge at that boundary.
+
+#include <cmath>
+#include <cstring>
+
+namespace wg {
+
+struct Vec3 {
+    float x, y, z;
+};
+
+inline Vec3 vec3(float x, float y, float z) { return Vec3{x, y, z}; }
+inline Vec3 vec3Add(const Vec3& a, const Vec3& b) {
+    return Vec3{a.x + b.x, a.y + b.y, a.z + b.z};
+}
+inline Vec3 vec3Sub(const Vec3& a, const Vec3& b) {
+    return Vec3{a.x - b.x, a.y - b.y, a.z - b.z};
+}
+inline Vec3 vec3Scale(const Vec3& a, float s) { return Vec3{a.x * s, a.y * s, a.z * s}; }
+inline float vec3Dot(const Vec3& a, const Vec3& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+inline Vec3 vec3Cross(const Vec3& a, const Vec3& b) {
+    return Vec3{a.y * b.z - a.z * b.y,
+                a.z * b.x - a.x * b.z,
+                a.x * b.y - a.y * b.x};
+}
+inline float vec3Length(const Vec3& a) { return std::sqrt(vec3Dot(a, a)); }
+inline Vec3 vec3Normalize(const Vec3& a) {
+    const float len = vec3Length(a);
+    if (len < 1e-8f) return Vec3{0.0f, 0.0f, 0.0f};
+    return Vec3{a.x / len, a.y / len, a.z / len};
+}
+
+// Column-major 4x4: element (row, col) lives at m[col * 4 + row].
+struct Mat4 {
+    float m[16];
+};
+
+struct Quat {
+    float x, y, z, w;
+};
+
+inline Mat4 matIdentity() {
+    Mat4 r{};
+    r.m[0] = r.m[5] = r.m[10] = r.m[15] = 1.0f;
+    return r;
+}
+
+inline Mat4 matMultiply(const Mat4& a, const Mat4& b) {
+    Mat4 r{};
+    for (int c = 0; c < 4; ++c) {
+        for (int row = 0; row < 4; ++row) {
+            float v = 0.0f;
+            for (int k = 0; k < 4; ++k) {
+                v += a.m[k * 4 + row] * b.m[c * 4 + k];
+            }
+            r.m[c * 4 + row] = v;
+        }
+    }
+    return r;
+}
+
+inline Mat4 matFromArray(const float* src) {
+    Mat4 r{};
+    std::memcpy(r.m, src, sizeof(r.m));
+    return r;
+}
+
+inline Mat4 matTranslate(float x, float y, float z) {
+    Mat4 r = matIdentity();
+    r.m[12] = x;
+    r.m[13] = y;
+    r.m[14] = z;
+    return r;
+}
+
+inline Mat4 matScale(float x, float y, float z) {
+    Mat4 r = matIdentity();
+    r.m[0] = x;
+    r.m[5] = y;
+    r.m[10] = z;
+    return r;
+}
+
+inline Mat4 matRotateY(float radians) {
+    Mat4 r = matIdentity();
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
+    r.m[0] = c;
+    r.m[2] = -s;
+    r.m[8] = s;
+    r.m[10] = c;
+    return r;
+}
+
+inline Mat4 matFromQuat(float x, float y, float z, float w) {
+    Mat4 r = matIdentity();
+    const float xx = x * x, yy = y * y, zz = z * z;
+    const float xy = x * y, xz = x * z, yz = y * z;
+    const float wx = w * x, wy = w * y, wz = w * z;
+    r.m[0] = 1.0f - 2.0f * (yy + zz);
+    r.m[1] = 2.0f * (xy + wz);
+    r.m[2] = 2.0f * (xz - wy);
+    r.m[4] = 2.0f * (xy - wz);
+    r.m[5] = 1.0f - 2.0f * (xx + zz);
+    r.m[6] = 2.0f * (yz + wx);
+    r.m[8] = 2.0f * (xz + wy);
+    r.m[9] = 2.0f * (yz - wx);
+    r.m[10] = 1.0f - 2.0f * (xx + yy);
+    return r;
+}
+
+inline Quat quatNormalize(Quat q) {
+    const float len = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    if (len < 1e-8f) return Quat{0.0f, 0.0f, 0.0f, 1.0f};
+    return Quat{q.x / len, q.y / len, q.z / len, q.w / len};
+}
+
+inline Quat quatSlerp(Quat a, Quat b, float t) {
+    a = quatNormalize(a);
+    b = quatNormalize(b);
+    float dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+    if (dot < 0.0f) {
+        b.x = -b.x;
+        b.y = -b.y;
+        b.z = -b.z;
+        b.w = -b.w;
+        dot = -dot;
+    }
+    if (dot > 0.9995f) {
+        return quatNormalize(Quat{a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t,
+                                  a.z + (b.z - a.z) * t, a.w + (b.w - a.w) * t});
+    }
+    const float theta0 = std::acos(std::min(1.0f, std::max(-1.0f, dot)));
+    const float theta = theta0 * t;
+    const float sinTheta = std::sin(theta);
+    const float sinTheta0 = std::sin(theta0);
+    const float s0 = std::cos(theta) - dot * sinTheta / sinTheta0;
+    const float s1 = sinTheta / sinTheta0;
+    return Quat{a.x * s0 + b.x * s1, a.y * s0 + b.y * s1,
+                a.z * s0 + b.z * s1, a.w * s0 + b.w * s1};
+}
+
+// Column-major orthographic projection, same clip convention as matPerspective
+// (z in [-1,1]). Used by Camera in Orthographic mode.
+inline Mat4 matOrthographic(float halfHeight, float aspect, float nearZ, float farZ) {
+    if (halfHeight <= 0.0f) halfHeight = 1.0f;
+    if (aspect <= 0.0f) aspect = 1.0f;
+    const float halfWidth = halfHeight * aspect;
+    Mat4 m = matIdentity();
+    m.m[0] = 1.0f / halfWidth;
+    m.m[5] = 1.0f / halfHeight;
+    m.m[10] = -2.0f / (farZ - nearZ);
+    m.m[12] = 0.0f;
+    m.m[13] = 0.0f;
+    m.m[14] = -(farZ + nearZ) / (farZ - nearZ);
+    m.m[15] = 1.0f;
+    return m;
+}
+
+inline Mat4 matPerspective(float fovy, float aspect, float nearZ, float farZ) {
+    Mat4 r{};
+    const float f = 1.0f / std::tan(fovy * 0.5f);
+    r.m[0] = f / aspect;
+    r.m[5] = f;
+    r.m[10] = (farZ + nearZ) / (nearZ - farZ);
+    r.m[11] = -1.0f;
+    r.m[14] = (2.0f * farZ * nearZ) / (nearZ - farZ);
+    return r;
+}
+
+// Right-handed look-at, same semantics as the camera code this replaces.
+inline Mat4 matLookAt(const float eye[3], const float center[3], const float up[3]) {
+    float fx = center[0] - eye[0], fy = center[1] - eye[1], fz = center[2] - eye[2];
+    const float fl = std::sqrt(fx * fx + fy * fy + fz * fz);
+    fx /= fl; fy /= fl; fz /= fl;
+    float sx = fy * up[2] - fz * up[1];
+    float sy = fz * up[0] - fx * up[2];
+    float sz = fx * up[1] - fy * up[0];
+    const float sl = std::sqrt(sx * sx + sy * sy + sz * sz);
+    sx /= sl; sy /= sl; sz /= sl;
+    const float ux = sy * fz - sz * fy;
+    const float uy = sz * fx - sx * fz;
+    const float uz = sx * fy - sy * fx;
+    Mat4 r = matIdentity();
+    r.m[0] = sx; r.m[4] = sy; r.m[8] = sz;
+    r.m[1] = ux; r.m[5] = uy; r.m[9] = uz;
+    r.m[2] = -fx; r.m[6] = -fy; r.m[10] = -fz;
+    r.m[12] = -(sx * eye[0] + sy * eye[1] + sz * eye[2]);
+    r.m[13] = -(ux * eye[0] + uy * eye[1] + uz * eye[2]);
+    r.m[14] = (fx * eye[0] + fy * eye[1] + fz * eye[2]);
+    return r;
+}
+
+}  // namespace wg

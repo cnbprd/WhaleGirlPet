@@ -1,0 +1,260 @@
+#pragma once
+
+// v3.3 decouple step 6: a scene graph, sized to what this shell actually
+// needs — transforms with parent/child, a camera, and a flat draw list.
+//
+// Deliberately NOT an ECS: there is no component registry, no archetype
+// storage, no system scheduler. A node owns a Transform and optionally points
+// at a MeshRenderer (which is `Model` in this codebase). Adding a second
+// character means adding a second node, not cloning the render loop.
+//
+// Why the camera lives here: before this, main.cpp owned `eye/center/up` and
+// projected them at every draw site. With two objects that becomes ambiguous —
+// each draw would need to be told which camera to use. The scene owns exactly
+// one camera; callers only supply the aspect ratio.
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "core/math.h"
+#include "core/mesh_index.h"
+
+class Model;
+using MeshRenderer = Model;
+
+struct Transform {
+    wg::Vec3 position{0.0f, 0.0f, 0.0f};
+    wg::Quat rotation{0.0f, 0.0f, 0.0f, 1.0f};
+    wg::Vec3 scale{1.0f, 1.0f, 1.0f};
+
+    // T * R * S, so scale is applied first, then rotation, then translation.
+    wg::Mat4 localMatrix() const {
+        const wg::Mat4 t =
+            wg::matTranslate(position.x, position.y, position.z);
+        const wg::Mat4 r =
+            wg::matFromQuat(rotation.x, rotation.y, rotation.z, rotation.w);
+        const wg::Mat4 s = wg::matScale(scale.x, scale.y, scale.z);
+        return wg::matMultiply(wg::matMultiply(t, r), s);
+    }
+};
+
+class SceneNode;
+
+enum class ProjectionType { Perspective, Orthographic };
+
+struct Camera {
+    // Node this camera follows, if any. The node's world translation becomes
+    // eye; center/up stay as authored. Call syncFromNode() after updateWorld().
+    const SceneNode* followNode = nullptr;
+    void attachTo(const SceneNode* node) { followNode = node; }
+    void detach() { followNode = nullptr; }
+    void syncFromNode();
+    wg::Vec3 eye{0.0f, 1.15f, 4.533f};
+    wg::Vec3 center{0.0f, 1.0f, 0.0f};
+    wg::Vec3 up{0.0f, 1.0f, 0.0f};
+    float fovY = 35.0f * 3.14159265f / 180.0f;
+    float nearZ = 0.1f;
+    float farZ = 20.0f;
+    ProjectionType projectionType = ProjectionType::Perspective;
+    // Half height of the orthographic view volume, in world units. Ignored in
+    // Perspective mode. 1.15 keeps the default framing roughly the same size.
+    float orthoHeight = 1.15f;
+
+    wg::Mat4 viewMatrix() const {
+        const float e[3] = {eye.x, eye.y, eye.z};
+        const float c[3] = {center.x, center.y, center.z};
+        const float u[3] = {up.x, up.y, up.z};
+        return wg::matLookAt(e, c, u);
+    }
+
+    wg::Mat4 projection(float aspect) const {
+        if (aspect <= 0.0f) aspect = 1.0f;
+        if (projectionType == ProjectionType::Orthographic) {
+            return wg::matOrthographic(orthoHeight, aspect, nearZ, farZ);
+        }
+        return wg::matPerspective(fovY, aspect, nearZ, farZ);
+    }
+
+    wg::Mat4 viewProjection(float aspect) const {
+        return wg::matMultiply(projection(aspect), viewMatrix());
+    }
+};
+
+class SceneNode {
+public:
+    SceneNode(std::string name, MeshRenderer* renderer)
+        : name_(std::move(name)), renderer_(renderer) {}
+
+    const std::string& name() const { return name_; }
+    MeshRenderer* renderer() const { return renderer_; }
+
+    Transform& transform() { return transform_; }
+    const Transform& transform() const { return transform_; }
+
+    // World matrix from the last Scene::updateWorld(). Reading it before an
+    // update returns the local matrix of a parentless node, which is why the
+    // scene updates before every draw list build.
+    const wg::Mat4& worldMatrix() const { return world_; }
+
+    bool visible() const { return visible_; }
+    void setVisible(bool visible) { visible_ = visible; }
+
+    SceneNode& addChild(std::unique_ptr<SceneNode> child) {
+        child->parent_ = this;
+        SceneNode& ref = *child;
+        children_.push_back(std::move(child));
+        return ref;
+    }
+
+    SceneNode* parent() const { return parent_; }
+    const std::vector<std::unique_ptr<SceneNode>>& children() const {
+        return children_;
+    }
+
+private:
+    friend class Scene;
+
+    void updateWorld(const wg::Mat4& parentWorld, bool hasParent) {
+        const wg::Mat4 local = transform_.localMatrix();
+        world_ = hasParent ? wg::matMultiply(parentWorld, local) : local;
+        for (auto& child : children_) {
+            child->updateWorld(world_, true);
+        }
+    }
+
+    std::string name_;
+    MeshRenderer* renderer_ = nullptr;
+    Transform transform_;
+    wg::Mat4 world_ = wg::matIdentity();
+    bool visible_ = true;
+    SceneNode* parent_ = nullptr;
+    std::vector<std::unique_ptr<SceneNode>> children_;
+};
+
+// Column-major: translation lives in m[12..14] (same as matTranslate).
+inline void Camera::syncFromNode() {
+    if (!followNode) return;
+    const wg::Mat4& w = followNode->worldMatrix();
+    eye.x = w.m[12];
+    eye.y = w.m[13];
+    eye.z = w.m[14];
+}
+
+class Scene {
+public:    Scene() = default;
+
+    SceneNode& root() { return root_; }
+
+    // Parent defaults to the root: top-level characters are siblings there,
+    // each with its own transform.
+    SceneNode& addNode(const std::string& name, MeshRenderer* renderer,
+                       SceneNode* parent = nullptr) {
+        auto node = std::make_unique<SceneNode>(name, renderer);
+        SceneNode& ref =
+            parent ? parent->addChild(std::move(node))
+                   : root_.addChild(std::move(node));
+        drawList_.clear();
+        groups_.clear();
+        return ref;
+    }
+
+    // Nodes are addressed by name, not by a pointer captured at construction:
+    // scene.json and gameplay code both refer to "camera_follow" or "prop_1"
+    // long after addNode() returned. First match wins in depth-first order.
+    SceneNode* find(const std::string& name) { return findIn(root_, name); }
+    const SceneNode* find(const std::string& name) const {
+        return findIn(root_, name);
+    }
+
+    // E4 groundwork: nodes that share one renderer (one mesh) collected into a
+    // single group, in first-seen order. This is the unit an instanced draw
+    // call will submit; keeping it CPU-side keeps it testable without GL.
+    struct DrawGroup {
+        MeshRenderer* renderer = nullptr;
+        uint32_t meshId = 0;  // stable across frames, from Scene::meshIndex()
+        std::vector<SceneNode*> nodes;
+        // Per-instance world matrices, in nodes order. This is exactly the
+        // payload an instanced draw uploads; keeping it CPU-side means the
+        // batching maths can be tested without a GL context.
+        std::vector<wg::Mat4> instances;
+    };
+    const std::vector<DrawGroup>& drawGroups() const { return groups_; }
+    const MeshIndex& meshIndex() const { return meshIndex_; }
+
+    Camera& camera() { return camera_; }
+    const Camera& camera() const { return camera_; }
+
+    void updateWorld() {
+        root_.updateWorld(wg::matIdentity(), false);
+        drawList_.clear();
+        groups_.clear();
+        collect(root_);
+    }
+
+    // Nodes that have a renderer and are visible, in insertion order. Valid
+    // until the next updateWorld()/addNode().
+    const std::vector<SceneNode*>& drawList() const { return drawList_; }
+
+    int nodeCount() const {
+        int n = 0;
+        count(root_, n);
+        return n;
+    }
+
+private:
+    static SceneNode* findIn(SceneNode& node, const std::string& name) {
+        for (auto& child : node.children()) {
+            if (child->name() == name) return child.get();
+            if (SceneNode* hit = findIn(*child, name)) return hit;
+        }
+        return nullptr;
+    }
+
+    static const SceneNode* findIn(const SceneNode& node, const std::string& name) {
+        for (const auto& child : node.children()) {
+            if (child->name() == name) return child.get();
+            if (const SceneNode* hit = findIn(*child, name)) return hit;
+        }
+        return nullptr;
+    }
+
+    void collect(SceneNode& node) {
+        for (auto& child : node.children()) {
+            if (child->renderer() && child->visible()) {
+                drawList_.push_back(child.get());
+                addToGroup(child.get());
+            }
+            collect(*child);
+        }
+    }
+
+    void addToGroup(SceneNode* node) {
+        for (DrawGroup& g : groups_) {
+            if (g.renderer == node->renderer()) {
+                g.nodes.push_back(node);
+                g.instances.push_back(node->worldMatrix());
+                return;
+            }
+        }
+        DrawGroup g;
+        g.renderer = node->renderer();
+        g.meshId = meshIndex_.idFor(node->renderer());
+        g.nodes.push_back(node);
+        g.instances.push_back(node->worldMatrix());
+        groups_.push_back(std::move(g));
+    }
+
+    static void count(const SceneNode& node, int& n) {
+        for (const auto& child : node.children()) {
+            ++n;
+            count(*child, n);
+        }
+    }
+
+    SceneNode root_{"root", nullptr};
+    Camera camera_;
+    std::vector<SceneNode*> drawList_;
+    std::vector<DrawGroup> groups_;
+    MeshIndex meshIndex_;
+};

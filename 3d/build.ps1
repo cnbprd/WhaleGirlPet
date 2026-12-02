@@ -42,12 +42,16 @@ $ozzSrc = Join-Path $PSScriptRoot 'third_party\ozz-animation-master'
 if (-not (Test-Path -LiteralPath $ozzSrc)) {
     Write-Host "note: third_party/ozz-animation-master is absent; the build no longer needs it"
 }
-$engineSrc = Join-Path $PSScriptRoot 'engine\src'
+$engineInclude = Join-Path $root 'vendor\wg3d\include'
+$engineLib = Join-Path $root 'vendor\wg3d\lib\libwg3d.a'
+if (-not (Test-Path -LiteralPath $engineInclude)) {
+    throw "engine SDK headers not found: $engineInclude"
+}
+if (-not (Test-Path -LiteralPath $engineLib)) {
+    throw "prebuilt engine library not found: $engineLib"
+}
 $sources = @(
     (Join-Path $PSScriptRoot 'main.cpp'),
-    (Join-Path $engineSrc 'model.cpp'),
-    (Join-Path $engineSrc 'render_device.cpp'),
-    (Join-Path $engineSrc 'platform.cpp'),
 (Join-Path $PSScriptRoot 'pet_shell.cpp'),
     (Join-Path $PSScriptRoot 'shell_ui.cpp'),
     (Join-Path $PSScriptRoot 'emotion_bus.cpp'),
@@ -59,8 +63,9 @@ $sources = @(
 )
 & $gxx.FullName -std=c++17 -Os -s -Wall -Wextra -mwindows `
     -ffunction-sections -fdata-sections `
-    "-I$PSScriptRoot" "-I$engineSrc" "-I$sdlInclude" `
+    "-I$PSScriptRoot" "-I$engineInclude" "-I$sdlInclude" `
     $sources `
+    $engineLib `
     "-L$sdlLib" `
     -lSDL3 `
     -lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32 -lpsapi -lbcrypt -lcabinet `

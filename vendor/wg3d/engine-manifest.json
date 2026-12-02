@@ -1,0 +1,48 @@
+{
+  "engine": "WhaleGirl3DEngine",
+  "source_visibility": "private",
+  "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
+  "source_commit": "6372e6342f9e243e67575de2afe6d2ce63f745d9",
+  "source_commit_subject": "feat(v3.3): toon outline pass, idle base pose, morph/eye calibration",
+  "built_at": "2026-12-03T01:44:00+0800",
+  "built_by": "cnbprd",
+  "toolchain": {
+    "compiler": "w64devkit 2.11.0 g++",
+    "sdl": "SDL3 3.4.20 x86_64-w64-mingw32",
+    "flags": "-std=c++17 -O2 -Wall -Wextra -ffunction-sections -fdata-sections"
+  },
+  "library": {
+    "path": "vendor/wg3d/lib/libwg3d.a",
+    "bytes": 1241650,
+    "sha256": "4184430B8AF705E42C6E449E995E60EE35CE0FAAA42370C2A860B46986D58246"
+  },
+  "public_headers": [
+    "include/model.h",
+    "include/render_device.h",
+    "include/platform.h",
+    "include/pose_frame.h",
+    "include/scene.h",
+    "include/core/input.h",
+    "include/core/input_source.h",
+    "include/core/math.h",
+    "include/core/mesh_index.h",
+    "include/core/orbit_camera.h",
+    "include/core/resource.h",
+    "include/core/runtime.h",
+    "include/core/service_locator.h",
+    "include/core/time.h"
+  ],
+  "excluded_from_public": [
+    "src/model.cpp",
+    "src/loader_gltf.cpp",
+    "src/render_device.cpp",
+    "src/platform.cpp",
+    "src/model_impl.h",
+    "src/gpu_model.h",
+    "src/pass.h",
+    "src/core/skeleton.h",
+    "src/third_party/json.hpp"
+  ],
+  "public_note": "generic math/scene headers remain in the SDK; the proprietary model loader, skeleton sampler, springs, pass and shader implementation do not",
+  "history_policy": "no git filter-repo; old public history, forks and caches are not revoked"
+}

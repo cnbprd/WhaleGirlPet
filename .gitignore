@@ -32,6 +32,8 @@ tools/_guard_samples/
 
 # 3D 便携工具链与本地构建产物（不进仓库）
 .toolchains/
+# 引擎源码是私有仓；公开仓只用 vendor/wg3d 的预编译库和公共头
+3d/engine/
 3d/*.exe
 3d/*.dll
 3d/*.obj
@@ -56,3 +58,13 @@ tools/_vid_*.py
 
 # 本地放的 BGM（代码未引用，只用于剪视频）
 assets/bgm/
+
+# 3d 本地构建目录（Step 9 起的 ozz 重编产物，约 500MB）
+3d/third_party/ozz-build-min/
+# 3d 资产/源码的本地备份（并行任务留下的快照，不进仓库）
+3d/assets/models/*_backup.vrm
+3d/assets/models/*_prev.vrm
+3d/model_before_*.cpp
+
+# Step 12 离线 cook 产物（本地生成，进 Release 不进仓库）
+3d/assets/models/*.wgm

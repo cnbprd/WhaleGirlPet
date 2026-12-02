@@ -1,0 +1,186 @@
+#pragma once
+
+// Step 28: resource handles.
+//
+// A handle is (index, generation), never a raw pointer. Slots are reused after
+// release, so the generation is what makes a stale handle fail loudly instead
+// of silently pointing at a different resource that happens to sit in the same
+// slot. Two counters are kept apart on purpose:
+//   loadCount()  how many times the loader actually ran
+//   refCount(h)  how many live handles point at that slot
+// Sharing one asset between two objects must show loadCount == 1, refCount == 2.
+
+#include <cstdint>
+#include <functional>
+#include <future>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+template <typename T>
+struct ResourceHandle {
+    uint32_t index = 0xFFFFFFFFu;
+    uint32_t generation = 0;
+    bool valid() const { return index != 0xFFFFFFFFu; }
+    bool operator==(const ResourceHandle& o) const {
+        return index == o.index && generation == o.generation;
+    }
+};
+
+template <typename T>
+class ResourceManager {
+public:
+    // Loader returns nullptr on failure and fills `error`.
+    using Loader = std::function<std::unique_ptr<T>(const std::string&, std::string&)>;
+
+    explicit ResourceManager(Loader loader) : loader_(std::move(loader)) {}
+
+    // One key per file: "a/b.wgm" and "a\\b.wgm" (or a different case on
+    // Windows) must resolve to the same slot, otherwise one model gets loaded
+    // and drawn twice, each copy with its own state.
+    static std::string normalizeKey(std::string p) {
+        for (char& c : p) {
+            if (c == '/') c = '\\';
+            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+        }
+        return p;
+    }
+
+    ResourceHandle<T> Acquire(const std::string& rawPath) {
+        const std::string path = normalizeKey(rawPath);
+        auto it = byPath_.find(path);
+        if (it != byPath_.end()) {
+            Slot& s = slots_[it->second];
+            ++s.refCount;
+            ResourceHandle<T> h;
+            h.index = it->second;
+            h.generation = s.generation;
+            return h;
+        }
+        uint32_t index;
+        if (!freeList_.empty()) {
+            index = freeList_.back();
+            freeList_.pop_back();
+        } else {
+            index = static_cast<uint32_t>(slots_.size());
+            slots_.push_back(Slot{});
+        }
+        Slot& s = slots_[index];
+        ++s.generation;
+        std::string err;
+        std::unique_ptr<T> res = loader_(path, err);
+        if (!res) {
+            error_ = err.empty() ? ("load failed: " + path) : err;
+            freeList_.push_back(index);
+            return ResourceHandle<T>{};
+        }
+        ++loadCount_;
+        s.resource = std::move(res);
+        s.path = path;
+        s.refCount = 1;
+        byPath_[path] = index;
+        ResourceHandle<T> h;
+        h.index = index;
+        h.generation = s.generation;
+        return h;
+    }
+
+    // Takes over an instance that was loaded before the manager existed, e.g.
+    // the model the CLI parses at startup. Ownership moves to the manager and
+    // the call counts as one load. If the path is already known the incoming
+    // instance is dropped and the existing slot is shared instead.
+    ResourceHandle<T> Adopt(const std::string& rawPath, std::unique_ptr<T> resource) {
+        const std::string path = normalizeKey(rawPath);
+        if (!resource) {
+            error_ = "adopt: null resource";
+            return ResourceHandle<T>{};
+        }
+        auto it = byPath_.find(path);
+        if (it != byPath_.end()) {
+            Slot& s = slots_[it->second];
+            ++s.refCount;
+            ResourceHandle<T> h;
+            h.index = it->second;
+            h.generation = s.generation;
+            return h;
+        }
+        uint32_t index;
+        if (!freeList_.empty()) {
+            index = freeList_.back();
+            freeList_.pop_back();
+        } else {
+            index = static_cast<uint32_t>(slots_.size());
+            slots_.push_back(Slot{});
+        }
+        Slot& s = slots_[index];
+        ++s.generation;
+        ++loadCount_;
+        s.resource = std::move(resource);
+        s.path = path;
+        s.refCount = 1;
+        byPath_[path] = index;
+        ResourceHandle<T> h;
+        h.index = index;
+        h.generation = s.generation;
+        return h;
+    }
+
+    // Signature is async-shaped from day one; this version completes inline so
+    // callers written against the future API do not have to change later.
+    std::future<ResourceHandle<T>> AcquireAsync(std::string path) {
+        return std::async(std::launch::deferred,
+                          [this, path] { return Acquire(path); });
+    }
+
+    bool Release(ResourceHandle<T> h) {
+        if (!h.valid() || h.index >= slots_.size()) return false;
+        Slot& s = slots_[h.index];
+        if (s.generation != h.generation || s.refCount == 0) return false;
+        if (--s.refCount > 0) return true;
+        byPath_.erase(s.path);
+        s.resource.reset();
+        s.path.clear();
+        freeList_.push_back(h.index);
+        ++unloadCount_;
+        return true;
+    }
+
+    T* Get(ResourceHandle<T> h) {
+        if (!h.valid() || h.index >= slots_.size()) return nullptr;
+        Slot& s = slots_[h.index];
+        if (s.generation != h.generation) return nullptr;
+        return s.resource.get();
+    }
+
+    int refCount(ResourceHandle<T> h) const {
+        if (!h.valid() || h.index >= slots_.size()) return 0;
+        const Slot& s = slots_[h.index];
+        return s.generation == h.generation ? static_cast<int>(s.refCount) : 0;
+    }
+
+    int loadCount() const { return loadCount_; }
+    int unloadCount() const { return unloadCount_; }
+    size_t slotCount() const { return slots_.size(); }      // slots allocated ever
+    size_t liveCount() const { return byPath_.size(); }
+    uint32_t generationOf(uint32_t index) const {
+        return index < slots_.size() ? slots_[index].generation : 0;
+    }
+    const std::string& error() const { return error_; }
+
+private:
+    struct Slot {
+        std::unique_ptr<T> resource;
+        uint32_t refCount = 0;
+        uint32_t generation = 0;
+        std::string path;
+    };
+
+    Loader loader_;
+    std::vector<Slot> slots_;
+    std::vector<uint32_t> freeList_;
+    std::unordered_map<std::string, uint32_t> byPath_;
+    int loadCount_ = 0;
+    int unloadCount_ = 0;
+    std::string error_;
+};
