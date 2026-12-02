@@ -34,12 +34,14 @@ GitHub API 查询时 `WhaleGirl3DEngine` 和 `WhaleGirlPet` 当前都没有公�
   `3d/engine`、没有 `.gitmodules` 引擎引用、没有 `vendor` 下的 `.cpp`、
   公共头没有 `../../src/` 别名、DLL/导入库哈希与 manifest 一致。
 
-当前私有引擎提交：
+当前私有引擎构建提交（DLL 来自这个提交）：
 
 ```
 02f86005b9bf7e69dbf22d835cb4b347f05e82ce
 feat(v3.4): drive ARKit eye-look targets from gaze and idle saccade
 ```
+
+私有引擎仓库之后的许可提交是 `cbd2416`（只改 LICENSE/THIRD_PARTY_NOTICES，不改二进制）。
 
 当前预编译 DLL：
 
@@ -53,7 +55,30 @@ vendor/wg3d/lib/libwg3d.dll.a
 SHA256 D0BE187C676DAC73C7E074CA18C8D1101371557FBC3A65B71ACD4D04544D9409
 ```
 
-## 3. DLL 已落地，C ABI 还没
+## 3. 默认分支已经从源头清理
+
+2026-12-03 的 `e4eebea` 在公开默认分支 `main` 上删除了：
+
+- `3d/model.cpp`、`model.h` 和所有 `model_*_backup` / `main_*_backup`；
+- `3d/third_party/ozz-animation-master`（含 `ozz-build`）和 `json.hpp`；
+- `3d/main.cpp`、`shell_ui.*`、`emotion_bus.*`、`sprite.*`、`whale3d.rc`；
+- `3d/build*.ps1` 与 `.github/workflows/3d-build.yml`。
+
+`main` 现在只保留 `3d/assets/`、`3d/tools/`、运行说明和第三方声明；README 的“方式二”改成从 Release 下载预编译包，不再教用户编译 `model.cpp`。旧源码仍可通过 `v3.2.0-sprite` 及更早 tag 取得（MIT），但默认分支 tip 不再新增引擎源码暴露面。
+
+这一步不是“把旧 MIT 版本收回”，而是停止继续公开发布新的引擎实现。MIT 旧副本仍然可以被商业使用，这是改许可证无法改变的法律事实。
+
+## 4. 许可证切换
+
+新版本（`feat/v3.3-observe` 及后续 Release）从 `9d59f6d` 起改为 PolyForm Noncommercial 1.0.0：
+
+- 允许：学习、修改、非商业内部部署、非营利生态扩展；
+- 禁止：收费 SaaS、售卖源码、收费产品/增值服务；
+- 旧版本（`v3.2.0-sprite` 及更早）仍按 MIT，见 `LICENSE-MIT` / `LICENSE-SCOPE.md`。
+
+`main` 是 MIT 历史归档分支，不套用新许可证；新版本分支才套用。不要把两边混在一起。
+
+## 5. DLL 已落地，C ABI 还没
 
 当前公开 API 仍是 C++ 类 + STL：
 `Model` 的 `std::string` / `std::vector` / `PoseFrame`，`RenderDevice` 的 GL 类型，
@@ -72,7 +97,7 @@ SHA256 D0BE187C676DAC73C7E074CA18C8D1101371557FBC3A65B71ACD4D04544D9409
 
 这层 C ABI 是 v3.4/v3.5 的独立工作，不和当前 v3.3.0 冒烟混在一起。
 
-## 4. 仍然公开的内容
+## 6. 仍然公开的内容
 
 `assets/shaders/model.frag`、`model.vert` 仍在公开树里。它们是运行时要加载的
 GLSL 文本，不是这次 C++ 引擎源码边界的一部分。如果要把 shader 也当核心 IP，
@@ -83,7 +108,7 @@ GLSL 文本，不是这次 C++ 引擎源码边界的一部分。如果要把 sha
 模型加载器、骨架采样器、弹簧求解器、morph 仲裁或 pass 实现；如果要求连这些
 泛型头也完全闭源，需要把 math/scene 也改成导出符号 + C ABI，成本更高。
 
-## 5. 公开构建
+## 7. 公开构建
 
 ```powershell
 pwsh -File .\3d\build.ps1 `
@@ -107,7 +132,7 @@ triangles，65 joints，114 morph targets），`clip=idle`，`gl_error=0x0`，�
 `build/vendor-link/whale3d_dll_no_engine.exe`（1,308,160 B），证明公开树不依赖
 引擎源码。
 
-## 6. 以后每次改引擎的流程
+## 8. 以后每次改引擎的流程
 
 1. 在私有 `WhaleGirl3DEngine` 提交；
 2. 用同一 w64devkit 重编 `wg3d.dll` 和导入库 `libwg3d.dll.a`；
