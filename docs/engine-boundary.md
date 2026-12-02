@@ -162,9 +162,9 @@ pwsh -File .\3d\build.ps1 `
   `wg3d.dll`（3,468,422 B）。
 - `3d/tools/test_headless_smoke.py --frames 60` 与 `--frames 600` 均
   `PASS`，exit 0，`center_alpha=255`，`gl_error=0x0`。
-- 600 帧日志加载 `whale_girl.wgm`（55,126 triangles，65 joints，
+- 600 帧日志加载 `whale_girl.wgm`（67,928 triangles，65 joints，
   114 morph targets），`clip=idle`，`face=open`，进程正常退出。
-- 公开头 + 导入库 + DLL 的 Morph API 测试 29 项全 PASS；headless 30 帧
+- 公开头 + 导入库 + DLL 的 Morph API 测试全 PASS；headless 30 帧
   420×620 六组表情 `gl_error=0x0`。
 - 公开树没有 `3d/engine`，构建和运行均只使用 `vendor/wg3d/` 的
   公共头、导入库和 DLL。
