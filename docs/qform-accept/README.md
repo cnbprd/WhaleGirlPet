@@ -57,6 +57,7 @@ Copy-Item build\qform\whale_girl_chibi.wgm `
 - `chibi_form_chibi.png`：Q 版捕获。
 - `chibi_form_adult_back.png`：切回成年后的捕获。
 - `qform_compare.png`：两形态并排对照。
+- `outline_regression_compare.png`：旧静态候选黑壳 / 动态候选彩色的同条件回归对照。
 - `qform_reference_board.png`：造型参考板，不作为资产贴图。
 - `chibi_form.log` / `chibi_form.err.log`：切换与渲染日志。
 
