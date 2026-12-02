@@ -37,22 +37,23 @@ GitHub API 查询时 `WhaleGirl3DEngine` 和 `WhaleGirlPet` 当前都没有公�
 当前私有引擎构建提交（DLL 来自这个提交）：
 
 ```
-02f86005b9bf7e69dbf22d835cb4b347f05e82ce
-feat(v3.4): drive ARKit eye-look targets from gaze and idle saccade
+ba37f92540346122b5dc61dd2ad87b754f67c045
+P0C: make shutdown context-safe and unify scene teardown
 ```
 
-私有引擎仓库之后的许可提交是 `cbd2416`（只改 LICENSE/THIRD_PARTY_NOTICES，不改二进制）。
+该提交在 `02f8600` 之上加入 P0-C shutdown/context 修复；公开 DLL 现在与
+私有 HEAD 对齐。
 
 当前预编译 DLL：
 
 ```
 vendor/wg3d/bin/wg3d.dll
-3,452,255 bytes
-SHA256 84F5F66E502D73C75C476E5910824F7BAD3D2D5BE993D893F2A3F97478F69ADE
+3,450,573 bytes
+SHA256 F7A80E827740B788FF45668CC35F78D32FD389F115695CF797FDB04FDF2FC7C6
 
 vendor/wg3d/lib/libwg3d.dll.a
-355,944 bytes
-SHA256 D0BE187C676DAC73C7E074CA18C8D1101371557FBC3A65B71ACD4D04544D9409
+356,664 bytes
+SHA256 FD617780A954A50B450D8A719849E58265AE44163CB5805EFF62CE77F7A294CB
 ```
 
 ### 2.1 本分支的旧备份源码清理
@@ -68,6 +69,23 @@ SHA256 D0BE187C676DAC73C7E074CA18C8D1101371557FBC3A65B71ACD4D04544D9409
 本次从当前树删除，并把精确路径加入检查器的 `BANNED_ENGINE_PATHS`。这些文件
 在旧 commit 里已经公开，删除当前副本不会让它们重新变成秘密；目的只是停止
 继续随分支分发。
+
+### 2.2 2026-12-03 引擎 DLL 升级到 `ba37f92`
+
+公开仓库原来的 `wg3d.dll` 来自 `02f8600`，不包含私有引擎之后的 P0-C
+（shutdown context-safe / 统一 scene teardown）修复。2026-12-03 从私有 HEAD
+`ba37f92540346122b5dc61dd2ad87b754f67c045` 重编：
+
+- 私有 `build.ps1 -Target Windows` 产出 `libwg3d.a`；
+- 用同一 w64devkit + SDL3 手工链接共享库，参数与旧 DLL 一致
+  （`--whole-archive`、`--export-all-symbols`、静态 libgcc/libstdc++）；
+- 新 DLL 3,450,573 B，SHA-256 `F7A8...C7C6`；导入库 356,664 B，
+  SHA-256 `FD61...94CB`；
+- 导出表 0x17b（379 个符号），旧 DLL 为 0x17a（378 个）。
+
+公开 `feat` 应用层已用新 DLL 重建并通过 headless smoke；`engine-manifest.json`
+和本文件的 commit/字节/SHA-256 已同步。旧 DLL 仍可从历史 commit 取得，
+替换当前二进制不会让旧 DLL 里的代码变成秘密。
 
 ## 3. 默认分支已经从源头清理
 
@@ -139,21 +157,28 @@ pwsh -File .\3d\build.ps1 `
 - w64devkit 2.11.0
 - SDL3 3.4.20 MinGW x86_64
 
-已验证：用上述命令构建出 `build/perf/whale3d_dll_build.exe`（1,308,160 B）+
-`wg3d.dll`（3,452,255 B），headless 30 帧加载 `whale_girl.wgm`（67,928
-triangles，65 joints，114 morph targets），`clip=idle`，`gl_error=0x0`，无崩溃。
-另把本地私有目录 `3d/engine` 临时改名后重建，仍得到
-`build/vendor-link/whale3d_dll_no_engine.exe`（1,308,160 B），证明公开树不依赖
-引擎源码。
+已验证（2026-12-03，DLL 来自 `ba37f92`）：
+
+- 用上述命令构建出 `build/vendor-ba37f92/whale3d.exe`（1,307,648 B）
+  和 `wg3d.dll`（3,450,573 B）。
+- `3d/tools/test_headless_smoke.py --frames 60` 与 `--frames 600` 均
+  `PASS`，exit 0，`center_alpha=255`，`gl_error=0x0`。
+- 600 帧日志加载 `whale_girl.wgm`（55,126 triangles，65 joints，
+  114 morph targets），`clip=idle`，`face=open`，进程正常退出。
+- 公开树没有 `3d/engine`，构建和运行均只使用 `vendor/wg3d/` 的
+  公共头、导入库和 DLL。
 
 ## 8. 以后每次改引擎的流程
 
 1. 在私有 `WhaleGirl3DEngine` 提交；
-2. 用同一 w64devkit 重编 `wg3d.dll` 和导入库 `libwg3d.dll.a`；
+2. 私有 `build.ps1 -Target Windows` 先产出 `libwg3d.a`；再用同一 w64devkit
+   手工链接 `wg3d.dll` 和导入库 `libwg3d.dll.a`（`--whole-archive` +
+   `--export-all-symbols` + 静态 libgcc/libstdc++，见 §2.2）；
 3. 只把 DLL、导入库、需要的公共头、更新后的 `engine-manifest.json` 带到公开仓；
 4. `python tools/check_engine_boundary.py` 必须 `ok: true`；
-5. 公开仓 commit 只包含应用层、DLL、导入库、头、manifest、文档；
-6. 永不把 `3d/engine/src`、`.gitmodules` 引擎条目或 `WhaleGirl3DEngine` 的源码
+5. 用公开 `3d/build.ps1` 重建应用层，跑 `3d/tools/test_headless_smoke.py`；
+6. 公开仓 commit 只包含应用层、DLL、导入库、头、manifest、文档；
+7. 永不把 `3d/engine/src`、`.gitmodules` 引擎条目或 `WhaleGirl3DEngine` 的源码
    重新加回公开仓。
 
 历史保留，不跑 `git filter-repo`。

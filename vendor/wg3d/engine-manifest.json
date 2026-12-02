@@ -2,9 +2,9 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "02f86005b9bf7e69dbf22d835cb4b347f05e82ce",
-  "source_commit_subject": "feat(v3.4): drive ARKit eye-look targets from gaze and idle saccade",
-  "built_at": "2026-12-03T02:16:28+0800",
+  "source_commit": "ba37f92540346122b5dc61dd2ad87b754f67c045",
+  "source_commit_subject": "P0C: make shutdown context-safe and unify scene teardown",
+  "built_at": "2026-12-03T02:58:26+0800",
   "built_by": "cnbprd",
   "toolchain": {
     "compiler": "w64devkit 2.11.0 g++",
@@ -13,13 +13,13 @@
   },
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3452255,
-    "sha256": "84F5F66E502D73C75C476E5910824F7BAD3D2D5BE993D893F2A3F97478F69ADE"
+    "bytes": 3450573,
+    "sha256": "F7A80E827740B788FF45668CC35F78D32FD389F115695CF797FDB04FDF2FC7C6"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 355944,
-    "sha256": "D0BE187C676DAC73C7E074CA18C8D1101371557FBC3A65B71ACD4D04544D9409"
+    "bytes": 356664,
+    "sha256": "FD617780A954A50B450D8A719849E58265AE44163CB5805EFF62CE77F7A294CB"
   },
   "public_headers": [
     "include/model.h",
