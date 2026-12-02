@@ -80,7 +80,7 @@ python 3d\tools\check_chibi_expr.py `
 - `outline_regression_compare.png`：旧静态候选黑壳 / 动态候选彩色的同条件回归对照。
 - `qform_reference_board.png`：造型参考板，不作为资产贴图。
 - `q_expr_compare.png`：Q 版 neutral / blink / happy / sad 四格对照，1740×698。
-- `q_expr_outline_compare.png`：Q 版 happy 无描边 / happy 描边 / blink 描边三格，1308×742；描边前后 silhouette 像素 +1.0%，平均亮度 -3.5%，蓝色主导像素保留 97.5%。
+- `q_expr_outline_compare.png`：Q 版 happy 无描边 / happy 描边 / sad 描边 / blink 描边四格，1740×742；描边前后 silhouette 像素 +1.0%，平均亮度 -3.5%，蓝色主导像素保留 97.5%。
 - `q_natural_blink.png`：Q 版自然眨眼四帧（open/entering/closed/exiting）。
 - `chibi_expr_check.json`：GLB 层 11 个 target 的位移上限校验；当前 ok=true，最大位移 0.07568。对基础 0-morph Q 运行会报 15 个 primitive 各 0 targets 并 exit 1，这是预期的拒绝。
 - `docs/dual-install-accept/installed_qexpr_compare.png`：隔离安装版 neutral / happy / sad 三格，1308×698。
