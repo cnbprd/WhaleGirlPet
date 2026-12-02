@@ -1,7 +1,7 @@
 # 双形态架构 v0（adult / chibi）
 
 日期：2026-12-03
-状态：双形态脚手架通过；第一版真 Q 版资产已生成并通过双形态视觉验收（候选描边 pass 暂时排除）。
+状态：双形态脚手架通过；第一版真 Q 版资产已生成并通过双形态视觉验收（候选描边 pass 已开启）。
 
 ## 1. 目标与边界
 
@@ -92,19 +92,19 @@ headless 双体代理：`build/perf/headless_dual_final5.json`，180 帧，p50 1
 - `switch_adult_logged=true`
 - `python_set_form_chibi=true`
 - `python_set_form_adult=true`
-- adult→chibi 全图平均差 `5.955`
-- adult→adult_back 残差 `0.238`
+- adult→chibi 全图平均差 `5.276`
+- adult→adult_back 残差 `0.160`
 - `form2_scale=1.30`、`form2_y=-0.02`
 
 截图：`docs/qform-accept/chibi_form_chibi.png`。五个识别点可读：深蓝发、鳍耳、鲸尾、白围裙、鲸鱼刺绣。成年形态仍是主形态，Q 版只是第二节点，没有替换或降级。
 
-注意：候选 `build/perf/assets/passes.json` 的 inverted-hull 描边会把整个人物盖成近黑剪影；验收脚本在启动前临时移走该候选文件，结束后恢复，并在 JSON 里写 `capture_mode=no-outline`。这是候选 pass 的问题，不是 Q 版材质或顶点色。生产 `3d/assets` 不含这个候选 pass。
+注意：候选 `build/perf/assets/passes.json` 的 inverted-hull 描边已随验收开启，成年和 Q 版都保持彩色，描边只落在轮廓边缘。旧候选 `whale3d_dual.exe`（1,411,072 B）是静态链接引擎的构建，内嵌的旧引擎在 outline 开启时把整个人物铺成黑壳；换成 `3d/build.ps1` 产出的动态链接候选（1,308,160 B，依赖 `wg3d.dll`）后问题消失。根因是旧候选内嵌的静态旧引擎，不是 Q 版材质、顶点色或 `wg3d.dll`。
 
 宿主侧已经接上：`app/pet3d_host.py` 启动时按 `WHALE3D_FORM2` → exe 旁 `assets/models/whale_girl_chibi.wgm` → `build/qform/whale_girl_chibi.wgm` → `3d/assets/models/whale_girl_chibi.wgm` 查找 Q 体；找到就带 `--form2`、`--form2-scale=1.30`、`--form2-y=-0.02` 拉起，找不到就退回单体。Q 体缺失或损坏不会阻止成年形态启动。
 
 ## 5. 候选与生产
 
-- 候选：`build/perf/whale3d_dual.exe`，1,411,072 B，SHA256 `7D095D6E7FBEE30F36743B8057E43CE28460F467737F45E1A9D7B1A0B16E2068`。
+- 候选：`build/perf/whale3d_dual.exe`，1,308,160 B，SHA256 `34408A0B4D41046DCBEE7A7E5F29C1C866AE0A761DE002BA4BCE48BFEE635CED`；动态链接 `wg3d.dll`。旧静态候选保留为 `whale3d_dual.static-broken.exe`（1,411,072 B / `7D095D6E...`），仅用于复现描边全黑。
 - 生产：`3d/whale3d.exe` 未动，仍是 1,397,760 B / 2026-11-30 15:14:12。
 - v15b 24 h 浸泡仍用生产 exe 跑，双形态测试走 47834，未注入 47832。
 
@@ -114,5 +114,5 @@ headless 双体代理：`build/perf/headless_dual_final5.json`，180 帧，p50 1
 2. 两副身体是否共用骨架与 BlendShape 名称：Q 版是 28 joints、0 morph targets；成年是 65 joints、114 morphs，目前不共用，Q 版还没有 blink/happy/sad 表情。
 3. 切换入口：目前是 Python `set_form` / 2D 形态菜单联动；是否加托盘菜单或全局热键。
 4. Q 版 WGM 还没纳入 `content.json`、安装器和生产包；现在只是 `build/qform/` 与 `build/perf/assets/models/` 的候选产物。
-5. 候选 inverted-hull 描边 pass 会覆盖整个人物，需单独查根因（面朝向/深度/绘制顺序），修好前不能随 v3.3 生产提升。
+5. 候选 inverted-hull 描边已确认是旧静态候选的引擎状态问题；动态候选开启描边后彩色正常。后续只需把候选重建步骤固定进发布脚本，避免再次误用静态旧 exe。
 6. Q 版造型仍是程序化低模：头发像圆盖、围裙偏围兜、尾巴偏小；要不要转手工雕刻/更细的 Blender 资产，尚未拍板。
