@@ -67,6 +67,9 @@ $sources = @(
 )
 & $gxx.FullName -std=c++17 -Os -s -Wall -Wextra -mwindows `
     -ffunction-sections -fdata-sections `
+    "-ffile-prefix-map=$root=." `
+    "-ffile-prefix-map=$devkitRoot=toolchains/w64devkit" `
+    "-ffile-prefix-map=$($sdlRoot.FullName)=toolchains/SDL3" `
     "-I$PSScriptRoot" "-I$engineInclude" "-I$sdlInclude" `
     $sources `
     $engineLib `
