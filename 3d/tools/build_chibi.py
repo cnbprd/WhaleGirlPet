@@ -12,6 +12,7 @@ VRM into the runtime WGM; this script only owns the Blender-side asset.
 from __future__ import annotations
 
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -20,8 +21,9 @@ import bmesh
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "build" / "qform"
+OUT = Path(os.environ.get("CHIBI_OUT", str(ROOT / "build" / "qform")))
 OUT.mkdir(parents=True, exist_ok=True)
+CHIBI_EXPR = os.environ.get("CHIBI_EXPR", "0").strip().lower() in ("1", "true", "yes")
 GLB = OUT / "whale_girl_chibi.glb"
 PREVIEW = OUT / "chibi_preview.png"
 
@@ -511,6 +513,60 @@ def build_armature():
     return arm
 
 
+EXPR_KEYS = (
+    "EyeBlinkLeft", "EyeBlinkRight", "EyeSquintLeft", "EyeSquintRight",
+    "CheekSquintLeft", "CheekSquintRight",
+    "MouthSmileLeft", "MouthSmileRight", "MouthFrownLeft", "MouthFrownRight",
+    "MouthClose",
+)
+
+
+def _deform_expression(part_name: str, key_name: str, co) -> None:
+    """Apply one ARKit-named shape key to a part's local vertex coordinate."""
+    eye_parts = ("Eye", "Iris", "Pupil", "Glint")
+    if part_name.startswith(eye_parts):
+        side = "Left" if part_name.endswith("L") else "Right"
+        if key_name.endswith(side) and (
+            key_name.startswith("EyeBlink") or key_name.startswith("EyeSquint")
+            or key_name.startswith("CheekSquint")
+        ):
+            if key_name.startswith("EyeBlink"):
+                factor = 0.12
+            elif key_name.startswith("EyeSquint"):
+                factor = 0.62
+            else:
+                factor = 0.82
+            co.z *= factor
+        return
+
+    if part_name != "Mouth":
+        return
+    if key_name in ("MouthSmileLeft", "MouthSmileRight"):
+        sign = 1.0 if key_name.endswith("Left") else -1.0
+        if co.x * sign > 0.0:
+            co.z += 0.018 * min(abs(co.x) / 0.040, 1.0) ** 1.4
+    elif key_name in ("MouthFrownLeft", "MouthFrownRight"):
+        sign = 1.0 if key_name.endswith("Left") else -1.0
+        if co.x * sign > 0.0:
+            co.z -= 0.018 * min(abs(co.x) / 0.040, 1.0) ** 1.4
+    elif key_name == "MouthClose":
+        co.z *= 0.55
+
+
+def add_expression_keys(p) -> None:
+    """Stamp the same ARKit-named keys on every part so join() can merge them."""
+    if p.data.shape_keys:
+        return
+    p.shape_key_add(name="Basis", from_mix=False)
+    baseline = [v.co.copy() for v in p.data.vertices]
+    for key_name in EXPR_KEYS:
+        key = p.shape_key_add(name=key_name, from_mix=False)
+        for i, base in enumerate(baseline):
+            co = base.copy()
+            _deform_expression(p.name, key_name, co)
+            key.data[i].co = co
+
+
 def bind(parts, arm):
     mapping = {
         "Belly": "spine", "Chest": "chest", "Skirt": "hips", "SkirtHem": "hips",
@@ -566,6 +622,8 @@ def bind(parts, arm):
             ca = p.data.color_attributes.new(name="Col", type="BYTE_COLOR", domain="CORNER")
             for item in ca.data:
                 item.color = (1.0, 1.0, 1.0, 1.0)
+        if CHIBI_EXPR:
+            add_expression_keys(p)
 
     # join every part into one skinned mesh
     meshes = [p for p in parts if p and p.type == "MESH"]
@@ -639,7 +697,7 @@ def main():
         use_selection=True,
         export_animations=False,
         export_skins=True,
-        export_morph=False,
+        export_morph=CHIBI_EXPR,
         export_apply=False,
         export_vertex_color="ACTIVE",
         export_all_vertex_colors=True,

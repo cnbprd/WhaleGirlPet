@@ -1,0 +1,50 @@
+Log: F:\WhaleGirlPet\build\qform\engine_test\instexpr_sad.log (append=0)
+Content manifest: verified package hashes
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag from assets/shaders/model.frag
+shader: model.vert from assets/shaders/model.vert
+self animator ready: 65 joints, clips=idle/walk (cooked)
+Springs mapped: 4/4 chains (noRoot=0, noSelf=0)
+draw plan: primitives=20 batches=12 merged=5 max_batch=4
+Cooked model loaded: assets\models\whale_girl.wgm (67928 triangles, 85 joints, 19 meshes)
+Model loaded: assets\models\whale_girl.wgm (67928 triangles, 65 joints, 114 morph targets, 0 animations)
+Spring bones: 4 chains, vrm=1
+Animator: self; clip: idle; face: open
+self animator ready: 28 joints, clips=idle/walk (cooked)
+Springs mapped: 3/3 chains (noRoot=0, noSelf=0)
+draw plan: primitives=15 batches=15 merged=0 max_batch=1
+Cooked model loaded: F:\WhaleGirlPet\build\dual-dev\install-expr\assets\models\whale_girl_chibi.wgm (17844 triangles, 30 joints, 1 meshes)
+Form: second body ready F:\WhaleGirlPet\build\dual-dev\install-expr\assets\models\whale_girl_chibi.wgm (1.30x, y=-0.02, 17844 triangles, 28 joints)
+Scene: 2 nodes
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:47836
+ShellUi: tray promotion set for key=4433314599049314837
+Tray icon ready: rect=(1586,0)-(1618,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite layer: ready (overlay F:\WhaleGirlPet\build\dual-dev\install-expr\assets/2d_bridge)
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=14.9 triangles=67928 update_us=111.89 animator=self clip=idle face=open passes model=0.50ms hitmask=15.78ms sprite=0.00ms region=3.00ms frame_last=29.50ms
+Form: chibi
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=llm face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=16.3 triangles=67928 update_us=108.98 animator=self clip=idle face=open passes model=0.47ms hitmask=11.46ms sprite=0.00ms region=3.63ms frame_last=24.18ms
+fps=17.0 triangles=67928 update_us=103.82 animator=self clip=idle face=open passes model=0.40ms hitmask=10.63ms sprite=0.00ms region=3.96ms frame_last=33.66ms
+Form: chibi
+Emotion: sad intensity=1.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=llm face=open card=expression/sad card_ttl=1800ms speaking=0 level=0.00 mouth=0.00 perf=0.72x/1.25/0.55/-0.55/0.88x/1.10x
+Sprite card: expression/sad ttl=1800ms (unmapped)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+fps=13.5 triangles=67928 update_us=115.48 animator=self clip=idle face=open passes model=0.37ms hitmask=12.30ms sprite=0.39ms region=3.73ms frame_last=101.45ms
+fps=14.5 triangles=67928 update_us=113.36 animator=self clip=idle face=open passes model=0.53ms hitmask=10.05ms sprite=0.65ms region=3.70ms frame_last=43.13ms
+fps=14.8 triangles=67928 update_us=108.44 animator=self clip=idle face=open passes model=0.54ms hitmask=8.51ms sprite=0.62ms region=3.30ms frame_last=29.36ms
+Form: chibi
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=llm face=sad card=expression/idle card_ttl=1800ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+Sprite card: expression/idle ttl=1800ms
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Form: adult
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=llm face=open card=expression/idle card_ttl=1800ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+Sprite card: expression/idle ttl=1800ms
+fps=10.7 triangles=67928 update_us=104.00 animator=self clip=idle face=blink passes model=0.55ms hitmask=7.66ms sprite=0.64ms region=3.15ms frame_last=46.12ms
+fps=14.7 triangles=67928 update_us=120.57 animator=self clip=idle face=open passes model=0.53ms hitmask=6.76ms sprite=0.62ms region=3.17ms frame_last=36.57ms
+fps=14.4 triangles=67928 update_us=114.77 animator=self clip=idle face=open passes model=0.51ms hitmask=6.05ms sprite=0.60ms region=3.27ms frame_last=42.60ms
+fixed-step: ticks=528 elapsed=8.8000 step=0.016667

@@ -8,13 +8,14 @@ humanoid map and spring chains that the WhaleGirl3DEngine cook step reads.
 from __future__ import annotations
 
 import json
+import os
 import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "build" / "qform" / "whale_girl_chibi.glb"
-DST = ROOT / "build" / "qform" / "whale_girl_chibi.vrm"
+SRC = Path(os.environ.get("CHIBI_GLB", str(ROOT / "build" / "qform" / "whale_girl_chibi.glb")))
+DST = Path(os.environ.get("CHIBI_VRM", str(ROOT / "build" / "qform" / "whale_girl_chibi.vrm")))
 
 JSON_CHUNK = 0x4E4F534A
 BIN_CHUNK = 0x004E4942

@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-Q 版 WGM 已经能随安装包落到 `assets/models/whale_girl_chibi.wgm`；安装后的 exe 能在成年与 Q 版之间切换，宿主 `find_form2()` 也能在安装目录直接找到 Q 体。这条链路只证明“同包可装、可切”，不等于 Q 表情或生产发布已完成。
+Q 版 WGM 已经能随安装包落到 `assets/models/whale_girl_chibi.wgm`；安装后的 exe 能在成年与 Q 版之间切换，宿主 `find_form2()` 也能在安装目录直接找到 Q 体。基础 `dual-dev` 包只证明“同包可装、可切”；Q 表情已在 `3.3.0-dual-expr-dev` 补到 blink/happy/sad 候选，仍未进生产。
 
 ## 输入资产
 
@@ -19,7 +19,7 @@ Q 版 WGM 已经能随安装包落到 `assets/models/whale_girl_chibi.wgm`；安
 | 渲染 exe | `whale3d.exe`，**1,308,160 B**，SHA256 `34408A0B4D41046DCBEE7A7E5F29C1C866AE0A761DE002BA4BCE48BFEE635CED`，动态导入 `wg3d.dll` |
 | 引擎 DLL | `wg3d.dll`，**3,468,422 B**，SHA256 `B47B5A88100D57AD61CAFC4390BB63B6AD5BCAAE79DC5FDC41616C28D751D7D0` |
 
-成年资产是当前 24 h 浸泡在跑的 v15b（67,928 tris / 65 joints / 114 morphs），不是旧 `v3.3-observe` ZIP 里的 7,249,597 B 版本。Q 版仍是 17,844 tris / 28 joints / **0 morph targets**。
+成年资产是当前 24 h 浸泡在跑的 v15b（67,928 tris / 65 joints / 114 morphs），不是旧 `v3.3-observe` ZIP 里的 7,249,597 B 版本。基础 `dual-dev` 包里的 Q 版仍是 17,844 tris / 28 joints / **0 morph targets**；带表情的版本见下节。
 
 ## 打包与闸门
 
@@ -44,10 +44,32 @@ pwsh -File installer\build_3d_installers.ps1 -Only 3.3.0-dual-dev
 
 证据：`docs/dual-install-accept/installed_dual_compare.png`、`installed_adult.png`、`installed_chibi.png`、`installed_adult_back.png`、`installed_dual.log`、`installed_smoke.json`。
 
+## Q 表情候选（3.3.0-dual-expr-dev）
+
+在基础双形态包上只替换 Q WGM，加入 11 个 ARKit 命名 shape key：`EyeBlinkLeft/Right`、`EyeSquintLeft/Right`、`CheekSquintLeft/Right`、`MouthSmileLeft/Right`、`MouthFrownLeft/Right`、`MouthClose`。GLB 的 15 个 primitive 各带 11 个 target，cook 后是 **165 morph targets**，不是 11 个全局 morph。
+
+| 项 | 值 |
+|---|---|
+| payload ZIP | `3d/whale3d-whale-girl-v3.3-dual-expr-dev.zip`，**8,300,688 B**，SHA256 `3FBD2DB57885EB92A2C4C357D228B45DC96757882A15818E333E24F094B162A0` |
+| 安装器 | `dist/3d/WhaleGirlPet-Setup-3.3.0-dual-expr-dev.exe`，**8,032,808 B**，SHA256 `15D1B4480DAFE3AD77C9C3BD732F6051EC3368EF77D54B1E39254608C8B9809D` |
+| Q WGM | **2,063,641 B**，SHA256 `B6EBDBB64C9631AB4356117DA6842A59E37F9380366B65D80BDB457CDC6DE326`；17,844 tris / 28 joints / 165 morphs |
+| Q GLB | **4,014,784 B**，SHA256 `D028E0C28D9019F110E23C9291E3FA1CE3002EE6F8B44025A3AF33E638CBAEE7` |
+| Q VRM | **4,016,092 B**，SHA256 `A377C36D9A21D8593F778DD8EFC9904F6D04CC29BB763DC976F151A3099F5F11`；30 nodes |
+
+实测：
+
+- 隔离安装 exit **0**；安装目录 Q WGM 哈希与 payload 一致；`Content manifest: verified package hashes`。
+- 安装版单形态加载 Q WGM：日志 `17844 triangles, 28 joints, 165 morph targets`。
+- 双形态窗口：成年 → `set_form chibi` → Q → `set_form adult`，两次切换均 `True`；成年仍是 65 joints / 114 morphs。
+- Q 表情四态：neutral、blink（`WHALE3D_BLINK_HOLD=1`）、happy（UDP emotion）、sad（UDP emotion）；眼睛不再飞离头部，blink 闭合、happy 嘴角上扬、sad 嘴角下压。
+- 证据：`q_expr_compare.png`（1740×698）、`installed_qexpr_compare.png`（1308×698）、`qexpr_installed.json`、`qexpr_installed_*.log`。
+
+边界：这仍是隔离测试候选，没有替换生产 `3d/whale3d.exe`；包里没有 `passes.json`，安装版不画 outline；`WHALE3D_BLINK_HOLD` 只是 QA 入口，真实眨眼调度还需实时验证；165 targets 的体积/性能取舍未定；`content.json` 仍不哈希 WGM，安装器未签名。
+
 ## 边界与未完成
 
 1. 这版**没有 `passes.json`**，所以安装版仍不画 inverted-hull 描边；要开描边，需把候选 `passes.json` 纳入 payload 并重跑视觉验收。
 2. 这不是生产替换：`3d/whale3d.exe` 未动，真实安装未动；24 h v15b 浸泡仍在跑，结束前不改生产。
-3. Q 版仍是 0 morph targets，没有 blink/happy/sad；Q 表情要另做资产层。
+3. 基础 `dual-dev` 包里的 Q 版仍是 0 morph targets，没有 blink/happy/sad；带表情的 `dual-expr-dev` 已补 165 targets，但仍是隔离候选。
 4. `content.json` 仍只哈希 VRM、atlas、sprite manifest，不哈希两套 WGM；宿主只做成年 WGM 的魔数/大小预检，Q 体缺失会静默退回成年单体。
 5. 安装器仍未签名。
