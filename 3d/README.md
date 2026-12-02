@@ -7,7 +7,7 @@ This is the ninth 3D footing. It keeps the deliberately small SDL3/OpenGL shell 
 - SDL3 creates a borderless, always-on-top, per-pixel transparent window.
 - OpenGL 3.3 core draws a 2,076-triangle skinned low-poly whale girl with idle and walk clips.
 - The primary character file is now `assets/models/whale_girl.vrm` (3,117,976 B), a minimal **VRM 1.0** container generated from the existing GLB by `tools/make_whale_girl_vrm.py`: 22 humanoid bones and four spring chains (`hairBack`, `pigL`, `pigR`, `skirt`), with `Skirt1..4` added under Hips for the underskirt.
-- Animation sampling is delegated to **ozz-animation**; the original in-house sampler is kept as a fallback and as an A/B baseline. No glTF importer, game engine, blend tree or IK layer is pulled in.
+- Animation sampling is internal to the precompiled engine DLL; the old ozz archives are neither linked nor needed. No glTF importer, game engine, blend tree or IK layer is pulled in.
 - VRM `VRMC_springBone` is parsed at load time and solved every frame as a damped angular spring. Window drag displacement feeds the solver as inertial input; the visual result is independent of the base idle clip. `WHALE3D_SPRING=0` disables the layer for A/B measurement.
 - The face is a 4-frame atlas (open / blink / smile / open-mouth) sampled by a shader UV offset. Auto blink is driven by the shell; `E` toggles smile and `B` triggers a blink.
 - **v3.2 step 1:** a localhost UDP emotion bus (`127.0.0.1:47832`) accepts `{"emotion":"happy","intensity":0.8,"source":"llm"}` and maps it to the atlas frames 0/1/2. It is data-only; ASR/LLM/TTS stay outside the render process. See `docs/3d-emotion-bus.md`.
@@ -51,7 +51,7 @@ F:\WhaleGirlPet\3d\whale3d.exe
 Optional runtime switches:
 
 ```powershell
-$env:WHALE3D_ANIMATOR = 'self'  # default since step 11; 'ozz' selects the legacy path
+$env:WHALE3D_ANIMATOR = 'self'  # default and only shipped path; 'ozz' is rejected by the current DLL
 $env:WHALE3D_CLIP = 'idle'      # default; 'walk' plays the 2-second technical clip
 $env:WHALE3D_FACE = 'auto'      # auto blink; or open / blink / smile / sad / angry for a fixed frame
 $env:WHALE3D_SPRING = '0'       # disable VRM spring bones for A/B; default on
