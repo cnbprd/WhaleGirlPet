@@ -4,3 +4,4 @@ assets/passes.json text eol=lf
 
 # Cooked models are binary release inputs.
 *.wgm binary
+content.json text eol=lf
