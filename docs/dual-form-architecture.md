@@ -92,8 +92,8 @@ headless 双体代理：`build/perf/headless_dual_final5.json`，180 帧，p50 1
 - `switch_adult_logged=true`
 - `python_set_form_chibi=true`
 - `python_set_form_adult=true`
-- adult→chibi 全图平均差 `5.927`
-- adult→adult_back 残差 `0.164`
+- adult→chibi 全图平均差 `5.955`
+- adult→adult_back 残差 `0.238`
 - `form2_scale=1.30`、`form2_y=-0.02`
 
 截图：`docs/qform-accept/chibi_form_chibi.png`。五个识别点可读：深蓝发、鳍耳、鲸尾、白围裙、鲸鱼刺绣。成年形态仍是主形态，Q 版只是第二节点，没有替换或降级。
