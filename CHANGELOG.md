@@ -10,6 +10,7 @@
 - 安装器开始打包 `LICENSE-SCOPE.md`、`LICENSE-MIT`、`ASSET-NOTICE.md`、`THIRD_PARTY_NOTICES.txt`。
 - v3.4 公开 Morph API：`setMorph` / `clearMorph` / `clearMorphs` / `hasMorph` / `morphWeight` / `morphNameCount` / `morphName` / `applyExpression` / `expressionName`，覆盖 65 个语义 target；预设 neutral/happy/sad/angry/surprised/relaxed/wink/sleepy/thinking/blink。私有引擎 `fe29b02`（v3.4 + P0-C 第二批合并），公开 DLL 3,463,302 B，SHA256 `6D2B156E...6ED1A3E7`；自动断言全 PASS，420×620 脸部对照见 `build/perf/v34c_expr_contact.png`。
 - P0-C 第二批：cooked `.wgm` 的 no-context shutdown 已由 `test_swap_semantics` 覆盖；context rebuild 前后 pass 数断言为 `before=2 after=2 calls=24`；`RenderDevice` 拷贝改为 binding-only，不复制 readback PBO 名字。
+- 桌宠身体接上私有动态引擎：`3d/main.cpp` 用 `DynamicsBody` 把左键点击、窗口拖动、边界软碰撞映射到 `whale` 根节点；私有引擎 `0b07128`，新 DLL 3,541,849 B，SHA256 `2E1FD255...ADC4B9`，公开头新增 `dynamics.h`。`3d/tools/test_dynamics_consumer.py --frames 60` PASS：baseline/impulse 同尺寸 420×620，差异 3,177 像素，`squash 1.0000 -> 0.9927`；实际窗口拖动记录到 `x=-0.0463` 的惯性位移。`whale_girl.wgm` 没有独立尾骨，尾鳍/胸鳍链本次不接，避免伪造骨骼映射。
 - v3.3.0 可见冒烟（PID 292，420×620，2 小时）于 03:16 正常结束：无 crash/GL error，WorkingSet 从 55.4 MB 降到 52.3 MB，日志末行 `fixed-step ticks=426333 elapsed=7105.55`；这是可见冒烟通过，不等于 24h 长稳通过。
 
 ## v3.3.0-observe（2026-11-30，本地候选，未发布）

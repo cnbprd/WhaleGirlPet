@@ -6,6 +6,7 @@
 #include <GL/gl.h>
 
 #include "model.h"
+#include "dynamics.h"
 #include "scene_json.h"
 #include "core/resource.h"
 #include "core/runtime.h"
@@ -544,6 +545,39 @@ int main(int argc, char** argv) {
     }
     SDL_Log("Scene: %d nodes", scene.nodeCount());
 
+    // Dynamic-engine consumer: the body core is a screen-space soft body that
+    // follows the drag target and turns clicks/window motion into squash and
+    // inertia. The chains stay unused for this asset because whale_girl.wgm
+    // has no tail bone; its hair/skirt already run through the VRM springs.
+    SceneNode& whaleNode = requireNode(scene, "whale");
+    const wg::Vec3 whaleBasePosition = whaleNode.transform().position;
+    const wg::Vec3 whaleBaseScale = whaleNode.transform().scale;
+    DynamicsSpec dynamicsSpec;
+    dynamicsSpec.bodyRadius = 0.55f;
+    dynamicsSpec.targetFollow = 14.0f;
+    dynamicsSpec.buoyancy = 7.0f;
+    dynamicsSpec.linearDrag = 4.5f;
+    dynamicsSpec.squashStiffness = 55.0f;
+    dynamicsSpec.squashDamping = 9.5f;
+    dynamicsSpec.squashMin = 0.93f;
+    dynamicsSpec.squashMax = 1.07f;
+    dynamicsSpec.impulseSquash = 0.30f;
+    dynamicsSpec.pointerRadius = 0.55f;
+    dynamicsSpec.pointerForce = 10.0f;
+    dynamicsSpec.boundsStiffness = 35.0f;
+    dynamicsSpec.boundsMargin = 0.03f;
+    DynamicsBody dynamics(dynamicsSpec);
+    // World-space bounds around the authored root. The character is roughly
+    // 1.7 units tall; ±0.22 keeps the offset visible without letting her drift
+    // half out of frame during a fast drag.
+    dynamics.setBounds(-0.22f, -0.18f, 0.22f, 0.18f);
+    const bool dynamicsOn = std::getenv("WHALE3D_DYNAMICS") == nullptr ||
+                            std::strcmp(std::getenv("WHALE3D_DYNAMICS"), "0") != 0;
+    const bool testDynamics = std::getenv("WHALE3D_TEST_DYNAMICS") != nullptr;
+    dynamics.setEnabled(dynamicsOn);
+    SDL_Log("Dynamics: %s bodyRadius=%.2f bounds=%.2f",
+            dynamicsOn ? "on" : "off", dynamicsSpec.bodyRadius, 0.22f);
+
     if (headless) {
         mainDev.enable(GL_DEPTH_TEST);
         mainDev.enable(GL_BLEND);
@@ -583,6 +617,21 @@ int main(int argc, char** argv) {
                 simTime += h;
             });
             const float t = static_cast<float>(simTime);
+            if (testDynamics && i == headlessFrames - 2) {
+                dynamics.applyImpulse(0.0f, 0.0f, 0.90f);
+            }
+            if (dynamicsOn) {
+                dynamics.update(static_cast<float>(fixedDt));
+                const DynamicsBodyState body = dynamics.state();
+                whaleNode.transform().position =
+                    wg::vec3(whaleBasePosition.x + body.x,
+                             whaleBasePosition.y + body.y,
+                             whaleBasePosition.z);
+                whaleNode.transform().scale =
+                    wg::vec3(whaleBaseScale.x * body.scaleX,
+                             whaleBaseScale.y * body.scaleY,
+                             whaleBaseScale.z * body.scaleX);
+            }
             scene.updateWorld();
             {
                 PerfStats::Timer timer(perf, perf.current().updateUs);
@@ -640,6 +689,12 @@ int main(int argc, char** argv) {
         SDL_Log("headless done frames=%d gl_error=0x%x center_alpha=%u render=1 summary=%s",
                 rendered, static_cast<unsigned>(lastError), centerAlpha,
                 summaryPath.empty() ? "-" : summaryPath.c_str());
+        {
+            const DynamicsBodyState body = dynamics.state();
+            SDL_Log("Dynamics state: on=%d x=%.4f y=%.4f squash=%.4f scale=(%.4f,%.4f)",
+                    dynamicsOn ? 1 : 0, body.x, body.y, body.squash,
+                    body.scaleX, body.scaleY);
+        }
 
         model.shutdown();
         if (model2) model2->shutdown();
@@ -992,10 +1047,24 @@ int main(int argc, char** argv) {
                     SDL_GetGlobalMouseState(&dragStartX, &dragStartY);
                     SDL_GetWindowPosition(win, &winStartX, &winStartY);
                     SDL_CaptureMouse(true);
+                    if (dynamicsOn) {
+                        int ww = 0, wh = 0;
+                        SDL_GetWindowSize(win, &ww, &wh);
+                        const float nx = ww > 0
+                            ? (ev.button.x / static_cast<float>(ww) - 0.5f) * 2.0f : 0.0f;
+                        const float ny = wh > 0
+                            ? (0.5f - ev.button.y / static_cast<float>(wh)) * 2.0f : 0.0f;
+                        dynamics.applyImpulse(nx * 0.25f, ny * 0.25f, 0.75f);
+                    }
                 }
             } else if (ev.type == SDL_EVENT_MOUSE_BUTTON_UP && ev.button.button == SDL_BUTTON_LEFT) {
                 dragging = false;
                 SDL_CaptureMouse(false);
+                if (dynamicsOn) {
+                    const DynamicsBodyState body = dynamics.state();
+                    SDL_Log("Dynamics release: x=%.4f y=%.4f vx=%.4f vy=%.4f squash=%.4f",
+                            body.x, body.y, body.vx, body.vy, body.squash);
+                }
             } else if (ev.type == SDL_EVENT_MOUSE_MOTION && dragging) {
                 if (SDL_GetModState() & SDL_KMOD_ALT) {
                     orbitCamera.yaw += ev.motion.xrel * 0.006f;
@@ -1058,14 +1127,40 @@ int main(int argc, char** argv) {
 
         int winX = 0, winY = 0;
         SDL_GetWindowPosition(win, &winX, &winY);
-        model.setMotionInput(static_cast<float>(winX - lastWinX),
-                             static_cast<float>(winY - lastWinY));
+        const float motionX = static_cast<float>(winX - lastWinX);
+        const float motionY = static_cast<float>(winY - lastWinY);
+        model.setMotionInput(motionX, motionY);
         lastWinX = winX;
         lastWinY = winY;
 
         float t = static_cast<float>(runtime.elapsed());
         float dt = std::clamp(t - lastT, 0.0f, 0.1f);
         lastT = t;
+        if (dynamicsOn) {
+            // A dragged window leaves the body behind, then the spring pulls it
+            // back to the centre. The bounds are in world units, so a fast flick
+            // clamps instead of launching the character out of frame.
+            dynamics.setTarget(std::clamp(-motionX * 0.004f, -0.22f, 0.22f),
+                               std::clamp(motionY * 0.004f, -0.18f, 0.18f));
+            dynamics.update(dt);
+            const DynamicsBodyState body = dynamics.state();
+            whaleNode.transform().position =
+                wg::vec3(whaleBasePosition.x + body.x,
+                         whaleBasePosition.y + body.y,
+                         whaleBasePosition.z);
+            whaleNode.transform().scale =
+                wg::vec3(whaleBaseScale.x * body.scaleX,
+                         whaleBaseScale.y * body.scaleY,
+                         whaleBaseScale.z * body.scaleX);
+            if (std::getenv("WHALE3D_DYNAMICS_TRACE")) {
+                static int traceFrame = 0;
+                if (traceFrame++ % 30 == 0) {
+                    SDL_Log("Dynamics frame=%d target=(%.3f,%.3f) x=%.4f y=%.4f "
+                            "squash=%.4f", traceFrame, dynamics.targetX(),
+                            dynamics.targetY(), body.x, body.y, body.squash);
+                }
+            }
+        }
         if (animationReady) {
             if (model.clipName() != lastModelClip) {
                 std::string error;

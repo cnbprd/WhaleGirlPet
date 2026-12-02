@@ -107,6 +107,29 @@ SHA256 24739B19254919B16D9927D85D9CD54EA0C8FF8F84DB0C606AB43C61E163FBBD
 这不是把两条分支的二进制简单覆盖：v3.4 的 Morph API 和 P0-C 的
 shutdown/copy 修复都在同一个 `libwg3d.a` 里。
 
+### 2.4 2026-12-03 动态引擎 SDK（D0–D4）
+
+私有引擎在 `0b07128` 加入了 CPU 次级动力学层 `DynamicsBody`（浮力、阻尼、
+squash/stretch、固定步长、窗口边界、点击冲量、拖拽目标跟随）。公开仓只刷新
+预编译 SDK 和应用层消费端，不引入任何 solver 源码：
+
+- `source_commit`：`0b07128eba95be8fa6849518027a4b69dccaa27d`
+- `wg3d.dll`：3,541,849 B，SHA-256
+  `2E1FD255D4D2E62AD2FBEC0BEFDE58153F4237E15A3E226A8BCAEB8B21ADC4B9`
+- `libwg3d.dll.a`：391,120 B，SHA-256
+  `343913065EAA6A7CD787D5B3D55AD5B1F2AC71F1F432BB88CF48CD266CB39E22`
+- `public_headers` 新增 `include/dynamics.h`；`include/model.h` 仍保持
+  只声明应用层实际调用的接口。
+- `3d/main.cpp` 新增 `DynamicsBody`：左键点击 `applyImpulse`，窗口拖动差
+  作为 `setTarget`，每帧把 `state().x/y/scaleX/scaleY` 乘到 `whale` 场景
+  节点；`WHALE3D_DYNAMICS=0` 可关闭。
+- 当前 `whale_girl.wgm` 的 65 关节里没有独立尾骨（`HairBack1-3`、
+  `Skirt1-4` 都在，tail 不在），所以这次只接身体核心；尾鳍/胸鳍链没有
+  伪造映射，留给有尾骨的资产或后续 self-skeleton 旋转扩展。
+- 验收：`3d/tools/test_dynamics_consumer.py --frames 60` PASS；
+  baseline 与 impulse 同尺寸 420×620，差异 3,177 像素，
+  `squash 1.0000 -> 0.9927`；`test_headless_smoke.py --frames 60` PASS。
+
 ## 3. 默认分支已经从源头清理
 
 2026-12-03 的 `e4eebea` 在公开默认分支 `main` 上删除了：
