@@ -63,7 +63,7 @@ pwsh -File installer\build_3d_installers.ps1 -Only 3.3.0-dual-dev
 - 双形态窗口：成年 → `set_form chibi` → Q → `set_form adult`，两次切换均 `True`；成年仍是 65 joints / 114 morphs。
 - Q 表情四态：neutral、blink（`WHALE3D_BLINK_HOLD=1`）、happy（UDP emotion）、sad（UDP emotion）；眼睛不再飞离头部，blink 闭合、happy 嘴角上扬、sad 嘴角下压。
 - 自然 blink 调度：`WHALE3D_FACE=auto` 连续抓 140 帧，约 21 秒内多次 `face=blink`，其中单帧完全闭合；证据 `q_natural_blink.png`。
-- GLB 层自检：`3d/tools/check_chibi_expr.py` 确认 15 个 primitive 各 11 个 target、名称一致，最大位移 **0.07568**（阈值 0.25）；旧的世界坐标 bug 会以约 0.72 的位移被这条检查拦住。报告 `chibi_expr_check.json`。
+- GLB 层自检：`3d/tools/check_chibi_expr.py` 确认 15 个 primitive 各 11 个 target、名称一致，最大位移 **0.07568**（阈值 0.25）；旧的世界坐标 bug 会以约 0.72 的位移被这条检查拦住。报告 `chibi_expr_check.json`。对基础 0-morph Q 运行会报 15 个 primitive 0 targets 并 exit 1，符合预期。
 - 初步性能 A/B：同一单形态场景，0 morph `update_us_avg=60.55`，165 morph `update_us_avg=103.64`（3 次抓帧、样本 4/6，不是浸泡结论）；约多 43 µs/帧。
 - 表情 + 描边组合：在测试 payload 临时放 `passes.json`，抓 happy 无描边 / happy 描边 / blink 描边；描边后 silhouette 像素 +1.0%，平均亮度 -3.5%，蓝色主导像素保留 97.5%，表情形状不变。证据 `docs/qform-accept/q_expr_outline_compare.png`。测试后已移除 `passes.json`，没有重打 outline-on 安装包。
 - 证据：`q_expr_compare.png`（1740×698）、`q_natural_blink.png`（1900×416）、`q_expr_outline_compare.png`（1308×742）、`installed_qexpr_compare.png`（1308×698）、`qexpr_installed.json`、`qexpr_installed_*.log`。
