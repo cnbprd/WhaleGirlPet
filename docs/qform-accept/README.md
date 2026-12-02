@@ -59,6 +59,8 @@ Copy-Item build\qform\whale_girl_chibi.wgm `
 - `qform_compare.png`：两形态并排对照。
 - `outline_regression_compare.png`：旧静态候选黑壳 / 动态候选彩色的同条件回归对照。
 - `qform_reference_board.png`：造型参考板，不作为资产贴图。
+- `q_expr_compare.png`：Q 版 neutral / blink / happy / sad 四格对照，1740×698。
+- `docs/dual-install-accept/installed_qexpr_compare.png`：隔离安装版 neutral / happy / sad 三格，1308×698。
 - `chibi_form.log` / `chibi_form.err.log`：切换与渲染日志。
 
 ## 描边 pass
@@ -77,10 +79,10 @@ pwsh 3d/build.ps1 -OutFile build/perf/whale3d_dual.exe
 
 ## 已知限制
 
-1. Q 版 0 morph targets，脸部静态；成年有 114 morphs，两边不共用表情。
+1. 基础 Q 版仍是 0 morph targets，脸部静态；表情候选 `build/qform/expr/whale_girl_chibi.wgm` 已带 11 个 ARKit 键、cook 成 165 morph targets（15 primitives × 11），但还没进生产。
 2. Q 版头发仍是程序化低模，偏圆盖；白色头饰在引擎里更像小皇冠/蕾丝条，还没达到参考图的软女仆头饰。
 3. 还没有侧面、背面、多角度对照；目前只验了正面。
-4. 现有“萝莉形态”会发 `form=chibi`，宿主也已经能带 Q 体；但 Q 体还没进安装包和 `content.json`，安装版默认仍是单体。
+4. Q 体已进 `3.3.0-dual-dev` 隔离测试安装器；仍没进生产包，也没进 `content.json` 的哈希层。
 5. 切换仍是硬切，没有淡入/变身动画。
-6. Q 版 WGM 已进 `3.3.0-dual-dev` 隔离测试安装器，安装后可在成年/Q 版之间切换；但还没进生产包，也没进 `content.json` 的哈希层。详见 `docs/dual-install-accept/README.md`。
+6. Q 版表情已进 `3.3.0-dual-expr-dev` 隔离测试安装器，blink/happy/sad 已实机抓帧；详见 `docs/dual-install-accept/README.md`。
 7. 生产 `3d/whale3d.exe` 仍是静态链接旧引擎，`3d/assets` 也没有 `passes.json`，所以当前安装版不画描边。要在安装版启用 outline，必须把生产 exe 换成动态链接构建并随包带 `wg3d.dll`，同时改 payload 校验和安装器；本轮没有动生产。
