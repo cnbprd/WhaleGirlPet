@@ -65,9 +65,10 @@ pwsh -File installer\build_3d_installers.ps1 -Only 3.3.0-dual-dev
 - 自然 blink 调度：`WHALE3D_FACE=auto` 连续抓 140 帧，约 21 秒内多次 `face=blink`，其中单帧完全闭合；证据 `q_natural_blink.png`。
 - GLB 层自检：`3d/tools/check_chibi_expr.py` 确认 15 个 primitive 各 11 个 target、名称一致，最大位移 **0.07568**（阈值 0.25）；旧的世界坐标 bug 会以约 0.72 的位移被这条检查拦住。报告 `chibi_expr_check.json`。
 - 初步性能 A/B：同一单形态场景，0 morph `update_us_avg=60.55`，165 morph `update_us_avg=103.64`（3 次抓帧、样本 4/6，不是浸泡结论）；约多 43 µs/帧。
-- 证据：`q_expr_compare.png`（1740×698）、`q_natural_blink.png`（1900×416）、`installed_qexpr_compare.png`（1308×698）、`qexpr_installed.json`、`qexpr_installed_*.log`。
+- 表情 + 描边组合：在测试 payload 临时放 `passes.json`，抓 happy 无描边 / happy 描边 / blink 描边；描边后 silhouette 像素 +1.0%，平均亮度 -3.5%，蓝色主导像素保留 97.5%，表情形状不变。证据 `docs/qform-accept/q_expr_outline_compare.png`。测试后已移除 `passes.json`，没有重打 outline-on 安装包。
+- 证据：`q_expr_compare.png`（1740×698）、`q_natural_blink.png`（1900×416）、`q_expr_outline_compare.png`（1308×742）、`installed_qexpr_compare.png`（1308×698）、`qexpr_installed.json`、`qexpr_installed_*.log`。
 
-边界：这仍是隔离测试候选，没有替换生产 `3d/whale3d.exe`；包里没有 `passes.json`，安装版不画 outline；`WHALE3D_BLINK_HOLD` 只是 QA 入口，自然调度已过 21 秒抓帧但没做长稳；165 targets 的体积/性能取舍未定；`content.json` 仍不哈希 WGM，安装器未签名。
+边界：这仍是隔离测试候选，没有替换生产 `3d/whale3d.exe`；包里没有 `passes.json`，安装版不画 outline，表情 + 描边只在临时 payload 中验过、没有重打安装包；`WHALE3D_BLINK_HOLD` 只是 QA 入口，自然调度已过 21 秒抓帧但没做长稳；165 targets 的体积/性能取舍未定；`content.json` 仍不哈希 WGM，安装器未签名。
 
 ## 边界与未完成
 
