@@ -113,6 +113,6 @@ headless 双体代理：`build/perf/headless_dual_final5.json`，180 帧，p50 1
 1. 切换表现：当前硬切；现有“萝莉形态”已经映射到 `form=chibi`，宿主也能带 Q 体，但还没做缩放 pop / 淡入 / 变身动画，Q 体也还没进安装包。
 2. 两副身体是否共用骨架与 BlendShape 名称：Q 版是 28 joints、0 morph targets；成年是 65 joints、114 morphs，目前不共用，Q 版还没有 blink/happy/sad 表情。
 3. 切换入口：目前是 Python `set_form` / 2D 形态菜单联动；是否加托盘菜单或全局热键。
-4. Q 版 WGM 还没纳入 `content.json`、安装器和生产包；现在只是 `build/qform/` 与 `build/perf/assets/models/` 的候选产物。
+4. Q 版 WGM 已进 `3.3.0-dual-dev` 隔离测试安装器（独立 AppId），安装后可切换；但还没进生产包，也没进 `content.json` 的哈希层。详见 `docs/dual-install-accept/README.md`。
 5. 候选 inverted-hull 描边已确认是旧静态候选的引擎状态问题；动态候选开启描边后彩色正常。生产 `3d/whale3d.exe` 仍是静态链接旧引擎，且 `3d/assets` 没有 `passes.json`，所以安装版当前不画描边；要在安装版启用，必须换成动态链接构建并随包带 `wg3d.dll`，同时改 payload 校验和安装器。
 6. Q 版造型仍是程序化低模：头发像圆盖、围裙偏围兜、尾巴偏小；要不要转手工雕刻/更细的 Blender 资产，尚未拍板。

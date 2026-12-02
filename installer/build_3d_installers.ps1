@@ -18,51 +18,58 @@ if (-not (Test-Path -LiteralPath $iss)) { throw "Installer script not found: $is
 function Get-ZipWgmInfo {
     param(
         [Parameter(Mandatory = $true)][string]$ZipPath,
-        [Parameter(Mandatory = $true)][string]$Label
+        [Parameter(Mandatory = $true)][string]$Label,
+        [string[]]$Names = @('assets/models/whale_girl.wgm')
     )
     $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
     try {
-        $entries = @($zip.Entries | Where-Object {
-            $_.FullName -eq 'assets/models/whale_girl.wgm'
-        })
-        if ($entries.Count -ne 1) {
-            throw "$Label zip must contain exactly one assets/models/whale_girl.wgm (found $($entries.Count))"
-        }
-        $entry = $entries[0]
-        if ($entry.Length -lt 1MB) {
-            throw "$Label WGM too small: $($entry.Length) bytes (need >= 1 MiB)"
-        }
+        $found = @()
+        foreach ($name in $Names) {
+            $entries = @($zip.Entries | Where-Object {
+                $_.FullName -eq $name
+            })
+            if ($entries.Count -ne 1) {
+                throw "$Label zip must contain exactly one $name (found $($entries.Count))"
+            }
+            $entry = $entries[0]
+            if ($entry.Length -lt 1MB) {
+                throw "$Label WGM too small: $name is $($entry.Length) bytes (need >= 1 MiB)"
+            }
 
-        $magicStream = $entry.Open()
-        try {
-            $reader = New-Object System.IO.BinaryReader($magicStream)
-            $magicBytes = $reader.ReadBytes(4)
-        } finally {
-            if ($reader) { $reader.Dispose() } else { $magicStream.Dispose() }
-        }
-        if ($magicBytes.Length -ne 4) { throw "$Label WGM magic tail is incomplete" }
-        $magic = [System.Text.Encoding]::ASCII.GetString($magicBytes)
-        if ($magic -ne 'WGM1') { throw "$Label WGM magic is '$magic', expected 'WGM1'" }
-
-        $hashStream = $entry.Open()
-        try {
-            $sha = [System.Security.Cryptography.SHA256]::Create()
+            $magicStream = $entry.Open()
             try {
-                $hash = ([BitConverter]::ToString($sha.ComputeHash($hashStream)) -replace '-', '').ToLowerInvariant()
-            } finally { $sha.Dispose() }
-        } finally { $hashStream.Dispose() }
+                $reader = New-Object System.IO.BinaryReader($magicStream)
+                $magicBytes = $reader.ReadBytes(4)
+            } finally {
+                if ($reader) { $reader.Dispose() } else { $magicStream.Dispose() }
+            }
+            if ($magicBytes.Length -ne 4) { throw "$Label WGM magic tail is incomplete: $name" }
+            $magic = [System.Text.Encoding]::ASCII.GetString($magicBytes)
+            if ($magic -ne 'WGM1') { throw "$Label WGM magic is '$magic', expected 'WGM1': $name" }
 
-        return [pscustomobject]@{
-            Bytes = $entry.Length
-            Magic = $magic
-            SHA256 = $hash
+            $hashStream = $entry.Open()
+            try {
+                $sha = [System.Security.Cryptography.SHA256]::Create()
+                try {
+                    $hash = ([BitConverter]::ToString($sha.ComputeHash($hashStream)) -replace '-', '').ToLowerInvariant()
+                } finally { $sha.Dispose() }
+            } finally { $hashStream.Dispose() }
+
+            $found += [pscustomobject]@{
+                Path = $name
+                Bytes = $entry.Length
+                Magic = $magic
+                SHA256 = $hash
+            }
         }
+        return $found
     } finally {
         $zip.Dispose()
     }
 }
 
 $packages = @(
+    @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-dual-dev.zip'; Suffix = '-dual-dev'; PayloadKey = '3.3.0-dual-dev'; AppId = 'WhaleGirlPet3D-Test-Dual'; WgmGate = 'dual' },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-observe.zip'; Suffix = '-observe'; PayloadKey = '3.3.0-observe'; AppId = 'WhaleGirlPet3D-Test-Observe'; WgmGate = $true },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-negface-dev.zip'; Suffix = '-negface-dev'; PayloadKey = '3.3.0-negface-dev'; AppId = 'WhaleGirlPet3D-Test-Negface' },
     @{ Version = '3.2.0'; Zip = '3d\whale3d-whale-girl-v3.2-sprite.zip'; Suffix = '-sprite'; PayloadKey = '3.2.0-sprite' },
@@ -90,17 +97,25 @@ foreach ($pkg in $packages) {
 
     $wgm = $null
     if ($pkg.WgmGate) {
-        $wgm = Get-ZipWgmInfo -ZipPath $zip -Label "$($pkg.Version)$($pkg.Suffix)"
-        Write-Host ("WGM gate {0}: {1} bytes, magic {2}, SHA256 {3}" -f `
-            "$($pkg.Version)$($pkg.Suffix)", $wgm.Bytes, $wgm.Magic, $wgm.SHA256)
+        $wgmNames = if ("$($pkg.WgmGate)" -eq 'dual') {
+            @('assets/models/whale_girl.wgm', 'assets/models/whale_girl_chibi.wgm')
+        } else {
+            @('assets/models/whale_girl.wgm')
+        }
+        $wgm = @(Get-ZipWgmInfo -ZipPath $zip -Label "$($pkg.Version)$($pkg.Suffix)" -Names $wgmNames)
+        foreach ($item in $wgm) {
+            Write-Host ("WGM gate {0}: {1} bytes, magic {2}, SHA256 {3}" -f `
+                "$($pkg.Version)$($pkg.Suffix)/$([IO.Path]::GetFileName($item.Path))", $item.Bytes, $item.Magic, $item.SHA256)
+        }
     }
 
     if ($ValidateOnly) {
         $results += [pscustomobject]@{
             Version = $pkg.Version
             Setup = '(validate only)'
-            Bytes = if ($wgm) { $wgm.Bytes } else { 0 }
-            SHA256 = if ($wgm) { $wgm.SHA256 } else { '' }
+            Bytes = if ($wgm) { $wgm[0].Bytes } else { 0 }
+            SHA256 = if ($wgm) { $wgm[0].SHA256 } else { '' }
+            Wgms = if ($wgm) { ($wgm | ForEach-Object { "$([IO.Path]::GetFileName($_.Path))=$($_.Bytes)" }) -join '; ' } else { '' }
         }
         continue
     }
@@ -125,6 +140,7 @@ foreach ($pkg in $packages) {
         Setup = $setup
         Bytes = (Get-Item -LiteralPath $setup).Length
         SHA256 = $hash
+        Wgms = if ($wgm) { ($wgm | ForEach-Object { "$([IO.Path]::GetFileName($_.Path))=$($_.Bytes)" }) -join '; ' } else { '' }
     }
 }
 
