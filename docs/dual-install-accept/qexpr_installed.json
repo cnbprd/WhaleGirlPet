@@ -60,10 +60,24 @@
     "samples": {"q0": 4, "q165": 6},
     "note": "preliminary A/B, not a soak; GPU memory not measured"
   },
+  "outline_combo": {
+    "method": "temporary passes.json in build/dual-dev/expr-payload, removed after capture; happy/no-outline vs happy/outline at same 420x620 framing",
+    "nonblack_px_no_outline": 51044,
+    "nonblack_px_outline": 51579,
+    "nonblack_delta_pct": 1.05,
+    "mean_luminance_no_outline": 116.5,
+    "mean_luminance_outline": 112.4,
+    "mean_luminance_delta_pct": -3.52,
+    "blue_dominant_px_no_outline": 27075,
+    "blue_dominant_px_outline": 26387,
+    "blue_retention_pct": 97.46,
+    "verdict": "Q blink/happy survive outline-on with color; not rebuilt into an outline-on installer"
+  },
   "evidence": [
     "docs/dual-install-accept/installed_qexpr_compare.png",
     "docs/qform-accept/q_expr_compare.png",
     "docs/qform-accept/q_natural_blink.png",
+    "docs/qform-accept/q_expr_outline_compare.png",
     "docs/qform-accept/chibi_expr_check.json",
     "docs/dual-install-accept/qexpr_natural_blink.json",
     "docs/dual-install-accept/qexpr_natural_blink.log",
@@ -76,6 +90,7 @@
   "boundaries": [
     "Q expression installer is isolated test only; production 3d/whale3d.exe is unchanged.",
     "No passes.json in this package; outline is off.",
+    "Outline combo was tested with a temporary passes.json in the payload and removed afterward; no outline-on installer was built.",
     "Blink validation covers both WHALE3D_BLINK_HOLD=1 and the real 3.2 s scheduler with WHALE3D_FACE=auto; production cadence still needs a longer soak.",
     "Happy/sad validation uses UDP EmotionBridge; Q eye squint is subtle because the 11-key set only approximates ARKit.",
     "165 morph targets are 15 primitives x 11 keys; size/performance trade-off is not finalized.",

@@ -80,6 +80,7 @@ python 3d\tools\check_chibi_expr.py `
 - `outline_regression_compare.png`：旧静态候选黑壳 / 动态候选彩色的同条件回归对照。
 - `qform_reference_board.png`：造型参考板，不作为资产贴图。
 - `q_expr_compare.png`：Q 版 neutral / blink / happy / sad 四格对照，1740×698。
+- `q_expr_outline_compare.png`：Q 版 happy 无描边 / happy 描边 / blink 描边三格，1308×742；描边前后 silhouette 像素 +1.0%，平均亮度 -3.5%，蓝色主导像素保留 97.5%。
 - `q_natural_blink.png`：Q 版自然眨眼四帧（open/entering/closed/exiting）。
 - `chibi_expr_check.json`：GLB 层 11 个 target 的位移上限校验；当前 ok=true，最大位移 0.07568。
 - `docs/dual-install-accept/installed_qexpr_compare.png`：隔离安装版 neutral / happy / sad 三格，1308×698。
@@ -106,5 +107,5 @@ pwsh 3d/build.ps1 -OutFile build/perf/whale3d_dual.exe
 3. 还没有侧面、背面、多角度对照；目前只验了正面。
 4. Q 体已进 `3.3.0-dual-dev` 隔离测试安装器；仍没进生产包，也没进 `content.json` 的哈希层。
 5. 切换仍是硬切，没有淡入/变身动画。
-6. Q 版表情已进 `3.3.0-dual-expr-dev` 隔离测试安装器，blink/happy/sad 已实机抓帧；详见 `docs/dual-install-accept/README.md`。
+6. Q 版表情已进 `3.3.0-dual-expr-dev` 隔离测试安装器，blink/happy/sad 已实机抓帧；详见 `docs/dual-install-accept/README.md`。表情包本身没有 `passes.json`，Q 表情日常验收是 outline-off；另用测试 payload 临时放 `passes.json` 抓过 happy/blink outline-on 帧，描边与表情可共存，但还没有重打带描边的安装包。
 7. 生产 `3d/whale3d.exe` 仍是静态链接旧引擎，`3d/assets` 也没有 `passes.json`，所以当前安装版不画描边。要在安装版启用 outline，必须把生产 exe 换成动态链接构建并随包带 `wg3d.dll`，同时改 payload 校验和安装器；本轮没有动生产。
