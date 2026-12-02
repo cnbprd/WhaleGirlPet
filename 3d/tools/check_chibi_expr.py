@@ -10,6 +10,7 @@ This reads the GLB directly; it does not need Blender.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import struct
@@ -159,9 +160,11 @@ def main() -> int:
 
     report = {
         "glb": str(args.glb),
+        "glb_sha256": hashlib.sha256(args.glb.read_bytes()).hexdigest().upper(),
         "target_names": list(names),
         "primitive_count": len(prims),
         "per_target_max_delta": {k: round(v, 6) for k, v in per_target.items()},
+        "max_delta_observed": round(max(per_target.values()), 6),
         "primitives": rows,
         "max_delta_limit": args.max_delta,
         "ok": not errors,

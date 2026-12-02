@@ -1,5 +1,6 @@
 {
   "glb": "build\\qform\\expr\\whale_girl_chibi.glb",
+  "glb_sha256": "9F81BFA8D86E67D80541F6D674F1E4B910662736A7346CC10B59248FBDFD8D1A",
   "target_names": [
     "EyeBlinkLeft",
     "EyeBlinkRight",
@@ -27,6 +28,7 @@
     "MouthFrownRight": 0.016765,
     "MouthClose": 0.0072
   },
+  "max_delta_observed": 0.07568,
   "primitives": [
     {
       "primitive": 0,
