@@ -1,0 +1,54 @@
+{
+  "schema": "whale3d-content-package-v1",
+  "cook_schema": "whale3d-content-v1",
+  "cook_sha256": "61BAD078218054EA042468666152F615B4CB1EAA214D1C14B87F70BCE37DB5DE",
+  "model": {
+    "path": "assets/models/whale_girl.wgm",
+    "bytes": 7548477,
+    "sha256": "61BAD078218054EA042468666152F615B4CB1EAA214D1C14B87F70BCE37DB5DE"
+  },
+  "cards": {
+    "atlas": "assets/2d_bridge/atlas.png",
+    "atlas_sha256": "BA364135569C2C427C17E6C006EF600A094C73C90D1DCFD35BECC40F0BD39048",
+    "manifest": "assets/2d_bridge/manifest.json",
+    "manifest_sha256": "1FA9E79CD6E65EB9D1473380034A307C23F3C474725ED968EE898DBA312E3727",
+    "count": 18,
+    "ids": [
+      "action/balloon",
+      "action/change",
+      "action/dance",
+      "action/fireworks",
+      "action/lion",
+      "action/type",
+      "action/wave",
+      "expression/angry",
+      "expression/curious",
+      "expression/eat",
+      "expression/happy",
+      "expression/idle",
+      "expression/pat",
+      "expression/sad",
+      "expression/shy",
+      "expression/sleep",
+      "expression/sleepy",
+      "expression/walk"
+    ]
+  },
+  "files": [
+    {
+      "path": "assets/models/whale_girl.wgm",
+      "bytes": 7548477,
+      "sha256": "61BAD078218054EA042468666152F615B4CB1EAA214D1C14B87F70BCE37DB5DE"
+    },
+    {
+      "path": "assets/2d_bridge/atlas.png",
+      "bytes": 375475,
+      "sha256": "BA364135569C2C427C17E6C006EF600A094C73C90D1DCFD35BECC40F0BD39048"
+    },
+    {
+      "path": "assets/2d_bridge/manifest.json",
+      "bytes": 5661,
+      "sha256": "1FA9E79CD6E65EB9D1473380034A307C23F3C474725ED968EE898DBA312E3727"
+    }
+  ]
+}
