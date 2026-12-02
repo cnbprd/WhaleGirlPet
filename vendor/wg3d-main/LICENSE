@@ -1,0 +1,19 @@
+# wg3d-main engine binary license
+
+Copyright (c) 2026 cnbprd. All rights reserved.
+
+`lib/libwg3d_main.a` is a precompiled proprietary component of the
+WhaleGirl3DEngine. No license to the engine source code is granted by this
+file or by the repository's application-code license.
+
+Permission is granted to use and redistribute this archive **unchanged** only
+as part of a WhaleGirlPet distribution that is itself permitted by
+`LICENSE-SCOPE.md`. You may not sell, sublicense, or distribute the archive
+separately, or use it to build a competing engine product.
+
+Reverse engineering, decompilation and disassembly are not licensed except
+where applicable law expressly permits them for interoperability, security
+research or similar purposes.
+
+Third-party components referenced by the archive remain under their own
+licenses; see `3d/THIRD_PARTY_NOTICES.txt`.

@@ -1,0 +1,11 @@
+# License scope notice
+
+The PolyForm Noncommercial License in `LICENSE` covers the WhaleGirlPet
+application code and assets as described in `LICENSE-SCOPE.md`.
+
+It does **not** cover the precompiled engine archive
+`vendor/wg3d-main/lib/libwg3d_main.a`. That archive is licensed separately
+under `vendor/wg3d-main/LICENSE`; no engine source rights are granted.
+
+Old commits and releases remain under the MIT license in `LICENSE-MIT`; that
+grant cannot be revoked for copies already distributed.

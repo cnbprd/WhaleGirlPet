@@ -1,0 +1,34 @@
+{
+  "engine": "WhaleGirl3DEngine",
+  "source_visibility": "private",
+  "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
+  "source_commit": "c523379affdcebb682941784042ab4d5f844bd4b",
+  "source_commit_subject": "docs: add GitHub Pages landing page",
+  "source_note": "This archive was compiled from 3d/model.cpp while that file was still in the public main tree. The file is removed from the current tree, but old commits, forks and caches remain public; this manifest does not claim that the old source was ever secret.",
+  "built_at": "2026-12-03T23:55:00+0800",
+  "built_by": "cnbprd",
+  "toolchain": {
+    "compiler": "w64devkit 2.11.0 g++",
+    "sdl": "SDL3 3.4.20 x86_64-w64-mingw32",
+    "flags": "-std=c++17 -O2 -Wall -Wextra -ffunction-sections -fdata-sections -DWHALE3D_USE_OZZ"
+  },
+  "library": {
+    "path": "vendor/wg3d-main/lib/libwg3d_main.a",
+    "bytes": 746678,
+    "sha256": "6525D69B3AA27694128560A48839F3AE4CC74A11AE31EA481408C596198F976F"
+  },
+  "public_headers": [
+    "3d/model.h"
+  ],
+  "excluded_from_public": [
+    "3d/model.cpp",
+    "3d/model_self_backup.cpp",
+    "3d/model_self_backup.h",
+    "3d/model_pre_inplace.cpp",
+    "3d/model_pre_inplace.h",
+    "3d/model_pre_tray_backup.cpp",
+    "3d/model_pre_tray_backup.h",
+    "3d/build_self_backup.ps1"
+  ],
+  "history_policy": "no git filter-repo; old public history, forks and caches are not revoked"
+}

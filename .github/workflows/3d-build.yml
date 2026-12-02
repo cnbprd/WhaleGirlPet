@@ -9,10 +9,16 @@ on:
   push:
     paths:
       - '3d/**'
+      - 'vendor/wg3d-main/**'
+      - 'tools/check_engine_boundary.py'
+      - 'docs/engine-boundary.md'
       - '.github/workflows/3d-build.yml'
   pull_request:
     paths:
       - '3d/**'
+      - 'vendor/wg3d-main/**'
+      - 'tools/check_engine_boundary.py'
+      - 'docs/engine-boundary.md'
       - '.github/workflows/3d-build.yml'
 
 permissions:
@@ -59,6 +65,13 @@ jobs:
           $sdl = Get-ChildItem -LiteralPath (Join-Path $tools 'SDL3') -Directory -Filter 'SDL3-*' | Select-Object -First 1
           if (-not $sdl) { throw 'SDL3 SDK directory not found' }
           Write-Output "SDL3: $($sdl.FullName)"
+
+      - name: Check engine source boundary
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/check_engine_boundary.py
+          if ($LASTEXITCODE -ne 0) { throw "engine boundary check failed ($LASTEXITCODE)" }
 
       - name: Build whale3d.exe
         shell: pwsh

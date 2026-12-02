@@ -27,7 +27,7 @@ Toolchain is portable and lives outside PATH:
 - `F:\WhaleGirlPet\.toolchains\w64devkit` — g++ / make / binutils / CMake
 - `F:\WhaleGirlPet\.toolchains\SDL3\SDL3-3.4.20\x86_64-w64-mingw32` — SDL3 headers, import lib, DLL
 
-The release build uses `-Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections` to keep the shell small. `build.ps1` compiles `main.cpp`, `model.cpp`, `shell_ui.cpp`, `emotion_bus.cpp`, `sprite.cpp` and `whale3d.rc` (via `windres`), links `-lSDL3`, the three static ozz libraries, `-lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32`, and deploys `SDL3.dll` next to the exe. If `third_party/ozz-build` is missing, build ozz once with the same w64devkit toolchain (`BUILD_SHARED_LIBS=OFF`, `ozz_build_tools/fbx/gltf/data/samples/howtos/tests` all `OFF`), then rerun the script. Putting the devkit `bin` directory on `PATH` is required because CMake's generated Makefiles call a bare `make`.
+The release build uses `-Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections` to keep the shell small. `build.ps1` compiles the application layer (`main.cpp`, `shell_ui.cpp`, `emotion_bus.cpp`, `sprite.cpp` and `whale3d.rc` via `windres`), links the prebuilt engine archive `vendor/wg3d-main/lib/libwg3d_main.a` plus `-lSDL3`, the three static ozz libraries and `-lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32`, and deploys `SDL3.dll` next to the exe. The engine implementation source is not compiled from this tree; the boundary and rebuild procedure are in [`../docs/engine-boundary.md`](../docs/engine-boundary.md) and [`../vendor/wg3d-main/README.md`](../vendor/wg3d-main/README.md). If `third_party/ozz-build` is missing, build ozz once with the same w64devkit toolchain (`BUILD_SHARED_LIBS=OFF`, `ozz_build_tools/fbx/gltf/data/samples/howtos/tests` all `OFF`), then rerun the script. Putting the devkit `bin` directory on `PATH` is required because CMake's generated Makefiles call a bare `make`.
 
 ## Run
 
@@ -126,7 +126,7 @@ The old process exit crash was not caused by the tray. It was a double free in `
 
 ## VRM body and spring bones
 
-`whale_girl.vrm` is a minimal VRM 1.0 container, not a full VRM avatar: it declares `VRMC_vrm` (19 humanoid bones) and `VRMC_springBone` (four two-bone chains), and keeps the original mesh, skin, atlas and idle clip. `model.cpp` parses both VRM 1.0 `extensions.VRMC_springBone.springs[].joints` and VRM 0.x `extensions.VRM.springBone.boneGroups[].bones`; if neither exists, it falls back to the named chains in the GLB.
+`whale_girl.vrm` is a minimal VRM 1.0 container, not a full VRM avatar: it declares `VRMC_vrm` (19 humanoid bones) and `VRMC_springBone` (four two-bone chains), and keeps the original mesh, skin, atlas and idle clip. The prebuilt engine implementation parses both VRM 1.0 `extensions.VRMC_springBone.springs[].joints` and VRM 0.x `extensions.VRM.springBone.boneGroups[].bones`; if neither exists, it falls back to the named chains in the GLB.
 
 Per frame the solver integrates a damped angular spring with semi-implicit Euler:
 

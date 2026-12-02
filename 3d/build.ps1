@@ -45,9 +45,12 @@ foreach ($p in @($ozzInclude, $ozzLibOffline, $ozzLibRuntime, $ozzLibBase)) {
         throw "ozz build input missing: $p. Build ozz first (see README)."
     }
 }
+$engineLib = Join-Path $root 'vendor\wg3d-main\lib\libwg3d_main.a'
+if (-not (Test-Path -LiteralPath $engineLib)) {
+    throw "prebuilt engine library not found: $engineLib"
+}
 $sources = @(
     (Join-Path $PSScriptRoot 'main.cpp'),
-    (Join-Path $PSScriptRoot 'model.cpp'),
     (Join-Path $PSScriptRoot 'shell_ui.cpp'),
     (Join-Path $PSScriptRoot 'emotion_bus.cpp'),
     (Join-Path $PSScriptRoot 'sprite.cpp'),
@@ -59,6 +62,7 @@ $sources = @(
     -ffunction-sections -fdata-sections `
     "-I$PSScriptRoot" "-I$sdlInclude" "-I$ozzInclude" `
     $sources `
+    $engineLib `
     "-L$sdlLib" "-L$ozzLibOffline" "-L$ozzLibRuntime" "-L$ozzLibBase" `
     -lSDL3 -lozz_animation_offline_r -lozz_animation_r -lozz_base_r `
     -lopengl32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lws2_32 `
