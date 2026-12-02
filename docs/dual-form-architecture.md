@@ -112,7 +112,7 @@ Q 原资产仍是 0 morph；表情候选 `build/qform/expr/whale_girl_chibi.wgm`
 - happy/sad：通过 UDP `EmotionBridge` 发给当前 Q 体，嘴部形变成立；眼部只有轻微收窄，属于 11 键近似。
 - 性能初步 A/B：同一单形态场景，0 morph `update_us_avg=60.55`，165 morph `update_us_avg=103.64`（3 次抓帧，样本 4/6，不是浸泡结论）；增加约 43 µs/帧，18k 三角形下可接受，但 GPU 显存未计入。
 - GLB 自检：`3d/tools/check_chibi_expr.py` 通过，15 primitives × 11 targets，最大位移 0.07568；报告 `docs/qform-accept/chibi_expr_check.json`。
-- 表情 + 描边组合：测试 payload 临时放 `passes.json` 抓 happy/blink，silhouette 像素 +1.0%、平均亮度 -3.5%、蓝色主导像素保留 97.5%，表情形状不受影响；证据 `docs/qform-accept/q_expr_outline_compare.png`。测试后已移除 `passes.json`，未重打 outline-on 安装包。
+- 表情 + 描边组合：测试 payload 临时放 `passes.json` 抓 happy/sad/blink，silhouette 像素 +1.0%、平均亮度 -3.5%、蓝色主导像素保留 97.5%，表情形状不受影响；证据 `docs/qform-accept/q_expr_outline_compare.png`。测试后已移除 `passes.json`，未重打 outline-on 安装包。
 - 安装候选：`3.3.0-dual-expr-dev`，Q WGM `B6EBDB...`，隔离安装、双形态切换、Q 表情抓帧、卸载均通过。详见 `docs/dual-install-accept/README.md`。
 
 ## 5. 候选与生产

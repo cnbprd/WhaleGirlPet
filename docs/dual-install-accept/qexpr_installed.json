@@ -62,6 +62,9 @@
   },
   "outline_combo": {
     "method": "temporary passes.json in build/dual-dev/expr-payload, removed after capture; happy/no-outline vs happy/outline at same 420x620 framing",
+    "expressions": ["happy", "sad", "blink"],
+    "image": "docs/qform-accept/q_expr_outline_compare.png",
+    "image_size": [1740, 742],
     "nonblack_px_no_outline": 51044,
     "nonblack_px_outline": 51579,
     "nonblack_delta_pct": 1.05,
@@ -71,7 +74,7 @@
     "blue_dominant_px_no_outline": 27075,
     "blue_dominant_px_outline": 26387,
     "blue_retention_pct": 97.46,
-    "verdict": "Q blink/happy survive outline-on with color; not rebuilt into an outline-on installer"
+    "verdict": "Q blink/happy/sad survive outline-on with color; not rebuilt into an outline-on installer"
   },
   "evidence": [
     "docs/dual-install-accept/installed_qexpr_compare.png",
