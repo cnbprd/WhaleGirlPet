@@ -33,8 +33,13 @@ import proc_guard
 DEFAULT_PORT = 47832
 CREATE_NO_WINDOW = 0x08000000
 WGM_RELATIVE = ("assets", "models", "whale_girl.wgm")
+CHIBI_RELATIVE = ("assets", "models", "whale_girl_chibi.wgm")
 WGM_MAGIC = b"WGM1"
 WGM_MIN_BYTES = 1024 * 1024
+# The chibi is authored at roughly 1.1 m and lives in the adult camera; these
+# are the values used by the visual acceptance run, not final app layout.
+FORM2_SCALE = 1.30
+FORM2_Y = -0.02
 
 # Inno Setup writes this key for the 3D package (installer/whale3d.iss:24).
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\WhaleGirlPet3D_is1"
@@ -82,6 +87,38 @@ def _expected_wgm_sha256(exe_dir: str) -> str:
         for item in files:
             if isinstance(item, dict) and item.get("path") == target:
                 return str(item.get("sha256", "")).strip().upper()
+    return ""
+
+
+def find_form2(exe_path: str) -> str:
+    """Locate the optional chibi body without making it a hard dependency.
+
+    Search order: explicit env, the package beside the renderer, then the
+    local build tree. A missing/invalid Q body simply leaves the renderer in
+    single-body mode; it never blocks the adult form.
+    """
+    exe_dir = os.path.dirname(os.path.abspath(exe_path))
+    candidates = []
+    raw = os.environ.get("WHALE3D_FORM2", "").strip()
+    if raw:
+        candidates.append(raw)
+    candidates.append(os.path.join(exe_dir, *CHIBI_RELATIVE))
+    root = _repo_root()
+    candidates.append(os.path.join(root, "build", "qform", "whale_girl_chibi.wgm"))
+    candidates.append(os.path.join(root, "3d", "assets", "models",
+                                   "whale_girl_chibi.wgm"))
+    for path in candidates:
+        try:
+            if not path or not os.path.isfile(path):
+                continue
+            if os.path.getsize(path) < WGM_MIN_BYTES:
+                continue
+            with open(path, "rb") as stream:
+                if stream.read(len(WGM_MAGIC)) != WGM_MAGIC:
+                    continue
+            return os.path.abspath(path)
+        except OSError:
+            continue
     return ""
 
 
@@ -175,6 +212,7 @@ class Pet3DHost:
         self.on_event = on_event
 
         self.exe = ""
+        self.form2 = ""
         self.proc: Optional[subprocess.Popen] = None
         self.state = "off"          # off|starting|running|external|degraded|stopped
         self.restarts = 0
@@ -196,6 +234,7 @@ class Pet3DHost:
         if not self.exe:
             self._degrade("找不到 whale3d.exe，先用 2D 形象")
             return False
+        self.form2 = find_form2(self.exe)
         ok, message = verify_wgm(self.exe)
         if not ok:
             self._degrade(message)
@@ -238,6 +277,7 @@ class Pet3DHost:
             "pid": proc.pid if proc is not None and proc.poll() is None else 0,
             "restarts": self.restarts,
             "exe": self.exe,
+            "form2": self.form2,
             "last_exit": self.last_exit,
             "job": self._job_bound,
             "error": self.last_error,
@@ -261,9 +301,16 @@ class Pet3DHost:
         env["WHALE3D_HOSTED"] = "1"
         env["WHALE3D_EMOTION_PORT"] = str(self.port)
         flags = CREATE_NO_WINDOW if os.name == "nt" else 0
+        args = [self.exe]
+        if self.form2:
+            args.extend([
+                f"--form2={self.form2}",
+                f"--form2-scale={FORM2_SCALE:.2f}",
+                f"--form2-y={FORM2_Y:.2f}",
+            ])
         try:
             self.proc = subprocess.Popen(
-                [self.exe], cwd=os.path.dirname(self.exe), env=env,
+                args, cwd=os.path.dirname(self.exe), env=env,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL, creationflags=flags,
             )
