@@ -83,3 +83,4 @@ pwsh 3d/build.ps1 -OutFile build/perf/whale3d_dual.exe
 4. 现有“萝莉形态”会发 `form=chibi`，宿主也已经能带 Q 体；但 Q 体还没进安装包和 `content.json`，安装版默认仍是单体。
 5. 切换仍是硬切，没有淡入/变身动画。
 6. Q 版 WGM 还没进 `content.json`、安装器和生产包。
+7. 生产 `3d/whale3d.exe` 仍是静态链接旧引擎，`3d/assets` 也没有 `passes.json`，所以当前安装版不画描边。要在安装版启用 outline，必须把生产 exe 换成动态链接构建并随包带 `wg3d.dll`，同时改 payload 校验和安装器；本轮没有动生产。
