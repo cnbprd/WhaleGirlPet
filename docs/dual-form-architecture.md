@@ -102,6 +102,17 @@ headless 双体代理：`build/perf/headless_dual_final5.json`，180 帧，p50 1
 
 宿主侧已经接上：`app/pet3d_host.py` 启动时按 `WHALE3D_FORM2` → exe 旁 `assets/models/whale_girl_chibi.wgm` → `build/qform/whale_girl_chibi.wgm` → `3d/assets/models/whale_girl_chibi.wgm` 查找 Q 体；找到就带 `--form2`、`--form2-scale=1.30`、`--form2-y=-0.02` 拉起，找不到就退回单体。Q 体缺失或损坏不会阻止成年形态启动。
 
+### 4.2 Q 版表情候选（2026-12-03）
+
+Q 原资产仍是 0 morph；表情候选 `build/qform/expr/whale_girl_chibi.wgm` 加入 11 个 ARKit 命名键，cook 成 **165 morph targets**（15 primitives × 11），2,063,641 B。`3d/tools/build_chibi.py` 用 `CHIBI_EXPR=1` 显式开启，默认重跑不会覆盖原 Q 资产。
+
+已实测：
+
+- 自然眨眼调度：`WHALE3D_FACE=auto`，140 帧连续抓取，约 21 秒内多次闭眼；日志 `face=blink` 出现，单帧完全闭合。证据 `docs/qform-accept/q_natural_blink.png`。
+- happy/sad：通过 UDP `EmotionBridge` 发给当前 Q 体，嘴部形变成立；眼部只有轻微收窄，属于 11 键近似。
+- 性能初步 A/B：同一单形态场景，0 morph `update_us_avg=60.55`，165 morph `update_us_avg=103.64`（3 次抓帧，样本 4/6，不是浸泡结论）；增加约 43 µs/帧，18k 三角形下可接受，但 GPU 显存未计入。
+- 安装候选：`3.3.0-dual-expr-dev`，Q WGM `B6EBDB...`，隔离安装、双形态切换、Q 表情抓帧、卸载均通过。详见 `docs/dual-install-accept/README.md`。
+
 ## 5. 候选与生产
 
 - 候选：`build/perf/whale3d_dual.exe`，1,308,160 B，SHA256 `34408A0B4D41046DCBEE7A7E5F29C1C866AE0A761DE002BA4BCE48BFEE635CED`；动态链接 `wg3d.dll`。旧静态候选保留为 `whale3d_dual.static-broken.exe`（1,411,072 B / `7D095D6E...`），仅用于复现描边全黑。
@@ -110,9 +121,9 @@ headless 双体代理：`build/perf/headless_dual_final5.json`，180 帧，p50 1
 
 ## 6. 未决
 
-1. 切换表现：当前硬切；现有“萝莉形态”已经映射到 `form=chibi`，宿主也能带 Q 体，但还没做缩放 pop / 淡入 / 变身动画，Q 体也还没进安装包。
-2. 两副身体是否共用骨架与 BlendShape 名称：Q 版是 28 joints、0 morph targets；成年是 65 joints、114 morphs，目前不共用，Q 版还没有 blink/happy/sad 表情。
+1. 切换表现：当前硬切；现有“萝莉形态”已经映射到 `form=chibi`，宿主也能带 Q 体，Q 体已进隔离测试安装器，但还没做缩放 pop / 淡入 / 变身动画，也还没进生产包。
+2. 两副身体是否共用骨架与 BlendShape 名称：Q 版是 28 joints、基础资产 0 morph，表情候选 165 targets；成年是 65 joints、114 morphs。目前不共用，Q 版已有 blink/happy/sad 近似，但完整表情集和 target 数量仍未定。
 3. 切换入口：目前是 Python `set_form` / 2D 形态菜单联动；是否加托盘菜单或全局热键。
-4. Q 版 WGM 已进 `3.3.0-dual-dev` 隔离测试安装器（独立 AppId），安装后可切换；但还没进生产包，也没进 `content.json` 的哈希层。详见 `docs/dual-install-accept/README.md`。
+4. Q 版 WGM 已进 `3.3.0-dual-dev` 与 `3.3.0-dual-expr-dev` 隔离测试安装器（独立 AppId），安装后可切换；但还没进生产包，也没进 `content.json` 的哈希层。详见 `docs/dual-install-accept/README.md`。
 5. 候选 inverted-hull 描边已确认是旧静态候选的引擎状态问题；动态候选开启描边后彩色正常。生产 `3d/whale3d.exe` 仍是静态链接旧引擎，且 `3d/assets` 没有 `passes.json`，所以安装版当前不画描边；要在安装版启用，必须换成动态链接构建并随包带 `wg3d.dll`，同时改 payload 校验和安装器。
 6. Q 版造型仍是程序化低模：头发像圆盖、围裙偏围兜、尾巴偏小；要不要转手工雕刻/更细的 Blender 资产，尚未拍板。

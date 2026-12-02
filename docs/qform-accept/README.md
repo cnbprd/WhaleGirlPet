@@ -48,6 +48,22 @@ Copy-Item build\qform\whale_girl_chibi.wgm `
 
 验收参数：端口 `47835`、`form2-scale=1.30`、`form2-y=-0.02`。模型路径必须用位置参数或绝对 `--form2=`；`--model=` 在这个构建里不会被解析。
 
+表情候选单独输出，不覆盖基础 Q 资产：
+
+```powershell
+$env:CHIBI_OUT = "F:\WhaleGirlPet\build\qform\expr"
+$env:CHIBI_EXPR = "1"   # 不加这个就是 0 morph 的基础 Q
+& "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe" `
+  --background --factory-startup --python 3d\tools\build_chibi.py
+
+$env:CHIBI_GLB = "$env:CHIBI_OUT\whale_girl_chibi.glb"
+$env:CHIBI_VRM = "$env:CHIBI_OUT\whale_girl_chibi.vrm"
+python 3d\tools\wrap_chibi_vrm.py
+
+& 3d\engine\build\whale3d-cook.exe `
+  "$env:CHIBI_VRM" "$env:CHIBI_OUT\whale_girl_chibi.wgm"
+```
+
 宿主启动已经接上：`app/pet3d_host.py` 会在 `WHALE3D_FORM2`、exe 旁 `assets/models/whale_girl_chibi.wgm`、`build/qform/whale_girl_chibi.wgm`、`3d/assets/models/whale_girl_chibi.wgm` 中查找 Q 体；找到就带 `--form2` 参数，找不到就只拉成年单体。实测宿主拉起后 `status.form2` 指向 Q 体，日志出现 `Form: second body ready`、`Scene: 2 nodes`。
 
 ## 产物

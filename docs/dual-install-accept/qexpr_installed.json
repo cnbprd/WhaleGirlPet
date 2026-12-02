@@ -45,13 +45,25 @@
     "dual_switch": true,
     "q_neutral_capture": true,
     "q_blink_hold_capture": true,
+    "q_natural_blink_scheduler": true,
     "q_happy_udp_capture": true,
     "q_sad_udp_capture": true,
     "adult_still_65_joints_114_morphs": true
   },
+  "perf_ab": {
+    "method": "single Q form, 3 capture runs each, WHALE3D_FACE=open, same payload and window size",
+    "q0_update_us_avg": 60.55,
+    "q165_update_us_avg": 103.64,
+    "delta_us": 43.09,
+    "samples": {"q0": 4, "q165": 6},
+    "note": "preliminary A/B, not a soak; GPU memory not measured"
+  },
   "evidence": [
     "docs/dual-install-accept/installed_qexpr_compare.png",
-    "docs/dual-install-accept/q_expr_compare.png",
+    "docs/qform-accept/q_expr_compare.png",
+    "docs/qform-accept/q_natural_blink.png",
+    "docs/dual-install-accept/qexpr_natural_blink.json",
+    "docs/dual-install-accept/qexpr_natural_blink.log",
     "docs/dual-install-accept/qexpr_installed_neutral.log",
     "docs/dual-install-accept/qexpr_installed_happy.log",
     "docs/dual-install-accept/qexpr_installed_sad.log",
@@ -61,7 +73,7 @@
   "boundaries": [
     "Q expression installer is isolated test only; production 3d/whale3d.exe is unchanged.",
     "No passes.json in this package; outline is off.",
-    "Blink validation uses WHALE3D_BLINK_HOLD=1; production blink scheduler still needs a real-time check.",
+    "Blink validation covers both WHALE3D_BLINK_HOLD=1 and the real 3.2 s scheduler with WHALE3D_FACE=auto; production cadence still needs a longer soak.",
     "Happy/sad validation uses UDP EmotionBridge; Q eye squint is subtle because the 11-key set only approximates ARKit.",
     "165 morph targets are 15 primitives x 11 keys; size/performance trade-off is not finalized.",
     "content.json still does not hash WGM files; installer is unsigned."
