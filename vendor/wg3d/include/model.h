@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -36,6 +38,10 @@ public:
     // Loads a cooked .wgm only. An app that uses this (and never load()) can
     // link without loader_gltf.cpp, i.e. without any glTF/JSON/stb code.
     bool loadCookedAsset(const std::string& path);
+    // Copy CPU asset/pose state and GL handles without uploading a second copy
+    // of the textures/VAOs. The clone has its own nodes, skins, pose, springs
+    // and clip state; the returned Model must not outlive the source Model.
+    std::unique_ptr<Model> cloneInstance() const;
     // Step 12: write the currently loaded model as a cooked .wgm, and load one.
     // The cook path requires WHALE3D_COOK_CAPTURE=1 so loadImpl() keeps the CPU
     // vertex/texture data it otherwise frees right after the GPU upload.
@@ -68,12 +74,75 @@ public:
 
     void setTint(float r, float g, float b, float a = 1.0f);
 
+    // Per-draw overrides. The values are alive only for one draw call, so the
+    // same Model can render several scene objects with different tints or
+    // material slots without cloning its GPU state.
+    struct DrawParams {
+        const float* tint = nullptr;  // RGBA; nullptr keeps setTint()/material color
+        int materialOverride = -1;    // <0 keeps the primitive's own material
+    };
+
     void draw(const float viewProjection[16]);
     // v3.3 decouple step 6: the node's world matrix is passed in instead of
     // being implied by a fixed root transform, so one model can be drawn at
     // several places (or several models side by side) from the same pose.
     void draw(const float viewProjection[16], const float modelMatrix[16]);
+    void draw(const float viewProjection[16], const float modelMatrix[16],
+              const DrawParams& params);
+
+    // Stage 23: how the model's primitives are submitted. A cooked asset can
+    // merge primitives that share (skin, material, element mode) into one
+    // index buffer; batches is the number of draw calls the model will issue.
+    struct DrawPlanStats {
+        int primitives = 0;
+        int batches = 0;
+        int mergedBatches = 0;
+        int maxBatchPrimitives = 0;
+        int morphPrimitives = 0;
+        int morphBatches = 0;
+        int suppressedMorphPrimitives = 0;
+    };
+    DrawPlanStats drawPlanStats() const;
+
+    // Stage 24: per-model submission counters. The process-wide FrameStats in
+    // RenderDevice answers "what did the frame submit"; this answers "which
+    // model submitted it" without a second GL query. The shell resets these at
+    // the start of each frame and logs one line per draw group every 120 frames.
+    struct DrawStats {
+        std::uint64_t drawCalls = 0;
+        std::uint64_t triangles = 0;
+        std::uint64_t morphSourceUploads = 0;
+        std::uint64_t morphMergedUploads = 0;
+        std::uint64_t morphBytes = 0;
+    };
+    DrawStats drawStats() const;
+    void resetDrawStats();
+
+    // E4 instancing: draw the whole model once per instance from one grouped
+    // submit. `instanceMatrices` holds `instanceCount` column-major 16-float
+    // world matrices; the shader reads the model matrix from a uniform array
+    // indexed by gl_InstanceID. Batches larger than 16 are split into
+    // consecutive chunks; the return value is the number of glDraw* calls
+    // submitted (0 if the model/context cannot draw). Used by the scene's
+    // grouped submit; the plain draw() path is unchanged.
+    // Only a single-node, single-mesh, unskinned model is safe: the instanced
+    // path intentionally ignores node-local transforms and skinning.
+    bool canDrawInstanced() const;
+    int drawInstanced(const float viewProjection[16],
+                      const float* instanceMatrices, int instanceCount,
+                      const DrawParams& params);
     void shutdown();
+
+    // H9 path B: after the EGL context is lost and a new one is current, the
+    // GPU-owning Model recreates its program, textures, VAOs and buffers from
+    // the CPU copy kept by the cooked loader. Returns false for clones or for
+    // assets loaded through the glTF path (which does not retain CPU data).
+    bool rebuildGpuAfterContextLoss();
+    // A clone shares the source's GL handle table; after the source rebuilds,
+    // copy the new table and device binding into the clone. The clone never
+    // deletes those handles (ownsGpu == false).
+    bool rebindGpuFrom(const Model& source);
+    bool ownsGpu() const;
 
     bool loaded() const;
     int triangleCount() const;
@@ -141,6 +210,9 @@ public:
 private:
     bool loadImpl(const std::string& path);
     bool loadCooked(const std::string& path);
+    // Rebuilds the submission list from the asset's primitives. Called after a
+    // load and after an H9 context rebuild; it may append merged GPU buffers.
+    void buildDrawBatches();
 
     Impl* impl_;
     std::vector<Impl*> cache_;

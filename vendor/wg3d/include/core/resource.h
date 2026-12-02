@@ -38,10 +38,13 @@ public:
 
     // One key per file: "a/b.wgm" and "a\\b.wgm" (or a different case on
     // Windows) must resolve to the same slot, otherwise one model gets loaded
-    // and drawn twice, each copy with its own state.
+    // and drawn twice, each copy with its own state. Keep '/' on OHOS/macOS:
+    // backslash is not a path separator there.
     static std::string normalizeKey(std::string p) {
         for (char& c : p) {
+#if defined(_WIN32)
             if (c == '/') c = '\\';
+#endif
             if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
         }
         return p;

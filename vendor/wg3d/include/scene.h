@@ -54,6 +54,13 @@ struct Camera {
     wg::Vec3 center{0.0f, 1.0f, 0.0f};
     wg::Vec3 up{0.0f, 1.0f, 0.0f};
     float fovY = 35.0f * 3.14159265f / 180.0f;
+    // Rotational framing scale, applied to both projection axes. 1.0 keeps
+    // the authored fovY; values > 1 narrow the field of view without changing
+    // the aspect ratio, values < 1 widen it. The OHOS shell uses this to keep
+    // the character's pixel height stable when the drawable height changes, and
+    // to zoom out enough to fit the authored horizontal scene when a
+    // split-screen drawable gets narrower.
+    float framingScale = 1.0f;
     float nearZ = 0.1f;
     float farZ = 20.0f;
     ProjectionType projectionType = ProjectionType::Perspective;
@@ -70,10 +77,15 @@ struct Camera {
 
     wg::Mat4 projection(float aspect) const {
         if (aspect <= 0.0f) aspect = 1.0f;
+        const float scale = framingScale > 0.0f ? framingScale : 1.0f;
         if (projectionType == ProjectionType::Orthographic) {
-            return wg::matOrthographic(orthoHeight, aspect, nearZ, farZ);
+            return wg::matOrthographic(orthoHeight / scale, aspect, nearZ, farZ);
         }
-        return wg::matPerspective(fovY, aspect, nearZ, farZ);
+        // Keep both axes on the same scale. matPerspective computes
+        // f = 1 / tan(fovy / 2); dividing tan() by scale multiplies both the
+        // horizontal and vertical projection terms by scale.
+        const float scaledFovY = 2.0f * std::atan(std::tan(fovY * 0.5f) / scale);
+        return wg::matPerspective(scaledFovY, aspect, nearZ, farZ);
     }
 
     wg::Mat4 viewProjection(float aspect) const {
@@ -167,6 +179,22 @@ public:    Scene() = default;
         return findIn(root_, name);
     }
 
+    // Remove a node (and its subtree) by name. The scene never owns the
+    // renderer, so the caller must release the Model/resource handle after the
+    // node is gone. Draw lists are invalidated; the next updateWorld() rebuilds
+    // them from the remaining nodes.
+    bool removeNode(const std::string& name) {
+        if (!removeFrom(root_, name)) return false;
+        drawList_.clear();
+        groups_.clear();
+        // A removed renderer must not stay in the pointer-keyed mesh index:
+        // keeping the stale pointer would leak one entry per unload/reload and
+        // could hand a recycled address the old mesh id. Rebuild ids from the
+        // surviving renderers on the next updateWorld().
+        meshIndex_.clear();
+        return true;
+    }
+
     // E4 groundwork: nodes that share one renderer (one mesh) collected into a
     // single group, in first-seen order. This is the unit an instanced draw
     // call will submit; keeping it CPU-side keeps it testable without GL.
@@ -203,6 +231,18 @@ public:    Scene() = default;
     }
 
 private:
+    static bool removeFrom(SceneNode& parent, const std::string& name) {
+        auto& children = parent.children_;
+        for (auto it = children.begin(); it != children.end(); ++it) {
+            if ((*it)->name() == name) {
+                children.erase(it);
+                return true;
+            }
+            if (removeFrom(**it, name)) return true;
+        }
+        return false;
+    }
+
     static SceneNode* findIn(SceneNode& node, const std::string& name) {
         for (auto& child : node.children()) {
             if (child->name() == name) return child.get();

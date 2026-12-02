@@ -19,6 +19,7 @@
 #include <GL/gl.h>
 
 #include <cstddef>
+#include <cstdint>
 
 typedef ptrdiff_t GLsizeiptr;
 typedef ptrdiff_t GLintptr;
@@ -33,6 +34,7 @@ typedef void (APIENTRY* PFNGLBUFFERDATA)(GLenum, GLsizeiptr, const void*, GLenum
 typedef void (APIENTRY* PFNGLDELETEBUFFERS)(GLsizei, const GLuint*);
 typedef void (APIENTRY* PFNGLVERTEXATTRIBPOINTER)(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*);
 typedef void (APIENTRY* PFNGLENABLEVERTEXATTRIBARRAY)(GLuint);
+typedef void (APIENTRY* PFNGLDISABLEVERTEXATTRIBARRAY)(GLuint);
 typedef GLuint (APIENTRY* PFNGLCREATESHADER)(GLenum);
 typedef void (APIENTRY* PFNGLSHADERSOURCE)(GLuint, GLsizei, const GLchar* const*, const GLint*);
 typedef void (APIENTRY* PFNGLCOMPILESHADER)(GLuint);
@@ -59,6 +61,9 @@ typedef void (APIENTRY* PFNGLBLENDFUNCSEPARATE)(GLenum, GLenum, GLenum, GLenum);
 typedef void* (APIENTRY* PFNGLMAPBUFFERRANGE)(GLenum, GLintptr, GLsizeiptr, GLbitfield);
 typedef GLboolean (APIENTRY* PFNGLUNMAPBUFFER)(GLenum);
 typedef void (APIENTRY* PFNGLGETBUFFERPARAMETERIV)(GLenum, GLenum, GLint*);
+typedef void (APIENTRY* PFNGLVERTEXATTRIBDIVISOR)(GLuint, GLuint);
+typedef void (APIENTRY* PFNGLDRAWELEMENTSINSTANCED)(GLenum, GLsizei, GLenum, const void*, GLsizei);
+typedef void (APIENTRY* PFNGLDRAWARRAYSINSTANCED)(GLenum, GLint, GLsizei, GLsizei);
 
 // Entry points that opengl32 does not export on Windows. Loaded once per
 // device, i.e. once per GL context.
@@ -73,6 +78,7 @@ struct GlApi {
     PFNGLDELETEBUFFERS deleteBuffers = nullptr;
     PFNGLVERTEXATTRIBPOINTER vertexAttribPointer = nullptr;
     PFNGLENABLEVERTEXATTRIBARRAY enableVertexAttribArray = nullptr;
+    PFNGLDISABLEVERTEXATTRIBARRAY disableVertexAttribArray = nullptr;
     PFNGLCREATESHADER createShader = nullptr;
     PFNGLSHADERSOURCE shaderSource = nullptr;
     PFNGLCOMPILESHADER compileShader = nullptr;
@@ -97,10 +103,24 @@ struct GlApi {
     PFNGLBLENDFUNCSEPARATE blendFuncSeparate = nullptr;
     PFNGLMAPBUFFERRANGE mapBufferRange = nullptr;
     PFNGLUNMAPBUFFER unmapBuffer = nullptr;
+    PFNGLVERTEXATTRIBDIVISOR vertexAttribDivisor = nullptr;
+    PFNGLDRAWELEMENTSINSTANCED drawElementsInstanced = nullptr;
+    PFNGLDRAWARRAYSINSTANCED drawArraysInstanced = nullptr;
+};
+
+// Process-wide per-frame telemetry. Kept outside RenderDevice because a
+// nested type with default member initializers cannot be used by an inline
+// static member of its own enclosing class under C++17.
+struct RenderFrameStats {
+    std::uint64_t drawCalls = 0;
+    std::uint64_t triangles = 0;
+    std::uint64_t instances = 0;
 };
 
 class RenderDevice {
 public:
+    using FrameStats = RenderFrameStats;
+
     // Binds to the GL context that is current right now. Returns false when
     // there is no current context or an entry point is missing.
     bool init();
@@ -114,6 +134,12 @@ public:
     SDL_GLContext context() const { return ctx_; }
     GlApi& api() { return api_; }
     const GlApi& api() const { return api_; }
+
+    // H9 path B: drop the binding to a context that is about to be destroyed.
+    // Handles in this device (readback PBOs) are abandoned, never deleted: the
+    // EGL context teardown already frees them, and glDelete* on the next
+    // context would target unrelated objects.
+    void forgetContext();
 
     // --- textures (GL 1.1, no PFN needed) ---
     GLuint createTexture2D(int width, int height, const void* rgba);
@@ -129,6 +155,7 @@ public:
     GLboolean isEnabled(GLenum cap);
     void getInteger(GLenum name, GLint* out);
     void depthMask(GLboolean on);
+    void depthFunc(GLenum func);
     void blendFunc(GLenum src, GLenum dst);
     void blendFuncSeparate(GLint srcRgb, GLint dstRgb, GLint srcAlpha, GLint dstAlpha);
     void cullFace(GLenum mode);
@@ -138,8 +165,20 @@ public:
     void finish();
 
     // --- submission ---
+    // Per-frame counters. They are advisory telemetry, not a second command
+    // stream: increment next to the actual GL call so a fallback path counts
+    // every draw it really issues.
+    void resetFrameStats() { stats_ = FrameStats{}; }
+    const FrameStats& frameStats() const { return stats_; }
+
     void drawElements(GLenum mode, GLsizei count, GLenum type, const void* indices);
     void drawArrays(GLenum mode, GLint first, GLsizei count);
+    void drawElementsInstanced(GLenum mode, GLsizei count, GLenum type,
+                               const void* indices, GLsizei instanceCount);
+    void drawArraysInstanced(GLenum mode, GLint first, GLsizei count,
+                             GLsizei instanceCount);
+    void vertexAttribDivisor(GLuint index, GLuint divisor);
+    void disableVertexAttribArray(GLuint index);
     void readPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum fmt, GLenum type, void* out);
     GLenum getError();
 
@@ -162,6 +201,11 @@ private:
     SDL_GLContext ctx_ = nullptr;
     GlApi api_{};
     int maxVertexUniforms_ = 0;
+    // The HAP creates one RenderDevice per Model plus the shell's device, all
+    // on the same GL context. Frame counters are process-wide telemetry, so a
+    // single static accumulator avoids every device reporting only its own
+    // share and the shell reading zero.
+    inline static FrameStats stats_;
 
     // Async readback state. `pendingIndex_` is the PBO the GPU is filling from
     // the previous request; `nextIndex_` is the one we write into this frame.
