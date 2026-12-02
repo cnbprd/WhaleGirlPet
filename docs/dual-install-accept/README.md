@@ -1,0 +1,53 @@
+# 双形态测试安装器（3.3.0-dual-dev）
+
+日期：2026-12-03  
+状态：**隔离测试候选**。使用独立 AppId `WhaleGirlPet3D-Test-Dual`，不碰真实 `WhaleGirlPet3D` 安装。  
+范围：3D 核心包（`whale3d.exe` + 资产 + SDL3 + 引擎 DLL），不含 Python 应用/Agent。
+
+## 一句话结论
+
+Q 版 WGM 已经能随安装包落到 `assets/models/whale_girl_chibi.wgm`；安装后的 exe 能在成年与 Q 版之间切换，宿主 `find_form2()` 也能在安装目录直接找到 Q 体。这条链路只证明“同包可装、可切”，不等于 Q 表情或生产发布已完成。
+
+## 输入资产
+
+| 项 | 值 |
+|---|---|
+| payload ZIP | `3d/whale3d-whale-girl-v3.3-dual-dev.zip`，**8,295,033 B**，SHA256 `509FDD61353823E0D1A2A4A2799BA5C0F6DDFEB66C912D795EEF071F3A53916D` |
+| 安装器 | `dist/3d/WhaleGirlPet-Setup-3.3.0-dual-dev.exe`，**8,029,967 B**，SHA256 `42220CD1867178CF329EBAC2D923182CD130FDA9CA360E2B857B62EB67286CF6` |
+| 成年 WGM | `assets/models/whale_girl.wgm`，**7,548,477 B**，SHA256 `61BAD078218054EA042468666152F615B4CB1EAA214D1C14B87F70BCE37DB5DE`（v15b 成年资产） |
+| Q 版 WGM | `assets/models/whale_girl_chibi.wgm`，**1,423,023 B**，SHA256 `B8BDDCC06536A9E46ABE1BFA6A171AA14993D5D8566D1F5C70A56D790AE9B568` |
+| 渲染 exe | `whale3d.exe`，**1,308,160 B**，SHA256 `34408A0B4D41046DCBEE7A7E5F29C1C866AE0A761DE002BA4BCE48BFEE635CED`，动态导入 `wg3d.dll` |
+| 引擎 DLL | `wg3d.dll`，**3,468,422 B**，SHA256 `B47B5A88100D57AD61CAFC4390BB63B6AD5BCAAE79DC5FDC41616C28D751D7D0` |
+
+成年资产是当前 24 h 浸泡在跑的 v15b（67,928 tris / 65 joints / 114 morphs），不是旧 `v3.3-observe` ZIP 里的 7,249,597 B 版本。Q 版仍是 17,844 tris / 28 joints / **0 morph targets**。
+
+## 打包与闸门
+
+1. `3d/build.ps1` 从当前源码构建动态 exe，并复制 `wg3d.dll`。
+2. payload 以 `build/perf` 的 v15b 资产为底，替换新 exe，加入 `wg3d.dll` 与 Q WGM，**不带 `passes.json`**（所以这版不画 outline）。
+3. `installer/build_3d_installers.ps1` 新增双 WGM 闸门：`WgmGate = 'dual'` 时要求 ZIP 内恰好各有一个 `assets/models/whale_girl.wgm` 和 `assets/models/whale_girl_chibi.wgm`，逐个检查 `WGM1` 魔数、≥1 MiB 与 SHA256；旧的单 WGM 包仍走单文件闸门。
+
+构建命令：
+
+```powershell
+pwsh -File 3d\build.ps1 -OutFile build\dual-dev\whale3d.exe
+pwsh -File installer\build_3d_installers.ps1 -Only 3.3.0-dual-dev
+```
+
+## 实测
+
+- 隔离安装：`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=build\dual-dev\install`，exit **0**；安装目录里 `whale3d.exe`、`wg3d.dll`、两套 WGM 都在，哈希与 payload 一致。
+- 安装版 `--headless --frames=60 --no-render`：exit **0**，日志 `Content manifest: verified package hashes`。
+- 真实渲染：成年 → `set_form chibi` → Q 版 → `set_form adult`，两次切换都返回 `True`；日志 `Form: second body ready ... (1.30x, y=-0.02, 17844 triangles, 28 joints)`、`Scene: 2 nodes`。
+- 宿主查找：`find_form2('...\install\whale3d.exe')` 返回 `...\install\assets\models\whale_girl_chibi.wgm`；`verify_wgm` 返回成年 WGM 校验通过。
+- 卸载：`unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`，exit **0**；注册表 `WhaleGirlPet3D-Test-Dual_is1` 已删除。测试后手工清掉测试写入的 `installed-smoke.json` / `whale3d.log` 两个残留文件。
+
+证据：`docs/dual-install-accept/installed_dual_compare.png`、`installed_adult.png`、`installed_chibi.png`、`installed_adult_back.png`、`installed_dual.log`、`installed_smoke.json`。
+
+## 边界与未完成
+
+1. 这版**没有 `passes.json`**，所以安装版仍不画 inverted-hull 描边；要开描边，需把候选 `passes.json` 纳入 payload 并重跑视觉验收。
+2. 这不是生产替换：`3d/whale3d.exe` 未动，真实安装未动；24 h v15b 浸泡仍在跑，结束前不改生产。
+3. Q 版仍是 0 morph targets，没有 blink/happy/sad；Q 表情要另做资产层。
+4. `content.json` 仍只哈希 VRM、atlas、sprite manifest，不哈希两套 WGM；宿主只做成年 WGM 的魔数/大小预检，Q 体缺失会静默退回成年单体。
+5. 安装器仍未签名。
