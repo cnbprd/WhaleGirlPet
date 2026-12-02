@@ -37,23 +37,22 @@ GitHub API 查询时 `WhaleGirl3DEngine` 和 `WhaleGirlPet` 当前都没有公�
 当前私有引擎构建提交（DLL 来自这个提交）：
 
 ```
-ba37f92540346122b5dc61dd2ad87b754f67c045
-P0C: make shutdown context-safe and unify scene teardown
+b6543277410a1e55c12b85c7026a4d90b1588333
+tune(v3.4): strengthen happy/sad/angry expression presets
 ```
 
-该提交在 `02f8600` 之上加入 P0-C shutdown/context 修复；公开 DLL 现在与
-私有 HEAD 对齐。
+v3.4 Morph API 的私有提交链在同一分支 `feat/v3.4-morph-api`：`1e4f9a4`（API）→ `b654327`（预设增强）。DLL 来自 `b654327`，包含 `ba37f92` 的 P0-C shutdown/context 修复。
 
 当前预编译 DLL：
 
 ```
 vendor/wg3d/bin/wg3d.dll
-3,450,573 bytes
-SHA256 F7A80E827740B788FF45668CC35F78D32FD389F115695CF797FDB04FDF2FC7C6
+3,468,422 bytes
+SHA256 B47B5A88100D57AD61CAFC4390BB63B6AD5BCAAE79DC5FDC41616C28D751D7D0
 
 vendor/wg3d/lib/libwg3d.dll.a
-356,664 bytes
-SHA256 FD617780A954A50B450D8A719849E58265AE44163CB5805EFF62CE77F7A294CB
+364,908 bytes
+SHA256 29FEF67D9EF78F290C061155E01078623F0DCCCE7ACF5E07F3EE4A52715A2333
 ```
 
 ### 2.1 本分支的旧备份源码清理
@@ -70,22 +69,22 @@ SHA256 FD617780A954A50B450D8A719849E58265AE44163CB5805EFF62CE77F7A294CB
 在旧 commit 里已经公开，删除当前副本不会让它们重新变成秘密；目的只是停止
 继续随分支分发。
 
-### 2.2 2026-12-03 引擎 DLL 升级到 `ba37f92`
+### 2.2 2026-12-03 引擎 DLL 升级到 `b654327`（Morph API）
 
 公开仓库原来的 `wg3d.dll` 来自 `02f8600`，不包含私有引擎之后的 P0-C
-（shutdown context-safe / 统一 scene teardown）修复。2026-12-03 从私有 HEAD
-`ba37f92540346122b5dc61dd2ad87b754f67c045` 重编：
+（shutdown context-safe / 统一 scene teardown）修复，也不包含 v3.4 Morph API。
+2026-12-03 从私有 `feat/v3.4-morph-api` 的 `b654327` 重编：
 
 - 私有 `build.ps1 -Target Windows` 产出 `libwg3d.a`；
 - 用同一 w64devkit + SDL3 手工链接共享库，参数与旧 DLL 一致
-  （`--whole-archive`、`--export-all-symbols`、静态 libgcc/libstdc++）；
-- 新 DLL 3,450,573 B，SHA-256 `F7A8...C7C6`；导入库 356,664 B，
-  SHA-256 `FD61...94CB`；
-- 导出表 0x17b（379 个符号），旧 DLL 为 0x17a（378 个）。
+  （`--export-all-symbols`、静态 libgcc/libstdc++）；
+- 新 DLL 3,468,422 B，SHA-256 `B47B...D7D0`；导入库 364,908 B，
+  SHA-256 `29FE...A2333`；
+- 导出表 0x185（389 个符号），旧 DLL 为 0x17a（378 个）。
 
-公开 `feat` 应用层已用新 DLL 重建并通过 headless smoke；`engine-manifest.json`
-和本文件的 commit/字节/SHA-256 已同步。旧 DLL 仍可从历史 commit 取得，
-替换当前二进制不会让旧 DLL 里的代码变成秘密。
+公开 `feat` 应用层已用新 DLL 重建，公开头 + 导入库的 Morph API 测试全 PASS；
+`engine-manifest.json` 和本文件的 commit/字节/SHA-256 已同步。旧 DLL 仍可从
+历史 commit 取得，替换当前二进制不会让旧 DLL 里的代码变成秘密。
 
 ## 3. 默认分支已经从源头清理
 
@@ -157,14 +156,16 @@ pwsh -File .\3d\build.ps1 `
 - w64devkit 2.11.0
 - SDL3 3.4.20 MinGW x86_64
 
-已验证（2026-12-03，DLL 来自 `ba37f92`）：
+已验证（2026-12-03，DLL 来自 `b654327`）：
 
-- 用上述命令构建出 `build/vendor-ba37f92/whale3d.exe`（1,307,648 B）
-  和 `wg3d.dll`（3,450,573 B）。
+- 用上述命令构建出 `build/perf/whale3d_morph_api.exe`（1,308,672 B）和
+  `wg3d.dll`（3,468,422 B）。
 - `3d/tools/test_headless_smoke.py --frames 60` 与 `--frames 600` 均
   `PASS`，exit 0，`center_alpha=255`，`gl_error=0x0`。
 - 600 帧日志加载 `whale_girl.wgm`（55,126 triangles，65 joints，
   114 morph targets），`clip=idle`，`face=open`，进程正常退出。
+- 公开头 + 导入库 + DLL 的 Morph API 测试 29 项全 PASS；headless 30 帧
+  420×620 六组表情 `gl_error=0x0`。
 - 公开树没有 `3d/engine`，构建和运行均只使用 `vendor/wg3d/` 的
   公共头、导入库和 DLL。
 

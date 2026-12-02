@@ -148,6 +148,24 @@ public:
     int triangleCount() const;
     int jointCount() const;
     int morphTargetCount() const;
+    // v3.4 public morph API. Names are the 13 VRoid Fcl_* slots plus the 52
+    // ARKit names the cooked asset actually maps (65 total). `setMorph` writes
+    // a manual override that wins over emotion, speaking, blink and gaze for
+    // that slot; `clearMorph` releases one slot, `clearMorphs` releases all.
+    // Weights are clamped to [0,1]. Unknown or absent targets return false.
+    bool setMorph(const std::string& name, float weight);
+    bool clearMorph(const std::string& name);
+    void clearMorphs();
+    bool hasMorph(const std::string& name) const;
+    float morphWeight(const std::string& name) const;
+    int morphNameCount() const;
+    const char* morphName(int index) const;
+    // v3.4 expression presets. A preset replaces the manual morph layer with
+    // a fixed set of ARKit weights scaled by `weight`; "neutral" clears it.
+    // Supported: neutral, happy/joy, sad/sorrow, angry, surprised/surprise,
+    // relaxed/calm, wink, sleepy, thinking/think, blink.
+    bool applyExpression(const std::string& preset, float weight = 1.0f);
+    const char* expressionName() const;
     int animationCount() const;
     int springCount() const;
     bool usesVrm() const;

@@ -2,9 +2,9 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "ba37f92540346122b5dc61dd2ad87b754f67c045",
-  "source_commit_subject": "P0C: make shutdown context-safe and unify scene teardown",
-  "built_at": "2026-12-03T02:58:26+0800",
+  "source_commit": "b6543277410a1e55c12b85c7026a4d90b1588333",
+  "source_commit_subject": "tune(v3.4): strengthen happy/sad/angry expression presets",
+  "built_at": "2026-12-03T03:20:00+0800",
   "built_by": "cnbprd",
   "toolchain": {
     "compiler": "w64devkit 2.11.0 g++",
@@ -13,13 +13,13 @@
   },
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3450573,
-    "sha256": "F7A80E827740B788FF45668CC35F78D32FD389F115695CF797FDB04FDF2FC7C6"
+    "bytes": 3468422,
+    "sha256": "B47B5A88100D57AD61CAFC4390BB63B6AD5BCAAE79DC5FDC41616C28D751D7D0"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 356664,
-    "sha256": "FD617780A954A50B450D8A719849E58265AE44163CB5805EFF62CE77F7A294CB"
+    "bytes": 364908,
+    "sha256": "29FEF67D9EF78F290C061155E01078623F0DCCCE7ACF5E07F3EE4A52715A2333"
   },
   "public_headers": [
     "include/model.h",

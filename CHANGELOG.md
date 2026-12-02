@@ -8,6 +8,8 @@
 - 新版本（`feat/v3.3-observe` 及后续 Release）改为 PolyForm Noncommercial 1.0.0：允许学习/修改/非商业内部部署/非营利生态扩展，禁止收费 SaaS、售卖源码、收费产品与增值服务。旧 `v3.2.0-sprite` 及更早版本保留 MIT，见 `LICENSE-MIT` / `LICENSE-SCOPE.md`。
 - 私有引擎仓库补 `LICENSE` 与 `THIRD_PARTY_NOTICES.txt`；公开 DLL 边界检查仍 `ok: true`。
 - 安装器开始打包 `LICENSE-SCOPE.md`、`LICENSE-MIT`、`ASSET-NOTICE.md`、`THIRD_PARTY_NOTICES.txt`。
+- v3.4 公开 Morph API：`setMorph` / `clearMorph` / `clearMorphs` / `hasMorph` / `morphWeight` / `morphNameCount` / `morphName` / `applyExpression` / `expressionName`，覆盖 65 个语义 target；预设 neutral/happy/sad/angry/surprised/relaxed/wink/sleepy/thinking/blink。私有引擎 `b654327`，公开 DLL 3,468,422 B，SHA256 `B47B5A88...D751D7D0`；自动断言全 PASS，420×620 脸部对照见 `build/perf/v34c_expr_contact.png`。
+- v3.3.0 可见冒烟（PID 292，420×620，2 小时）于 03:16 正常结束：无 crash/GL error，WorkingSet 从 55.4 MB 降到 52.3 MB，日志末行 `fixed-step ticks=426333 elapsed=7105.55`；这是可见冒烟通过，不等于 24h 长稳通过。
 
 ## v3.3.0-observe（2026-11-30，本地候选，未发布）
 
