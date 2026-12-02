@@ -80,6 +80,10 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 [Files]
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE-SCOPE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE-MIT"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\ASSET-NOTICE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\3d\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; DestName: "THIRD_PARTY_NOTICES.txt"; Flags: ignoreversion
 ; 安装向导第一页的立绘只嵌入安装包，不落到安装目录
 Source: "art\whale.png"; Flags: dontcopy
 ; 旧版 2D 的卸载器本身有 bug（InitializeUninstall 里调用 ExtractTemporaryFile），
