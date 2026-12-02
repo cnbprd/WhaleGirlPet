@@ -1,0 +1,170 @@
+{
+  "glb": "build\\qform\\expr\\whale_girl_chibi.glb",
+  "target_names": [
+    "EyeBlinkLeft",
+    "EyeBlinkRight",
+    "EyeSquintLeft",
+    "EyeSquintRight",
+    "CheekSquintLeft",
+    "CheekSquintRight",
+    "MouthSmileLeft",
+    "MouthSmileRight",
+    "MouthFrownLeft",
+    "MouthFrownRight",
+    "MouthClose"
+  ],
+  "primitive_count": 15,
+  "per_target_max_delta": {
+    "EyeBlinkLeft": 0.07568,
+    "EyeBlinkRight": 0.07568,
+    "EyeSquintLeft": 0.03268,
+    "EyeSquintRight": 0.03268,
+    "CheekSquintLeft": 0.01548,
+    "CheekSquintRight": 0.01548,
+    "MouthSmileLeft": 0.016765,
+    "MouthSmileRight": 0.016765,
+    "MouthFrownLeft": 0.016765,
+    "MouthFrownRight": 0.016765,
+    "MouthClose": 0.0072
+  },
+  "primitives": [
+    {
+      "primitive": 0,
+      "material": 0,
+      "vertices": 4960,
+      "used_vertices": 4960,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 1,
+      "material": 1,
+      "vertices": 168,
+      "used_vertices": 168,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 2,
+      "material": 2,
+      "vertices": 1104,
+      "used_vertices": 1104,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 3,
+      "material": 3,
+      "vertices": 8344,
+      "used_vertices": 8344,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.07568
+    },
+    {
+      "primitive": 4,
+      "material": 4,
+      "vertices": 2376,
+      "used_vertices": 2376,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 5,
+      "material": 5,
+      "vertices": 2232,
+      "used_vertices": 2232,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0352
+    },
+    {
+      "primitive": 6,
+      "material": 6,
+      "vertices": 2388,
+      "used_vertices": 2388,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 7,
+      "material": 7,
+      "vertices": 7008,
+      "used_vertices": 7008,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 8,
+      "material": 8,
+      "vertices": 1468,
+      "used_vertices": 1468,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 9,
+      "material": 9,
+      "vertices": 2400,
+      "used_vertices": 2400,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 10,
+      "material": 10,
+      "vertices": 1224,
+      "used_vertices": 1224,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0484
+    },
+    {
+      "primitive": 11,
+      "material": 11,
+      "vertices": 728,
+      "used_vertices": 728,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.02464
+    },
+    {
+      "primitive": 12,
+      "material": 12,
+      "vertices": 528,
+      "used_vertices": 528,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    },
+    {
+      "primitive": 13,
+      "material": 13,
+      "vertices": 364,
+      "used_vertices": 364,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.016765
+    },
+    {
+      "primitive": 14,
+      "material": 14,
+      "vertices": 1080,
+      "used_vertices": 1080,
+      "unused_vertices": 0,
+      "targets": 11,
+      "max_delta": 0.0
+    }
+  ],
+  "max_delta_limit": 0.25,
+  "ok": true,
+  "errors": []
+}

@@ -46,6 +46,8 @@
     "q_neutral_capture": true,
     "q_blink_hold_capture": true,
     "q_natural_blink_scheduler": true,
+    "glb_morph_check_ok": true,
+    "glb_max_delta": 0.07568,
     "q_happy_udp_capture": true,
     "q_sad_udp_capture": true,
     "adult_still_65_joints_114_morphs": true
@@ -62,6 +64,7 @@
     "docs/dual-install-accept/installed_qexpr_compare.png",
     "docs/qform-accept/q_expr_compare.png",
     "docs/qform-accept/q_natural_blink.png",
+    "docs/qform-accept/chibi_expr_check.json",
     "docs/dual-install-accept/qexpr_natural_blink.json",
     "docs/dual-install-accept/qexpr_natural_blink.log",
     "docs/dual-install-accept/qexpr_installed_neutral.log",

@@ -62,6 +62,10 @@ python 3d\tools\wrap_chibi_vrm.py
 
 & 3d\engine\build\whale3d-cook.exe `
   "$env:CHIBI_VRM" "$env:CHIBI_OUT\whale_girl_chibi.wgm"
+
+python 3d\tools\check_chibi_expr.py `
+  "$env:CHIBI_OUT\whale_girl_chibi.glb" `
+  --json-out docs\qform-accept\chibi_expr_check.json
 ```
 
 宿主启动已经接上：`app/pet3d_host.py` 会在 `WHALE3D_FORM2`、exe 旁 `assets/models/whale_girl_chibi.wgm`、`build/qform/whale_girl_chibi.wgm`、`3d/assets/models/whale_girl_chibi.wgm` 中查找 Q 体；找到就带 `--form2` 参数，找不到就只拉成年单体。实测宿主拉起后 `status.form2` 指向 Q 体，日志出现 `Form: second body ready`、`Scene: 2 nodes`。
@@ -76,6 +80,8 @@ python 3d\tools\wrap_chibi_vrm.py
 - `outline_regression_compare.png`：旧静态候选黑壳 / 动态候选彩色的同条件回归对照。
 - `qform_reference_board.png`：造型参考板，不作为资产贴图。
 - `q_expr_compare.png`：Q 版 neutral / blink / happy / sad 四格对照，1740×698。
+- `q_natural_blink.png`：Q 版自然眨眼四帧（open/entering/closed/exiting）。
+- `chibi_expr_check.json`：GLB 层 11 个 target 的位移上限校验；当前 ok=true，最大位移 0.07568。
 - `docs/dual-install-accept/installed_qexpr_compare.png`：隔离安装版 neutral / happy / sad 三格，1308×698。
 - `chibi_form.log` / `chibi_form.err.log`：切换与渲染日志。
 
