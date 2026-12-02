@@ -158,7 +158,7 @@ pwsh -File .\3d\build.ps1 `
 
 已验证（2026-12-03，DLL 来自 `b654327`）：
 
-- 用上述命令构建出 `build/perf/whale3d_morph_api.exe`（1,308,672 B）和
+- 用上述命令构建出 `build/perf/whale3d_headless_new.exe`（1,308,160 B）和
   `wg3d.dll`（3,468,422 B）。
 - `3d/tools/test_headless_smoke.py --frames 60` 与 `--frames 600` 均
   `PASS`，exit 0，`center_alpha=255`，`gl_error=0x0`。
@@ -183,3 +183,4 @@ pwsh -File .\3d\build.ps1 `
    重新加回公开仓。
 
 历史保留，不跑 `git filter-repo`。
+
