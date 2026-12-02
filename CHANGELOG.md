@@ -2,6 +2,13 @@
 
 只记录「用户能感知的变化」与对应的实测结果；内部重构不单独列。
 
+## 2026-12-03：引擎边界与许可证
+
+- `main` 改为 MIT 历史归档分支：删除 `3d/model.cpp`、`model.h`、`3d/third_party/ozz-animation-master`、3D 应用层源码与 `3d/build*.ps1`，README 不再教源码构建；预编译包从 Releases 下载。提交 `e4eebea`。
+- 新版本（`feat/v3.3-observe` 及后续 Release）改为 PolyForm Noncommercial 1.0.0：允许学习/修改/非商业内部部署/非营利生态扩展，禁止收费 SaaS、售卖源码、收费产品与增值服务。旧 `v3.2.0-sprite` 及更早版本保留 MIT，见 `LICENSE-MIT` / `LICENSE-SCOPE.md`。
+- 私有引擎仓库补 `LICENSE` 与 `THIRD_PARTY_NOTICES.txt`；公开 DLL 边界检查仍 `ok: true`。
+- 安装器开始打包 `LICENSE-SCOPE.md`、`LICENSE-MIT`、`ASSET-NOTICE.md`、`THIRD_PARTY_NOTICES.txt`。
+
 ## v3.3.0-observe（2026-11-30，本地候选，未发布）
 
 3D 身体从"给通用 VRoid 换皮"换成 humanforge 真人比例资产，并逐条消掉"侧面站不住"的硬伤。四条线各自闭环、各自提交，仓库已于 2026-11-30 转为 public，代码在 `origin/feat/v3.3-observe`；但**没有 tag、没有 Release、没有跑 24 h 浸泡**。
