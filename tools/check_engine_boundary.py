@@ -20,6 +20,27 @@ DLL = VENDOR / "bin" / "wg3d.dll"
 IMPLIB = VENDOR / "lib" / "libwg3d.dll.a"
 HEADERS = VENDOR / "include"
 
+# Engine implementation that must never be tracked in the public tree. The
+# *_backup files were once public copies of Model/glTF code; removing them from
+# the current tree stops further distribution, but does not revoke old commits.
+BANNED_ENGINE_PATHS = {
+    "3d/model.cpp",
+    "3d/loader_gltf.cpp",
+    "3d/render_device.cpp",
+    "3d/platform.cpp",
+    "3d/model_impl.h",
+    "3d/gpu_model.h",
+    "3d/pass.h",
+    "3d/core/skeleton.h",
+    "3d/build_self_backup.ps1",
+    "3d/model_self_backup.cpp",
+    "3d/model_self_backup.h",
+    "3d/model_pre_inplace.cpp",
+    "3d/model_pre_inplace.h",
+    "3d/model_pre_tray_backup.cpp",
+    "3d/model_pre_tray_backup.h",
+}
+
 
 def git_ls_files() -> list[str]:
     out = subprocess.check_output(
@@ -79,6 +100,8 @@ def main() -> int:
     for rel in tracked:
         if rel == "3d/engine" or rel.startswith("3d/engine/"):
             errors.append(f"tracked engine path in public tree: {rel}")
+        if rel in BANNED_ENGINE_PATHS:
+            errors.append(f"tracked engine implementation source: {rel}")
         if rel.startswith("vendor/wg3d/") and rel.endswith((".cpp", ".cc", ".cxx")):
             errors.append(f"implementation source in public SDK: {rel}")
 
@@ -111,7 +134,11 @@ def main() -> int:
         "errors": errors,
         "warnings": warnings,
         "tracked_engine_paths": [
-            rel for rel in tracked if rel == "3d/engine" or rel.startswith("3d/engine/")
+            rel
+            for rel in tracked
+            if rel == "3d/engine"
+            or rel.startswith("3d/engine/")
+            or rel in BANNED_ENGINE_PATHS
         ],
         "runtime_sha256": sha256(DLL) if DLL.is_file() else None,
         "runtime_bytes": DLL.stat().st_size if DLL.is_file() else None,

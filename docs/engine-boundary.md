@@ -55,6 +55,20 @@ vendor/wg3d/lib/libwg3d.dll.a
 SHA256 D0BE187C676DAC73C7E074CA18C8D1101371557FBC3A65B71ACD4D04544D9409
 ```
 
+### 2.1 本分支的旧备份源码清理
+
+`feat/v3.3-observe` 之前还 tracked 着 7 份旧引擎备份：
+
+- `3d/model_self_backup.cpp/.h`
+- `3d/model_pre_inplace.cpp/.h`
+- `3d/model_pre_tray_backup.cpp/.h`
+- `3d/build_self_backup.ps1`
+
+它们不在 `3d/engine` 下，旧版 `tools/check_engine_boundary.py` 也不会拦截。
+本次从当前树删除，并把精确路径加入检查器的 `BANNED_ENGINE_PATHS`。这些文件
+在旧 commit 里已经公开，删除当前副本不会让它们重新变成秘密；目的只是停止
+继续随分支分发。
+
 ## 3. 默认分支已经从源头清理
 
 2026-12-03 的 `e4eebea` 在公开默认分支 `main` 上删除了：
