@@ -47,6 +47,8 @@ Copy-Item build\qform\whale_girl_chibi.wgm `
 
 验收参数：端口 `47835`、`form2-scale=1.30`、`form2-y=-0.02`。模型路径必须用位置参数或绝对 `--form2=`；`--model=` 在这个构建里不会被解析。
 
+宿主启动已经接上：`app/pet3d_host.py` 会在 `WHALE3D_FORM2`、exe 旁 `assets/models/whale_girl_chibi.wgm`、`build/qform/whale_girl_chibi.wgm`、`3d/assets/models/whale_girl_chibi.wgm` 中查找 Q 体；找到就带 `--form2` 参数，找不到就只拉成年单体。实测宿主拉起后 `status.form2` 指向 Q 体，日志出现 `Form: second body ready`、`Scene: 2 nodes`。
+
 ## 产物
 
 - `chibi_form_accept.json`：布尔项、差值、资产字节与 SHA256、triangles / joints。
@@ -68,6 +70,6 @@ Copy-Item build\qform\whale_girl_chibi.wgm `
 1. Q 版 0 morph targets，脸部静态；成年有 114 morphs，两边不共用表情。
 2. Q 版头发仍是程序化低模，偏圆盖；白色头饰在引擎里更像小皇冠/蕾丝条，还没达到参考图的软女仆头饰。
 3. 还没有侧面、背面、多角度对照；目前只验了正面。
-4. `form2-scale=1.30`、`form2-y=-0.02` 是验收值，还没接进 app 形态菜单。
+4. 现有“萝莉形态”会发 `form=chibi`，宿主也已经能带 Q 体；但 Q 体还没进安装包和 `content.json`，安装版默认仍是单体。
 5. 切换仍是硬切，没有淡入/变身动画。
 6. Q 版 WGM 还没进 `content.json`、安装器和生产包。

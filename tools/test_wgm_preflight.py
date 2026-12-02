@@ -72,6 +72,13 @@ def main() -> int:
         ok, message = pet3d_host.verify_wgm(str(exe))
         assert ok and "SHA256" in message, message
 
+        # Optional chibi body: explicit path wins and is validated by magic.
+        chibi = root / "chibi.wgm"
+        chibi.write_bytes(MAGIC + b"\0" * max(0, SIZE - len(MAGIC)))
+        os.environ["WHALE3D_FORM2"] = str(chibi)
+        assert pet3d_host.find_form2(str(exe)) == str(chibi)
+        os.environ.pop("WHALE3D_FORM2", None)
+
         # Host.start must refuse before spawning when the model is bad.
         bad = make_payload(root, magic=b"NOPE")
         os.environ["WHALE3D_PET"] = "hosted"

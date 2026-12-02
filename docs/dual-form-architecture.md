@@ -100,6 +100,8 @@ headless 双体代理：`build/perf/headless_dual_final5.json`，180 帧，p50 1
 
 注意：候选 `build/perf/assets/passes.json` 的 inverted-hull 描边会把整个人物盖成近黑剪影；验收脚本在启动前临时移走该候选文件，结束后恢复，并在 JSON 里写 `capture_mode=no-outline`。这是候选 pass 的问题，不是 Q 版材质或顶点色。生产 `3d/assets` 不含这个候选 pass。
 
+宿主侧已经接上：`app/pet3d_host.py` 启动时按 `WHALE3D_FORM2` → exe 旁 `assets/models/whale_girl_chibi.wgm` → `build/qform/whale_girl_chibi.wgm` → `3d/assets/models/whale_girl_chibi.wgm` 查找 Q 体；找到就带 `--form2`、`--form2-scale=1.30`、`--form2-y=-0.02` 拉起，找不到就退回单体。Q 体缺失或损坏不会阻止成年形态启动。
+
 ## 5. 候选与生产
 
 - 候选：`build/perf/whale3d_dual.exe`，1,411,072 B，SHA256 `7D095D6E7FBEE30F36743B8057E43CE28460F467737F45E1A9D7B1A0B16E2068`。
@@ -108,7 +110,7 @@ headless 双体代理：`build/perf/headless_dual_final5.json`，180 帧，p50 1
 
 ## 6. 未决
 
-1. 切换表现：当前硬切；要不要缩放 pop / 淡入 / 变身动画。真人 Q 版已经能用 `--form2-scale=1.30 --form2-y=-0.02` 站在成人相机里，但这组值还没接进 app 的形态菜单。
+1. 切换表现：当前硬切；现有“萝莉形态”已经映射到 `form=chibi`，宿主也能带 Q 体，但还没做缩放 pop / 淡入 / 变身动画，Q 体也还没进安装包。
 2. 两副身体是否共用骨架与 BlendShape 名称：Q 版是 28 joints、0 morph targets；成年是 65 joints、114 morphs，目前不共用，Q 版还没有 blink/happy/sad 表情。
 3. 切换入口：目前是 Python `set_form` / 2D 形态菜单联动；是否加托盘菜单或全局热键。
 4. Q 版 WGM 还没纳入 `content.json`、安装器和生产包；现在只是 `build/qform/` 与 `build/perf/assets/models/` 的候选产物。
