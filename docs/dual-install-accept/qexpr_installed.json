@@ -22,12 +22,14 @@
     },
     "glb": {
       "bytes": 4014784,
-      "sha256": "D028E0C28D9019F110E23C9291E3FA1CE3002EE6F8B44025A3AF33E638CBAEE7"
+      "sha256": "9F81BFA8D86E67D80541F6D674F1E4B910662736A7346CC10B59248FBDFD8D1A",
+      "note": "current Blender re-export; byte hash can vary across export runs and is not used by the installer"
     },
     "vrm": {
       "bytes": 4016092,
-      "sha256": "A377C36D9A21D8593F778DD8EFC9904F6D04CC29BB763DC976F151A3099F5F11",
-      "nodes": 30
+      "sha256": "C1DFB433CE95734563C726BEF6DC31A526EEDF043303A5E53D9FA7C0B9701398",
+      "nodes": 30,
+      "note": "current Blender re-export; byte hash can vary across export runs and is not used by the installer"
     }
   },
   "shape_keys": [
@@ -97,6 +99,7 @@
     "Blink validation covers both WHALE3D_BLINK_HOLD=1 and the real 3.2 s scheduler with WHALE3D_FACE=auto; production cadence still needs a longer soak.",
     "Happy/sad validation uses UDP EmotionBridge; Q eye squint is subtle because the 11-key set only approximates ARKit.",
     "165 morph targets are 15 primitives x 11 keys; size/performance trade-off is not finalized.",
+    "GLB/VRM hashes are for the current Blender re-export only; byte hashes vary across export runs and the installer validates only the WGM.",
     "content.json still does not hash WGM files; installer is unsigned."
   ]
 }

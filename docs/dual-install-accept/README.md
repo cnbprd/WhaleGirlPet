@@ -53,8 +53,8 @@ pwsh -File installer\build_3d_installers.ps1 -Only 3.3.0-dual-dev
 | payload ZIP | `3d/whale3d-whale-girl-v3.3-dual-expr-dev.zip`，**8,300,688 B**，SHA256 `3FBD2DB57885EB92A2C4C357D228B45DC96757882A15818E333E24F094B162A0` |
 | 安装器 | `dist/3d/WhaleGirlPet-Setup-3.3.0-dual-expr-dev.exe`，**8,032,808 B**，SHA256 `15D1B4480DAFE3AD77C9C3BD732F6051EC3368EF77D54B1E39254608C8B9809D` |
 | Q WGM | **2,063,641 B**，SHA256 `B6EBDBB64C9631AB4356117DA6842A59E37F9380366B65D80BDB457CDC6DE326`；17,844 tris / 28 joints / 165 morphs |
-| Q GLB | **4,014,784 B**，SHA256 `D028E0C28D9019F110E23C9291E3FA1CE3002EE6F8B44025A3AF33E638CBAEE7` |
-| Q VRM | **4,016,092 B**，SHA256 `A377C36D9A21D8593F778DD8EFC9904F6D04CC29BB763DC976F151A3099F5F11`；30 nodes |
+| Q GLB | **4,014,784 B**，SHA256 `9F81BFA8D86E67D80541F6D674F1E4B910662736A7346CC10B59248FBDFD8D1A`；当前 Blender 再导出，字节哈希随导出运行变化，安装器不校验 |
+| Q VRM | **4,016,092 B**，SHA256 `C1DFB433CE95734563C726BEF6DC31A526EEDF043303A5E53D9FA7C0B9701398`；30 nodes；同上 |
 
 实测：
 
@@ -68,7 +68,7 @@ pwsh -File installer\build_3d_installers.ps1 -Only 3.3.0-dual-dev
 - 表情 + 描边组合：在测试 payload 临时放 `passes.json`，抓 happy 无描边 / happy 描边 / sad 描边 / blink 描边；描边后 silhouette 像素 +1.0%，平均亮度 -3.5%，蓝色主导像素保留 97.5%，三种表情形状不变。证据 `docs/qform-accept/q_expr_outline_compare.png`。测试后已移除 `passes.json`，没有重打 outline-on 安装包。
 - 证据：`q_expr_compare.png`（1740×698）、`q_natural_blink.png`（1900×416）、`q_expr_outline_compare.png`（1740×742）、`installed_qexpr_compare.png`（1308×698）、`qexpr_installed.json`、`qexpr_installed_*.log`。
 
-边界：这仍是隔离测试候选，没有替换生产 `3d/whale3d.exe`；包里没有 `passes.json`，安装版不画 outline，表情 + 描边只在临时 payload 中验过、没有重打安装包；`WHALE3D_BLINK_HOLD` 只是 QA 入口，自然调度已过 21 秒抓帧但没做长稳；165 targets 的体积/性能取舍未定；`content.json` 仍不哈希 WGM，安装器未签名。
+边界：这仍是隔离测试候选，没有替换生产 `3d/whale3d.exe`；包里没有 `passes.json`，安装版不画 outline，表情 + 描边只在临时 payload 中验过、没有重打安装包；`WHALE3D_BLINK_HOLD` 只是 QA 入口，自然调度已过 21 秒抓帧但没做长稳；165 targets 的体积/性能取舍未定；`content.json` 仍不哈希 WGM，安装器未签名。GLB/VRM 是 Blender 再导出产物，字节哈希会随导出运行变化，包内只认 WGM `B6EBDB...`。
 
 ## 边界与未完成
 
