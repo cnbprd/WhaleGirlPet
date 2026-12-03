@@ -121,10 +121,11 @@ squash/stretch、固定步长、窗口边界、点击冲量、拖拽目标跟随
 - `public_headers` 新增 `include/dynamics.h`；`include/model.h` 仍保持
   只声明应用层实际调用的接口。
 - `3d/main.cpp` 新增 `DynamicsBody`：左键点击 `applyImpulse`，窗口拖动差
-  作为 `setTarget`，每帧把 `state().x/y/scaleX/scaleY` 乘到 `whale` 场景
-  节点；`WHALE3D_DYNAMICS=0` 可关闭。`setTarget` 的 clamp 是
-  `±0.34/±0.27`，故意大于 `setBounds` 的 `±0.22/±0.18`，快速拖动时目标
-  能压到边界弹簧，而不是在 bounds 内侧提前停住。
+  先进入 `DragTarget`（`x = clamp(x*0.90 - motionX*0.004, ±0.34)`，
+  `y = clamp(y*0.90 + motionY*0.004, ±0.27)`）再作为 `setTarget`，每帧把
+  `state().x/y/scaleX/scaleY` 乘到 `whale` 场景节点；`WHALE3D_DYNAMICS=0`
+  可关闭。bounds 是 `±0.22/±0.18`，目标故意大于 bounds，持续拖动时目标能
+  压到边界弹簧，窗停后 0.90 泄漏把目标拉回中心。
 - 当前 `whale_girl.wgm` 的 65 关节里没有独立尾骨（`HairBack1-3`、
   `Skirt1-4` 都在，tail 不在），所以这次只接身体核心；尾鳍/胸鳍链没有
   伪造映射，留给有尾骨的资产或后续 self-skeleton 旋转扩展。
@@ -133,7 +134,9 @@ squash/stretch、固定步长、窗口边界、点击冲量、拖拽目标跟随
   `squash 1.0000 -> 0.9927`；第三路 `WHALE3D_TEST_BOUNDS=1` 把目标设到
   `(-0.34, 0.26)`，180 帧后 body 停在 `(-0.2200, 0.1684)`，x 正好是
   `minX=-0.22`，y 受浮力平衡影响距 `maxY=0.18` 约 0.012；与 baseline
-  差异 34,332 像素。`test_headless_smoke.py --frames 60` PASS。
+  差异 34,332 像素。第四路 `WHALE3D_TEST_DRAG=1` 模拟 6 px/帧左移，
+  180 帧后 target `x=0.240`、body `x=0.2043`，目标越界、身体贴到
+  `maxX=0.22` 内侧。`test_headless_smoke.py --frames 60` PASS。
 
 ## 3. 默认分支已经从源头清理
 

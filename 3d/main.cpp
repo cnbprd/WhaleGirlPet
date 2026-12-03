@@ -572,10 +572,23 @@ int main(int argc, char** argv) {
     // half out of frame. The motion target below is allowed to overshoot these
     // bounds so a fast flick actually compresses the edge spring.
     dynamics.setBounds(-0.22f, -0.18f, 0.22f, 0.18f);
+    // Accumulate window displacement instead of using one frame's delta. A
+    // slow drag then builds a real offset and can reach the edge spring; when
+    // the window stops, the 0.90 leak returns the target to the centre.
+    struct DragTarget {
+        float x = 0.0f;
+        float y = 0.0f;
+        void push(float motionX, float motionY) {
+            x = std::clamp(x * 0.90f - motionX * 0.004f, -0.34f, 0.34f);
+            y = std::clamp(y * 0.90f + motionY * 0.004f, -0.27f, 0.27f);
+        }
+    };
+    DragTarget dragTarget;
     const bool dynamicsOn = std::getenv("WHALE3D_DYNAMICS") == nullptr ||
                             std::strcmp(std::getenv("WHALE3D_DYNAMICS"), "0") != 0;
     const bool testDynamics = std::getenv("WHALE3D_TEST_DYNAMICS") != nullptr;
     const bool testBounds = std::getenv("WHALE3D_TEST_BOUNDS") != nullptr;
+    const bool testDrag = std::getenv("WHALE3D_TEST_DRAG") != nullptr;
     dynamics.setEnabled(dynamicsOn);
     SDL_Log("Dynamics: %s bodyRadius=%.2f bounds=%.2f",
             dynamicsOn ? "on" : "off", dynamicsSpec.bodyRadius, 0.22f);
@@ -619,6 +632,12 @@ int main(int argc, char** argv) {
                 simTime += h;
             });
             const float t = static_cast<float>(simTime);
+            if (testDrag) {
+                // Synthetic 6 px/frame leftward window drag: the accumulated
+                // target must leave the bounds and pull the body to the edge.
+                dragTarget.push(-6.0f, 0.0f);
+                dynamics.setTarget(dragTarget.x, dragTarget.y);
+            }
             if (testBounds && i == 0) {
                 // Target deliberately outside setBounds(): the body must stop
                 // at the edge while the target keeps pulling past it.
@@ -1146,11 +1165,11 @@ int main(int argc, char** argv) {
         float dt = std::clamp(t - lastT, 0.0f, 0.1f);
         lastT = t;
         if (dynamicsOn) {
-            // A dragged window leaves the body behind, then the spring pulls it
-            // back to the centre. The target may overshoot the body bounds so a
-            // fast flick compresses the edge spring instead of stopping short.
-            dynamics.setTarget(std::clamp(-motionX * 0.004f, -0.34f, 0.34f),
-                               std::clamp(motionY * 0.004f, -0.27f, 0.27f));
+            // A dragged window leaves the body behind, then the 0.90 leak in
+            // DragTarget pulls it back to the centre. The target may overshoot
+            // the body bounds so a sustained drag compresses the edge spring.
+            dragTarget.push(motionX, motionY);
+            dynamics.setTarget(dragTarget.x, dragTarget.y);
             dynamics.update(dt);
             const DynamicsBodyState body = dynamics.state();
             whaleNode.transform().position =

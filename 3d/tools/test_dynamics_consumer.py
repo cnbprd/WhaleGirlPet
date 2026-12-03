@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Headless check that the public app really consumes DynamicsBody.
 
-Runs the same cooked whale three times:
+Runs the same cooked whale four times:
   * WHALE3D_DYNAMICS=0                  -> baseline
   * WHALE3D_TEST_DYNAMICS=1             -> impulse two frames before the end
   * WHALE3D_TEST_BOUNDS=1               -> target outside setBounds(), 180 frames
+  * WHALE3D_TEST_DRAG=1                 -> 6 px/frame accumulated drag, 180 frames
 
 The test requires a measurable PPM difference, a recovered squash below 1.0,
-and a body that stops at the configured edge while the target keeps pulling
-past it.
+a body that stops at the configured edge while the target keeps pulling past
+it, and an accumulated window drag that actually reaches the edge.
 It deliberately avoids PIL: PPM P6 is trivial to parse with the standard library.
 """
 
@@ -91,6 +92,8 @@ def main() -> None:
     bounds_frames = max(args.frames, 180)
     bounds_ppm, bounds_log = run(exe, out, bounds_frames,
                                  {"WHALE3D_TEST_BOUNDS": "1"}, "bounds")
+    drag_ppm, drag_log = run(exe, out, 180,
+                             {"WHALE3D_TEST_DRAG": "1"}, "drag")
 
     bw, bh, bp = read_ppm(base_ppm)
     dw, dh, dp = read_ppm(dyn_ppm)
@@ -142,13 +145,19 @@ def main() -> None:
     if bounds_changed < args.min_changed:
         raise SystemExit(f"FAIL: bounds only {bounds_changed} changed pixels")
 
+    dtx, dty, dx, dy = state(drag_log)
+    if dtx < 0.20 or dx < 0.18:
+        raise SystemExit(f"FAIL: drag target={dtx} body_x={dx}")
+
     print(f"PASS: {bw}x{bh} changed={changed} "
           f"base_squash={base_squash:.4f} impulse_squash={dyn_squash:.4f} "
           f"bounds_target=({tx:.3f},{ty:.3f}) bounds_body=({bx:.4f},{by:.4f}) "
-          f"bounds_changed={bounds_changed}")
+          f"bounds_changed={bounds_changed} drag_target={dtx:.3f} "
+          f"drag_body=({dx:.4f},{dy:.4f})")
     print(f"baseline={base_ppm}")
     print(f"impulse={dyn_ppm}")
     print(f"bounds={bounds_ppm}")
+    print(f"drag={drag_ppm}")
 
 
 if __name__ == "__main__":
