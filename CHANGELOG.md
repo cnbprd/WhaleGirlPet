@@ -12,6 +12,7 @@
 - P0-C 第二批：cooked `.wgm` 的 no-context shutdown 已由 `test_swap_semantics` 覆盖；context rebuild 前后 pass 数断言为 `before=2 after=2 calls=24`；`RenderDevice` 拷贝改为 binding-only，不复制 readback PBO 名字。
 - 桌宠身体接上私有动态引擎：`3d/main.cpp` 用 `DynamicsBody` 把左键点击、窗口拖动、边界软碰撞映射到 `whale` 根节点；私有引擎 `0b07128`，新 DLL 3,541,849 B，SHA256 `2E1FD255...ADC4B9`，公开头新增 `dynamics.h`。`3d/tools/test_dynamics_consumer.py --frames 60` PASS：baseline/impulse 同尺寸 420×620，差异 3,177 像素，`squash 1.0000 -> 0.9927`；实际窗口拖动记录到 `x=-0.0463` 的惯性位移。`whale_girl.wgm` 没有独立尾骨，尾鳍/胸鳍链本次不接，避免伪造骨骼映射。
 - 边界弹簧真正可压：`setTarget` 的 clamp 从 bounds 同值放宽到 `±0.34/±0.27`，`setBounds` 仍是 `±0.22/±0.18`。`test_dynamics_consumer.py --frames 60` 增加第三路 `WHALE3D_TEST_BOUNDS=1`：目标 `(-0.34, 0.26)`，180 帧后 body 停在 `(-0.2200, 0.1684)`，x 正好 `minX`，y 受浮力平衡距 `maxY` 约 0.012；与 baseline 差异 34,332 像素。
+- 拖动位移累积：`DragTarget` 用 0.90 泄漏积分窗口位移，不再只用单帧 delta；持续拖动时 target 能到 `±0.34/±0.27`，身体压到 `±0.22/±0.18` 边界，窗停后约 1 s 回中。第四路 `WHALE3D_TEST_DRAG=1` 模拟 6 px/帧左移，180 帧后 target `x=0.240`、body `x=0.2043`；`test_headless_smoke.py --frames 60` PASS。
 - v3.3.0 可见冒烟（PID 292，420×620，2 小时）于 03:16 正常结束：无 crash/GL error，WorkingSet 从 55.4 MB 降到 52.3 MB，日志末行 `fixed-step ticks=426333 elapsed=7105.55`；这是可见冒烟通过，不等于 24h 长稳通过。
 
 ## v3.3.0-observe（2026-11-30，本地候选，未发布）
