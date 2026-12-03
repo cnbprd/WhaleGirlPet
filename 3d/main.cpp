@@ -569,11 +569,13 @@ int main(int argc, char** argv) {
     DynamicsBody dynamics(dynamicsSpec);
     // World-space bounds around the authored root. The character is roughly
     // 1.7 units tall; ±0.22 keeps the offset visible without letting her drift
-    // half out of frame during a fast drag.
+    // half out of frame. The motion target below is allowed to overshoot these
+    // bounds so a fast flick actually compresses the edge spring.
     dynamics.setBounds(-0.22f, -0.18f, 0.22f, 0.18f);
     const bool dynamicsOn = std::getenv("WHALE3D_DYNAMICS") == nullptr ||
                             std::strcmp(std::getenv("WHALE3D_DYNAMICS"), "0") != 0;
     const bool testDynamics = std::getenv("WHALE3D_TEST_DYNAMICS") != nullptr;
+    const bool testBounds = std::getenv("WHALE3D_TEST_BOUNDS") != nullptr;
     dynamics.setEnabled(dynamicsOn);
     SDL_Log("Dynamics: %s bodyRadius=%.2f bounds=%.2f",
             dynamicsOn ? "on" : "off", dynamicsSpec.bodyRadius, 0.22f);
@@ -617,6 +619,11 @@ int main(int argc, char** argv) {
                 simTime += h;
             });
             const float t = static_cast<float>(simTime);
+            if (testBounds && i == 0) {
+                // Target deliberately outside setBounds(): the body must stop
+                // at the edge while the target keeps pulling past it.
+                dynamics.setTarget(-0.34f, 0.26f);
+            }
             if (testDynamics && i == headlessFrames - 2) {
                 dynamics.applyImpulse(0.0f, 0.0f, 0.90f);
             }
@@ -691,8 +698,10 @@ int main(int argc, char** argv) {
                 summaryPath.empty() ? "-" : summaryPath.c_str());
         {
             const DynamicsBodyState body = dynamics.state();
-            SDL_Log("Dynamics state: on=%d x=%.4f y=%.4f squash=%.4f scale=(%.4f,%.4f)",
-                    dynamicsOn ? 1 : 0, body.x, body.y, body.squash,
+            SDL_Log("Dynamics state: on=%d target=(%.4f,%.4f) x=%.4f y=%.4f "
+                    "squash=%.4f scale=(%.4f,%.4f)",
+                    dynamicsOn ? 1 : 0, dynamics.targetX(), dynamics.targetY(),
+                    body.x, body.y, body.squash,
                     body.scaleX, body.scaleY);
         }
 
@@ -1138,10 +1147,10 @@ int main(int argc, char** argv) {
         lastT = t;
         if (dynamicsOn) {
             // A dragged window leaves the body behind, then the spring pulls it
-            // back to the centre. The bounds are in world units, so a fast flick
-            // clamps instead of launching the character out of frame.
-            dynamics.setTarget(std::clamp(-motionX * 0.004f, -0.22f, 0.22f),
-                               std::clamp(motionY * 0.004f, -0.18f, 0.18f));
+            // back to the centre. The target may overshoot the body bounds so a
+            // fast flick compresses the edge spring instead of stopping short.
+            dynamics.setTarget(std::clamp(-motionX * 0.004f, -0.34f, 0.34f),
+                               std::clamp(motionY * 0.004f, -0.27f, 0.27f));
             dynamics.update(dt);
             const DynamicsBodyState body = dynamics.state();
             whaleNode.transform().position =
