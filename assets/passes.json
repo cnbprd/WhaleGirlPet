@@ -1,0 +1,10 @@
+{
+  "_comment": "Candidate-only pass list for the toon prototype. The built-in model pass runs first; outline is the inverted-hull pass. Production assets/passes.json is untouched.",
+  "passes": [
+    {
+      "name": "outline",
+      "vs": "model.vert",
+      "fs": "outline.frag"
+    }
+  ]
+}
