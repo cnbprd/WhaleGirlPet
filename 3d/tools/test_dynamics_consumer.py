@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Headless check that the public app really consumes DynamicsBody.
 
-Runs the same cooked whale twice:
+Runs the same cooked whale three times:
   * WHALE3D_DYNAMICS=0                  -> baseline
   * WHALE3D_TEST_DYNAMICS=1             -> impulse two frames before the end
+  * WHALE3D_TEST_BOUNDS=1               -> target outside setBounds(), 180 frames
 
-The test requires a measurable PPM difference and a recovered squash below 1.0.
+The test requires a measurable PPM difference, a recovered squash below 1.0,
+and a body that stops at the configured edge while the target keeps pulling
+past it.
 It deliberately avoids PIL: PPM P6 is trivial to parse with the standard library.
 """
 
@@ -85,6 +88,9 @@ def main() -> None:
                              {"WHALE3D_DYNAMICS": "0"}, "baseline")
     dyn_ppm, dyn_log = run(exe, out, args.frames,
                            {"WHALE3D_TEST_DYNAMICS": "1"}, "impulse")
+    bounds_frames = max(args.frames, 180)
+    bounds_ppm, bounds_log = run(exe, out, bounds_frames,
+                                 {"WHALE3D_TEST_BOUNDS": "1"}, "bounds")
 
     bw, bh, bp = read_ppm(base_ppm)
     dw, dh, dp = read_ppm(dyn_ppm)
@@ -113,10 +119,36 @@ def main() -> None:
     if dyn_squash >= 0.999:
         raise SystemExit(f"FAIL: impulse squash={dyn_squash}")
 
+    def state(log: str) -> tuple[float, float, float, float]:
+        m = re.search(
+            r"Dynamics state:.*target=\(([-0-9.]+),([-0-9.]+)\) "
+            r"x=([-0-9.]+) y=([-0-9.]+)", log)
+        if not m:
+            raise SystemExit("FAIL: no target/x/y in 'Dynamics state' line")
+        return tuple(float(v) for v in m.groups())
+
+    _, _, bp2 = read_ppm(base_ppm)
+    _, _, bdp = read_ppm(bounds_ppm)
+    bounds_changed = 0
+    for i in range(0, len(bp2), 3):
+        if (abs(bp2[i] - bdp[i]) > 8 or abs(bp2[i + 1] - bdp[i + 1]) > 8 or
+                abs(bp2[i + 2] - bdp[i + 2]) > 8):
+            bounds_changed += 1
+    tx, ty, bx, by = state(bounds_log)
+    if not (abs(tx + 0.34) < 1e-3 and abs(ty - 0.26) < 1e-3):
+        raise SystemExit(f"FAIL: bounds target=({tx},{ty})")
+    if abs(bx + 0.22) > 5e-3 or not (0.16 <= by <= 0.181):
+        raise SystemExit(f"FAIL: bounds body=({bx},{by}) not at edge")
+    if bounds_changed < args.min_changed:
+        raise SystemExit(f"FAIL: bounds only {bounds_changed} changed pixels")
+
     print(f"PASS: {bw}x{bh} changed={changed} "
-          f"base_squash={base_squash:.4f} impulse_squash={dyn_squash:.4f}")
+          f"base_squash={base_squash:.4f} impulse_squash={dyn_squash:.4f} "
+          f"bounds_target=({tx:.3f},{ty:.3f}) bounds_body=({bx:.4f},{by:.4f}) "
+          f"bounds_changed={bounds_changed}")
     print(f"baseline={base_ppm}")
     print(f"impulse={dyn_ppm}")
+    print(f"bounds={bounds_ppm}")
 
 
 if __name__ == "__main__":
