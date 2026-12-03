@@ -7,6 +7,8 @@ Do not add `src/*.cpp`, `src/*.h`, or a `3d/engine` submodule back to this repos
 ## Contents
 
 - `include/` — public C++ SDK headers used by `3d/main.cpp` and the app layer.
+  This includes `dynamics.h`, the source-free `DynamicsBody` / `DynamicsChain`
+  contract used by the desktop-pet squash/inertia consumer.
 - `bin/wg3d.dll` — prebuilt engine runtime, built from the private engine source.
 - `lib/libwg3d.dll.a` — import library for `wg3d.dll`; it contains no engine code.
 - `engine-manifest.json` — engine commit, build toolchain, byte size and SHA-256.

@@ -2,9 +2,9 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "fe29b02d656d978a45c6a4117234268d7f333274",
-  "source_commit_subject": "merge: integrate v3.4 morph API with P0-C second batch",
-  "built_at": "2026-12-03T03:40:00+0800",
+  "source_commit": "0b07128eba95be8fa6849518027a4b69dccaa27d",
+  "source_commit_subject": "test: add accelerated 30-minute fish dynamics soak",
+  "built_at": "2026-12-03T20:40:00+0800",
   "built_by": "cnbprd",
   "toolchain": {
     "compiler": "w64devkit 2.11.0 g++",
@@ -13,13 +13,13 @@
   },
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3463302,
-    "sha256": "6D2B156EA376D9BAED5091A0E88990AFA553D4355152907A6913FD036ED1A3E7"
+    "bytes": 3541849,
+    "sha256": "2E1FD255D4D2E62AD2FBEC0BEFDE58153F4237E15A3E226A8BCAEB8B21ADC4B9"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 364908,
-    "sha256": "24739B19254919B16D9927D85D9CD54EA0C8FF8F84DB0C606AB43C61E163FBBD"
+    "bytes": 391120,
+    "sha256": "343913065EAA6A7CD787D5B3D55AD5B1F2AC71F1F432BB88CF48CD266CB39E22"
   },
   "public_headers": [
     "include/model.h",
@@ -35,7 +35,8 @@
     "include/core/resource.h",
     "include/core/runtime.h",
     "include/core/service_locator.h",
-    "include/core/time.h"
+    "include/core/time.h",
+    "include/dynamics.h"
   ],
   "excluded_from_public": [
     "src/model.cpp",
@@ -48,6 +49,6 @@
     "src/core/skeleton.h",
     "src/third_party/json.hpp"
   ],
-  "public_note": "generic math/scene headers remain in the SDK; the proprietary model loader, skeleton sampler, springs, pass and shader implementation do not",
+  "public_note": "generic math/scene headers and the public dynamics API remain in the SDK; the proprietary model loader, skeleton sampler, dynamics solver, springs, pass and shader implementation do not",
   "history_policy": "no git filter-repo; old public history, forks and caches are not revoked"
 }
