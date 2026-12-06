@@ -1009,6 +1009,7 @@ int main(int argc, char** argv) {
     OrbitCamera orbitCamera;
     bool orbitTouched = false;
     while (running && !ui.quitRequested()) {
+        const Uint64 frameStart = SDL_GetTicks();
         if (durationSeconds > 0.0 &&
             static_cast<double>(SDL_GetTicks() - start) >= durationSeconds * 1000.0) {
             break;
@@ -1437,7 +1438,7 @@ int main(int argc, char** argv) {
         }
 
         Uint64 target = 33;
-        Uint64 elapsed = SDL_GetTicks() - now;
+        Uint64 elapsed = SDL_GetTicks() - frameStart;
         if (elapsed < target) SDL_Delay(static_cast<Uint32>(target - elapsed));
     }
 
