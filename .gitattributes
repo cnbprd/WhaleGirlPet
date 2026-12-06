@@ -1,0 +1,7 @@
+# Release-input text files must keep exact bytes on Windows checkouts.
+assets/shaders/* text eol=lf
+assets/passes.json text eol=lf
+content.json text eol=lf
+
+# Cooked models are binary release inputs.
+*.wgm binary
