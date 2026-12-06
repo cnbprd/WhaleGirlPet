@@ -2,6 +2,13 @@
 
 只记录「用户能感知的变化」与对应的实测结果；内部重构不单独列。
 
+## 2026-12-07：桌宠 30 fps 帧节流修复
+
+- `3d/main.cpp` 的帧循环此前在 `SDL_GL_SwapWindow()` 之后才取 `now`，33 ms 睡眠叠加在约 16.7 ms 交换等待之后，桌宠长期停在 20–23 fps。
+- 改为在循环开头取 `frameStart`，末尾用 `SDL_GetTicks() - frameStart` 计算 elapsed；交换等待进入 33 ms 预算。
+- 同一资产 A/B：修复前 22.4–22.9 fps，修复后 29.8–30.6 fps；30 秒生产进程平均 30.04 fps。PresentMon display 平均 29.83 fps，显示间隔 >50 ms 为 3.7%。
+- 详见 `docs/pet-frame-pacing-2026-12-07.md`；只改应用层帧循环，不改 `WhaleGirl3DEngine`。
+
 ## 2026-12-03：引擎边界与许可证
 
 - `main` 改为 MIT 历史归档分支：删除 `3d/model.cpp`、`model.h`、`3d/third_party/ozz-animation-master`、3D 应用层源码与 `3d/build*.ps1`，README 不再教源码构建；预编译包从 Releases 下载。提交 `e4eebea`。
