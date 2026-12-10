@@ -68,3 +68,21 @@ assets/bgm/
 
 # Step 12 离线 cook 产物（本地生成，进 Release 不进仓库）
 3d/assets/models/*.wgm
+
+# 本机 3D 浸泡/备份/截图产物，不进仓库
+3d/assets/models/backup_pre_v15*/
+3d/*.beat
+3d/pet-new-*.png
+3d/pet-old.png
+3d/visible-smoke-*.png
+3d/*.dll.bak-*
+assets/shaders/*.bak*
+WhaleGirlPet-frame-pacing/
+WhaleGirlPet-main-clean/
+WhaleGirlPetInstallTest/
+docs/_3d_longrun_probe_*.png
+docs/character-finish/
+docs/dual-form-accept/
+docs/performance-accept/
+docs/toon-accept/
+docs/soak-payload-v3.3-observe-2026-12-01/
