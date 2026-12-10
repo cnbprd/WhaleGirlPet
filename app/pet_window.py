@@ -1079,6 +1079,9 @@ class PetWindow(QWidget):
         elif key in ("brawl", "hop"):
             self.set_expression("happy", 0)
         self.set_state(key)
+        # v3.0.22 果冻回弹此前只接在切形态/换装，动作帧仍是硬切；
+        # 动作获准后补一次同样的短促挤压-拉伸，让换动作也有连续感。
+        self._jelly_t0 = time.monotonic()
         # v3.0.11：八个代码动作交给时间轴引擎演出（config 可关，退回旧公式）
         # v3.0.24：`then` 不再交给 Timeline 队列，由 Director 在动作收回时接力，
         # 保证“播完 A 自动接 B”也走同一套优先级/冷却。
