@@ -2,6 +2,14 @@
 
 只记录「用户能感知的变化」与对应的实测结果；内部重构不单独列。
 
+## 2026-12-10：v45 表情入口修复（happy 别名 / 眨眼不再清脸）
+
+- `Model::setFace()` 之前只接受 `open/blink/smile/sad/angry`，`WHALE3D_FACE=happy` 返回 false，headless summary 里 `face` 仍是 `open`；现在接受 `happy/joy/excited/laugh`，并把 `sad/tired/sleepy/bored` 统一到负脸第 0 帧。
+- `triggerBlink()` 之前会把 `forcedFace` 清零，5 秒 QA 进程眨一次眼就把强制笑脸永久打回中性；现在保存并恢复 `forcedFace`，眨眼只做覆盖。
+- `test_morph_api` 对 `realistic_v45.wgm` 全项 PASS，新增 4 条：happy 别名被接受、别名驱动 `MouthSmileLeft=0.80`、`faceName()=="smile"`、眨眼后仍保持 smile。
+- 实测库 `F:\WhaleGirlPet\3d\wg3d.dll` 3,545,136 B（2026-12-10 20:47），旧库备份 `wg3d.dll.bak-facealiases-20261210`；`WHALE3D_FREEZE=1` 下 `v45_freeze_neutral.png` vs `v45_freeze_happy.png` 可见嘴角上扬、眼裂收窄。
+- 引擎源码仍是 `.gitignore` 的私有树，本次只把结论与复现写进 `docs/3d-realistic-engine-textures-20261209.md` 第十二节。
+
 ## 2026-12-07：桌宠 30 fps 帧节流修复
 
 - `3d/main.cpp` 的帧循环此前在 `SDL_GL_SwapWindow()` 之后才取 `now`，33 ms 睡眠叠加在约 16.7 ms 交换等待之后，桌宠长期停在 20–23 fps。
