@@ -36,7 +36,8 @@ WAV (SAPI) -> faster-whisper -> text
 |---|---|
 | 文本探针 | `今天有点累` -> `摸摸头别难过，我会一直陪着你哦 [[emo:happy:0.8]]`；1.07 s；emotion=happy/0.8 |
 | UDP 包 | `emotion=happy intensity=0.8 source=llm card=expression/happy`，`performance` 含 breath/sway/tilt/spring |
-| 语音闭环 | ASR `今天天气不错,我想出去玩。` conf 0.83 / 3.4 s；LLM `好耶！快带上我一起出发吧！[[emo:happy:0.9]]` / 1.23 s；SAPI 0.25 s / 187,396 B；总 5.66 s |
+| 语音闭环 | ASR `今天天气不错,我想出去玩。` conf 0.83 / 3.4–7.2 s；LLM `好耶！快带上我一起出发吧！[[emo:happy:0.9]]` / 1.2–2.1 s；SAPI 0.25–0.44 s / 165–187 KB；总 5.66–12.3 s |
+| 闭环发包 | `--send` 到 47833 mock：`emotion=happy intensity=0.9 source=llm card=expression/happy`，1 packet / 1 card |
 | SAPI WAV | 22,050 Hz / 1 ch / 16-bit / 65,788 frames；`wave` 可读 |
 | 情绪桥单测 | 16 项 `OK` |
 
