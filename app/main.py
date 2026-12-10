@@ -727,7 +727,7 @@ class Controller:
         self.pet.bubble.show_text(text, ms)
         if priority <= 0 and self.config.get("mute_idle", True):
             return
-        if not (self.config.get("tts_on") and self.config.get("tts_online")):
+        if not self.config.get("tts_on"):
             return
         if len(text) > 180:
             return
