@@ -6,6 +6,7 @@ uniform vec4 uBaseColor;
 uniform sampler2D uTex;
 uniform int uUseTex;
 uniform int uFaceAtlas;
+uniform int uUvFlip;
 uniform int uFaceFrame;
 uniform int uFaceFrameB;
 uniform float uFaceMix;
@@ -43,12 +44,10 @@ void main() {
             albedo *= face;
         } else if (uFaceAtlas == 0) {
             // Route B / ordinary GLB: UVs are real material UVs, not the
-            // whale-girl four-frame atlas. glTF's V origin is bottom-left;
-            // this renderer's atlas path uses the opposite convention, so
-            // flip V for the ordinary-GLB branch only. A cutout alpha test
-            // keeps card-style hair readable without requiring a blending
-            // pass; opaque materials are unaffected.
-            vec2 uv = vec2(vUV.x, 1.0 - vUV.y);
+            // whale-girl four-frame atlas. VRM sources need the V flip below;
+            // Blender/MPFB GLBs already carry glTF-convention V and set
+            // uUvFlip=0 so their material UVs are sampled raw.
+            vec2 uv = vec2(vUV.x, uUvFlip != 0 ? (1.0 - vUV.y) : vUV.y);
             vec4 tx = texture(uTex, uv);
             if (tx.a < 0.45) discard;
             albedo *= tx;

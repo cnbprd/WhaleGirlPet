@@ -1,6 +1,6 @@
 {
   "probe": "build\\emotion_bus_probe_fuzz.exe",
-  "port": 65460,
+  "port": 56355,
   "cases": [
     {
       "case": "empty_object",
@@ -51,6 +51,18 @@
       "bytes": 58
     },
     {
+      "case": "nan_performance",
+      "bytes": 88
+    },
+    {
+      "case": "unclosed_performance",
+      "bytes": 51
+    },
+    {
+      "case": "string_performance",
+      "bytes": 54
+    },
+    {
       "case": "duplicate_keys",
       "bytes": 53
     },
@@ -67,9 +79,9 @@
       "bytes": 700
     }
   ],
-  "valid_packet": "{\"emotion\":\"neutral\",\"card\":\"action/wave\",\"card_ttl_ms\":2600,\"source\":\"fuzz\"}",
+  "valid_packet": "{\"emotion\":\"neutral\",\"card\":\"action/wave\",\"card_ttl_ms\":2600,\"source\":\"fuzz\",\"form\":\"chibi\",\"performance\":{\"breath_rate\":1.4,\"breath_depth\":1.2,\"sway_amp\":1.3,\"head_tilt\":0.7,\"spring_stiffness\":1.1,\"spring_drag\":0.9}}",
   "returncode": 0,
-  "stdout": "ready port=65460\nvalid emotion=happy card=- ttl=0 source=\nvalid emotion=happy card=- ttl=0 source=\nvalid emotion=happy card=- ttl=0 source=\nvalid emotion=happy card=expression/../../etc/passwd ttl=0 source=\nvalid emotion=happy card=- ttl=0 source=\nvalid emotion=happy card=- ttl=0 source=��\nvalid emotion=neutral card=action/wave ttl=2600 source=fuzz\ndone received=14\n",
+  "stdout": "ready port=56355\nvalid emotion=happy card=- ttl=0 source= form=- perf=1.00/1.00/1.00/0.00/1.00/1.00\nvalid emotion=happy card=- ttl=0 source= form=- perf=1.00/1.00/1.00/0.00/1.00/1.00\nvalid emotion=happy card=- ttl=0 source= form=- perf=1.00/1.00/1.00/0.00/1.00/1.00\nvalid emotion=happy card=expression/../../etc/passwd ttl=0 source= form=- perf=1.00/1.00/1.00/0.00/1.00/1.00\nvalid emotion=happy card=- ttl=0 source= form=- perf=1.00/1.00/1.00/0.00/1.00/1.00\nvalid emotion=happy card=- ttl=0 source= form=- perf=1.00/1.00/1.00/0.00/1.00/0.50\nvalid emotion=happy card=- ttl=0 source= form=- perf=1.00/1.00/1.00/0.00/1.00/1.00\nvalid emotion=happy card=- ttl=0 source= form=- perf=1.00/1.00/1.00/0.00/1.00/1.00\nvalid emotion=happy card=- ttl=0 source=�� form=- perf=1.00/1.00/1.00/0.00/1.00/1.00\nvalid emotion=neutral card=action/wave ttl=2600 source=fuzz form=chibi perf=1.40/1.20/1.30/0.70/1.10/0.90\nvalid emotion=neutral card=action/wave ttl=2600 source=fuzz form=chibi perf=1.40/1.20/1.30/0.70/1.10/0.90\ndone received=17\n",
   "stderr": "",
   "ok": true
 }

@@ -39,7 +39,7 @@
 | 本地知识库上云边界 | **PASS（默认关闭 + 设置页开关）** | 云端路由默认不注入 `kb.context_block()`；`kb_cloud` 默认 False，设置页可切换；`tools/test_kb_cloud_gate.py` 四条通过；`docs\agent-kb-cloud-boundary-v3.3.md` |
 | `security_posture` 纯 Python 导入 | **PASS** | `app/secscan_workers.py` 隔离 Qt；`tools/test_secscan_import.py` 屏蔽 PySide6 后仍能导入 `secscan` |
 | payload 静态完整性 | **PASS（带 1 个缺口）** | `docs\static-audit-v3.3-observe.md`；WGM 运行时哈希未纳入，构建期 ZIP 闸门已补 |
-| 24 h 长稳（安装 payload） | **进行中（rerun #3）** | 首轮 11.4 h、#2 32 分钟均中断，均已证实为父进程树清理（agent runtime 销毁 / 豆包更新重启），不是 payload 崩溃；#3 由计划任务 `WhaleGirlSoak24hPayload2` 于 19:43:22 启动，app PID 31828；19:47:55 首个 checkpoint 10 样本 / 270.1 s；20:01:25 心跳 1080.1 s、RSS 46.1 MB，单实例存活；预计 12-02 19:43:22 结束；当前不能写成 PASS；见 `docs/soak-rerun-3-v3.3-observe.md` |
+| 24 h 长稳（安装 payload） | **PASS** | `soak_24h_payload_iso3`：2026-12-01 19:43:22 → 12-02 19:43:29，2,880 样本，`valid=true`、`status=done`、`alive_after_soak=true`，RSS 89.2→23.5 MB，FPS avg 20.86，`.err.log` 空；证据 `docs\soak-payload-v3.3-observe-2026-12-01\final.json`、`final.log`、`final-check.json`。仅覆盖 `0cdfc60` payload，不外推到 v0.37.0 或后续改模 |
 | 源码构建 20 分钟预跑 | **PASS（仅预跑）** | `docs\soak-observe3-2026-11-30\`，30 样本，FPS 28.08 |
 | 离屏浸泡模式 | **KNOWN FAIL** | 约 60 s 进程消失；不是本轮 24 h 模式 |
 | 面板最小化恢复滚底 | **PASS（offscreen 自动化）** | `tools/test_panel_scroll.py`：可见 30 条后 `max=value=2814`；最小化期间 20 条 pending；恢复后 51 个气泡、`max=value=4834`；`docs\panel-scroll-v3.3.md`；真机视觉复验仍建议做一次 |
@@ -52,7 +52,7 @@
 1. **WGM 不在 C++ 运行时 `content.json` 哈希校验内**。manifest 只校验 VRM、atlas、sprite manifest 三项；实际加载的是 `assets/models/whale_girl.wgm`（`3d/main.cpp:370`），`content_manifest.cpp:110` 把 `files.size()` 固定为 3，`modelPath` 指向 `.vrm`。构建期有 `WGM1 + ≥1 MB` 闸门（`.github/workflows/3d-build.yml:166-169/187-189`），但 C++ 运行期不校验 WGM 内容哈希。宿主层 `app/pet3d_host.py` 已加启动前 WGM 存在/≥1 MiB/`WGM1` 检查，并支持可选 manifest SHA-256；直接启动 `whale3d.exe` 仍绕过该检查。
 2. **本地安装器构建脚本不复核 ZIP 内 WGM**：已在 `b5b4ca3` 补 `Get-ZipWgmInfo`，对 `3.3.*` 包校验 ZIP 内唯一 WGM、≥1 MiB、`WGM1` 并打印 SHA-256；新增 `-ValidateOnly` 实测通过。现有 `WhaleGirlPet-Setup-3.3.0-observe.exe` 是在补闸门之前构建的，哈希不变；重新构建才会经过闸门。
 
-第 1 个是 defense-in-depth 问题，不是当前安装失败；完整修复需要改 C++ manifest 校验逻辑、重出 payload 并重新做 24 h，当前浸泡期间不动；宿主层预检已补，但只覆盖经 `Pet3DHost` 启动的路径。第 2 个已补，但只影响后续构建。
+第 1 个是 defense-in-depth 问题，不是当前安装失败；完整修复需要改 C++ manifest 校验逻辑、重出 payload 并重新做 24 h。本轮 24 h 已按当前 payload 通过，但修复应放到下个候选，不沿用本轮证据。宿主层预检已补，但只覆盖经 `Pet3DHost` 启动的路径。第 2 个已补，但只影响后续构建。
 
 ## 其他已知未完成
 

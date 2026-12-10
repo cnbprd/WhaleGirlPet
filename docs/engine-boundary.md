@@ -34,7 +34,7 @@ GitHub API 查询时 `WhaleGirl3DEngine` 和 `WhaleGirlPet` 当前都没有公�
   `3d/engine`、没有 `.gitmodules` 引擎引用、没有 `vendor` 下的 `.cpp`、
   公共头没有 `../../src/` 别名、DLL/导入库哈希与 manifest 一致。
 
-当前私有引擎构建提交（DLL 来自这个提交）：
+2026-12-03 私有引擎构建提交（DLL 来自这个提交）：
 
 ```
 b6543277410a1e55c12b85c7026a4d90b1588333
@@ -43,7 +43,7 @@ tune(v3.4): strengthen happy/sad/angry expression presets
 
 v3.4 Morph API 的私有提交链在同一分支 `feat/v3.4-morph-api`：`1e4f9a4`（API）→ `b654327`（预设增强）。DLL 来自 `b654327`，包含 `ba37f92` 的 P0-C shutdown/context 修复。
 
-当前预编译 DLL：
+2026-12-03 预编译 DLL：
 
 ```
 vendor/wg3d/bin/wg3d.dll
@@ -86,6 +86,15 @@ SHA256 29FEF67D9EF78F290C061155E01078623F0DCCCE7ACF5E07F3EE4A52715A2333
 `engine-manifest.json` 和本文件的 commit/字节/SHA-256 已同步。旧 DLL 仍可从
 历史 commit 取得，替换当前二进制不会让旧 DLL 里的代码变成秘密。
 
+### 2.3 2026-12-07 引擎同步到 `fa22e51`
+
+2.2 是 2026-12-03 的快照；当前 vendor SDK 以本节为准。
+
+- 私有引擎 `main` 从 `331b476` 快进到 `fa22e51`，包含 `v0.66.0` / `v0.66.1` / `v0.66.2` 之后的 `engine-freeze-2026-12-05` 与 3 个性能提交。
+- 重新生成 `vendor/wg3d/bin/wg3d.dll` 3,542,619 B，SHA-256 `2F38...A602`；`libwg3d.dll.a` 391,420 B，SHA-256 `1B33...E88E`。
+- 公共头同步到 `fa22e51`（`model.h` / `render_device.h` / `scene.h` / `platform.h` / `pose_frame.h` / `core/*`，新增 `dynamics.h`）。
+- `tools/check_engine_boundary.py` → `ok: true`；60 / 600 帧 headless 冒烟 PASS；`test_dynamics` / `test_morph_api` / `test_node_rotation` 全 PASS。
+- `3d/whale3d.exe` 已用新构建替换，旧版备份在 `build/engine-update/whale3d-before-fa22e51.exe`；可见窗口 6 秒冒烟 exit 0、约 30 fps、sprite overlay ready。
 ## 3. 默认分支已经从源头清理
 
 2026-12-03 的 `e4eebea` 在公开默认分支 `main` 上删除了：

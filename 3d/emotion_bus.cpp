@@ -107,6 +107,24 @@ void readPose(const std::string& raw, const char* key,
     weight = std::clamp(weight, 0.0f, 1.0f);
 }
 
+void readPerformance(const std::string& raw,
+                     EmotionBus::Frame::Performance& performance) {
+    std::string body;
+    if (!jsonObject(raw, "performance", body)) return;
+    auto read = [&](const char* key, float& out, float lo, float hi, float fallback) {
+        float value = fallback;
+        if (jsonNumber(body, key, value) && std::isfinite(value)) {
+            out = std::clamp(value, lo, hi);
+        }
+    };
+    read("breath_rate", performance.breathRate, 0.25f, 2.5f, 1.0f);
+    read("breath_depth", performance.breathDepth, 0.0f, 2.0f, 1.0f);
+    read("sway_amp", performance.swayAmp, 0.0f, 2.0f, 1.0f);
+    read("head_tilt", performance.headTilt, -1.0f, 1.0f, 0.0f);
+    read("spring_stiffness", performance.springStiffness, 0.5f, 1.6f, 1.0f);
+    read("spring_drag", performance.springDrag, 0.5f, 1.6f, 1.0f);
+}
+
 bool parseFrame(const std::string& raw, EmotionBus::Frame& out) {
     std::string emotion;
     if (!jsonString(raw, "emotion", emotion)) return false;
@@ -156,9 +174,13 @@ bool parseFrame(const std::string& raw, EmotionBus::Frame& out) {
     if (!std::isfinite(out.level) || out.level < 0.0f) out.level = 0.0f;
     if (out.level > 1.0f) out.level = 1.0f;
     if (!out.speaking) out.level = 0.0f;
+    out.performance = EmotionBus::Frame::Performance{};
+    readPerformance(raw, out.performance);
     out.raw = raw;
     out.source.clear();
     jsonString(raw, "source", out.source);
+    out.form.clear();
+    jsonString(raw, "form", out.form);
     return true;
 }
 }  // namespace

@@ -24,7 +24,7 @@
 | 本地知识库上云边界 | PASS（默认关闭 + 设置页开关） | `_system_text()` 云端路由默认不注入 `kb.context_block()`；新增 `kb_cloud` 默认 False，设置页「自定义模型 → 云端模型与本地数据」提供开关；`tools/test_kb_cloud_gate.py` 四条通过；`docs/agent-kb-cloud-boundary-v3.3.md` |
 | `security_posture` 纯 Python 导入 | PASS | Qt Worker 拆到 `app/secscan_workers.py`；`tools/test_secscan_import.py` 在屏蔽 PySide6 的导入钩子下输出 `secscan_pure_import_ok` |
 | 仓库凭据静态扫描 | PASS（tracked + 工作区文本子集） | 无真实 API key / GitHub token / 私钥 / 已知个人邮箱；2 个 `sk-` 为测试占位；16 个文件含本机用户名路径，低风险；另扫 1,610 个工作区文本文件，账号配置 key 长度 0；`docs/privacy-static-scan-v3.3.md` |
-| 24 h 长稳（安装 payload） | 进行中（rerun #3） | 首轮 11.4 h 已证实为 agent runtime `destroy_instance` / `instance_group:destroy`（`docs/soak-abort-2026-12-01.md`）；#2 32 分钟已证实为豆包客户端更新重启清理 agent 进程树（`docs/soak-abort-2-2026-12-01.md`）；#3 改由计划任务 `WhaleGirlSoak24hPayload2` 启动，2026-12-01 19:43:22 起，app PID 31828；19:47:55 首个 checkpoint 10 样本 / 270.1 s，20:01:25 心跳 1080.1 s、RSS 46.1 MB，单实例存活；预计 12-02 19:43:22 结束；当前不是 PASS，见 `docs/soak-rerun-3-v3.3-observe.md` |
+| 24 h 长稳（安装 payload） | PASS | `soak_24h_payload_iso3`：2026-12-01 19:43:22 → 12-02 19:43:29，2,880 样本，`valid=true`、`status=done`、`alive_after_soak=true`，RSS 89.2→23.5 MB，FPS avg 20.86，`.err.log` 空；证据 `docs\soak-payload-v3.3-observe-2026-12-01\final.json`、`final.log`、`final-check.json`。仅覆盖 `0cdfc60` payload，不外推到 v0.37.0 或后续改模 |
 | 源码构建 20 分钟预跑 | PASS（仅预跑） | `WhaleGirlSoak24hObserve3`，30 样本，RSS 50.9 MB，CPU 5.1%，FPS 28.08 |
 | 离屏浸泡模式 | KNOWN FAIL | 约 60 s 进程消失；同二进制 `visible` 180 s、`minimized` 120 s 均通过；原因未确认 |
 | 面板最小化恢复自动滚底 | PASS（offscreen 自动化） | `tools/test_panel_scroll.py`：可见 30 条后 `max=value=2814`；最小化期间 20 条 pending；恢复后 51 个气泡、`max=value=4834`；`docs/panel-scroll-v3.3.md`；真机视觉复验仍建议做一次 |
@@ -34,7 +34,7 @@
 
 ## 结论
 
-当前可以继续作为**受控测试候选**使用；不能把 24 h 长稳、离屏稳定性、签名和 Agent 打包写成已完成。24 h 结束后需要把 `soak_24h_payload_iso3` 的最终 JSON、日志、RSS/FPS 曲线补进 `docs\soak-payload-v3.3-observe-2026-12-01\`，并把上表状态改为 PASS/FAIL。
+当前可以继续作为**受控测试候选**使用；24 h 长稳已按 `0cdfc60` payload 判定 PASS，但离屏稳定性、签名和 Agent 打包仍未完成。24 h 证据已归档到 `docs\soak-payload-v3.3-observe-2026-12-01\`；任何模型或 payload 变更都会使本轮 24 h 失效，需重新出包并重跑。
 
 ## 备注：24 h 首轮假失败
 

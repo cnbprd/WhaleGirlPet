@@ -82,6 +82,45 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(payload["curve"], {"attack_ms": 180, "release_ms": 420})
         self.assertEqual(payload["intensity"], 0.8)
 
+    def test_wire_payload_carries_performance(self):
+        sig = eb.Signal("curious", 1.0, "llm", 2, 4.0, self.clock())
+        payload = eb.payload_for(sig)
+        perf = payload["performance"]
+        self.assertEqual(set(perf), {
+            "breath_rate", "breath_depth", "sway_amp", "head_tilt",
+            "spring_stiffness", "spring_drag"})
+        self.assertGreater(perf["head_tilt"], 0.0)
+        self.assertLess(perf["sway_amp"], 1.0)
+
+    def test_wire_payload_can_carry_form(self):
+        sig = eb.Signal("neutral", 0.0, "llm", 2, 4.0, self.clock())
+        self.assertEqual(eb.payload_for(sig, "chibi")["form"], "chibi")
+        self.assertEqual(eb.payload_for(sig, "adult")["form"], "adult")
+        self.assertNotIn("form", eb.payload_for(sig, "other"))
+
+    def test_set_form_sends_immediately(self):
+        captured = []
+        self.bridge.sender.send_payload = lambda payload: captured.append(payload) or True
+        self.assertTrue(self.bridge.set_form("chibi"))
+        self.assertEqual(self.bridge.form, "chibi")
+        self.assertEqual(captured[0]["form"], "chibi")
+        # No live emotion: a form switch must not invent a mood.
+        self.assertEqual(captured[0]["intensity"], 0.0)
+        self.assertEqual(captured[0]["performance"]["head_tilt"], 0.0)
+        self.assertFalse(self.bridge.set_form("dragon"))
+
+    def test_performance_intensity_scales_head_tilt(self):
+        strong = eb.performance_for("curious", 1.0)
+        weak = eb.performance_for("curious", 0.2)
+        self.assertGreater(strong["head_tilt"], weak["head_tilt"])
+
+    def test_neutral_performance_is_old_baseline(self):
+        perf = eb.performance_for("neutral", 1.0)
+        self.assertEqual(perf["head_tilt"], 0.0)
+        for key in ("breath_rate", "breath_depth", "sway_amp",
+                    "spring_stiffness", "spring_drag"):
+            self.assertEqual(perf[key], 1.0)
+
     def test_emotion_signal_carries_2d_card(self):
         self.bridge.llm_reply("好呀。[[emo:happy:0.8]]")
         payload = eb.payload_for(self.bridge.last_emitted)

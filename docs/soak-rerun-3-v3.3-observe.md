@@ -20,4 +20,15 @@
 
 ## 判定
 
-24 h 尚未完成，不能写 PASS。本轮的关键差异是**父进程是计划任务服务**，不是 agent shell；如果任务仍被外部清理，下一次现场会保留 `status=error` 或 `.beat` 时间。
+已结束并通过：
+
+- 结束：2026-12-02 19:43:29 +08:00
+- `status=done`、`valid=true`、`issues=[]`、`alive_after_soak=true`
+- 样本：2,880（要求 ≥2,879；最后样本 elapsed 86,370.1 s）
+- RSS：89.2 → 23.5 MB（Δ −65.7 MB）
+- FPS：min 0.3 / max 28.7 / avg 20.86 / last 21.1
+- `final.err.log`：0 行
+
+证据归档：`docs\soak-payload-v3.3-observe-2026-12-01\`（`final.json`、`final.log`、`final.err.log`、`final.beat`、`final-check.json`、`README.md`）。
+
+本轮只覆盖测试安装器 `0cdfc60` payload；任何新模型或新 payload 都需要重跑 24 h。

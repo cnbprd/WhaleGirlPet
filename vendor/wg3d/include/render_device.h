@@ -121,6 +121,35 @@ class RenderDevice {
 public:
     using FrameStats = RenderFrameStats;
 
+    RenderDevice() = default;
+    // Clone support: Model::Impl is copied by value when cloneInstance() is
+    // called. The clone must share the source's GL context and entry points,
+    // but it must never inherit the source's asynchronous readback PBO names:
+    // those handles belong to the source and the clone never deletes them.
+    RenderDevice(const RenderDevice& other)
+        : ctx_(other.ctx_),
+          api_(other.api_),
+          maxVertexUniforms_(other.maxVertexUniforms_) {}
+    // Assignment is a binding reseat, not a resource transfer. rebindGpuFrom()
+    // uses it after the source rebuilt on a replacement context. The
+    // destination's old readback names are abandoned, never deleted: they may
+    // belong to a destroyed context, and deleting them on the new one would
+    // target unrelated objects.
+    RenderDevice& operator=(const RenderDevice& other) {
+        if (this != &other) {
+            ctx_ = other.ctx_;
+            api_ = other.api_;
+            maxVertexUniforms_ = other.maxVertexUniforms_;
+            readbackPbo_[0] = 0;
+            readbackPbo_[1] = 0;
+            readbackWidth_ = 0;
+            readbackHeight_ = 0;
+            pendingIndex_ = -1;
+            nextIndex_ = 0;
+        }
+        return *this;
+    }
+
     // Binds to the GL context that is current right now. Returns false when
     // there is no current context or an entry point is missing.
     bool init();

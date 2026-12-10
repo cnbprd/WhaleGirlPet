@@ -13,9 +13,24 @@
 class EmotionBus {
 public:
     struct Frame {
+        // v3.3.2 performance layer: optional continuous body parameters. The
+        // defaults reproduce the old fixed idle breath/sway exactly, so a
+        // client that never sends this object keeps the previous behaviour.
+        struct Performance {
+            float breathRate = 1.0f;       // multiplier of the 3.2 s baseline
+            float breathDepth = 1.0f;      // multiplier of spine/chest pitch
+            float swayAmp = 1.0f;          // multiplier of the 6.4 s sway
+            float headTilt = 0.0f;         // -1..1, applied as head/neck roll
+            float springStiffness = 1.0f;  // multiplier of VRM stiffness
+            float springDrag = 1.0f;       // multiplier of VRM drag
+        };
+
         std::string emotion;
         float intensity = 0.0f;
         std::string source;
+        // v3.3.2 dual form: optional "adult" / "chibi". Empty means keep the
+        // current body, so old clients are unchanged.
+        std::string form;
         std::string raw;
         // v3.2 intensity envelope: milliseconds. Missing fields use these defaults.
         float attackMs = 180.0f;
@@ -37,6 +52,8 @@ public:
         // v3.3 optional speech envelope 0..1, used to scale the coarse mouth.
         // Legacy clients may omit it; default 1 keeps the earlier full flap.
         float level = 1.0f;
+        // v3.3.2 optional body-performance parameters.
+        Performance performance;
     };
 
     EmotionBus();

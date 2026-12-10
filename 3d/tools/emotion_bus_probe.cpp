@@ -31,10 +31,18 @@ int main(int argc, char** argv) {
            < seconds) {
         EmotionBus::Frame frame;
         if (bus.poll(frame)) {
-            std::printf("valid emotion=%s card=%s ttl=%.0f source=%s\n",
+            std::printf("valid emotion=%s card=%s ttl=%.0f source=%s form=%s "
+                        "perf=%.2f/%.2f/%.2f/%.2f/%.2f/%.2f\n",
                         frame.emotion.c_str(),
                         frame.card.empty() ? "-" : frame.card.c_str(),
-                        frame.cardTtlMs, frame.source.c_str());
+                        frame.cardTtlMs, frame.source.c_str(),
+                        frame.form.empty() ? "-" : frame.form.c_str(),
+                        frame.performance.breathRate,
+                        frame.performance.breathDepth,
+                        frame.performance.swayAmp,
+                        frame.performance.headTilt,
+                        frame.performance.springStiffness,
+                        frame.performance.springDrag);
             std::fflush(stdout);
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(20));

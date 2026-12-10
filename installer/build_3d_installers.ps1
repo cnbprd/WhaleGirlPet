@@ -69,6 +69,7 @@ function Get-ZipWgmInfo {
 }
 
 $packages = @(
+    @{ Version = '3.4.0'; Zip = 'dist\3d\whale3d-whale-girl-v3.4-realistic-dev.zip'; Suffix = '-realistic-dev'; PayloadKey = '3.4.0-realistic-dev'; AppId = 'WhaleGirlPet3D-Test-Realistic'; WgmGate = $true },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-dual-dev.zip'; Suffix = '-dual-dev'; PayloadKey = '3.3.0-dual-dev'; AppId = 'WhaleGirlPet3D-Test-Dual'; WgmGate = 'dual' },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-dual-expr-dev.zip'; Suffix = '-dual-expr-dev'; PayloadKey = '3.3.0-dual-expr-dev'; AppId = 'WhaleGirlPet3D-Test-Dual-Expr'; WgmGate = 'dual' },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-observe.zip'; Suffix = '-observe'; PayloadKey = '3.3.0-observe'; AppId = 'WhaleGirlPet3D-Test-Observe'; WgmGate = $true },

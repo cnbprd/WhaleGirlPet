@@ -5,10 +5,17 @@ layout(location = 2) in vec2 aUV;
 layout(location = 3) in vec4 aColor;
 layout(location = 4) in vec4 aJoints;
 layout(location = 5) in vec4 aWeights;
+// E4 instancing: per-instance model matrix, columns 0..3.
+layout(location = 6) in vec4 iModel0;
+layout(location = 7) in vec4 iModel1;
+layout(location = 8) in vec4 iModel2;
+layout(location = 9) in vec4 iModel3;
 uniform mat4 uMVP;
 uniform mat4 uModel;
+uniform mat4 uViewProj;
 uniform mat4 uJoints[128];
 uniform int uSkinned;
+uniform int uUseInstance;
 out vec3 vNormal;
 out vec2 vUV;
 out vec4 vColor;
@@ -24,8 +31,11 @@ void main() {
         p = skin * p;
         n = mat3(skin) * n;
     }
-    vNormal = mat3(uModel) * n;
+    mat4 model = (uUseInstance != 0)
+        ? mat4(iModel0, iModel1, iModel2, iModel3)
+        : uModel;
+    vNormal = mat3(model) * n;
     vUV = aUV;
     vColor = aColor;
-    gl_Position = uMVP * p;
+    gl_Position = (uUseInstance != 0) ? uViewProj * model * p : uMVP * p;
 }

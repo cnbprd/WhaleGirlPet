@@ -1,4 +1,5 @@
 #include "sprite.h"
+#include "render_device.h"
 
 #include <SDL3/SDL.h>
 #include <GL/gl.h>
@@ -74,108 +75,7 @@
 #define GL_VERTEX_ARRAY_BINDING 0x85B5
 #endif
 
-typedef ptrdiff_t GLsizeiptr;
-typedef char GLchar;
-typedef void (APIENTRY* PFNGLGENVERTEXARRAYS)(GLsizei, GLuint*);
-typedef void (APIENTRY* PFNGLBINDVERTEXARRAY)(GLuint);
-typedef void (APIENTRY* PFNGLDELETEVERTEXARRAYS)(GLsizei, const GLuint*);
-typedef void (APIENTRY* PFNGLGENBUFFERS)(GLsizei, GLuint*);
-typedef void (APIENTRY* PFNGLBINDBUFFER)(GLenum, GLuint);
-typedef void (APIENTRY* PFNGLBUFFERDATA)(GLenum, GLsizeiptr, const void*, GLenum);
-typedef void (APIENTRY* PFNGLDELETEBUFFERS)(GLsizei, const GLuint*);
-typedef void (APIENTRY* PFNGLVERTEXATTRIBPOINTER)(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*);
-typedef void (APIENTRY* PFNGLENABLEVERTEXATTRIBARRAY)(GLuint);
-typedef GLuint (APIENTRY* PFNGLCREATESHADER)(GLenum);
-typedef void (APIENTRY* PFNGLSHADERSOURCE)(GLuint, GLsizei, const GLchar* const*, const GLint*);
-typedef void (APIENTRY* PFNGLCOMPILESHADER)(GLuint);
-typedef void (APIENTRY* PFNGLGETSHADERIV)(GLuint, GLenum, GLint*);
-typedef void (APIENTRY* PFNGLGETSHADERINFOLOG)(GLuint, GLsizei, GLsizei*, GLchar*);
-typedef void (APIENTRY* PFNGLDELETESHADER)(GLuint);
-typedef GLuint (APIENTRY* PFNGLCREATEPROGRAM)(void);
-typedef void (APIENTRY* PFNGLATTACHSHADER)(GLuint, GLuint);
-typedef void (APIENTRY* PFNGLLINKPROGRAM)(GLuint);
-typedef void (APIENTRY* PFNGLGETPROGRAMIV)(GLuint, GLenum, GLint*);
-typedef void (APIENTRY* PFNGLGETPROGRAMINFOLOG)(GLuint, GLsizei, GLsizei*, GLchar*);
-typedef void (APIENTRY* PFNGLDELETEPROGRAM)(GLuint);
-typedef void (APIENTRY* PFNGLUSEPROGRAM)(GLuint);
-typedef GLint (APIENTRY* PFNGLGETUNIFORMLOCATION)(GLuint, const GLchar*);
-typedef void (APIENTRY* PFNGLUNIFORM1I)(GLint, GLint);
-typedef void (APIENTRY* PFNGLUNIFORM1F)(GLint, GLfloat);
-typedef void (APIENTRY* PFNGLUNIFORM4F)(GLint, GLfloat, GLfloat, GLfloat, GLfloat);
-typedef void (APIENTRY* PFNGLACTIVETEXTURE)(GLenum);
-typedef void (APIENTRY* PFNGLGENERATEMIPMAP)(GLenum);
-typedef void (APIENTRY* PFNGLBLENDFUNCSEPARATE)(GLenum, GLenum, GLenum, GLenum);
-
 namespace {
-struct Gl {
-    PFNGLGENVERTEXARRAYS genVertexArrays = nullptr;
-    PFNGLBINDVERTEXARRAY bindVertexArray = nullptr;
-    PFNGLDELETEVERTEXARRAYS deleteVertexArrays = nullptr;
-    PFNGLGENBUFFERS genBuffers = nullptr;
-    PFNGLBINDBUFFER bindBuffer = nullptr;
-    PFNGLBUFFERDATA bufferData = nullptr;
-    PFNGLDELETEBUFFERS deleteBuffers = nullptr;
-    PFNGLVERTEXATTRIBPOINTER vertexAttribPointer = nullptr;
-    PFNGLENABLEVERTEXATTRIBARRAY enableVertexAttribArray = nullptr;
-    PFNGLCREATESHADER createShader = nullptr;
-    PFNGLSHADERSOURCE shaderSource = nullptr;
-    PFNGLCOMPILESHADER compileShader = nullptr;
-    PFNGLGETSHADERIV getShaderiv = nullptr;
-    PFNGLGETSHADERINFOLOG getShaderInfoLog = nullptr;
-    PFNGLDELETESHADER deleteShader = nullptr;
-    PFNGLCREATEPROGRAM createProgram = nullptr;
-    PFNGLATTACHSHADER attachShader = nullptr;
-    PFNGLLINKPROGRAM linkProgram = nullptr;
-    PFNGLGETPROGRAMIV getProgramiv = nullptr;
-    PFNGLGETPROGRAMINFOLOG getProgramInfoLog = nullptr;
-    PFNGLDELETEPROGRAM deleteProgram = nullptr;
-    PFNGLUSEPROGRAM useProgram = nullptr;
-    PFNGLGETUNIFORMLOCATION getUniformLocation = nullptr;
-    PFNGLUNIFORM1I uniform1i = nullptr;
-    PFNGLUNIFORM1F uniform1f = nullptr;
-    PFNGLUNIFORM4F uniform4f = nullptr;
-    PFNGLACTIVETEXTURE activeTexture = nullptr;
-    PFNGLGENERATEMIPMAP generateMipmap = nullptr;
-    PFNGLBLENDFUNCSEPARATE blendFuncSeparate = nullptr;
-
-    template <typename T>
-    bool loadOne(T& fn, const char* name) {
-        fn = reinterpret_cast<T>(SDL_GL_GetProcAddress(name));
-        return fn != nullptr;
-    }
-
-    bool load() {
-        return loadOne(genVertexArrays, "glGenVertexArrays")
-            && loadOne(bindVertexArray, "glBindVertexArray")
-            && loadOne(deleteVertexArrays, "glDeleteVertexArrays")
-            && loadOne(genBuffers, "glGenBuffers")
-            && loadOne(bindBuffer, "glBindBuffer")
-            && loadOne(bufferData, "glBufferData")
-            && loadOne(deleteBuffers, "glDeleteBuffers")
-            && loadOne(vertexAttribPointer, "glVertexAttribPointer")
-            && loadOne(enableVertexAttribArray, "glEnableVertexAttribArray")
-            && loadOne(createShader, "glCreateShader")
-            && loadOne(shaderSource, "glShaderSource")
-            && loadOne(compileShader, "glCompileShader")
-            && loadOne(getShaderiv, "glGetShaderiv")
-            && loadOne(getShaderInfoLog, "glGetShaderInfoLog")
-            && loadOne(deleteShader, "glDeleteShader")
-            && loadOne(createProgram, "glCreateProgram")
-            && loadOne(attachShader, "glAttachShader")
-            && loadOne(linkProgram, "glLinkProgram")
-            && loadOne(getProgramiv, "glGetProgramiv")
-            && loadOne(getProgramInfoLog, "glGetProgramInfoLog")
-            && loadOne(deleteProgram, "glDeleteProgram")
-            && loadOne(useProgram, "glUseProgram")
-            && loadOne(getUniformLocation, "glGetUniformLocation")
-            && loadOne(uniform1i, "glUniform1i")
-            && loadOne(uniform1f, "glUniform1f")
-            && loadOne(uniform4f, "glUniform4f")
-            && loadOne(activeTexture, "glActiveTexture")
-            && loadOne(generateMipmap, "glGenerateMipmap")
-            && loadOne(blendFuncSeparate, "glBlendFuncSeparate");
-    }
-};
 
 const char* kVert = R"(
 #version 330 core
@@ -204,7 +104,10 @@ void main() {
 }  // namespace
 
 struct SpriteLayer::Impl {
-    Gl gl;
+    // v3.3 decouple step 4b: the overlay owns its own device. The card window
+    // is a second, unshared GL context, so this must never be shared with the
+    // model's device even though both wrap the same entry points.
+    RenderDevice dev;
     using Rect = sprite_manifest::CardRect;
     std::unordered_map<std::string, Rect> cards;
     GLuint program = 0;
@@ -225,27 +128,27 @@ struct SpriteLayer::Impl {
     bool active() const { return ready && !current.empty() && age < ttl; }
 
     void clearGl() {
-        if (vbo && gl.deleteBuffers) gl.deleteBuffers(1, &vbo);
-        if (vao && gl.deleteVertexArrays) gl.deleteVertexArrays(1, &vao);
-        if (program && gl.deleteProgram) gl.deleteProgram(program);
-        if (texture) glDeleteTextures(1, &texture);
+        if (vbo && dev.api().deleteBuffers) dev.api().deleteBuffers(1, &vbo);
+        if (vao && dev.api().deleteVertexArrays) dev.api().deleteVertexArrays(1, &vao);
+        if (program && dev.api().deleteProgram) dev.api().deleteProgram(program);
+        dev.deleteTexture(texture);
         vbo = vao = program = texture = 0;
         ready = false;
     }
 
     GLuint compile(GLenum type, const char* src, std::string& err) {
-        GLuint shader = gl.createShader(type);
-        gl.shaderSource(shader, 1, &src, nullptr);
-        gl.compileShader(shader);
+        GLuint shader = dev.api().createShader(type);
+        dev.api().shaderSource(shader, 1, &src, nullptr);
+        dev.api().compileShader(shader);
         GLint ok = 0;
-        gl.getShaderiv(shader, GL_COMPILE_STATUS, &ok);
+        dev.api().getShaderiv(shader, GL_COMPILE_STATUS, &ok);
         if (!ok) {
             GLint logLen = 0;
-            gl.getShaderiv(shader, GL_INFO_LOG_LENGTH, &logLen);
+            dev.api().getShaderiv(shader, GL_INFO_LOG_LENGTH, &logLen);
             std::string log(static_cast<size_t>(std::max(0, logLen)), '\0');
-            if (logLen > 0) gl.getShaderInfoLog(shader, logLen, nullptr, log.data());
+            if (logLen > 0) dev.api().getShaderInfoLog(shader, logLen, nullptr, log.data());
             err = "shader compile: " + log;
-            gl.deleteShader(shader);
+            dev.api().deleteShader(shader);
             return 0;
         }
         return shader;
@@ -256,39 +159,39 @@ struct SpriteLayer::Impl {
         if (!vs) return false;
         GLuint fs = compile(GL_FRAGMENT_SHADER, kFrag, err);
         if (!fs) {
-            gl.deleteShader(vs);
+            dev.api().deleteShader(vs);
             return false;
         }
-        program = gl.createProgram();
-        gl.attachShader(program, vs);
-        gl.attachShader(program, fs);
-        gl.linkProgram(program);
-        gl.deleteShader(vs);
-        gl.deleteShader(fs);
+        program = dev.api().createProgram();
+        dev.api().attachShader(program, vs);
+        dev.api().attachShader(program, fs);
+        dev.api().linkProgram(program);
+        dev.api().deleteShader(vs);
+        dev.api().deleteShader(fs);
         GLint ok = 0;
-        gl.getProgramiv(program, GL_LINK_STATUS, &ok);
+        dev.api().getProgramiv(program, GL_LINK_STATUS, &ok);
         if (!ok) {
             GLint logLen = 0;
-            gl.getProgramiv(program, GL_INFO_LOG_LENGTH, &logLen);
+            dev.api().getProgramiv(program, GL_INFO_LOG_LENGTH, &logLen);
             std::string log(static_cast<size_t>(std::max(0, logLen)), '\0');
-            if (logLen > 0) gl.getProgramInfoLog(program, logLen, nullptr, log.data());
+            if (logLen > 0) dev.api().getProgramInfoLog(program, logLen, nullptr, log.data());
             err = "program link: " + log;
-            gl.deleteProgram(program);
+            dev.api().deleteProgram(program);
             program = 0;
             return false;
         }
-        uRect = gl.getUniformLocation(program, "uRect");
-        uUvRect = gl.getUniformLocation(program, "uUvRect");
-        uTex = gl.getUniformLocation(program, "uTex");
-        uAlpha = gl.getUniformLocation(program, "uAlpha");
+        uRect = dev.api().getUniformLocation(program, "uRect");
+        uUvRect = dev.api().getUniformLocation(program, "uUvRect");
+        uTex = dev.api().getUniformLocation(program, "uTex");
+        uAlpha = dev.api().getUniformLocation(program, "uAlpha");
         return true;
     }
 
     bool buildGeometry() {
-        gl.genVertexArrays(1, &vao);
-        gl.bindVertexArray(vao);
-        gl.genBuffers(1, &vbo);
-        gl.bindBuffer(GL_ARRAY_BUFFER, vbo);
+        dev.api().genVertexArrays(1, &vao);
+        dev.api().bindVertexArray(vao);
+        dev.api().genBuffers(1, &vbo);
+        dev.api().bindBuffer(GL_ARRAY_BUFFER, vbo);
         // unit quad: x,y,u,v
         const float verts[] = {
             0.0f, 0.0f, 0.0f, 0.0f,
@@ -296,13 +199,13 @@ struct SpriteLayer::Impl {
             1.0f, 1.0f, 1.0f, 1.0f,
             0.0f, 1.0f, 0.0f, 1.0f,
         };
-        gl.bufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_STATIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), nullptr);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+        dev.api().bufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_STATIC_DRAW);
+        dev.api().enableVertexAttribArray(0);
+        dev.api().vertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), nullptr);
+        dev.api().enableVertexAttribArray(1);
+        dev.api().vertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
                                reinterpret_cast<const void*>(2 * sizeof(float)));
-        gl.bindVertexArray(0);
+        dev.api().bindVertexArray(0);
         return true;
     }
 
@@ -338,15 +241,7 @@ struct SpriteLayer::Impl {
         }
 
         cards = std::move(data.cards);
-        glGenTextures(1, &texture);
-        glBindTexture(GL_TEXTURE_2D, texture);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA,
-                     GL_UNSIGNED_BYTE, pixels);
-        glBindTexture(GL_TEXTURE_2D, 0);
+        texture = dev.createTexture2D(w, h, pixels);
         stbi_image_free(pixels);
         return true;
     }
@@ -363,7 +258,7 @@ bool SpriteLayer::init(const std::string& assetBase) {
     if (!impl_) return false;
     impl_->ready = false;
     impl_->error.clear();
-    if (!impl_->gl.load()) {
+    if (!impl_->dev.init()) {
         impl_->error = "missing GL entry point";
         return false;
     }
@@ -434,9 +329,9 @@ void SpriteLayer::draw(int pixelWidth, int pixelHeight) {
     // Save the states this overlay changes. The caller may have depth testing
     // off or use a different blend function; restore instead of assuming the
     // model's state.
-    const GLboolean depthEnabled = glIsEnabled(GL_DEPTH_TEST);
-    const GLboolean cullEnabled = glIsEnabled(GL_CULL_FACE);
-    const GLboolean blendEnabled = glIsEnabled(GL_BLEND);
+    const GLboolean depthEnabled = impl_->dev.isEnabled(GL_DEPTH_TEST);
+    const GLboolean cullEnabled = impl_->dev.isEnabled(GL_CULL_FACE);
+    const GLboolean blendEnabled = impl_->dev.isEnabled(GL_BLEND);
     GLint prevProgram = 0;
     GLint prevVao = 0;
     GLint prevTexture = 0;
@@ -445,23 +340,23 @@ void SpriteLayer::draw(int pixelWidth, int pixelHeight) {
     GLint dstRgb = GL_ONE_MINUS_SRC_ALPHA;
     GLint srcAlpha = GL_SRC_ALPHA;
     GLint dstAlpha = GL_ONE_MINUS_SRC_ALPHA;
-    glGetIntegerv(GL_CURRENT_PROGRAM, &prevProgram);
-    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &prevVao);
-    glGetIntegerv(GL_TEXTURE_BINDING_2D, &prevTexture);
-    glGetIntegerv(GL_ACTIVE_TEXTURE, &prevActive);
-    glGetIntegerv(GL_BLEND_SRC_RGB, &srcRgb);
-    glGetIntegerv(GL_BLEND_DST_RGB, &dstRgb);
-    glGetIntegerv(GL_BLEND_SRC_ALPHA, &srcAlpha);
-    glGetIntegerv(GL_BLEND_DST_ALPHA, &dstAlpha);
+    impl_->dev.getInteger(GL_CURRENT_PROGRAM, &prevProgram);
+    impl_->dev.getInteger(GL_VERTEX_ARRAY_BINDING, &prevVao);
+    impl_->dev.getInteger(GL_TEXTURE_BINDING_2D, &prevTexture);
+    impl_->dev.getInteger(GL_ACTIVE_TEXTURE, &prevActive);
+    impl_->dev.getInteger(GL_BLEND_SRC_RGB, &srcRgb);
+    impl_->dev.getInteger(GL_BLEND_DST_RGB, &dstRgb);
+    impl_->dev.getInteger(GL_BLEND_SRC_ALPHA, &srcAlpha);
+    impl_->dev.getInteger(GL_BLEND_DST_ALPHA, &dstAlpha);
 
-    impl_->gl.useProgram(impl_->program);
-    impl_->gl.uniform4f(impl_->uRect, ndcX, ndcY, ndcW, ndcH);
-    impl_->gl.uniform4f(impl_->uUvRect, rect.u0, rect.v1,
+    impl_->dev.api().useProgram(impl_->program);
+    impl_->dev.api().uniform4f(impl_->uRect, ndcX, ndcY, ndcW, ndcH);
+    impl_->dev.api().uniform4f(impl_->uUvRect, rect.u0, rect.v1,
                         rect.u1 - rect.u0, rect.v0 - rect.v1);
-    impl_->gl.uniform1f(impl_->uAlpha, std::max(0.0f, alpha));
-    impl_->gl.activeTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, impl_->texture);
-    impl_->gl.uniform1i(impl_->uTex, 0);
+    impl_->dev.api().uniform1f(impl_->uAlpha, std::max(0.0f, alpha));
+    impl_->dev.api().activeTexture(GL_TEXTURE0);
+    impl_->dev.bindTexture2D(impl_->texture);
+    impl_->dev.api().uniform1i(impl_->uTex, 0);
     static bool traced = false;
     if (!traced && std::getenv("WHALE3D_SPRITE_TRACE")) {
         SDL_Log("Sprite draw card=%s active=%d ttl=%.2f age=%.2f "
@@ -474,25 +369,25 @@ void SpriteLayer::draw(int pixelWidth, int pixelHeight) {
                 impl_->uAlpha);
         traced = true;
     }
-    glDisable(GL_DEPTH_TEST);
-    glDisable(GL_CULL_FACE);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    impl_->gl.bindVertexArray(impl_->vao);
-    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-    impl_->gl.bindVertexArray(prevVao);
-    impl_->gl.useProgram(prevProgram);
-    impl_->gl.activeTexture(prevActive);
-    glBindTexture(GL_TEXTURE_2D, prevTexture);
-    if (blendEnabled) glEnable(GL_BLEND);
-    else glDisable(GL_BLEND);
-    impl_->gl.blendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
-    if (cullEnabled) glEnable(GL_CULL_FACE);
-    else glDisable(GL_CULL_FACE);
-    if (depthEnabled) glEnable(GL_DEPTH_TEST);
-    else glDisable(GL_DEPTH_TEST);
+    impl_->dev.disable(GL_DEPTH_TEST);
+    impl_->dev.disable(GL_CULL_FACE);
+    impl_->dev.enable(GL_BLEND);
+    impl_->dev.blendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    impl_->dev.api().bindVertexArray(impl_->vao);
+    impl_->dev.drawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    impl_->dev.api().bindVertexArray(prevVao);
+    impl_->dev.api().useProgram(prevProgram);
+    impl_->dev.api().activeTexture(prevActive);
+    impl_->dev.bindTexture2D((GLuint)prevTexture);
+    if (blendEnabled) impl_->dev.enable(GL_BLEND);
+    else impl_->dev.disable(GL_BLEND);
+    impl_->dev.api().blendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
+    if (cullEnabled) impl_->dev.enable(GL_CULL_FACE);
+    else impl_->dev.disable(GL_CULL_FACE);
+    if (depthEnabled) impl_->dev.enable(GL_DEPTH_TEST);
+    else impl_->dev.disable(GL_DEPTH_TEST);
     if (std::getenv("WHALE3D_SPRITE_TRACE")) {
-        const GLenum err = glGetError();
+        const GLenum err = impl_->dev.getError();
         if (err != GL_NO_ERROR) SDL_Log("Sprite draw GL error: 0x%x", err);
     }
 }

@@ -2,9 +2,9 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "b6543277410a1e55c12b85c7026a4d90b1588333",
-  "source_commit_subject": "tune(v3.4): strengthen happy/sad/angry expression presets",
-  "built_at": "2026-12-03T03:20:00+0800",
+  "source_commit": "fa22e515cca17b541e7b669b44fcf21a3fd3d379",
+  "source_commit_subject": "perf(model): upload only dirty morph primitives",
+  "built_at": "2026-12-07T13:16:54+08:00",
   "built_by": "cnbprd",
   "toolchain": {
     "compiler": "w64devkit 2.11.0 g++",
@@ -13,29 +13,31 @@
   },
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3468422,
-    "sha256": "B47B5A88100D57AD61CAFC4390BB63B6AD5BCAAE79DC5FDC41616C28D751D7D0"
+    "bytes": 3542619,
+    "sha256": "2F385E1C5A29438CEEDFB8BA5D6A2414E8CE09ACD679843F0225B520F406A602"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 364908,
-    "sha256": "29FEF67D9EF78F290C061155E01078623F0DCCCE7ACF5E07F3EE4A52715A2333"
+    "bytes": 391420,
+    "sha256": "1B33FDC52169BE75D9C6257D3394FF1F374F2F43B0CB2E9DA1885EC8CB2AE88E"
   },
   "public_headers": [
-    "include/model.h",
-    "include/render_device.h",
-    "include/platform.h",
-    "include/pose_frame.h",
-    "include/scene.h",
-    "include/core/input.h",
-    "include/core/input_source.h",
-    "include/core/math.h",
-    "include/core/mesh_index.h",
-    "include/core/orbit_camera.h",
-    "include/core/resource.h",
-    "include/core/runtime.h",
-    "include/core/service_locator.h",
-    "include/core/time.h"
+    "core/config.h",
+    "core/input_source.h",
+    "core/input.h",
+    "core/math.h",
+    "core/mesh_index.h",
+    "core/orbit_camera.h",
+    "core/resource.h",
+    "core/runtime.h",
+    "core/service_locator.h",
+    "core/time.h",
+    "dynamics.h",
+    "model.h",
+    "platform.h",
+    "pose_frame.h",
+    "render_device.h",
+    "scene.h"
   ],
   "excluded_from_public": [
     "src/model.cpp",
@@ -49,5 +51,6 @@
     "src/third_party/json.hpp"
   ],
   "public_note": "generic math/scene headers remain in the SDK; the proprietary model loader, skeleton sampler, springs, pass and shader implementation do not",
-  "history_policy": "no git filter-repo; old public history, forks and caches are not revoked"
+  "history_policy": "no git filter-repo; old public history, forks and caches are not revoked",
+  "source_branch": "main"
 }

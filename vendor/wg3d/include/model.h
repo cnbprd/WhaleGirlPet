@@ -72,6 +72,21 @@ public:
     const std::string& nodeName(int node) const;
     int nodeIndex(const std::string& name) const;
 
+    // Gameplay/dynamics hook: add a local rotation offset to a named node.
+    // The offset is composed after the animation sample on every update, and
+    // is cleared by clearNodeRotation(). A node baked as a matrix (hasMatrix)
+    // cannot be offset and returns false. Values are normalized; a zero
+    // quaternion is rejected.
+    bool setNodeRotation(const std::string& name, float x, float y, float z, float w);
+    bool clearNodeRotation(const std::string& name);
+    void clearNodeRotations();
+
+    // Read-only view of the node's current local TRS (after the most recent
+    // update). Useful for tests and for a consumer that wants to mirror the
+    // same value into a second render path.
+    bool nodeLocalTransform(int node, float translation[3], float rotation[4],
+                            float scale[3]) const;
+
     void setTint(float r, float g, float b, float a = 1.0f);
 
     // Per-draw overrides. The values are alive only for one draw call, so the
