@@ -745,3 +745,20 @@ GitHub 已有 `v3.1.1` / `v3.1.2` 的历史 Release，不能复用 3.1.1 tag；�
   elapsed **2279 ms**，结果 `build\asr-selftest-installed-313.json`。
 - 真实麦克风 `--mic-selftest` 的 3.1.1 证据仍有效（同一份代码）；3.1.3
   没有再让用户重复说话。
+
+## Release 归档（12-11 02:15）
+
+- 分支 `feat/v3.3-observe` 已合并远端帧率/动力学 PR 并推送，工作区 **0 未提交项**；
+  当前 HEAD `2036a3b`。
+- **v3.4.0-test**（Pre-release，tag `7ddf508`）：
+  `https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.0-test`
+  资产：`whale3d-whale-girl-v3.4-realistic-dev.zip` 26,035,162 B；
+  `WhaleGirlPet-Setup-3.4.0-realistic-dev.exe` 26,092,146 B + sha256。
+- **v3.1.3**（Pre-release，tag `3f9e630`）：
+  `https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.1.3`
+  资产：`WhaleGirlPet-Setup-3.1.3.exe` 276,497,504 B + sha256；
+  SHA256 `49ade44d84556ddee4522bd92da52b234329cc71a176e9e81900d970c202c944`。
+- 用打包版真实麦克风录音 `build\install-test-asr-311\runtime\mic-selftest.wav`
+  （3.05 秒）回放 0.9 秒 gate：`reason=ok`、`speech_start=7`、
+  保留 **2.70 秒**、peak 0.164。这是真实语音的离线 gate 验证，不是实时现场；
+  两次实时复跑都在 8 秒窗口内没检测到人声，仍未拿到实时 0.9 秒样本。
