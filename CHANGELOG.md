@@ -2,6 +2,28 @@
 
 只记录「用户能感知的变化」与对应的实测结果；内部重构不单独列。
 
+## 2026-12-11：v3.1.1 ASR 安装包
+
+- 本地 Whisper 默认从 small 切到 **base**：同一段 8 秒现场录音 base 1.15 秒、small 3.43 秒，文本一致；1.3 秒短句 base 输出「大肥鱼。」，small 幻觉成「看前期怎么样。」。small 仍可用 `WHALE_ASR_MODEL=small` 显式开启。
+- 新增 `WhaleGirlPet.exe --mic-selftest`：真实 PortAudio 采集 + 置顶提示窗，不读现成 wav。安装版实测 3.05 秒、RMS 0.0608、识别「大肥鱼,你觉得今天天气怎么样?」、conf 0.857、ASR 1687 ms。
+- 安装器升到 **3.1.1**，只带 base（145,217,532 B），不再带 486 MB small；`dist\WhaleGirlPet-Setup-3.1.1.exe` **276,507,001 B**。
+- 静默安装 `build\install-test-asr-311`：exit 0，646,967,510 B / 802 文件；安装版 `--asr-selftest` conf 0.894、1733 ms。
+
+## 2026-12-07：私有引擎同步到 fa22e51
+
+- 私有引擎 `main` 快进到 `fa22e51`（`engine-freeze-2026-12-05` 后 3 个提交，包含 D0-D5 动力学、可见窗口拖拽/边界、morph 脏上传优化）；远端已有 `v0.66.0` / `v0.66.1` / `v0.66.2`，`fa22e51` 在 `v0.66.2` 之后。
+- `vendor/wg3d` 重新生成：DLL 3,542,619 B，SHA256 `2F385E1C5A29438CEEDFB8BA5D6A2414E8CE09ACD679843F0225B520F406A602`；导入库 391,420 B，SHA256 `1B33FDC52169BE75D9C6257D3394FF1F374F2F43B0CB2E9DA1885EC8CB2AE88E`；公共头同步到 `fa22e51`。
+- `python tools/check_engine_boundary.py` → `ok: true`；`3d/build.ps1` 重建 `whale3d.exe`（1,308,672 B）成功；60 / 600 帧 headless 冒烟 PASS（`gl_error=0x0`，67,928 tris / 65 joints / 114 morph / 4 spring chains）；v30 候选 60 帧 PASS（73,325 tris / 66 joints / 1,644 morph）。
+- 可见窗口 6 秒冒烟：exit 0、约 30 fps、`Sprite layer: ready`；旧版是 A-pose，新版进入 idle 手臂自然下垂。
+- `test_dynamics`、`test_morph_api`、`test_node_rotation` 全 PASS；`3d/whale3d.exe` 已用新构建替换，旧版备份在 `build/engine-update/whale3d-before-fa22e51.exe`。
+
+## 2026-12-07：v3.4.2-engine 测试安装包
+
+- 用 `fa22e51` 引擎重打 v3.4.1 资产链，AppId `WhaleGirlPet3D-Test-EngineFa22e51`，安装包 284,816,223 B，SHA256 `4F18E7C7C6F69A72D9A3F8C18B2CDF83B505D3442DB0D2783F497FAE5F2D10AC`；候选目录 `build/candidates/v3.4.2-engine-20261207/`。
+- 静默安装 exit 0，1,359 文件 / 691,746,761 B；安装目录 `whale3d.exe` / `wg3d.dll` / `SDL3.dll` 哈希与 payload 一致，`WhaleGirlPet.exe` 仍为 v3.4.1 的 `32858D58...E388B47`。
+- payload 与安装目录各跑六套模型 60 帧 headless，全部 `gl_error=0x0`、`center_alpha=255`、`4/4 chains`；宿主模式真实启动 30 fps / 67,928 tris / `udp://127.0.0.1:47832`，杀 app 后 3D 子进程退出。
+- 边界：未做 24h 浸泡、未做这一版 OS 级点击/托盘验收、v30 面部候选未进包；不是生产包。
+
 ## 2026-12-03：引擎边界与许可证
 
 - `main` 改为 MIT 历史归档分支：删除 `3d/model.cpp`、`model.h`、`3d/third_party/ozz-animation-master`、3D 应用层源码与 `3d/build*.ps1`，README 不再教源码构建；预编译包从 Releases 下载。提交 `e4eebea`。

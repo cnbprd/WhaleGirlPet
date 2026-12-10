@@ -8,6 +8,7 @@ pycaw>=20240210
 # 只作用于 Python 控制层/聊天层，不进入 whale3d.exe。
 sounddevice>=0.5.6
 faster-whisper>=1.2.1
+opencc-python-reimplemented>=0.1.7
 av>=16,<17
 numpy>=1.24
 

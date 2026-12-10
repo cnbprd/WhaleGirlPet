@@ -30,11 +30,23 @@ if (-not (Test-Path $venvPy)) { $venvPy = "python" }
     --hidden-import quarantine `
     --hidden-import realtime `
     --hidden-import perf `
+    --hidden-import asr_whisper `
+    --hidden-import asr_service `
+    --hidden-import numpy `
+    --hidden-import sounddevice `
+    --hidden-import faster_whisper `
+    --hidden-import ctranslate2 `
+    --hidden-import tokenizers `
+    --hidden-import opencc `
+    --hidden-import onnxruntime `
+    --hidden-import av `
     --collect-all edge_tts `
     --collect-all aiohttp `
     --collect-all certifi `
+    --collect-all faster_whisper `
+    --collect-all ctranslate2 `
+    --collect-all tokenizers `
     --exclude-module tkinter `
-    --exclude-module numpy `
     --exclude-module pandas `
     --exclude-module scipy `
     --exclude-module matplotlib `

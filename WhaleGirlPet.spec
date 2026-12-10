@@ -9,7 +9,12 @@ hiddenimports = ['PySide6.QtMultimedia', 'edge_tts', 'skills', 'secscan', 'secsc
                  # v3.0.21：这三个都在函数里局部 import（面板点击 / 托盘开关才用），
                  # 显式列进来，避免打包时被静态分析漏掉
                  'quarantine', 'realtime', 'perf',
-                 'asyncio', 'unicodedata']
+                 'asyncio', 'unicodedata',
+                 # v3.4 ASR：faster-whisper 在 asr_whisper 里是函数内 import，
+                 # 不显式列出来会被打包漏掉，运行期回退 SAPI。
+                 'asr_whisper', 'asr_service', 'numpy', 'sounddevice',
+                 'faster_whisper', 'ctranslate2', 'tokenizers', 'opencc',
+                 'onnxruntime', 'av']
 tmp_ret = collect_all('edge_tts')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 tmp_ret = collect_all('aiohttp')
@@ -19,9 +24,15 @@ datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 tmp_ret = collect_all('certifi')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
-# v3.0.17：venv 里装了但代码 0 次使用的重型库，显式排除（PIL 只在离线工具脚本里用过，
-#   桌宠本体不用；numpy/pandas/scipy/matplotlib 从未 import）。
-EXCLUDES = ['tkinter', 'numpy', 'pandas', 'scipy', 'matplotlib', 'PIL',
+# v3.4 ASR：faster-whisper 的 Silero VAD 资源、ctranslate2 的 DLL 和
+# tokenizers 的 pyd 都不在静态 import 图里，必须整包收进来。
+for _pkg in ('faster_whisper', 'ctranslate2', 'tokenizers'):
+    tmp_ret = collect_all(_pkg)
+    datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+
+# v3.0.17：venv 里装了但代码 0 次使用的重型库，显式排除。
+# v3.4：numpy 已由 faster-whisper / ASR 使用，不能再排除。
+EXCLUDES = ['tkinter', 'pandas', 'scipy', 'matplotlib', 'PIL',
             'pytest', '_pytest', 'IPython', 'notebook']
 
 

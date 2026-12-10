@@ -21,12 +21,14 @@ Design constraints (same as the 3D route)
 Tuning knobs (environment variables)
 ------------------------------------
 ``WHALE_ASR_BACKEND=sapi``       force old path
-``WHALE_ASR_MODEL=base``         tiny/base/small/medium, default base
+``WHALE_ASR_MODEL=auto``         tiny/base/small/medium; auto = 默认 base（small 需显式）
 ``WHALE_ASR_DEVICE=cpu``         cpu or cuda
 ``WHALE_ASR_COMPUTE=int8``       int8 / int8_float16 / float16 / float32
 ``WHALE_ASR_MODEL_DIR=...``      model cache directory
 ``WHALE_ASR_PROMPT=...``         initial prompt; defaults to wake words
 ``WHALE_ASR_DEVICE_INDEX=1``     sounddevice input index; default system input
+``WHALE_ASR_INPUT_NAME=USB``     input name substring (used when index is unset)
+``WHALE_ASR_HOSTAPI=WDM-KS``     host API substring, e.g. WDM-KS / WASAPI / MME
 ``WHALE_ASR_GAIN``               optional linear gain for the mic stream
 ``WHALE_ASR_RAW_FALLBACK=1``     opt-in: transcribe the raw window if VAD misses
 """
@@ -59,6 +61,7 @@ DEFAULT_PROMPT = "大肥鱼，鲸鱼娘。"
 _MODEL_LOCK = threading.Lock()
 _MODEL_CACHE: dict[tuple, object] = {}
 _MODEL_ERROR = ""
+_INPUT_LOGGED = False
 
 
 def _env(name: str, default: str = "") -> str:
@@ -148,10 +151,29 @@ def _local_model_path(root: str, size: str, use_explicit: bool = True) -> str:
     return sorted(candidates)[-1][1] if candidates else ""
 
 
+def _default_main_size() -> str:
+    """默认 base；现场对照里 base 比 small 快约 3 倍且短句更稳。
+
+    2026-12-11 同一段 8 秒现场录音：base 1.15 秒、small 3.43 秒，识别文本
+    一致；1.3 秒短句 base 输出「大肥鱼。」，small 幻觉成「看前期怎么样。」。
+    想强制 small 可设 ``WHALE_ASR_MODEL=small``；设 ``WHALE_ASR_PREFER_SMALL=1``
+    且本地有 small 时也会优先 small。
+    """
+    explicit = _env("WHALE_ASR_MODEL")
+    if explicit and explicit.lower() != "auto":
+        return explicit.lower()
+    root = _model_dir()
+    prefer_small = (_env("WHALE_ASR_PREFER_SMALL", "0") or "").strip().lower()
+    if prefer_small in ("1", "true", "yes", "on"):
+        if _local_model_path(root, "small", use_explicit=False):
+            return "small"
+    return "base"
+
+
 def _load_model(size_override=None):
     """Return a cached WhisperModel.  Concurrent callers share one load."""
     global _MODEL_ERROR
-    size = (size_override or _env("WHALE_ASR_MODEL", "base") or "base").lower()
+    size = (size_override or _default_main_size()).lower()
     device = _env("WHALE_ASR_DEVICE", "cpu").lower() or "cpu"
     compute = _env("WHALE_ASR_COMPUTE", "int8").lower() or "int8"
     root = _model_dir()
@@ -203,7 +225,7 @@ def _load_wake_model():
     latency below the TTS line; if base is not present, reuse the main model.
     """
     size = (_env("WHALE_ASR_WAKE_MODEL", "base") or "base").lower()
-    main_size = (_env("WHALE_ASR_MODEL", "base") or "base").lower()
+    main_size = _default_main_size()
     if size == main_size:
         return _load_model()
     root = _model_dir()
@@ -330,6 +352,52 @@ def record_window(path: str, seconds: float = 1.3,
             "seconds": len(data) / SAMPLE_RATE, "overflow": status["overflow"]}
 
 
+def _resolve_input_device(device=None):
+    """Resolve a microphone by index, name substring, or host API.
+
+    Index wins; otherwise ``WHALE_ASR_INPUT_NAME`` / ``WHALE_ASR_HOSTAPI``
+    are matched.  Returning ``None`` lets PortAudio use the system default.
+    """
+    global _INPUT_LOGGED
+    import sounddevice as sd
+
+    chosen = device
+    if chosen is None:
+        idx = _env("WHALE_ASR_DEVICE_INDEX")
+        if idx:
+            try:
+                chosen = int(idx)
+            except ValueError:
+                chosen = None
+        else:
+            name = _env("WHALE_ASR_INPUT_NAME").strip().lower()
+            host = _env("WHALE_ASR_HOSTAPI").strip().lower()
+            if name or host:
+                try:
+                    devs = sd.query_devices()
+                    apis = sd.query_hostapis()
+                    for i, d in enumerate(devs):
+                        if d["max_input_channels"] <= 0:
+                            continue
+                        if name and name not in str(d["name"]).lower():
+                            continue
+                        if host and host not in str(apis[d["hostapi"]]["name"]).lower():
+                            continue
+                        chosen = i
+                        break
+                except Exception:  # noqa: BLE001
+                    chosen = None
+    if not _INPUT_LOGGED:
+        _INPUT_LOGGED = True
+        try:
+            info = (sd.query_devices(chosen) if chosen is not None
+                    else sd.query_devices(kind="input"))
+            print(f"[asr] input: {info['name']} (index={chosen if chosen is not None else 'default'})")
+        except Exception:  # noqa: BLE001
+            pass
+    return chosen
+
+
 def record_utterance(path: str, wait_s: float = 4.0,
                      timeout_s: float = 14.0,
                      device: Optional[int] = None,
@@ -342,14 +410,10 @@ def record_utterance(path: str, wait_s: float = 4.0,
     """
     import sounddevice as sd
 
-    if device is None:
-        idx = _env("WHALE_ASR_DEVICE_INDEX")
-        try:
-            device = int(idx) if idx else None
-        except ValueError:
-            device = None
+    device = _resolve_input_device(device)
 
     q: "queue.Queue[np.ndarray]" = queue.Queue()
+    capture_rate = SAMPLE_RATE
     block = max(1, int(SAMPLE_RATE * BLOCK_SECONDS))
     status = {"overflow": 0}
     try:
@@ -374,7 +438,15 @@ def record_utterance(path: str, wait_s: float = 4.0,
             status["overflow"] += 1
         # A fixed high gain can hit full scale on a hot Realtek mic; keep a
         # small guard band so the word attack is not turned into square waves.
-        y = np.clip(indata[:, 0].astype(np.float32) * gain, -0.98, 0.98)
+        x = indata[:, 0].astype(np.float32)
+        x -= float(np.mean(x))  # drop DC bias; USB dongles often carry one
+        if capture_rate != SAMPLE_RATE:
+            # WDM-KS devices usually reject 16 kHz; resample each block so the
+            # VAD and Whisper still see 16 kHz without reopening the device.
+            n = max(1, int(round(len(x) * SAMPLE_RATE / float(capture_rate))))
+            x = np.interp(np.linspace(0, len(x) - 1, n),
+                          np.arange(len(x)), x).astype(np.float32)
+        y = np.clip(x * gain, -0.98, 0.98)
         q.put(y.copy())
 
     chunks: list[np.ndarray] = []
@@ -391,11 +463,35 @@ def record_utterance(path: str, wait_s: float = 4.0,
     started = time.monotonic()
 
     stream = None
+    rates = [SAMPLE_RATE]
+    if device is not None:
+        try:
+            native = int(round(float(sd.query_devices(device)["default_samplerate"])))
+            if native > 0 and native not in rates:
+                rates.append(native)
+        except Exception:  # noqa: BLE001
+            pass
+    last_error: Exception | None = None
     try:
-        stream = sd.InputStream(samplerate=SAMPLE_RATE, channels=1,
-                                dtype="float32", blocksize=block,
-                                callback=_callback, device=device)
-        stream.start()
+        for rate in rates:
+            try:
+                capture_rate = rate
+                block = max(1, int(capture_rate * BLOCK_SECONDS))
+                stream = sd.InputStream(samplerate=capture_rate, channels=1,
+                                        dtype="float32", blocksize=block,
+                                        callback=_callback, device=device)
+                stream.start()
+                break
+            except Exception as e:  # noqa: BLE001
+                last_error = e
+                try:
+                    if stream is not None:
+                        stream.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                stream = None
+        if stream is None:
+            raise last_error or RuntimeError("no input stream")
         while True:
             # Continuous ASR passes a pause event; abort the current capture
             # as soon as TTS starts instead of transcribing the pet's voice.
@@ -552,6 +648,36 @@ def _clean_text(text: str) -> str:
     return t
 
 
+_T2S = None
+_T2S_READY = False
+
+
+def _simplify_and_fix_wake(text: str) -> str:
+    """繁转简，并纠正 small 偶尔把唤醒词听成的近音。
+
+    只动「那肥鱼 / 大飞鱼 / 打肥鱼」这几个固定词，不改用户正文。
+    """
+    global _T2S, _T2S_READY
+    t = (text or "").strip()
+    if not t:
+        return t
+    if not _T2S_READY:
+        _T2S_READY = True
+        try:
+            from opencc import OpenCC
+            _T2S = OpenCC("t2s")
+        except Exception:  # noqa: BLE001
+            _T2S = None
+    if _T2S is not None:
+        try:
+            t = _T2S.convert(t)
+        except Exception:  # noqa: BLE001
+            pass
+    for wrong in ("那肥鱼", "大飞鱼", "大飞魚", "打肥鱼"):
+        t = t.replace(wrong, "大肥鱼")
+    return t
+
+
 def transcribe_wav(wav_path: str, model=None, language: str = "zh",
                    prompt: Optional[str] = None,
                    beam_size: Optional[int] = None,
@@ -586,7 +712,8 @@ def transcribe_wav(wav_path: str, model=None, language: str = "zh",
         log_prob_threshold=-1.0,
     )
     segs = list(segments)
-    text = _clean_text("".join(getattr(s, "text", "") for s in segs))
+    text = _simplify_and_fix_wake(
+        _clean_text("".join(getattr(s, "text", "") for s in segs)))
     if not segs:
         return {"ok": False, "text": "", "conf": 0.0, "reason": "no_speech",
                 "elapsed_ms": int((time.monotonic() - t0) * 1000),
@@ -599,7 +726,7 @@ def transcribe_wav(wav_path: str, model=None, language: str = "zh",
                 "language_prob": float(getattr(info, "language_probability", 0.0))}
     avg_logprob = sum(float(getattr(s, "avg_logprob", -1.0)) for s in segs) / len(segs)
     # exp(avg_logprob) is not a calibrated probability, but it is a useful
-    # relative gate: base Chinese chat usually lands around 0.6-0.9.
+    # relative gate: Whisper Chinese chat usually lands around 0.6-0.9.
     conf = max(0.0, min(1.0, math.exp(avg_logprob)))
     no_speech = max(float(getattr(s, "no_speech_prob", 0.0)) for s in segs)
     # A real utterance can still have a high no_speech_prob on short clips;

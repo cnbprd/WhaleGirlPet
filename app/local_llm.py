@@ -536,7 +536,12 @@ class ServerManager:
     def _spawn_and_wait(self, exe: str, model: str) -> bool:
         """起一个引擎进程并等它加载完（最多 60 秒）。"""
         ctx = str(int(self.config.get("llm_ctx", 4096)))
-        threads = str(max(2, min(8, (os.cpu_count() or 4) // 2)))
+        default_threads = max(2, min(8, (os.cpu_count() or 4) // 2))
+        try:
+            threads = str(max(1, min(8, int(self.config.get(
+                "llm_threads", default_threads)))))
+        except (TypeError, ValueError):
+            threads = str(default_threads)
         args = [exe, "-m", model, "-c", ctx, "-t", threads, "--port", str(self.port),
                 "--host", "127.0.0.1",
                 # qwen3.5 / Gemma 默认会先写思考，把 max_tokens 吃光（实测 content 为空）

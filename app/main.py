@@ -284,6 +284,10 @@ class Controller:
         self.scheduler.night_remind.connect(self._on_night_remind)
 
         self.pet = PetWindow(self, show_now=not defer_show)
+        # 启动时把已保存的 2D 形态对齐到 3D 桥；不在这里额外发 UDP，
+        # 等第一个真实情绪包把 form 一起带出去。
+        self.emotion_bridge.form = (
+            "chibi" if self.pet.current_form() == "loli" else "adult")
 
         # v3.0.27 anim 第四阶段：反馈分级 / 泊松节流 / thinking 占位
         self.feedback = feedback_mod.FeedbackBus(self)
@@ -2302,6 +2306,12 @@ class Controller:
     # ================= 形态切换 =================
     def set_form(self, form: str):
         self.pet.set_form(form)
+        # 2D 存档沿用 loli/mature；3D 双形态用 chibi/adult。未知形态不发 form，
+        # 渲染器保持当前身体，避免旧配置把 3D 侧切空。
+        form3d = {"loli": "chibi", "mature": "adult",
+                  "chibi": "chibi", "adult": "adult"}.get(form, "")
+        if form3d:
+            self.emotion_bridge.set_form(form3d)
 
     def on_form_change(self, form: str, skin: str):
         # v2.9.2 形态切换不再语音播报：切换频繁时太吵，也会打断正在说的话
@@ -4329,5 +4339,77 @@ def main():
     return app.exec()
 
 
+def _run_asr_selftest() -> int:
+    r"""打包验收：不启动 GUI，直接跑一次 faster-whisper。
+
+    用法（源码或安装版都行）：
+      WhaleGirlPet.exe --asr-selftest
+    环境变量：
+      WHALE_ASR_SELFTEST_WAV  输入 wav，默认仓库 build\mic_live_test.wav
+      WHALE_ASR_SELFTEST_OUT  结果 json，默认 runtime\asr-selftest.json
+    """
+    import asr_whisper
+    wav = os.environ.get("WHALE_ASR_SELFTEST_WAV") or \
+        r"F:\WhaleGirlPet\build\mic_live_test.wav"
+    out = os.environ.get("WHALE_ASR_SELFTEST_OUT") or \
+        os.path.join(paths.runtime_dir(), "asr-selftest.json")
+    try:
+        result = asr_whisper.recognize(wav_path=wav, wait_s=0, timeout_s=20)
+    except Exception as exc:  # noqa: BLE001
+        result = {"ok": False, "error": repr(exc)}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(result, fh, ensure_ascii=False, indent=2)
+    return 0 if result.get("ok") else 2
+
+
+def _run_mic_selftest() -> int:
+    r"""打包验收：真实麦克风录一句，再走同一条 Whisper 识别。
+
+    与 --asr-selftest 的区别是这里会打开 PortAudio 采集，不是读现成 wav。
+    会弹一个置顶小窗提示说话；适合安装版现场验收。
+    """
+    import asr_whisper
+    import time
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QFont
+    from PySide6.QtWidgets import QLabel
+
+    wav = os.environ.get("WHALE_MIC_SELFTEST_WAV") or \
+        os.path.join(paths.runtime_dir(), "mic-selftest.wav")
+    out = os.environ.get("WHALE_MIC_SELFTEST_OUT") or \
+        os.path.join(paths.runtime_dir(), "mic-selftest.json")
+    app = QApplication.instance() or QApplication(sys.argv)
+    tip = QLabel("请说话：大肥鱼，你觉得今天天气怎么样？\n（最多 8 秒，停嘴约 0.9 秒自动收尾）")
+    tip.setWindowFlags(Qt.WindowStaysOnTopHint | Qt.Tool)
+    tip.setAlignment(Qt.AlignCenter)
+    tip.setFont(QFont("Microsoft YaHei", 14))
+    tip.setMinimumWidth(520)
+    tip.setStyleSheet("QLabel{background:#20242c;color:#f4f7ff;padding:24px;border-radius:12px;}")
+    tip.show()
+    app.processEvents()
+    time.sleep(1.2)
+    app.processEvents()
+    try:
+        rec = asr_whisper.record_utterance(
+            wav, wait_s=6.0, timeout_s=12.0)
+        tip.setText("识别中…")
+        app.processEvents()
+        res = asr_whisper.recognize(wav_path=wav, wait_s=0, timeout_s=20)
+    except Exception as exc:  # noqa: BLE001
+        rec = {"ok": False, "error": repr(exc)}
+        res = {"ok": False, "error": repr(exc)}
+    payload = {"ok": bool(res.get("ok")), "record": rec, "result": res}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
+    tip.close()
+    return 0 if payload["ok"] else 2
+
+
 if __name__ == "__main__":
+    if "--mic-selftest" in sys.argv:
+        sys.exit(_run_mic_selftest())
+    if "--asr-selftest" in sys.argv:
+        sys.exit(_run_asr_selftest())
     sys.exit(main())
