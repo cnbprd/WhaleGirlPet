@@ -9,20 +9,12 @@
 - 安装器升到 **3.1.1**，只带 base（145,217,532 B），不再带 486 MB small；`dist\WhaleGirlPet-Setup-3.1.1.exe` **276,507,001 B**。
 - 静默安装 `build\install-test-asr-311`：exit 0，646,967,510 B / 802 文件；安装版 `--asr-selftest` conf 0.894、1733 ms。
 
-## 2026-12-07：私有引擎同步到 fa22e51
+## 2026-12-07：桌宠 30 fps 帧节流修复
 
-- 私有引擎 `main` 快进到 `fa22e51`（`engine-freeze-2026-12-05` 后 3 个提交，包含 D0-D5 动力学、可见窗口拖拽/边界、morph 脏上传优化）；远端已有 `v0.66.0` / `v0.66.1` / `v0.66.2`，`fa22e51` 在 `v0.66.2` 之后。
-- `vendor/wg3d` 重新生成：DLL 3,542,619 B，SHA256 `2F385E1C5A29438CEEDFB8BA5D6A2414E8CE09ACD679843F0225B520F406A602`；导入库 391,420 B，SHA256 `1B33FDC52169BE75D9C6257D3394FF1F374F2F43B0CB2E9DA1885EC8CB2AE88E`；公共头同步到 `fa22e51`。
-- `python tools/check_engine_boundary.py` → `ok: true`；`3d/build.ps1` 重建 `whale3d.exe`（1,308,672 B）成功；60 / 600 帧 headless 冒烟 PASS（`gl_error=0x0`，67,928 tris / 65 joints / 114 morph / 4 spring chains）；v30 候选 60 帧 PASS（73,325 tris / 66 joints / 1,644 morph）。
-- 可见窗口 6 秒冒烟：exit 0、约 30 fps、`Sprite layer: ready`；旧版是 A-pose，新版进入 idle 手臂自然下垂。
-- `test_dynamics`、`test_morph_api`、`test_node_rotation` 全 PASS；`3d/whale3d.exe` 已用新构建替换，旧版备份在 `build/engine-update/whale3d-before-fa22e51.exe`。
-
-## 2026-12-07：v3.4.2-engine 测试安装包
-
-- 用 `fa22e51` 引擎重打 v3.4.1 资产链，AppId `WhaleGirlPet3D-Test-EngineFa22e51`，安装包 284,816,223 B，SHA256 `4F18E7C7C6F69A72D9A3F8C18B2CDF83B505D3442DB0D2783F497FAE5F2D10AC`；候选目录 `build/candidates/v3.4.2-engine-20261207/`。
-- 静默安装 exit 0，1,359 文件 / 691,746,761 B；安装目录 `whale3d.exe` / `wg3d.dll` / `SDL3.dll` 哈希与 payload 一致，`WhaleGirlPet.exe` 仍为 v3.4.1 的 `32858D58...E388B47`。
-- payload 与安装目录各跑六套模型 60 帧 headless，全部 `gl_error=0x0`、`center_alpha=255`、`4/4 chains`；宿主模式真实启动 30 fps / 67,928 tris / `udp://127.0.0.1:47832`，杀 app 后 3D 子进程退出。
-- 边界：未做 24h 浸泡、未做这一版 OS 级点击/托盘验收、v30 面部候选未进包；不是生产包。
+- `3d/main.cpp` 的帧循环此前在 `SDL_GL_SwapWindow()` 之后才取 `now`，33 ms 睡眠叠加在约 16.7 ms 交换等待之后，桌宠长期停在 20–23 fps。
+- 改为在循环开头取 `frameStart`，末尾用 `SDL_GetTicks() - frameStart` 计算 elapsed；交换等待进入 33 ms 预算。
+- 同一资产 A/B：修复前 22.4–22.9 fps，修复后 29.8–30.6 fps；30 秒生产进程平均 30.04 fps。PresentMon display 平均 29.83 fps，显示间隔 >50 ms 为 3.7%。
+- 详见 `docs/pet-frame-pacing-2026-12-07.md`；只改应用层帧循环，不改 `WhaleGirl3DEngine`。
 
 ## 2026-12-03：引擎边界与许可证
 
@@ -30,7 +22,11 @@
 - 新版本（`feat/v3.3-observe` 及后续 Release）改为 PolyForm Noncommercial 1.0.0：允许学习/修改/非商业内部部署/非营利生态扩展，禁止收费 SaaS、售卖源码、收费产品与增值服务。旧 `v3.2.0-sprite` 及更早版本保留 MIT，见 `LICENSE-MIT` / `LICENSE-SCOPE.md`。
 - 私有引擎仓库补 `LICENSE` 与 `THIRD_PARTY_NOTICES.txt`；公开 DLL 边界检查仍 `ok: true`。
 - 安装器开始打包 `LICENSE-SCOPE.md`、`LICENSE-MIT`、`ASSET-NOTICE.md`、`THIRD_PARTY_NOTICES.txt`。
-- v3.4 公开 Morph API：`setMorph` / `clearMorph` / `clearMorphs` / `hasMorph` / `morphWeight` / `morphNameCount` / `morphName` / `applyExpression` / `expressionName`，覆盖 65 个语义 target；预设 neutral/happy/sad/angry/surprised/relaxed/wink/sleepy/thinking/blink。私有引擎 `b654327`，公开 DLL 3,468,422 B，SHA256 `B47B5A88...D751D7D0`；自动断言全 PASS，420×620 脸部对照见 `build/perf/v34c_expr_contact.png`。
+- v3.4 公开 Morph API：`setMorph` / `clearMorph` / `clearMorphs` / `hasMorph` / `morphWeight` / `morphNameCount` / `morphName` / `applyExpression` / `expressionName`，覆盖 65 个语义 target；预设 neutral/happy/sad/angry/surprised/relaxed/wink/sleepy/thinking/blink。私有引擎 `fe29b02`（v3.4 + P0-C 第二批合并），公开 DLL 3,463,302 B，SHA256 `6D2B156E...6ED1A3E7`；自动断言全 PASS，420×620 脸部对照见 `build/perf/v34c_expr_contact.png`。
+- P0-C 第二批：cooked `.wgm` 的 no-context shutdown 已由 `test_swap_semantics` 覆盖；context rebuild 前后 pass 数断言为 `before=2 after=2 calls=24`；`RenderDevice` 拷贝改为 binding-only，不复制 readback PBO 名字。
+- 桌宠身体接上私有动态引擎：`3d/main.cpp` 用 `DynamicsBody` 把左键点击、窗口拖动、边界软碰撞映射到 `whale` 根节点；私有引擎 `0b07128`，新 DLL 3,541,849 B，SHA256 `2E1FD255...ADC4B9`，公开头新增 `dynamics.h`。`3d/tools/test_dynamics_consumer.py --frames 60` PASS：baseline/impulse 同尺寸 420×620，差异 3,177 像素，`squash 1.0000 -> 0.9927`；实际窗口拖动记录到 `x=-0.0463` 的惯性位移。`whale_girl.wgm` 没有独立尾骨，尾鳍/胸鳍链本次不接，避免伪造骨骼映射。
+- 边界弹簧真正可压：`setTarget` 的 clamp 从 bounds 同值放宽到 `±0.34/±0.27`，`setBounds` 仍是 `±0.22/±0.18`。`test_dynamics_consumer.py --frames 60` 增加第三路 `WHALE3D_TEST_BOUNDS=1`：目标 `(-0.34, 0.26)`，180 帧后 body 停在 `(-0.2200, 0.1684)`，x 正好 `minX`，y 受浮力平衡距 `maxY` 约 0.012；与 baseline 差异 34,332 像素。
+- 拖动位移累积：`DragTarget` 用 0.90 泄漏积分窗口位移，不再只用单帧 delta；持续拖动时 target 能到 `±0.34/±0.27`，身体压到 `±0.22/±0.18` 边界，窗停后约 1 s 回中。第四路 `WHALE3D_TEST_DRAG=1` 模拟 6 px/帧左移，180 帧后 target `x=0.240`、body `x=0.2043`；`test_headless_smoke.py --frames 60` PASS。
 - v3.3.0 可见冒烟（PID 292，420×620，2 小时）于 03:16 正常结束：无 crash/GL error，WorkingSet 从 55.4 MB 降到 52.3 MB，日志末行 `fixed-step ticks=426333 elapsed=7105.55`；这是可见冒烟通过，不等于 24h 长稳通过。
 
 ## v3.3.0-observe（2026-11-30，本地候选，未发布）
