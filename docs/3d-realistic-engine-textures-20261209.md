@@ -730,3 +730,18 @@ small 幻觉成「看前期怎么样。」（avg -1.156）。
   ASR **1687 ms**，exit 0。结果 `build\mic-selftest-installed-311.json`。
 - 01:53 的 0.9 秒 VAD 现场复跑仍是 `no_speech`（8 秒内没检测到人声）；
   0.9 秒目前只有离线回放证据，现场还没拿到完整一句。
+
+## 3.1.3 版本对齐（12-11 02:05）
+
+GitHub 已有 `v3.1.1` / `v3.1.2` 的历史 Release，不能复用 3.1.1 tag；主应用
+版本改为 **3.1.3**，重新打包并编译：
+
+- 包体 `dist\WhaleGirlPet` **428,434,516 B / 736 文件**。
+- `dist\WhaleGirlPet-Setup-3.1.3.exe` **276,497,504 B**，ISCC exit 0，
+  日志 `build\iscc-3.1.3.log`。
+- 静默安装 `build\install-test-asr-313`：exit 0，**646,966,169 B / 798 文件**；
+  base `model.bin` 145,217,532 B。
+- 安装版 `--asr-selftest`：exit 0，base 加载 0.9 秒，conf **0.894**，
+  elapsed **2279 ms**，结果 `build\asr-selftest-installed-313.json`。
+- 真实麦克风 `--mic-selftest` 的 3.1.1 证据仍有效（同一份代码）；3.1.3
+  没有再让用户重复说话。

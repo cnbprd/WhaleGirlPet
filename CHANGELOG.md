@@ -2,11 +2,11 @@
 
 只记录「用户能感知的变化」与对应的实测结果；内部重构不单独列。
 
-## 2026-12-11：v3.1.1 ASR 安装包
+## 2026-12-11：v3.1.3 ASR 安装包
 
 - 本地 Whisper 默认从 small 切到 **base**：同一段 8 秒现场录音 base 1.15 秒、small 3.43 秒，文本一致；1.3 秒短句 base 输出「大肥鱼。」，small 幻觉成「看前期怎么样。」。small 仍可用 `WHALE_ASR_MODEL=small` 显式开启。
 - 新增 `WhaleGirlPet.exe --mic-selftest`：真实 PortAudio 采集 + 置顶提示窗，不读现成 wav。安装版实测 3.05 秒、RMS 0.0608、识别「大肥鱼,你觉得今天天气怎么样?」、conf 0.857、ASR 1687 ms。
-- 安装器升到 **3.1.1**，只带 base（145,217,532 B），不再带 486 MB small；`dist\WhaleGirlPet-Setup-3.1.1.exe` **276,507,001 B**。
+- 安装器升到 **3.1.3**，只带 base（145,217,532 B），不再带 486 MB small；`dist\WhaleGirlPet-Setup-3.1.3.exe` **276,507,001 B**。
 - 静默安装 `build\install-test-asr-311`：exit 0，646,967,510 B / 802 文件；安装版 `--asr-selftest` conf 0.894、1733 ms。
 
 ## 2026-12-07：桌宠 30 fps 帧节流修复

@@ -6,19 +6,19 @@
 [Setup]
 AppName=鲸鱼娘桌宠
 ; v3.0.27：本地模型状态口径；打工完工保持富江底脸；anim 第四阶段（反馈 L0–L3 / 泊松节流 / thinking 占位）。
-AppVersion=3.1.1
-AppVerName=鲸鱼娘桌宠 3.1.1
+AppVersion=3.1.3
+AppVerName=鲸鱼娘桌宠 3.1.3
 AppPublisher=本地自制
 DefaultDirName={localappdata}\WhaleGirlPetApp
 DefaultGroupName=鲸鱼娘桌宠
 UninstallDisplayIcon={app}\WhaleGirlPet.exe
-UninstallDisplayName=鲸鱼娘桌宠 3.1.1
+UninstallDisplayName=鲸鱼娘桌宠 3.1.3
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=WhaleGirlPet-Setup-3.1.1
+OutputBaseFilename=WhaleGirlPet-Setup-3.1.3
 SetupIconFile=..\assets\ui\pet.ico
 WizardSmallImageFile=art\small_blank.png
 DisableWelcomePage=yes
@@ -41,7 +41,7 @@ ButtonBrowse=浏览(&B)...
 FinishedHeadingLabel=装好啦
 FinishedLabel=大肥鱼已经住进这台电脑了。桌面图标点一下就能叫醒她。
 ConfirmUninstall=你确定要卸载吗？卸载后大肥鱼就不在这台电脑上了。
-SetupWindowTitle=Setup: 鲸鱼娘桌宠 3.1.1
+SetupWindowTitle=Setup: 鲸鱼娘桌宠 3.1.3
 
 [Files]
 ; v3.0.19：onedir —— 安装包内容 = dist\WhaleGirlPet\ 整个目录（exe + _internal）
