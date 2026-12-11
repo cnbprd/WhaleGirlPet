@@ -39,7 +39,7 @@
 ## 5. 3D 引擎与二进制
 
 - `3d/engine/` 为私有仓库，不随公开仓分发源码；公开仓只保留 `vendor/wg3d/` 下的预编译 DLL、导入库和公共头。
-- `wg3d.dll` 作为本仓库的一部分，受本文件与 [`LICENSE`](LICENSE) 约束；它不授予你引擎源码的任何权利。
+- `wg3d.dll`、导入库和公共头按引擎专有许可及项目级 SDK 授权使用，**不因本文件或根 [`LICENSE`](LICENSE) 改变**；PolyForm 只覆盖 WhaleGirlPet 自研代码。授权见 [`THIRD_PARTY_WHALEGIRL3DENGINE.md`](THIRD_PARTY_WHALEGIRL3DENGINE.md)。
 - 逆向工程、反编译不因本许可获得额外授权；法律强制允许的互操作、安全研究等情形从其规定。
 - 第三方组件（SDL3、ozz-animation、nlohmann/json、stb_image 等）仍按各自许可证授权，见 [`3d/THIRD_PARTY_NOTICES.txt`](3d/THIRD_PARTY_NOTICES.txt)。不能把第三方 MIT/zlib 代码改成“禁止商业使用”。
 

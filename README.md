@@ -259,6 +259,7 @@ WhaleGirlPet/
 
 从本文件首次提交所在的 commit 起，新版本代码按 [PolyForm Noncommercial 1.0.0](LICENSE) 授权：允许学习、修改、非商业内部部署和非营利生态扩展；禁止收费 SaaS、售卖源码、收费产品/增值服务。此前已发布的版本仍按 [MIT](LICENSE-MIT) 授权，旧副本无法收回。完整边界见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
+- `vendor/wg3d/` 下的 `wg3d.dll`、导入库和公共头**不在 PolyForm 范围内**，按引擎专有许可与项目级 SDK 授权使用；见 [`THIRD_PARTY_WHALEGIRL3DENGINE.md`](THIRD_PARTY_WHALEGIRL3DENGINE.md)。
 - 角色形象为 DeepSeek 鲸鱼娘（社区昵称「大肥鱼」）的同人二创，**角色相关权利归原权利方**，本仓库不主张任何角色版权。
 - 立绘与音效由生成/公开素材整理而来，仅供个人非商业使用；商业用途请自行确认授权。
 - 本项目与 DeepSeek 官方无隶属关系。

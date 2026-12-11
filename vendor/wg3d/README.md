@@ -38,9 +38,13 @@ No `git submodule update` is required. A public clone must build with the commit
 
 ## License
 
-`wg3d.dll` and the public headers are part of WhaleGirlPet and are covered by the
-repository's root `LICENSE` (PolyForm Noncommercial 1.0.0 for new versions). The
-engine source itself is proprietary and is not licensed to you. Third-party
+`wg3d.dll`, `libwg3d.dll.a`, and the public headers are used under a separate
+project-specific permission from the WhaleGirl3DEngine copyright holder. They are
+**not** licensed under WhaleGirlPet's root PolyForm Noncommercial license; that
+license covers WhaleGirlPet's own code only. See
+[`THIRD_PARTY_WHALEGIRL3DENGINE.md`](../../THIRD_PARTY_WHALEGIRL3DENGINE.md).
+
+The engine source itself is proprietary and is not licensed to you. Third-party
 components inside the DLL remain under their own licenses; see
 `3d/THIRD_PARTY_NOTICES.txt`. Receiving the DLL does not grant any right to
 reverse engineer, decompile, or extract the engine source.
