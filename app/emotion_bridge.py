@@ -326,6 +326,96 @@ _AUTO_MAP = {
 _NEGATIVE_EMOTIONS = {"sad", "angry", "tired", "sleepy", "bored"}
 
 
+class VisemePlayer:
+    """Turn a phoneme timeline into timed ``send_viseme`` calls.
+
+    The engine holds one shape and has no timer, so the sequence belongs here.
+    A cue is ``(viseme_name, at_ms, weight)``; ``tick()`` is cheap and meant to
+    be called from the existing UI timer, not from a thread. Between cues the
+    mouth keeps the previous shape (that is what a coarticulated mouth looks
+    like); after the last cue plus ``release_ms`` it clears.
+
+    This is a playback clock, not a phonemizer: callers supply the timeline,
+    typically from a TTS alignment.
+    """
+
+    def __init__(self, bridge, clock=time.monotonic, release_ms: int = 60):
+        self.bridge = bridge
+        self._clock = clock
+        self.release_ms = max(0, int(release_ms))
+        self._cues: list[tuple[str, int, float]] = []
+        self._index = 0
+        self._started = 0.0
+        self._ended = 0.0
+        self._playing = False
+        self._last_sent = ""
+
+    def play(self, cues, weight: float = 1.0) -> bool:
+        """Start a timeline. Cues must be ordered by ``at_ms``; the last wins
+        if two share a time. An unknown name poisons the whole call."""
+        ordered = sorted(((str(name).lower(), int(at), float(w))
+                          for name, at, w in cues),
+                         key=lambda cue: cue[1])
+        if any(name not in VISEMES for name, _, _ in ordered):
+            return False
+        if any(at < 0 for _, at, _ in ordered):
+            return False
+        self._cues = [(name, at, max(0.0, min(1.0, w * weight)))
+                      for name, at, w in ordered]
+        self._index = 0
+        self._started = self._clock()
+        self._ended = self._started + (
+            (self._cues[-1][1] / 1000.0) if self._cues else 0.0)
+        self._playing = True
+        self._last_sent = ""
+        return True
+
+    def stop(self, clear: bool = True):
+        self._playing = False
+        self._cues = []
+        self._index = 0
+        if clear:
+            self.bridge.send_viseme("", 0.0)
+        self._last_sent = ""
+
+    def playing(self) -> bool:
+        return self._playing
+
+    def tick(self) -> str:
+        """Apply every cue that is due; returns the shape now held."""
+        if not self._playing:
+            return self._last_sent
+        now = self._clock()
+        elapsed_ms = (now - self._started) * 1000.0
+        while self._index < len(self._cues) and                 self._cues[self._index][1] <= elapsed_ms:
+            name, _, weight = self._cues[self._index]
+            if name != self._last_sent:
+                self.bridge.send_viseme(name, weight)
+                self._last_sent = name
+            self._index += 1
+        if self._index >= len(self._cues) and                 (now - self._ended) * 1000.0 > self.release_ms:
+            if self._last_sent:
+                self.bridge.send_viseme("", 0.0)
+                self._last_sent = ""
+            self._playing = False
+        return self._last_sent
+
+
+def build_timeline(phonemes, gap_ms: int = 0) -> list[tuple[str, int, float]]:
+    """``[(name, duration_ms)]`` -> ``[(name, at_ms, weight)]``.
+
+    ``gap_ms`` inserts silence-slot spacing between cues; the default 0 is a
+    continuous mouth. Weight is always 1.0 here: intensity belongs to the
+    caller, ``VisemePlayer.play(weight=...)`` scales it.
+    """
+    timeline = []
+    at = 0
+    for name, duration in phonemes:
+        timeline.append((str(name).lower(), int(at), 1.0))
+        at += max(1, int(duration)) + max(0, int(gap_ms))
+    return timeline
+
+
 class EmotionBridge:
     """Connects the existing EmotionState and chat pipeline to the 3D bus."""
 
