@@ -6,12 +6,22 @@ Do not add `src/*.cpp`, `src/*.h`, or a `3d/engine` submodule back to this repos
 
 ## Contents
 
-- `include/` — public C++ SDK headers used by `3d/main.cpp` and the app layer.
-  This includes `dynamics.h`, the source-free `DynamicsBody` / `DynamicsChain`
-  contract used by the desktop-pet squash/inertia consumer.
+Engine **0.68.0**, vendored 2026-12-13 from `v0.68.0` (`6a588fd`).
+
+- `include/` — public SDK headers, two layouts that describe the same contract:
+  - `include/wg3d/` — the canonical namespaced headers (`wg3d/model.h`, …), plus
+    `wg3d/version.h` (API version) and `wg3d/c_api.h` (C ABI v1).
+  - `include/` top level and `include/core/` — flat compatibility headers that
+    forward to `wg3d/`. `3d/build.ps1` puts only `vendor/wg3d/include` on the
+    include path, so `#include "model.h"` keeps working unchanged.
 - `bin/wg3d.dll` — prebuilt engine runtime, built from the private engine source.
 - `lib/libwg3d.dll.a` — import library for `wg3d.dll`; it contains no engine code.
-- `engine-manifest.json` — engine commit, build toolchain, byte size and SHA-256.
+- `engine-manifest.json` — engine commit/tag, API and C ABI version, build toolchain,
+  byte size and SHA-256, header list. Regenerate with the engine's
+  `tools/make-vendor-manifest.ps1`; do not copy it forward on upgrade.
+- The only public header this consumer used before 0.68.0 that no longer exists is
+  `core/input_source.h`. `3d/` never included it, so the removal is inert here
+  (it was an input-source abstraction the engine moved to its internals).
 
 ## Build
 
@@ -28,9 +38,13 @@ Requirements:
 
 - w64devkit 2.11.0 (`g++`, `ar`, `windres`).
 - SDL3 3.4.20 MinGW x86_64 development package.
-- The same compiler major/minor used to build `wg3d.dll`. The DLL exports the C++
-  class surface and is **not** a stable C ABI across arbitrary compilers; a C ABI
-  wrapper is a later step.
+- The same compiler major/minor used to build `wg3d.dll`. The DLL still exports the
+  C++ class surface, which is **not** a stable ABI across arbitrary compilers. The
+  stable non-C++ entry is C ABI v1 (`include/wg3d/c_api.h`), which covers only the
+  headless data layer — version identity, per-thread error string, `SceneDesc`,
+  and scene JSON load/save. It deliberately does not expose `App`, `Model`,
+  `RenderDevice` or animation sampling (GL handles and context lifetime cannot
+  cross a C pointer).
 
 No `git submodule update` is required. A public clone must build with the committed
 `wg3d.dll`, `libwg3d.dll.a` and `include/` only. `wg3d.dll` must sit next to
@@ -57,5 +71,6 @@ reverse engineer, decompile, or extract the engine source.
 - History is preserved. This repository does **not** rewrite old commits with
   `git filter-repo`. Existing forks, clones and caches may still contain source that was
   public before the engine repository was made private; that cannot be revoked.
-- A C ABI DLL surface is still a later step. The current DLL exports the C++ classes and
-  must be built with the same toolchain as the app; see `docs/engine-boundary.md`.
+- C ABI v1 exists as of 0.68.0 but is scoped to the headless data layer; the GL
+  side (`App`/`Model`/`RenderDevice`) still has to be built with the same toolchain
+  as the app. See the engine's `API_CONTRACT.md` §3.1 and `docs/engine-boundary.md`.

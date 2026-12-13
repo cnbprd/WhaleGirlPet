@@ -2,28 +2,32 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "fa22e515cca17b541e7b669b44fcf21a3fd3d379",
-  "source_commit_subject": "perf(model): upload only dirty morph primitives",
-  "built_at": "2026-12-07T13:16:54+08:00",
+  "source_commit": "6a588fd1286595488651efbe51da3f46afb7abb9",
+  "source_commit_subject": "feat(api): add C ABI v1 for the headless data layer",
+  "source_tag": "v0.68.0",
+  "source_branch": "main",
+  "api_version": "0.68.0",
+  "api_version_int": 6800,
+  "c_abi_version": 1,
+  "built_at": "2026-12-13T18:46:45+08:00",
   "built_by": "cnbprd",
-  "toolchain": {
-    "compiler": "w64devkit 2.11.0 g++",
-    "sdl": "SDL3 3.4.20 x86_64-w64-mingw32",
-    "flags": "-std=c++17 -O2 -Wall -Wextra -ffunction-sections -fdata-sections"
-  },
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3542619,
-    "sha256": "2F385E1C5A29438CEEDFB8BA5D6A2414E8CE09ACD679843F0225B520F406A602"
+    "bytes": 3641680,
+    "sha256": "612F8FBEC92E86C586A7DB1BCAF1C24661B099BC077B33DC030FFE80030FBA50"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 391420,
-    "sha256": "1B33FDC52169BE75D9C6257D3394FF1F374F2F43B0CB2E9DA1885EC8CB2AE88E"
+    "bytes": 429200,
+    "sha256": "FDD076060067AC0D63E8E08574DB94DA6B794E1D5CBCF8BC8D405CB06041D631"
+  },
+  "include_layout": {
+    "canonical": "wg3d/ (public contract headers)",
+    "compatibility": "top-level flat headers + core/ (legacy include paths this consumer still uses)"
   },
   "public_headers": [
+    "app.h",
     "core/config.h",
-    "core/input_source.h",
     "core/input.h",
     "core/math.h",
     "core/mesh_index.h",
@@ -37,7 +41,34 @@
     "platform.h",
     "pose_frame.h",
     "render_device.h",
-    "scene.h"
+    "scene_builder.h",
+    "scene_desc.h",
+    "scene_json.h",
+    "scene.h",
+    "version.h",
+    "wg3d.h",
+    "wg3d/app.h",
+    "wg3d/c_api.h",
+    "wg3d/core/config.h",
+    "wg3d/core/input.h",
+    "wg3d/core/math.h",
+    "wg3d/core/mesh_index.h",
+    "wg3d/core/orbit_camera.h",
+    "wg3d/core/resource.h",
+    "wg3d/core/runtime.h",
+    "wg3d/core/service_locator.h",
+    "wg3d/core/time.h",
+    "wg3d/dynamics.h",
+    "wg3d/model.h",
+    "wg3d/platform.h",
+    "wg3d/pose_frame.h",
+    "wg3d/render_device.h",
+    "wg3d/scene_builder.h",
+    "wg3d/scene_desc.h",
+    "wg3d/scene_json.h",
+    "wg3d/scene.h",
+    "wg3d/version.h",
+    "wg3d/wg3d.h"
   ],
   "excluded_from_public": [
     "src/model.cpp",
@@ -52,5 +83,5 @@
   ],
   "public_note": "generic math/scene headers remain in the SDK; the proprietary model loader, skeleton sampler, springs, pass and shader implementation do not",
   "history_policy": "no git filter-repo; old public history, forks and caches are not revoked",
-  "source_branch": "main"
+  "generated_by": "tools/make-vendor-manifest.ps1"
 }
