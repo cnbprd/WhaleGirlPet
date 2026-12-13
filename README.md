@@ -5,9 +5,9 @@
 > **项目状态（2026-11-30）**：公开版仍是 **`v3.2.0-sprite`**；3D 身体正在本机分支 `feat/v3.3-observe` 上重做（humanforge 真人比例资产 + 表情线 + 后脑发壳 + 球壳眼睑 + 胸衣重做），版本号 `v3.3.0-observe`；仓库已于 2026-11-30 转为 public，分支 `feat/v3.3-observe` 可直接阅读，但**未打 tag、未发 Release**，改动与实测见 [`CHANGELOG.md`](CHANGELOG.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
 
 <p align="center">
-  <img src="docs/demo/whale3d-demo.png" width="380" alt="3D 桌宠演示：中性表情与完整脸部">
+  <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
   <br>
-  <sub>真实 3D 窗口运行录屏（v3.2.0-sprite）；背景为演示用深色底，非桌面实拍</sub>
+  <sub>应用图标 · Q 版鲸鱼娘（与托盘 / 窗口 / exe 图标同源）</sub>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://github.com/cnbprd/WhaleGirlPet/releases/latest"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?style=flat&logo=github&color=6e40c9" alt="Latest Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-8957e5?style=flat" alt="License"></a>
-  <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat&logo=github" alt="Stars"></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
 
@@ -279,4 +279,3 @@ WhaleGirlPet/
 Live2D Cubism SDK（专有许可）。
 
 如果这个项目对你有用，点个 Star 就是最实在的支持。
-
