@@ -34,6 +34,7 @@
 #include <cstring>
 #include <fstream>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -204,6 +205,11 @@ int main(int argc, char** argv) {
     std::string shotPath;
     std::string cookPath;
     std::vector<std::pair<std::string, float>> morphOverrides;
+    // Scripted phoneme track for QA: --viseme-track=aa:0.8@0,ou:0.6@300,...
+    // The engine has no opinion about time; the consumer hands over key frames.
+    struct VisemeKey { std::string name; float weight; float tMs; };
+    std::vector<VisemeKey> visemeTrack;
+    const char* visemeKinds[] = {"aa", "ih", "ou", "ee", "oh"};
     float camArgs[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
     bool camGiven = false;
     for (int i = 1; i < argc; ++i) {
@@ -253,6 +259,26 @@ int main(int argc, char** argv) {
                 morphOverrides.emplace_back(std::string(spec, colon - spec),
                                             static_cast<float>(std::atof(colon + 1)));
             }
+        } else if (hasPrefix(arg, "--viseme-track=")) {
+            // name:weight@ms, comma separated. Sorted here so callers do not
+            // have to care about order; times are milliseconds of sim time.
+            const char* spec = arg + std::strlen("--viseme-track=");
+            std::stringstream ss(spec);
+            std::string item;
+            while (std::getline(ss, item, ',')) {
+                const char* colon = std::strchr(item.c_str(), ':');
+                const char* at = std::strchr(item.c_str(), '@');
+                if (!colon || !at || colon >= at) continue;
+                const std::string name(item.c_str(), colon - item.c_str());
+                const float w = static_cast<float>(
+                    std::atof(colon + 1));
+                const float t = static_cast<float>(std::atof(at + 1));
+                visemeTrack.push_back({name, std::clamp(w, 0.0f, 1.0f), t});
+            }
+            std::sort(visemeTrack.begin(), visemeTrack.end(),
+                      [](const VisemeKey& a, const VisemeKey& b) {
+                          return a.tMs < b.tMs;
+                      });
         } else if (hasPrefix(arg, "--camera=")) {
             if (std::sscanf(arg + std::strlen("--camera="), "%f,%f,%f,%f,%f,%f",
                             &camArgs[0], &camArgs[1], &camArgs[2],
@@ -735,6 +761,30 @@ int main(int argc, char** argv) {
             // overwritten. This is the only place a QA shape survives.
             for (const auto& mo : morphOverrides) {
                 model.setMorph(mo.first.c_str(), mo.second);
+            }
+            if (!visemeTrack.empty()) {
+                const float tMs = t * 1000.0f;
+                for (const char* k : visemeKinds) {
+                    model.clearMorph(k);
+                }
+                if (tMs <= visemeTrack.front().tMs) {
+                    model.setMorph(visemeTrack.front().name.c_str(),
+                                   visemeTrack.front().weight);
+                } else if (tMs >= visemeTrack.back().tMs) {
+                    model.setMorph(visemeTrack.back().name.c_str(),
+                                   visemeTrack.back().weight);
+                } else {
+                    for (size_t k = 0; k + 1 < visemeTrack.size(); ++k) {
+                        const VisemeKey& a = visemeTrack[k];
+                        const VisemeKey& b = visemeTrack[k + 1];
+                        if (tMs < a.tMs || tMs > b.tMs) continue;
+                        const float span = std::max(1.0f, b.tMs - a.tMs);
+                        const float f = std::clamp((tMs - a.tMs) / span, 0.0f, 1.0f);
+                        model.setMorph(a.name.c_str(), a.weight * (1.0f - f));
+                        model.setMorph(b.name.c_str(), b.weight * f);
+                        break;
+                    }
+                }
             }
             perf.setContext(model.clipName(), model.faceName(), "");
             const Mat4 viewProj = scene.camera().viewProjection(
