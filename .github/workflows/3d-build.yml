@@ -22,6 +22,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: 3d-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -37,6 +41,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           python .\tools\check_engine_boundary.py
           if ($LASTEXITCODE -ne 0) { throw "engine boundary check failed ($LASTEXITCODE)" }
+
+      - name: Verify engine API contract
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python .\tools\check_engine_api.py
+          if ($LASTEXITCODE -ne 0) { throw "engine API contract check failed ($LASTEXITCODE)" }
 
       - name: Asset cook and fixture tests
         shell: pwsh
@@ -71,15 +82,25 @@ jobs:
           $sfx = Join-Path $tools 'w64devkit.exe'
           Invoke-WebRequest -Uri 'https://github.com/skeeto/w64devkit/releases/download/v2.11.0/w64devkit-x64-2.11.0.7z.exe' -OutFile $sfx
           $dest = Join-Path $tools 'w64devkit'
-          New-Item -ItemType Directory -Force $dest | Out-Null
-          & $sfx -y -o"$dest"
-          if ($LASTEXITCODE -ne 0) {
-            $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
-            if (-not (Test-Path $sevenZip)) { throw "w64devkit extraction failed ($LASTEXITCODE)" }
-            & $sevenZip x $sfx "-o$dest" -y
-            if ($LASTEXITCODE -ne 0) { throw "7z extraction failed ($LASTEXITCODE)" }
+          $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+          $gxx = $null
+          # The self-extractor can collide with Defender scanning cc1.exe while
+          # it writes. Extract with 7z into a clean directory and retry from
+          # scratch instead of deleting a half-written toolchain in place.
+          for ($attempt = 1; $attempt -le 3 -and -not $gxx; $attempt++) {
+            if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
+            New-Item -ItemType Directory -Force $dest | Out-Null
+            if (Test-Path -LiteralPath $sevenZip) {
+              & $sevenZip x $sfx "-o$dest" -y | Out-Null
+            } else {
+              & $sfx -y -o"$dest" | Out-Null
+            }
+            if ($LASTEXITCODE -ne 0) {
+              Write-Warning "w64devkit extraction attempt $attempt exited $LASTEXITCODE"
+            }
+            $gxx = Get-ChildItem -LiteralPath $dest -Recurse -Filter 'g++.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $gxx) { Start-Sleep -Seconds 3 }
           }
-          $gxx = Get-ChildItem -LiteralPath $dest -Recurse -Filter 'g++.exe' | Select-Object -First 1
           if (-not $gxx) { throw 'g++.exe not found after extracting w64devkit' }
           Write-Output "compiler: $($gxx.FullName)"
 
