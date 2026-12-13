@@ -194,6 +194,10 @@ int main(int argc, char** argv) {
     bool fxDemo = false;
     bool pickTest = false;
     float pickX = 0.0f, pickY = 0.0f;
+    // Headless gaze probe: the same values the cursor tracker would produce,
+    // applied every frame so the pose envelope can settle before the capture.
+    bool gazeTest = false;
+    float gazeTestX = 0.0f, gazeTestY = 0.0f, gazeTestW = 0.0f;
     double durationSeconds = 0.0;
     double fixedDt = 1.0 / 60.0;
     bool orthoView = false;
@@ -228,6 +232,11 @@ int main(int argc, char** argv) {
         std::sscanf(arg + std::strlen("--pick-test="), "%f,%f",
                     &pickX, &pickY);
         pickTest = true;
+    } else if (hasPrefix(arg, "--gaze-test=")) {
+        if (std::sscanf(arg + std::strlen("--gaze-test="), "%f,%f,%f",
+                        &gazeTestX, &gazeTestY, &gazeTestW) == 3) {
+            gazeTest = true;
+        }
     } else if (std::strcmp(arg, "--inspect") == 0) {
             inspect = true;
         } else if (hasPrefix(arg, "--frames=")) {
@@ -765,6 +774,16 @@ int main(int argc, char** argv) {
                              whaleBaseScale.y * body.scaleY,
                              whaleBaseScale.z * body.scaleX);
             }
+            if (gazeTest) {
+                // Applied before updateWorld/update so the pose envelope sees
+                // the target this frame; a one-shot call before the loop would
+                // only move the head for a few frames and then settle back.
+                model.applyGazeLean(gazeTestX, gazeTestY, gazeTestW, 0.0f, 0.0f, 0.0f);
+                if (formModel) {
+                    formModel->applyGazeLean(gazeTestX, gazeTestY, gazeTestW,
+                                             0.0f, 0.0f, 0.0f);
+                }
+            }
             scene.updateWorld();
             {
                 PerfStats::Timer timer(perf, perf.current().updateUs);
@@ -1161,6 +1180,18 @@ int main(int argc, char** argv) {
     Runtime runtime = Runtime::withStep(fixedDt);
     uint64_t lastStepCounter = SDL_GetPerformanceCounter();
 
+    // Cursor gaze: the pet looks at the pointer while it is over the window.
+    // Emotion packets win whenever they carry their own gaze (weight > 0.05),
+    // so a scripted "look away" is never overridden by a parked mouse.
+    const bool cursorGazeOn = []() {
+        const char* v = std::getenv("WHALE3D_CURSOR_GAZE");
+        return !v || std::atoi(v) != 0;
+    }();
+    float emoGazeX = 0.0f, emoGazeY = 0.0f, emoGazeWeight = 0.0f;
+    float emoLeanX = 0.0f, emoLeanY = 0.0f, emoLeanWeight = 0.0f;
+    float cursorGazeX = 0.0f, cursorGazeY = 0.0f, cursorGazeWeight = 0.0f;
+    int gazeLogFrame = 0;
+
     // Alt+left drag orbits; the camera keeps its authored pose until the first
     // gesture, so default framing and pixel baselines stay untouched.
     OrbitCamera orbitCamera;
@@ -1305,6 +1336,14 @@ int main(int argc, char** argv) {
                 perf.headTilt = emotion.performance.headTilt;
                 perf.springStiffness = emotion.performance.springStiffness;
                 perf.springDrag = emotion.performance.springDrag;
+                // Remember the packet's pose so the per-frame cursor-gaze pass
+                // can keep handing it to the model without erasing lean.
+                emoGazeX = emotion.gazeX;
+                emoGazeY = emotion.gazeY;
+                emoGazeWeight = emotion.gazeWeight;
+                emoLeanX = emotion.leanX;
+                emoLeanY = emotion.leanY;
+                emoLeanWeight = emotion.leanWeight;
                 auto applyTo = [&](Model& target) {
                     if (!target.applyEmotion(emotion.emotion, emotion.intensity,
                                              emotion.attackMs, emotion.releaseMs)) {
@@ -1384,6 +1423,57 @@ int main(int argc, char** argv) {
         float t = static_cast<float>(runtime.elapsed());
         float dt = std::clamp(t - lastT, 0.0f, 0.1f);
         lastT = t;
+
+        // Pointer tracking runs every frame, not only on mouse-motion events:
+        // the window moves under the cursor while dragging and the pet has to
+        // re-aim even when the mouse itself is still.
+        if (emoGazeWeight <= 0.05f) {
+            // Window position and global mouse are both in desktop units, while
+            // pw/ph are drawable pixels. Normalize against the logical size so a
+            // 150% DPI monitor does not double the gaze angle.
+            int ww = pw, wh2 = ph;
+            SDL_GetWindowSize(win, &ww, &wh2);
+            if (ww <= 0 || wh2 <= 0) { ww = pw; wh2 = ph; }
+            const float anchorX = static_cast<float>(winX) + ww * 0.5f;
+            const float anchorY = static_cast<float>(winY) + wh2 * 0.30f;
+            float mx = 0.0f, my = 0.0f;
+            SDL_GetGlobalMouseState(&mx, &my);
+            const bool inside =
+                mx >= static_cast<float>(winX) - 24.0f &&
+                mx <= static_cast<float>(winX + ww) + 24.0f &&
+                my >= static_cast<float>(winY) - 24.0f &&
+                my <= static_cast<float>(winY + wh2) + 24.0f;
+            float gx = (mx - anchorX) / (ww * 0.5f);
+            float gy = (anchorY - my) / (wh2 * 0.5f);
+            if (std::sqrt(gx * gx + gy * gy) < 0.12f) {
+                gx = gy = 0.0f;
+            }
+            gx = std::clamp(gx, -1.0f, 1.0f);
+            gy = std::clamp(gy, -0.85f, 0.85f);
+            const float targetWeight = (inside && !dragging) ? 0.55f : 0.0f;
+            const float aimAlpha = 1.0f - std::exp(-10.0f * dt);
+            const float weightAlpha = 1.0f - std::exp(-6.0f * dt);
+            cursorGazeX += (gx - cursorGazeX) * aimAlpha;
+            cursorGazeY += (gy - cursorGazeY) * aimAlpha;
+            cursorGazeWeight += (targetWeight - cursorGazeWeight) * weightAlpha;
+            if (cursorGazeOn && gazeLogFrame++ % 60 == 0 &&
+                std::getenv("WHALE3D_GAZE_TRACE")) {
+                SDL_Log("gaze: mouse=(%.0f,%.0f) rel=(%.2f,%.2f) at=%.2f",
+                        mx, my, cursorGazeX, cursorGazeY, cursorGazeWeight);
+            }
+        } else {
+            cursorGazeWeight += (0.0f - cursorGazeWeight) * (1.0f - std::exp(-6.0f * dt));
+        }
+        model.applyGazeLean(emoGazeWeight > 0.05f ? emoGazeX : cursorGazeX,
+                            emoGazeWeight > 0.05f ? emoGazeY : cursorGazeY,
+                            emoGazeWeight > 0.05f ? emoGazeWeight : cursorGazeWeight,
+                            emoLeanX, emoLeanY, emoLeanWeight);
+        if (formModel) {
+            formModel->applyGazeLean(emoGazeWeight > 0.05f ? emoGazeX : cursorGazeX,
+                                     emoGazeWeight > 0.05f ? emoGazeY : cursorGazeY,
+                                     emoGazeWeight > 0.05f ? emoGazeWeight : cursorGazeWeight,
+                                     emoLeanX, emoLeanY, emoLeanWeight);
+        }
         if (dynamicsOn) {
             // A dragged window leaves the body behind, then the 0.90 leak in
             // DragTarget pulls it back to the centre. The target may overshoot
