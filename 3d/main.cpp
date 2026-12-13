@@ -875,6 +875,10 @@ int main(int argc, char** argv) {
     CardQueue cardQueue;
     int lastCardDropped = 0;
     std::vector<EmotionBus::Frame> emotionFrames;
+    // Bus-driven viseme. Lives until the next packet with a `viseme` key
+    // replaces it, so a client can hold one shape without streaming.
+    std::string liveViseme;
+    float liveVisemeWeight = 1.0f;
 
     EmotionBus emotionBus;
     int emotionPort = 47832;
@@ -1246,6 +1250,10 @@ int main(int argc, char** argv) {
             }
             bool formMissingLogged = false;
             for (const auto& emotion : emotionFrames) {
+                if (emotion.hasViseme) {
+                    liveViseme = emotion.viseme;
+                    liveVisemeWeight = emotion.visemeWeight;
+                }
                 PerformanceParams perf;
                 perf.breathRate = emotion.performance.breathRate;
                 perf.breathDepth = emotion.performance.breathDepth;
@@ -1422,6 +1430,17 @@ int main(int argc, char** argv) {
                         animationReady ? animation.activeId().c_str() : "");
         updateTicks += SDL_GetPerformanceCounter() - updateStart;
         ++updateFrames;
+
+        // Applied after update(): the face pipeline writes morph weights during
+        // update(), so an external shape must land here to survive the frame.
+        for (const char* k : visemeKinds) {
+            model.clearMorph(k);
+            if (formModel) formModel->clearMorph(k);
+        }
+        if (!liveViseme.empty()) {
+            model.setMorph(liveViseme.c_str(), liveVisemeWeight);
+            if (formModel) formModel->setMorph(liveViseme.c_str(), liveVisemeWeight);
+        }
 
         const Mat4 viewProj = scene.camera().viewProjection(
             static_cast<float>(pw) / static_cast<float>(ph));

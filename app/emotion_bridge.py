@@ -36,6 +36,9 @@ SOURCE_USER = "user"
 SOURCE_LLM = "llm"
 SOURCE_AGENT = "agent"
 
+# v3.4 authored visemes. The engine exposes exactly these five named morph
+# targets; a caller sends one shape at a time with an optional weight.
+VISEMES = ("aa", "ih", "ou", "ee", "oh")
 DEFAULT_PORT = 47832
 DEFAULT_HOST = "127.0.0.1"
 # v3.2 step 4: renderer-side intensity envelope. Python only sends the
@@ -431,6 +434,29 @@ class EmotionBridge:
         return self._submit_and_emit(
             base.emotion, base.intensity, SOURCE_LLM, P_LLM, ttl,
             speaking=active, level=(0.55 if active else 0.0))
+
+    def send_viseme(self, viseme: str, weight: float = 1.0) -> bool:
+        """Push one authored mouth shape without touching the emotion arbiter.
+
+        This is deliberately outside arbitration: a phoneme has no priority and
+        no TTL, it is simply the mouth state the caller wants now. Sending an
+        empty name clears the five vowel shapes. Returns whether the datagram
+        left the process; a missing renderer is not an error.
+        """
+        if not self.enabled:
+            return False
+        name = str(viseme or "").strip().lower()
+        if name and name not in VISEMES:
+            return False
+        base = self.arbiter.current()
+        if base is None:
+            base = Signal("neutral", 0.0, SOURCE_LLM, P_LLM, 4.0,
+                          self._clock() + 4.0)
+        payload = payload_for(base, self.form)
+        payload["viseme"] = name
+        payload["viseme_weight"] = round(
+            max(0.0, min(1.0, float(weight))), 3)
+        return self.sender.send_payload(payload)
 
     def tts_level(self, level: float) -> Optional[Signal]:
         """Push the current TTS envelope level while speech is active.

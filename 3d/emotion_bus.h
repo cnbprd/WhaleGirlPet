@@ -52,6 +52,12 @@ public:
         // v3.3 optional speech envelope 0..1, used to scale the coarse mouth.
         // Legacy clients may omit it; default 1 keeps the earlier full flap.
         float level = 1.0f;
+        // v3.4 optional authored viseme. Only sent when a TTS/phoneme client
+        // wants to drive the mouth by name (aa/ih/ou/ee/oh). Empty means the
+        // client did not ask, so old senders keep their previous behaviour.
+        bool hasViseme = false;
+        std::string viseme;
+        float visemeWeight = 1.0f;
         // v3.3.2 optional body-performance parameters.
         Performance performance;
     };

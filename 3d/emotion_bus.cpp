@@ -173,6 +173,17 @@ bool parseFrame(const std::string& raw, EmotionBus::Frame& out) {
     jsonNumber(raw, "level", out.level);
     if (!std::isfinite(out.level) || out.level < 0.0f) out.level = 0.0f;
     if (out.level > 1.0f) out.level = 1.0f;
+
+    out.viseme.clear();
+    out.hasViseme = jsonString(raw, "viseme", out.viseme);
+    out.visemeWeight = 1.0f;
+    if (out.hasViseme) {
+        jsonNumber(raw, "viseme_weight", out.visemeWeight);
+        if (!std::isfinite(out.visemeWeight) || out.visemeWeight < 0.0f) {
+            out.visemeWeight = 0.0f;
+        }
+        if (out.visemeWeight > 1.0f) out.visemeWeight = 1.0f;
+    }
     if (!out.speaking) out.level = 0.0f;
     out.performance = EmotionBus::Frame::Performance{};
     readPerformance(raw, out.performance);
