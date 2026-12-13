@@ -203,6 +203,9 @@ int main(int argc, char** argv) {
     std::string summaryPath;
     std::string shotPath;
     std::string cookPath;
+    std::vector<std::pair<std::string, float>> morphOverrides;
+    float camArgs[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    bool camGiven = false;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
         if (std::strcmp(arg, "--headless") == 0) {
@@ -241,6 +244,21 @@ int main(int argc, char** argv) {
             // so two builds can be compared pixel for pixel at the same
             // --fixed-dt phase. Test-only; no effect in the visible path.
             shotPath = arg + std::strlen("--shot=");
+        } else if (hasPrefix(arg, "--morph=")) {
+            // Repeatable: --morph=aa:1.0, for headless shape inspection. Applied
+            // right before each draw so the face pipeline cannot overwrite it.
+            const char* spec = arg + std::strlen("--morph=");
+            const char* colon = std::strchr(spec, ':');
+            if (colon && colon != spec) {
+                morphOverrides.emplace_back(std::string(spec, colon - spec),
+                                            static_cast<float>(std::atof(colon + 1)));
+            }
+        } else if (hasPrefix(arg, "--camera=")) {
+            if (std::sscanf(arg + std::strlen("--camera="), "%f,%f,%f,%f,%f,%f",
+                            &camArgs[0], &camArgs[1], &camArgs[2],
+                            &camArgs[3], &camArgs[4], &camArgs[5]) == 6) {
+                camGiven = true;
+            }
         } else if (hasPrefix(arg, "--cook=")) {
             // Step 12: cook the loaded model into a .wgm and exit. Only the
             // capture is opt-in; normal runs never pay for it.
@@ -637,6 +655,18 @@ int main(int argc, char** argv) {
         scene.camera().eye = wg::vec3(0.55f, 1.15f, 4.5f);
         scene.camera().center = wg::vec3(0.0f, 1.0f, 0.0f);
         scene.camera().up = wg::vec3(0.0f, 1.0f, 0.0f);
+        if (camGiven) {
+            scene.camera().eye = wg::vec3(camArgs[0], camArgs[1], camArgs[2]);
+            scene.camera().center = wg::vec3(camArgs[3], camArgs[4], camArgs[5]);
+        }
+        // The QA head framing used to exist only in the interactive loop, which
+        // made every headless capture a full-body shot. Same numbers, applied
+        // here so a screenshot can actually judge the face.
+        if (std::getenv("WHALE3D_CAM_HEAD") && !camGiven) {
+            scene.camera().eye = wg::vec3(0.0f, 1.32f, 0.90f);
+            scene.camera().center = wg::vec3(0.0f, 1.28f, 0.0f);
+            scene.camera().up = wg::vec3(0.0f, 1.0f, 0.0f);
+        }
         int pw = 0, ph = 0;
         SDL_GetWindowSizeInPixels(win, &pw, &ph);
         if (pw <= 0 || ph <= 0) {
@@ -699,6 +729,12 @@ int main(int argc, char** argv) {
                 for (SceneNode* node : scene.drawList()) {
                     node->renderer()->update(t);
                 }
+            }
+            // Applied every frame: the face pipeline writes the morph weights
+            // during update(), so a one-shot apply before the loop is always
+            // overwritten. This is the only place a QA shape survives.
+            for (const auto& mo : morphOverrides) {
+                model.setMorph(mo.first.c_str(), mo.second);
             }
             perf.setContext(model.clipName(), model.faceName(), "");
             const Mat4 viewProj = scene.camera().viewProjection(
