@@ -7,9 +7,9 @@
 > **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
 <p align="center">
-  <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
+  <img src="assets/ui/logo_wordmark.png" width="560" alt="WhaleGirlPet 项目标识：鲸鱼娘桌宠">
   <br>
-  <sub>应用图标 · Q 版鲸鱼娘（与托盘 / 窗口 / exe 图标同源）</sub>
+  <sub>项目标识 · 住在桌面上的 3D 鲸鱼娘</sub>
 </p>
 
 <p align="center">
