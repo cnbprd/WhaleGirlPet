@@ -198,6 +198,8 @@ int main(int argc, char** argv) {
     // applied every frame so the pose envelope can settle before the capture.
     bool gazeTest = false;
     float gazeTestX = 0.0f, gazeTestY = 0.0f, gazeTestW = 0.0f;
+    bool projectTest = false;
+    std::string projectJointName = "Head";
     double durationSeconds = 0.0;
     double fixedDt = 1.0 / 60.0;
     bool orthoView = false;
@@ -237,6 +239,9 @@ int main(int argc, char** argv) {
                         &gazeTestX, &gazeTestY, &gazeTestW) == 3) {
             gazeTest = true;
         }
+    } else if (hasPrefix(arg, "--project-test=")) {
+        projectJointName = arg + std::strlen("--project-test=");
+        projectTest = true;
     } else if (std::strcmp(arg, "--inspect") == 0) {
             inspect = true;
         } else if (hasPrefix(arg, "--frames=")) {
@@ -841,6 +846,19 @@ int main(int argc, char** argv) {
                     std::fprintf(stderr, "pick: miss (%.2f, %.2f)\n", pickX, pickY);
                 }
             }
+            if (projectTest && i == 2) {
+                float nx = 0.0f, ny = 0.0f, nz = 0.0f;
+                if (model.projectJoint(projectJointName.c_str(), nx, ny, &nz)) {
+                    const int px = static_cast<int>((nx * 0.5f + 0.5f) * pw);
+                    const int py = static_cast<int>((0.5f - ny * 0.5f) * ph);
+                    std::fprintf(stderr,
+                                 "project: %s ndc=(%.4f,%.4f,%.4f) px=(%d,%d)\n",
+                                 projectJointName.c_str(), nx, ny, nz, px, py);
+                } else {
+                    std::fprintf(stderr, "project: miss %s\n",
+                                 projectJointName.c_str());
+                }
+            }
             if (fxDemo) {
                 if (i == 1) fx.spawnBurst(0.0f, 1.66f, 0.02f, FxSystem::Heart, 6);
                 fx.update(static_cast<float>(fixedDt));
@@ -1434,8 +1452,18 @@ int main(int argc, char** argv) {
             int ww = pw, wh2 = ph;
             SDL_GetWindowSize(win, &ww, &wh2);
             if (ww <= 0 || wh2 <= 0) { ww = pw; wh2 = ph; }
-            const float anchorX = static_cast<float>(winX) + ww * 0.5f;
-            const float anchorY = static_cast<float>(winY) + wh2 * 0.30f;
+            float anchorX = static_cast<float>(winX) + ww * 0.5f;
+            float anchorY = static_cast<float>(winY) + wh2 * 0.30f;
+            // Prefer the head bone projected through last frame's view-projection
+            // over the old fixed 30%-height guess. On the first frame (nothing
+            // drawn yet) or if the name does not resolve, keep the fallback.
+            Model* headModel = (formNode && formNode->visible() && formModel)
+                                   ? formModel.get() : &model;
+            float hx = 0.0f, hy = 0.0f;
+            if (headModel && headModel->projectJoint("Head", hx, hy)) {
+                anchorX = static_cast<float>(winX) + (hx * 0.5f + 0.5f) * ww;
+                anchorY = static_cast<float>(winY) + (0.5f - hy * 0.5f) * wh2;
+            }
             float mx = 0.0f, my = 0.0f;
             SDL_GetGlobalMouseState(&mx, &my);
             const bool inside =
@@ -1458,8 +1486,9 @@ int main(int argc, char** argv) {
             cursorGazeWeight += (targetWeight - cursorGazeWeight) * weightAlpha;
             if (cursorGazeOn && gazeLogFrame++ % 60 == 0 &&
                 std::getenv("WHALE3D_GAZE_TRACE")) {
-                SDL_Log("gaze: mouse=(%.0f,%.0f) rel=(%.2f,%.2f) at=%.2f",
-                        mx, my, cursorGazeX, cursorGazeY, cursorGazeWeight);
+                SDL_Log("gaze: mouse=(%.0f,%.0f) anchor=(%.0f,%.0f) rel=(%.2f,%.2f) at=%.2f",
+                        mx, my, anchorX, anchorY, cursorGazeX, cursorGazeY,
+                        cursorGazeWeight);
             }
         } else {
             cursorGazeWeight += (0.0f - cursorGazeWeight) * (1.0f - std::exp(-6.0f * dt));

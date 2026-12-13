@@ -185,6 +185,15 @@ public:
         float distance = 0.0f;  // world units from the ray origin
     };
     bool pickJoint(float ndcX, float ndcY, JointHit& out) const;
+    // Projection counterpart (0.69.0). Returns the NDC position of a named
+    // joint using the matrices saved by the last draw(). NDC is [-1,1] with y
+    // up; ndcZ receives the clip-space depth (optional). The joint is looked up
+    // with the same loose, case-insensitive name rule as the animation tracks
+    // ("mixamorig:Head" and "Head" both resolve). Returns false before the first
+    // draw, for unknown names, or when the joint is behind the camera. One frame
+    // behind by nature: the host calls it after draw() and uses it next frame.
+    bool projectJoint(const char* jointName, float& ndcX, float& ndcY,
+                      float* ndcZ = nullptr) const;
     int morphTargetCount() const;
     // v3.4 public morph API. Names are the 13 VRoid Fcl_* slots plus the 52
     // ARKit names the cooked asset actually maps (65 total). `setMorph` writes
