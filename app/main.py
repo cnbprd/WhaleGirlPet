@@ -42,6 +42,7 @@ import ollama_hub
 import paths
 import persona as pers
 import pet3d_host
+import secret_store
 import snacks as snack_catalog
 import splash as splash_mod
 import theme
@@ -75,7 +76,7 @@ class _WebRelearnBridge(QObject):
 
 DEFAULT_CONFIG = {
     "x": None, "y": None, "scale": 1.0, "topmost": True,
-    "skin": "default", "size_label": "中", "form": "mature",
+    "skin": "tomie", "size_label": "中", "form": "mature",
     "name": DEFAULT_NAME,
     "water_on": True, "sedentary_on": True, "sound_on": True,
     "auto_on": True, "chatter_on": True,
@@ -86,6 +87,8 @@ DEFAULT_CONFIG = {
     "update_repo": DEFAULT_REPO, "auto_update_check": True,
     # v2.9.2 去蒙版：透明合成实测无黑框，蒙版会带来锯齿与动起来被裁边，默认关闭
     "alpha_mask": False,
+    # v3.5 眨眼：有 blink 补丁的皮肤才会生效；不想要可在面板/配置里关掉
+    "blink": True,
     # v2.9.2 主题：auto / light / dark（面板原来固定深色，浅色桌面上数值看不清）
     "theme": "auto",
     # v2.9.2 只喊唤醒词（大肥鱼/名字）时，自动接着听下一句
@@ -216,6 +219,9 @@ class Controller:
             pass
         # v3.2 step 2: Python-side emotion labels -> local 3D UDP bus.
         self.emotion_bridge = emo_bridge.EmotionBridge()
+        # v3.4: the mouth clock lives in this process. The renderer only holds
+        # the shape it was last told, so playback timing cannot move to C++.
+        self.viseme_player = emo_bridge.VisemePlayer(self.emotion_bridge)
         # v3.2 asset bridge: 2D cards + action packets share the same local bus.
         try:
             self.asset_bridge = asset_mod.AssetBridge()
@@ -449,6 +455,8 @@ class Controller:
     def _load_config(self):
         cfg = dict(DEFAULT_CONFIG)
         try:
+            # 旧版 config.json 里的 api_key 是明文；启动时先做一次原地迁移。
+            secret_store.migrate_file(config_file())
             with open(config_file(), "r", encoding="utf-8") as f:
                 saved = json.load(f)
             if isinstance(saved, dict):
@@ -468,7 +476,7 @@ class Controller:
             pass
         if not cfg["ai_profiles"]:
             cfg["ai_profiles"] = [{"name": "智谱默认", "endpoint": "", "model": "", "api_key": ""}]
-        return cfg
+        return secret_store.unprotect_config(cfg)
 
     def save_config(self):
         """合并保存（v3.0.22）。
@@ -499,7 +507,8 @@ class Controller:
             target = config_file()
             tmp = target + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(self.config, f, ensure_ascii=False, indent=2)
+                json.dump(secret_store.protect_config(self.config), f,
+                          ensure_ascii=False, indent=2)
                 f.flush()
                 os.fsync(f.fileno())
             os.replace(tmp, target)
@@ -600,6 +609,7 @@ class Controller:
             self._start_wake_barge(asr)
         self.emotion_bridge.tts_active(True)
         self._speech_level_timer.start()
+        self._start_viseme_track()
 
     def _start_wake_barge(self, asr):
         """While TTS is audible, listen only for the wake word.
@@ -640,8 +650,26 @@ class Controller:
         if asr is not None:
             asr.set_paused(False)
 
+    def _start_viseme_track(self):
+        """Play the spoken line as syllables; failures never break audio."""
+        try:
+            if os.environ.get("WHALE3D_VISEME", "1").strip().lower() in (
+                    "0", "false", "no", "off"):
+                return
+            text = str(getattr(self, "_tts_text", "") or "")
+            ms = int(os.environ.get("WHALE3D_VISEME_MS", "180"))
+            cues = emo_bridge.viseme_timeline_for_text(text, ms_per_syllable=ms)
+            if cues:
+                self.viseme_player.play(cues)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[viseme] play failed: {type(exc).__name__}: {exc}")
+
     def _on_speech_finished(self):
         self._speech_level_timer.stop()
+        try:
+            self.viseme_player.stop(clear=True)
+        except Exception:  # noqa: BLE001
+            pass
         self.emotion_bridge.tts_active(False)
         asr = getattr(self, "asr", None)
         if asr is not None:
@@ -712,6 +740,10 @@ class Controller:
         except Exception:  # noqa: BLE001
             level = 0.0
         self.emotion_bridge.tts_level(level)
+        try:
+            self.viseme_player.tick()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[viseme] tick failed: {type(exc).__name__}: {exc}")
 
     def _release_tts_emotion(self):
         try:
