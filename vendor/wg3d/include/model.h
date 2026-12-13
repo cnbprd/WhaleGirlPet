@@ -1,5 +1,280 @@
 #pragma once
-// Legacy flat include for pre-<wg3d/...> consumers.
-// Prefer the namespaced header in new code.
-#include <wg3d/model.h>
 
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "pose_frame.h"
+#include "wg3d/version.h"
+
+// v3.3.2 performance layer: continuous body targets separate from the face
+// emotion. Defaults are neutral multipliers; an old client that never calls
+// applyPerformance() keeps the previous fixed idle breath/sway.
+struct WG3D_EXPERIMENTAL PerformanceParams {
+    float breathRate = 1.0f;       // multiplier of the 3.2 s baseline
+    float breathDepth = 1.0f;      // multiplier of spine/chest pitch
+    float swayAmp = 1.0f;          // multiplier of the 6.4 s sway
+    float headTilt = 0.0f;         // -1..1, applied as head/neck roll
+    float springStiffness = 1.0f;  // multiplier of VRM stiffness
+    float springDrag = 1.0f;       // multiplier of VRM drag
+};
+
+// Minimal glTF 2.0 (GLB) skinned-mesh model for the WhaleGirl 3D shell.
+// Supports: one buffer, bufferViews/accessors, triangles, materials with
+// baseColorFactor + baseColorTexture, node hierarchy, skins, and LINEAR
+// TRS animation.  It is intentionally not a general glTF implementation.
+class WG3D_STABLE Model {
+public:
+    struct Impl;
+
+    Model();
+    ~Model();
+
+    Model(const Model&) = delete;
+    Model(Model&&) noexcept;
+    Model& operator=(const Model&) = delete;
+
+    bool load(const std::string& path);
+    // Header/table inspection only: no GL context, no shader, no full decode.
+    // Used by `whale3d-cook --validate` to report version and sidecar assets
+    // even when the caller cannot create a window.
+    struct CookedInfo {
+        std::uint32_t version = 0;
+        std::uint32_t nodes = 0;
+        std::uint32_t textures = 0;
+        std::vector<std::string> assets;
+    };
+    static bool inspectCooked(const std::string& path, CookedInfo& info,
+                              std::string* error = nullptr);
+    // Loads a cooked .wgm only. An app that uses this (and never load()) can
+    // link without loader_gltf.cpp, i.e. without any glTF/JSON/stb code.
+    bool loadCookedAsset(const std::string& path);
+    // Copy CPU asset/pose state and GL handles without uploading a second copy
+    // of the textures/VAOs. The clone has its own nodes, skins, pose, springs
+    // and clip state; the returned Model must not outlive the source Model.
+    std::unique_ptr<Model> cloneInstance() const;
+    // Step 12: write the currently loaded model as a cooked .wgm, and load one.
+    // The cook path requires WHALE3D_COOK_CAPTURE=1 so loadImpl() keeps the CPU
+    // vertex/texture data it otherwise frees right after the GPU upload.
+    bool saveCooked(const std::string& path);
+    const std::string& sourcePath() const;
+    // Evaluation stage: updates envelopes, samples animation, solves springs
+    // and joint matrices, and fills poseFrame(). Contains no GL calls.
+    void update(float timeSeconds);
+    // Submission stage: uploads the morphed vertex buffer when poseFrame()
+    // marks it pending. Separated so update() can run headless/CPU-only.
+    void submit();
+    // Reads poseFrame() plus the per-skin joint matrices; no face arbitration.
+    // Step 25.3: per-object material override (multiplies the material table).
+    // Step 25.4: force every primitive of this object through material slot N.
+    // Negative keeps the asset's own per-primitive material.
+    void setMaterialOverride(int slot);
+    // Key light direction in world space; the shader normalizes it. Default is
+    // the value the draw loop used to hardcode.
+    void setLightDir(float x, float y, float z);
+
+    int materialCount() const;
+
+    // E3: cooked node identity. The index is the file's node order; the name is
+    // the stable handle scene and gameplay code use ("hand_R", "camera_follow").
+    // nodeIndex() returns -1 for an unknown name; nodeName() returns an empty
+    // string for an out-of-range index.
+    int nodeCount() const;
+    const std::string& nodeName(int node) const;
+    int nodeIndex(const std::string& name) const;
+
+    // Gameplay/dynamics hook: add a local rotation offset to a named node.
+    // The offset is composed after the animation sample on every update, and
+    // is cleared by clearNodeRotation(). A node baked as a matrix (hasMatrix)
+    // cannot be offset and returns false. Values are normalized; a zero
+    // quaternion is rejected.
+    bool setNodeRotation(const std::string& name, float x, float y, float z, float w);
+    bool clearNodeRotation(const std::string& name);
+    void clearNodeRotations();
+
+    // Read-only view of the node's current local TRS (after the most recent
+    // update). Useful for tests and for a consumer that wants to mirror the
+    // same value into a second render path.
+    bool nodeLocalTransform(int node, float translation[3], float rotation[4],
+                            float scale[3]) const;
+
+    void setTint(float r, float g, float b, float a = 1.0f);
+
+    // Per-draw overrides. The values are alive only for one draw call, so the
+    // same Model can render several scene objects with different tints or
+    // material slots without cloning its GPU state.
+    struct DrawParams {
+        const float* tint = nullptr;  // RGBA; nullptr keeps setTint()/material color
+        int materialOverride = -1;    // <0 keeps the primitive's own material
+    };
+
+    void draw(const float viewProjection[16]);
+    // v3.3 decouple step 6: the node's world matrix is passed in instead of
+    // being implied by a fixed root transform, so one model can be drawn at
+    // several places (or several models side by side) from the same pose.
+    void draw(const float viewProjection[16], const float modelMatrix[16]);
+    void draw(const float viewProjection[16], const float modelMatrix[16],
+              const DrawParams& params);
+
+    // Stage 23: how the model's primitives are submitted. A cooked asset can
+    // merge primitives that share (skin, material, element mode) into one
+    // index buffer; batches is the number of draw calls the model will issue.
+    struct DrawPlanStats {
+        int primitives = 0;
+        int batches = 0;
+        int mergedBatches = 0;
+        int maxBatchPrimitives = 0;
+        int morphPrimitives = 0;
+        int morphBatches = 0;
+        int suppressedMorphPrimitives = 0;
+    };
+    DrawPlanStats drawPlanStats() const;
+
+    // Stage 24: per-model submission counters. The process-wide FrameStats in
+    // RenderDevice answers "what did the frame submit"; this answers "which
+    // model submitted it" without a second GL query. The shell resets these at
+    // the start of each frame and logs one line per draw group every 120 frames.
+    struct DrawStats {
+        std::uint64_t drawCalls = 0;
+        std::uint64_t triangles = 0;
+        std::uint64_t morphSourceUploads = 0;
+        std::uint64_t morphMergedUploads = 0;
+        std::uint64_t morphBytes = 0;
+    };
+    DrawStats drawStats() const;
+    void resetDrawStats();
+
+    // E4 instancing: draw the whole model once per instance from one grouped
+    // submit. `instanceMatrices` holds `instanceCount` column-major 16-float
+    // world matrices; the shader reads the model matrix from a uniform array
+    // indexed by gl_InstanceID. Batches larger than 16 are split into
+    // consecutive chunks; the return value is the number of glDraw* calls
+    // submitted (0 if the model/context cannot draw). Used by the scene's
+    // grouped submit; the plain draw() path is unchanged.
+    // Only a single-node, single-mesh, unskinned model is safe: the instanced
+    // path intentionally ignores node-local transforms and skinning.
+    bool canDrawInstanced() const;
+    int drawInstanced(const float viewProjection[16],
+                      const float* instanceMatrices, int instanceCount,
+                      const DrawParams& params);
+    void shutdown();
+
+    // H9 path B: after the EGL context is lost and a new one is current, the
+    // GPU-owning Model recreates its program, textures, VAOs and buffers from
+    // the CPU copy kept by the cooked loader. Returns false for clones or for
+    // assets loaded through the glTF path (which does not retain CPU data).
+    bool rebuildGpuAfterContextLoss();
+    // A clone shares the source's GL handle table; after the source rebuilds,
+    // copy the new table and device binding into the clone. The clone never
+    // deletes those handles (ownsGpu == false).
+    bool rebindGpuFrom(const Model& source);
+    bool ownsGpu() const;
+
+    bool loaded() const;
+    int triangleCount() const;
+    int jointCount() const;
+    // Part picking (2026-12-13). Casts a ray through NDC ([-1,1], y up) using the
+    // view-projection saved by the last draw() call and returns the first joint
+    // sphere it hits. The engine answers "which bone", not "which body part":
+    // the host maps joint names to head/hand/tail semantics. Returns false when
+    // the model has no joints, was never drawn, or the ray misses.
+    struct JointHit {
+        int index = -1;         // slot in jointCount() order
+        const char* name = "";  // node name, owned by the model
+        float distance = 0.0f;  // world units from the ray origin
+    };
+    bool pickJoint(float ndcX, float ndcY, JointHit& out) const;
+    int morphTargetCount() const;
+    // v3.4 public morph API. Names are the 13 VRoid Fcl_* slots plus the 52
+    // ARKit names the cooked asset actually maps (65 total). `setMorph` writes
+    // a manual override that wins over emotion, speaking, blink and gaze for
+    // that slot; `clearMorph` releases one slot, `clearMorphs` releases all.
+    // Weights are clamped to [0,1]. Unknown or absent targets return false.
+    bool setMorph(const std::string& name, float weight);
+    bool clearMorph(const std::string& name);
+    void clearMorphs();
+    bool hasMorph(const std::string& name) const;
+    float morphWeight(const std::string& name) const;
+    int morphNameCount() const;
+    const char* morphName(int index) const;
+    // v3.4 expression presets. A preset replaces the manual morph layer with
+    // a fixed set of ARKit weights scaled by `weight`; "neutral" clears it.
+    // Supported: neutral, happy/joy, sad/sorrow, angry, surprised/surprise,
+    // relaxed/calm, wink, sleepy, thinking/think, blink.
+    bool applyExpression(const std::string& preset, float weight = 1.0f);
+    const char* expressionName() const;
+    int animationCount() const;
+    int springCount() const;
+    bool usesVrm() const;
+    const std::string& error() const;
+
+    // Window/body motion in pixels since the previous frame. The spring-bone
+    // solver uses it as an inertial input; it never changes the mesh itself.
+    void setMotionInput(float dx, float dy);
+    void setSpringEnabled(bool enabled);
+
+    // Selects the runtime sampler. "ozz" uses ozz-animation; "self" keeps
+    // the original hand-written sampler as a reference/fallback.
+    bool setAnimator(const std::string& name);
+    bool usesOzz() const;
+    const char* animatorName() const;
+
+    // Clip selection: "idle" or "walk". Returns false if the clip is not
+    // available (the self sampler only has the GLB idle clip).
+    bool setClip(const std::string& name);
+    void nextClip();
+    const char* clipName() const;
+
+    // Face frames baked into the atlas: 0 open, 1 blink, 2 smile, 3 mouth open.
+    // "auto" resumes the blink scheduler; "open"/"blink"/"smile" force a frame.
+    bool setFace(const std::string& name);
+    void toggleSmile();
+    void triggerBlink(float timeSeconds);
+    const char* faceName() const;
+    const char* faceMode() const;
+
+    // v3.2 step 1: high-level emotion from the localhost bus. The current
+    // minimal VRM/GLB atlas only has open/blink/smile, so this maps emotion to
+    // the nearest face frame; pose/blend-shape expansion comes later.
+    // attackMs/releaseMs shape the 0..1 intensity envelope in the renderer.
+    bool applyEmotion(const std::string& emotion, float intensity,
+                      float attackMs = 180.0f, float releaseMs = 420.0f);
+    // v3.3.2 continuous body targets: breath rate/depth, idle sway, head
+    // tilt, and spring stiffness/drag multipliers. All values are clamped
+    // again in the implementation; the renderer approaches them with the same
+    // attack/release envelope as the face/pose layers.
+    bool applyPerformance(const PerformanceParams& params,
+                          float attackMs = 180.0f, float releaseMs = 420.0f);
+    // v3.3 amplitude mouth: true while TTS audio is playing. Frame 3 is a
+    // dedicated eyes-open mouth-open atlas frame; `level` (0..1 RMS) drives
+    // the opening, with a fast attack and a slower release. Still an atlas
+    // frame blend, not a BlendShape or phoneme lip-sync.
+    void setSpeaking(bool speaking, float level = 1.0f);
+    // Current 0..1 mouth blend after attack/release smoothing (diagnostics).
+    float mouthOpen() const;
+    // Optional v3.2 pose layer. x/y are normalized [-1,1]; weight 0 releases
+    // the offset and restores the sampled animation pose.
+    bool applyGazeLean(float gazeX, float gazeY, float gazeWeight,
+                       float leanX, float leanY, float leanWeight);
+    const char* emotionName() const;
+    float emotionIntensity() const;
+
+    // Last frame produced by update(). Valid until the next update().
+    const PoseFrame& poseFrame() const;
+
+private:
+    bool loadImpl(const std::string& path);
+    bool loadCooked(const std::string& path);
+    // Rebuilds the submission list from the asset's primitives. Called after a
+    // load and after an H9 context rebuild; it may append merged GPU buffers.
+    void buildDrawBatches();
+
+    Impl* impl_;
+    std::vector<Impl*> cache_;
+    // Why the most recent load() failed. A failed attempt builds a throw-away
+    // Impl that owns the only copy of the reason; it is deleted before load()
+    // returns, so the text has to be copied out or error() comes back empty
+    // exactly when ShellUi wants to log it.
+    std::string loadError_;
+};

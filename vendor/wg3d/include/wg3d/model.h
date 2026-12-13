@@ -174,6 +174,17 @@ public:
     bool loaded() const;
     int triangleCount() const;
     int jointCount() const;
+    // Part picking (2026-12-13). Casts a ray through NDC ([-1,1], y up) using the
+    // view-projection saved by the last draw() call and returns the first joint
+    // sphere it hits. The engine answers "which bone", not "which body part":
+    // the host maps joint names to head/hand/tail semantics. Returns false when
+    // the model has no joints, was never drawn, or the ray misses.
+    struct JointHit {
+        int index = -1;         // slot in jointCount() order
+        const char* name = "";  // node name, owned by the model
+        float distance = 0.0f;  // world units from the ray origin
+    };
+    bool pickJoint(float ndcX, float ndcY, JointHit& out) const;
     int morphTargetCount() const;
     // v3.4 public morph API. Names are the 13 VRoid Fcl_* slots plus the 52
     // ARKit names the cooked asset actually maps (65 total). `setMorph` writes

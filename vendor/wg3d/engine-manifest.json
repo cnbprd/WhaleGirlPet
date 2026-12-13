@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "6a588fd1286595488651efbe51da3f46afb7abb9",
-  "source_commit_subject": "feat(api): add C ABI v1 for the headless data layer",
-  "source_tag": "v0.68.0",
+  "source_commit": "322cfb7",
+  "source_commit_subject": "feat(pick): real joint picking, plus the fx lessons",
+  "source_tag": "",
   "source_branch": "main",
   "api_version": "0.68.0",
   "api_version_int": 6800,
   "c_abi_version": 1,
-  "built_at": "2026-12-13T18:46:45+08:00",
+  "built_at": "2026-12-13T23:05:00+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3641680,
-    "sha256": "612F8FBEC92E86C586A7DB1BCAF1C24661B099BC077B33DC030FFE80030FBA50"
+    "bytes": 3650228,
+    "sha256": "7ECDE021C3888ADF0EA0B26507C2EE9FFDC60F827510356EE5CD24EB99EF8FA9"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 429200,
-    "sha256": "FDD076060067AC0D63E8E08574DB94DA6B794E1D5CBCF8BC8D405CB06041D631"
+    "bytes": 430000,
+    "sha256": "4DEFF235AAB5AE1DF6280FCE0B1B9D7EA09D3AE7A73E23C192710CAA7FC35B31"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
@@ -27,6 +27,7 @@
   },
   "public_headers": [
     "app.h",
+    "c_api.h",
     "core/config.h",
     "core/input.h",
     "core/math.h",
