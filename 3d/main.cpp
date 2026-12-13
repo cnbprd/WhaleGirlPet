@@ -26,6 +26,7 @@
 #include "card_queue.h"
 #include "core/math.h"
 #include "scene.h"
+#include "fx.h"
 
 #include <algorithm>
 #include <cmath>
@@ -190,6 +191,9 @@ int main(int argc, char** argv) {
     bool noRender = false;
     bool inspect = false;
     int headlessFrames = 60;
+    bool fxDemo = false;
+    bool pickTest = false;
+    float pickX = 0.0f, pickY = 0.0f;
     double durationSeconds = 0.0;
     double fixedDt = 1.0 / 60.0;
     bool orthoView = false;
@@ -218,7 +222,13 @@ int main(int argc, char** argv) {
             headless = true;
         } else if (std::strcmp(arg, "--no-render") == 0) {
             noRender = true;
-        } else if (std::strcmp(arg, "--inspect") == 0) {
+        } else if (std::strcmp(arg, "--fx-demo") == 0) {
+        fxDemo = true;
+    } else if (hasPrefix(arg, "--pick-test=")) {
+        std::sscanf(arg + std::strlen("--pick-test="), "%f,%f",
+                    &pickX, &pickY);
+        pickTest = true;
+    } else if (std::strcmp(arg, "--inspect") == 0) {
             inspect = true;
         } else if (hasPrefix(arg, "--frames=")) {
             const int parsed = std::atoi(arg + std::strlen("--frames="));
@@ -417,6 +427,12 @@ int main(int argc, char** argv) {
         SDL_Log("main RenderDevice init failed");
     }
     mainDev.readBuffer(GL_BACK);
+    // Camera-facing 2D effects. Drawn after the hit-mask readback so hearts
+    // can never turn into clickable window regions.
+    FxSystem fx;
+    if (!fx.init(mainDev)) {
+        SDL_Log("fx system init failed; continuing without particles");
+    }
 
     const char* renderer = mainDev.getString(GL_RENDERER);
     const char* version = mainDev.getString(GL_VERSION);
@@ -796,6 +812,21 @@ int main(int argc, char** argv) {
                 for (SceneNode* node : scene.drawList()) {
                     node->renderer()->draw(viewProj.m, node->worldMatrix().m);
                 }
+            }
+            if (pickTest && i == 2) {
+                Model::JointHit hit;
+                if (model.pickJoint(pickX, pickY, hit)) {
+                    std::fprintf(stderr, "pick: %s index=%d dist=%.3f\n",
+                                 hit.name, hit.index, hit.distance);
+                } else {
+                    std::fprintf(stderr, "pick: miss (%.2f, %.2f)\n", pickX, pickY);
+                }
+            }
+            if (fxDemo) {
+                if (i == 1) fx.spawnBurst(0.0f, 1.66f, 0.02f, FxSystem::Heart, 6);
+                fx.update(static_cast<float>(fixedDt));
+                fx.draw(mainDev, viewProj, scene.camera().eye,
+                        scene.camera().center, scene.camera().up);
             }
             mainDev.readBuffer(GL_BACK);
             {
@@ -1202,14 +1233,27 @@ int main(int argc, char** argv) {
                     SDL_GetGlobalMouseState(&dragStartX, &dragStartY);
                     SDL_GetWindowPosition(win, &winStartX, &winStartY);
                     SDL_CaptureMouse(true);
+                    int ww = 0, wh = 0;
+                    SDL_GetWindowSize(win, &ww, &wh);
+                    const float nx = ww > 0
+                        ? (ev.button.x / static_cast<float>(ww) - 0.5f) * 2.0f : 0.0f;
+                    const float ny = wh > 0
+                        ? (0.5f - ev.button.y / static_cast<float>(wh)) * 2.0f : 0.0f;
                     if (dynamicsOn) {
-                        int ww = 0, wh = 0;
-                        SDL_GetWindowSize(win, &ww, &wh);
-                        const float nx = ww > 0
-                            ? (ev.button.x / static_cast<float>(ww) - 0.5f) * 2.0f : 0.0f;
-                        const float ny = wh > 0
-                            ? (0.5f - ev.button.y / static_cast<float>(wh)) * 2.0f : 0.0f;
                         dynamics.applyImpulse(nx * 0.25f, ny * 0.25f, 0.75f);
+                    }
+                    // Part feedback: the engine only says which bone was hit;
+                    // the host decides that a head pat gets hearts.
+                    Model::JointHit hit;
+                    if (fx.ready() && model.pickJoint(nx, ny, hit)) {
+                        const std::string joint = hit.name ? hit.name : "";
+                        const bool head = joint.find("Head") != std::string::npos ||
+                                          joint.find("Neck") != std::string::npos;
+                        fx.spawnBurst(0.0f, head ? 1.47f : 1.18f, -0.06f,
+                                      head ? FxSystem::Heart : FxSystem::Circle,
+                                      head ? 9 : 5);
+                        SDL_Log("pick: joint=%s dist=%.3f kind=%s", joint.c_str(),
+                                hit.distance, head ? "head" : "body");
                     }
                 }
             } else if (ev.type == SDL_EVENT_MOUSE_BUTTON_UP && ev.button.button == SDL_BUTTON_LEFT) {
@@ -1442,6 +1486,7 @@ int main(int argc, char** argv) {
             if (formModel) formModel->setMorph(liveViseme.c_str(), liveVisemeWeight);
         }
 
+        fx.update(dt);
         const Mat4 viewProj = scene.camera().viewProjection(
             static_cast<float>(pw) / static_cast<float>(ph));
 
@@ -1478,6 +1523,9 @@ int main(int argc, char** argv) {
             }
             passRenderer.endPass();
         }
+
+        fx.draw(mainDev, viewProj, scene.camera().eye,
+                scene.camera().center, scene.camera().up);
         static bool hitMaskLogged = false;
         static int hitMaskFrames = 0;
         if (!hitMaskLogged && hitW > 0 && hitH > 0) {
@@ -1651,4 +1699,5 @@ int main(int argc, char** argv) {
     SDL_Quit();
     return 0;
 }
+
 
