@@ -326,6 +326,73 @@ _AUTO_MAP = {
 _NEGATIVE_EMOTIONS = {"sad", "angry", "tired", "sleepy", "bored"}
 
 
+_PINYIN_INITIALS = (
+    "zh", "ch", "sh", "b", "p", "m", "f", "d", "t", "n", "l", "g", "k",
+    "h", "j", "q", "x", "r", "z", "c", "s", "y", "w",
+)
+
+# Coarse but honest: these are finals, not phonemes. A syllable is one mouth
+# shape here, so "jin" and "jing" look the same; real coarticulation would
+# need forced alignment, which edge-tts does not give us for Chinese.
+_FINAL_TO_VISEME = {
+    "a": "aa", "ia": "aa", "ua": "aa", "ai": "aa", "uai": "aa",
+    "an": "aa", "ian": "aa", "uan": "aa", "ao": "aa", "iao": "aa",
+    "ang": "aa", "iang": "aa", "uang": "aa",
+    "o": "oh", "uo": "oh", "ou": "oh", "iu": "oh", "ong": "oh",
+    "iong": "oh",
+    "e": "ee", "er": "ee", "ei": "ee", "ui": "ee", "en": "ee",
+    "un": "ee", "eng": "ee",
+    "i": "ih", "in": "ih", "ing": "ih",
+    "u": "ou", "v": "ou", "ve": "ou", "vn": "ou", "ue": "ou",
+}
+
+
+def pinyin_to_viseme(syllable: str) -> str:
+    """One pinyin syllable (tone digits allowed) -> one of the five shapes."""
+    raw = "".join(ch for ch in str(syllable or "").lower()
+                   if not ch.isdigit() and ch.strip())
+    for initial in _PINYIN_INITIALS:
+        if raw.startswith(initial):
+            raw = raw[len(initial):]
+            break
+    # "yi"/"wu"/"yu" keep a medial that the initial strip ate.
+    for final in sorted(_FINAL_TO_VISEME, key=len, reverse=True):
+        if raw == final:
+            return _FINAL_TO_VISEME[final]
+    for final in sorted(_FINAL_TO_VISEME, key=len, reverse=True):
+        if raw.endswith(final):
+            return _FINAL_TO_VISEME[final]
+    return "aa"
+
+
+def syllabify(text: str) -> list[str]:
+    """Chinese text -> tone-marked pinyin syllables; empty when pypinyin is
+    missing, so callers can fall back to a static mouth instead of guessing."""
+    try:
+        from pypinyin import lazy_pinyin, Style
+    except ImportError:
+        return []
+    return lazy_pinyin(str(text or ""), style=Style.TONE3, errors="ignore")
+
+
+def viseme_timeline_for_text(text: str, ms_per_syllable: int = 180,
+                             leading_ms: int = 0) -> list[tuple[str, int, float]]:
+    """Text -> per-syllable cues at an even pace.
+
+    This is a look-ahead approximation, not alignment: every syllable gets
+    ``ms_per_syllable``. It is useful for previews and for a TTS path that
+    cannot report timings; a real aligner should replace the durations.
+    """
+    syllables = syllabify(text)
+    cues = []
+    at = max(0, int(leading_ms))
+    step = max(40, int(ms_per_syllable))
+    for syllable in syllables:
+        cues.append((pinyin_to_viseme(syllable), at, 1.0))
+        at += step
+    return cues
+
+
 class VisemePlayer:
     """Turn a phoneme timeline into timed ``send_viseme`` calls.
 
