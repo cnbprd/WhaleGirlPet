@@ -49,6 +49,20 @@ C++ 实例方法已导出（`Model::`）：
 - `examples/scene/main.cpp`、`examples/c-scene/main.c`、`tools/scene_main.cpp`：headless 场景/JSON 冒烟，不含手势。
 - 旁注：`examples/scene/main.cpp` 契约断言仍写 `WG3D_API_VERSION == 6700`，vendor 已是 7600，存在轻微版本漂移，建议私有仓跟进（不属本轮公开仓主线）。
 
+### 3.4 全分支复核（2026-12-14 补）
+
+私有仓可见分支共 3 个，逐分支枚举文件树并通读候选壳主程序：
+
+| 分支 | SHA | 壳/主程序 | 手势调用 |
+| --- | --- | --- | --- |
+| `main` | `10d9f28` | OHOS `sdl_main.cpp`；`tools/scene_main.cpp`；`tools/cook_main.cpp`；`src/app.cpp` | 仅 `applyGazeLean`；无 `setLookAt` / `setTwoBoneIK` |
+| `feat/platform-2026-12-11` | `669682b` | OHOS `sdl_main.cpp`（含 `DynamicsBody` 身体拖拽弹簧）；`tools/fish_dynamics_demo.cpp`（尾鳍/胸鳍弹簧 + `setNodeRotation` 直摆 pivot） | 无 `setLookAt` / `setTwoBoneIK`；dynamics 是整体/鳍肢弹簧，非手臂双骨 IK |
+| `feat/v3.4-morph-api` | `b8317ec3` | OHOS `sdl_main.cpp`；`tools/scene_main.cpp`；`tools/cook_main.cpp` | 仅 `applyGazeLean`；无 `setLookAt` / `setTwoBoneIK` |
+
+- 三分支 `tools/` 下的 C++ 主程序只有 cook、headless 场景解析、dynamics 演示三类，未见托盘/hosted/UDP 总线的 Windows 桌宠壳。
+- 说明：GitHub code search 对该私有仓未建索引，跨仓检索返回 0 命中不能单独作为依据；本节结论来自逐分支文件树枚举 + 候选壳源码通读。
+- 仍未覆盖：私有仓若存在未推送的本地分支或本地未提交副本，远端不可见，本轮无法核对。
+
 ## 4. 原壳接线重建清单（取自摘除备份 `3d/main.cpp`）
 
 下列逻辑在公开仓摘除前由 Windows 桌宠壳实现；要在私有仓壳层恢复眼神跟随与挥手，按此清单重建。
@@ -86,6 +100,6 @@ C++ 实例方法已导出（`Model::`）：
 
 ## 6. 未决 / 不确定项
 
-- 私有仓是否另有未列目录的 Windows 桌宠壳：本轮已遍历根、`src`、`examples`、`tools`、`ohos/entry/src/main`、`compat`，未见托盘/hosted/UDP 总线壳；但不排除壳层在未拉取的其他分支或本地未推送副本中。结论以当前私有仓默认分支可见树为准。
+- 私有仓可见 3 个分支（main / platform / morph-api）已逐分支枚举并通读候选壳，均无 LookAt/IK 调用；仍不可见的是本地未推送分支或本地未提交副本，远端核对覆盖不到。
 - Q 版挥手幅度偏低（手到下巴）：属美术口径，待拍板，不在本接线核对范围内。
-- 信心分：**8/10**。符号、回归、壳层调用点均有远端文件与备份源码实证；扣 2 分：未遍历私有仓全部分支，Windows 壳是否在别处落地不能完全排除，手臂链实际触达角度未在本轮离屏复测。
+- 信心分：**9/10**。符号导出、离屏回归、三分支壳调用点均有远端文件与本地备份源码实证；扣 1 分：手臂挥手链实际触达角度未在本轮离屏量角复测，且私有仓本地未推送副本无法远端核对。
