@@ -34,12 +34,17 @@ DEFAULT_PORT = 47832
 CREATE_NO_WINDOW = 0x08000000
 WGM_RELATIVE = ("assets", "models", "whale_girl.wgm")
 CHIBI_RELATIVE = ("assets", "models", "whale_girl_chibi.wgm")
+# v47 28bb is shipped beside the renderer so an installed package does not
+# depend on the developer build tree.
+CHIBI_V47_RELATIVE = ("assets", "models", "whale_girl_chibi_v47.wgm")
 WGM_MAGIC = b"WGM1"
 WGM_MIN_BYTES = 1024 * 1024
-# The chibi is authored at roughly 1.1 m and lives in the adult camera; these
-# are the values used by the visual acceptance run, not final app layout.
-FORM2_SCALE = 1.30
-FORM2_Y = -0.02
+# v47 28bb is authored at adult scale; 0.95 makes the Q form slightly shorter
+# than the adult. The legacy Q asset was authored at ~1.1 m and needs 1.30.
+FORM2_SCALE = 0.95
+FORM2_Y = 0.0
+LEGACY_FORM2_SCALE = 1.30
+LEGACY_FORM2_Y = -0.02
 
 # Inno Setup writes this key for the 3D package (installer/whale3d.iss:24).
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\WhaleGirlPet3D_is1"
@@ -102,8 +107,12 @@ def find_form2(exe_path: str) -> str:
     raw = os.environ.get("WHALE3D_FORM2", "").strip()
     if raw:
         candidates.append(raw)
+    candidates.append(os.path.join(exe_dir, *CHIBI_V47_RELATIVE))
     candidates.append(os.path.join(exe_dir, *CHIBI_RELATIVE))
     root = _repo_root()
+    # v47 28bb is the new Q-form candidate; it is authored at adult scale.
+    candidates.append(os.path.join(root, "build", "v47",
+                                   "v47_eyeline28bb_fullbody.wgm"))
     candidates.append(os.path.join(root, "build", "qform", "whale_girl_chibi.wgm"))
     candidates.append(os.path.join(root, "3d", "assets", "models",
                                    "whale_girl_chibi.wgm"))
@@ -120,6 +129,23 @@ def find_form2(exe_path: str) -> str:
         except OSError:
             continue
     return ""
+
+
+def _form2_layout(path: str) -> tuple[float, float]:
+    """Pick the authored scale for the Q asset we actually found.
+
+    v47 28bb and any future ``v47`` chibi are authored at adult scale; the
+    legacy ``whale_girl_chibi.wgm`` is ~1.1 m and needs the old 1.30 lift.
+    """
+    low = os.path.basename(path).lower()
+    layout = os.environ.get("WHALE3D_FORM2_LAYOUT", "").strip().lower()
+    if layout in ("28bb", "v47", "adult"):
+        return FORM2_SCALE, FORM2_Y
+    if layout in ("legacy", "old", "q"):
+        return LEGACY_FORM2_SCALE, LEGACY_FORM2_Y
+    if "28bb" in low or "v47" in low:
+        return FORM2_SCALE, FORM2_Y
+    return LEGACY_FORM2_SCALE, LEGACY_FORM2_Y
 
 
 def verify_wgm(exe_path: str) -> tuple[bool, str]:
@@ -300,13 +326,19 @@ class Pet3DHost:
         env = os.environ.copy()
         env["WHALE3D_HOSTED"] = "1"
         env["WHALE3D_EMOTION_PORT"] = str(self.port)
+        # 引擎的 idle base 是编译期硬编码的（3d/engine/src/model.cpp），会把 v4 资产
+        # 里已经调好的 20° 垂臂再往里收一次，引擎里就变成双手贴腹。置 0 让引擎直接用
+        # glb 自带的姿态作 idle 基准；实测 v4 + 这个开关 = 双臂自然下垂。
+        # 用户系统里显式设了同名的就不覆盖。
+        env.setdefault("WHALE3D_IDLE_BASE", "0")
         flags = CREATE_NO_WINDOW if os.name == "nt" else 0
         args = [self.exe]
         if self.form2:
+            scale, y = _form2_layout(self.form2)
             args.extend([
                 f"--form2={self.form2}",
-                f"--form2-scale={FORM2_SCALE:.2f}",
-                f"--form2-y={FORM2_Y:.2f}",
+                f"--form2-scale={scale:.2f}",
+                f"--form2-y={y:.2f}",
             ])
         try:
             self.proc = subprocess.Popen(

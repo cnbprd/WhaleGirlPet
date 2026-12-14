@@ -1,0 +1,210 @@
+{
+  "root": "F:\\WhaleGirlPet\\3d\\assets",
+  "note": "assets 白名单。license 只允许 self / ai_generated / licensed；新增文件必须登记。",
+  "files": [
+    {
+      "path": "models/_placeholder_atlas.png",
+      "sha256": "d203a779600addc69c758355637b410d8671af00368dfcda27cf0e65c544a673",
+      "license": "ai_generated",
+      "provenance": "seedream 生成后合成，商用条款待核"
+    },
+    {
+      "path": "models/_whale_girl_atlas.png",
+      "sha256": "980a09ed6deef43a05e493b61f31007d041936c0b3485bd539b2192d1c4f33f9",
+      "license": "ai_generated",
+      "provenance": "seedream 生成后合成，商用条款待核"
+    },
+    {
+      "path": "models/_whale_girl_atlas_v1_ozz.png",
+      "sha256": "587af1c00f238c542088086d0b1efb1e4d69387b42b11ea316daa0fcd683e4e1",
+      "license": "ai_generated",
+      "provenance": "seedream 生成后合成，商用条款待核"
+    },
+    {
+      "path": "models/_whale_girl_face_neg.png",
+      "sha256": "92bfc3e502076ea700a8b8d76159baf4168db12781200de2a1890da980ef3bf7",
+      "license": "ai_generated",
+      "provenance": "seedream 生成后合成，商用条款待核"
+    },
+    {
+      "path": "models/backup_pre_v15_2026-12-02/whale_girl.glb",
+      "sha256": "72485785dc6d74f413c04d72958fa85f80b25078455c577a78e8be8fa5fa8588",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/backup_pre_v15_2026-12-02/whale_girl.vrm",
+      "sha256": "e488b91916f18152398ee111a6289af76107a48a888d3835e41561f1a1bc5ba7",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/backup_pre_v15_2026-12-02/whale_girl.wgm",
+      "sha256": "a6cff46c4f28ee99a4aefd5ff6ba27cdcaa7b49b279d4c4c1c53832245f4cddd",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/backup_pre_v15b_2026-12-02/whale_girl.vrm",
+      "sha256": "08c80866b1eaf21fc2a7e29f28501931568b3d288293fb25d12a4201d5044098",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/backup_pre_v15b_2026-12-02/whale_girl.wgm",
+      "sha256": "27e9df4c92e4651273273b9ac3b512f4217e63cb18ee3de7fdd753b27fbffb50",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/placeholder.glb",
+      "sha256": "909b93e910dfe813f07dbf7836cdc139ea15edf6564f482d55a22d4553a9f907",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v33.tex0.msz",
+      "sha256": "fbfd65ff227477cfd1402a40394ae8dad31c18e089487dbf0fd64785ca146e97",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v33.tex1.msz",
+      "sha256": "304dfe70522d80638e4d5ecf2271fb1c74a85487d6ede34ea09adfd7ace02b25",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v33.tex2.msz",
+      "sha256": "e4c94087460f3ceb0cb500ea7accbadf680c0fe6dba0d6c66cfd8e27a4e5b71a",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v33.tex3.msz",
+      "sha256": "9b6897a0485eba8bf38847c5749bbab849773bb95e89abca985cfbf4d6d47c64",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v33.wgm",
+      "sha256": "f6101ef03a9f46b2961aa596eef008a701c24bf33b2a88e4c03bad244c57b1ac",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v45.tex0.msz",
+      "sha256": "304dfe70522d80638e4d5ecf2271fb1c74a85487d6ede34ea09adfd7ace02b25",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v45.tex1.msz",
+      "sha256": "e4c94087460f3ceb0cb500ea7accbadf680c0fe6dba0d6c66cfd8e27a4e5b71a",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v45.tex2.msz",
+      "sha256": "fbfd65ff227477cfd1402a40394ae8dad31c18e089487dbf0fd64785ca146e97",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v45.tex3.msz",
+      "sha256": "9b6897a0485eba8bf38847c5749bbab849773bb95e89abca985cfbf4d6d47c64",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/realistic_v45.wgm",
+      "sha256": "de93dd11ab28bf747fcd6953ce82a04192479a21256525bd0d0fecb7bfb29b03",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/v47_eyeline28cj_fullbody.tex0.msz",
+      "sha256": "a369c9e77c3df38eceb565b0dafb1db86c5b705c08b89b206fcc489798f4be94",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl.glb",
+      "sha256": "72485785dc6d74f413c04d72958fa85f80b25078455c577a78e8be8fa5fa8588",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl.vrm",
+      "sha256": "16ebfc7fed5511e32ee784d9d557e384acc80a09432760ebb256fea737fcc8b6",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl.wgm",
+      "sha256": "61bad078218054ea042468666152f615b4cb1eaa214d1c14b87f70bce37db5de",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_chibi_v47.tex0.msz",
+      "sha256": "a369c9e77c3df38eceb565b0dafb1db86c5b705c08b89b206fcc489798f4be94",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_chibi_v47.wgm",
+      "sha256": "7049e22d16639206b85559c7ef9278c42ed0b00a7255e3f1615b9a8f780a7e40",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_v1_ozz.glb",
+      "sha256": "0da293550c961010114b620a4fe407a449fddebdf1ec4f135f6c75d8a08f2283",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_v32_backup.vrm",
+      "sha256": "bfd19124f1435e1cd2936f451ab4deeff0cabd5ca9a99b72e57e037d2bdecb87",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_v33_prev.vrm",
+      "sha256": "7d6806957122c065ba6c269079d02b7329749abfa91ffd3d270194778a033c3e",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_v33_sparse_backup.vrm",
+      "sha256": "2b7eea5641cb1b50c73647057d2a9d88c3048e2238a6785f725102100d1810ff",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "shaders/model.frag",
+      "sha256": "4268b8736eaeef317ab6f8786fc3a0e0b5bfbd0793cf68fc8c18abb6bf82dd67",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "shaders/model.frag.v23bak",
+      "sha256": "4268b8736eaeef317ab6f8786fc3a0e0b5bfbd0793cf68fc8c18abb6bf82dd67",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "shaders/model.vert",
+      "sha256": "9aca8b41399b4bbb18aefc992c2bcba2ea2980db4ca2758cde6d588ecbe9d9ab",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "ui/pet.ico",
+      "sha256": "9f701bf34847eb00f0d51dac01b61520ea58e3227a83d9e7a762afe31303ee80",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    }
+  ]
+}

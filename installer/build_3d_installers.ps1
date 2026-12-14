@@ -19,7 +19,8 @@ function Get-ZipWgmInfo {
     param(
         [Parameter(Mandatory = $true)][string]$ZipPath,
         [Parameter(Mandatory = $true)][string]$Label,
-        [string[]]$Names = @('assets/models/whale_girl.wgm')
+        [string[]]$Names = @('assets/models/whale_girl.wgm'),
+        [string[]]$Sidecars = @()
     )
     $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
     try {
@@ -62,6 +63,17 @@ function Get-ZipWgmInfo {
                 SHA256 = $hash
             }
         }
+        foreach ($name in $Sidecars) {
+            $entries = @($zip.Entries | Where-Object {
+                $_.FullName -eq $name
+            })
+            if ($entries.Count -ne 1) {
+                throw "$Label zip must contain exactly one $name (found $($entries.Count))"
+            }
+            if ($entries[0].Length -lt 1) {
+                throw "$Label sidecar is empty: $name"
+            }
+        }
         return $found
     } finally {
         $zip.Dispose()
@@ -69,6 +81,9 @@ function Get-ZipWgmInfo {
 }
 
 $packages = @(
+    @{ Version = '3.4.2'; Zip = 'dist\3d\whale3d-whale-girl-v3.4.2-28bb-dev.zip'; Suffix = '-28bb-dev'; PayloadKey = '3.4.2-28bb-dev'; AppId = 'WhaleGirlPet3D-Test-28bb'; WgmGate = 'v47' },
+    @{ Version = '3.4.2'; Zip = 'dist\3d\whale3d-whale-girl-v3.4.2-28cg-dev.zip'; Suffix = '-28cg-dev'; PayloadKey = '3.4.2-28cg-dev'; AppId = 'WhaleGirlPet3D-Test-28cg'; WgmGate = 'v47cg' },
+    @{ Version = '3.4.2'; Zip = 'dist\3d\whale3d-whale-girl-v3.4.2-28cj-dev.zip'; Suffix = '-28cj-dev'; PayloadKey = '3.4.2-28cj-dev'; AppId = 'WhaleGirlPet3D-Test-28cj'; WgmGate = 'v47cj' },
     @{ Version = '3.4.0'; Zip = 'dist\3d\whale3d-whale-girl-v3.4-realistic-dev.zip'; Suffix = '-realistic-dev'; PayloadKey = '3.4.0-realistic-dev'; AppId = 'WhaleGirlPet3D-Test-Realistic'; WgmGate = $true },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-dual-dev.zip'; Suffix = '-dual-dev'; PayloadKey = '3.3.0-dual-dev'; AppId = 'WhaleGirlPet3D-Test-Dual'; WgmGate = 'dual' },
     @{ Version = '3.3.0'; Zip = '3d\whale3d-whale-girl-v3.3-dual-expr-dev.zip'; Suffix = '-dual-expr-dev'; PayloadKey = '3.3.0-dual-expr-dev'; AppId = 'WhaleGirlPet3D-Test-Dual-Expr'; WgmGate = 'dual' },
@@ -101,10 +116,21 @@ foreach ($pkg in $packages) {
     if ($pkg.WgmGate) {
         $wgmNames = if ("$($pkg.WgmGate)" -eq 'dual') {
             @('assets/models/whale_girl.wgm', 'assets/models/whale_girl_chibi.wgm')
+        } elseif ("$($pkg.WgmGate)" -eq 'v47' -or "$($pkg.WgmGate)" -eq 'v47cg' -or "$($pkg.WgmGate)" -eq 'v47cj') {
+            @('assets/models/whale_girl.wgm', 'assets/models/whale_girl_chibi_v47.wgm')
         } else {
             @('assets/models/whale_girl.wgm')
         }
-        $wgm = @(Get-ZipWgmInfo -ZipPath $zip -Label "$($pkg.Version)$($pkg.Suffix)" -Names $wgmNames)
+        $sidecars = if ("$($pkg.WgmGate)" -eq 'v47') {
+            @('assets/models/v47_eyeline28bb_fullbody.tex0.msz', 'assets/models/v47_eyeline28bb_fullbody.tex1.msz')
+        } elseif ("$($pkg.WgmGate)" -eq 'v47cg') {
+            @('assets/models/v47_eyeline28cg_fullbody.tex0.msz', 'assets/models/whale_girl_chibi_v47.tex0.msz')
+        } elseif ("$($pkg.WgmGate)" -eq 'v47cj') {
+            @('assets/models/v47_eyeline28cj_fullbody.tex0.msz', 'assets/models/whale_girl_chibi_v47.tex0.msz')
+        } else {
+            @()
+        }
+        $wgm = @(Get-ZipWgmInfo -ZipPath $zip -Label "$($pkg.Version)$($pkg.Suffix)" -Names $wgmNames -Sidecars $sidecars)
         foreach ($item in $wgm) {
             Write-Host ("WGM gate {0}: {1} bytes, magic {2}, SHA256 {3}" -f `
                 "$($pkg.Version)$($pkg.Suffix)/$([IO.Path]::GetFileName($item.Path))", $item.Bytes, $item.Magic, $item.SHA256)
