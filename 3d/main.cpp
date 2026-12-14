@@ -1233,36 +1233,44 @@ int main(int argc, char** argv) {
     OrbitCamera orbitCamera;
     bool orbitTouched = false;
 
-    // One-shot rig probe (WHALE3D_IK_PROBE=1): reports which name triples the
-    // engine accepts as a real parent chain, so the gesture does not have to
-    // guess whether "RightArm" is the bone or a mesh node left over from cook.
-    if (std::getenv("WHALE3D_IK_PROBE")) {
-        struct IkProbe {
-            const char* id;
-            const char* root;
-            const char* mid;
-            const char* end;
-        };
-        static const IkProbe probes[] = {
-            {"arm0", "RightArm", "RightForeArm", "RightHand"},
-            {"shoulder", "RightShoulder1", "RightArm", "RightForeArm"},
-            {"armL", "LeftArm", "LeftForeArm", "LeftHand"},
-            {"legR", "RightUpLeg", "RightLeg", "RightFoot"},
-            {"legL", "LeftUpLeg", "LeftLeg7", "LeftFoot6"},
-            {"handTip", "RightArm", "RightForeArm", "RightHandIndex1"},
-            {"shoulderHand", "RightShoulder1", "RightForeArm", "RightHand"},
-        };
-        for (const IkProbe& p : probes) {
+    // Rig probe (WHALE3D_IK_PROBE=1): reports which name triples the engine
+    // accepts as a real parent chain, so the gesture does not have to guess
+    // whether "RightArm" is the bone or a mesh node left over from cook.
+    struct IkProbe {
+        const char* id;
+        const char* root;
+        const char* mid;
+        const char* end;
+    };
+    static const IkProbe ikProbes[] = {
+        {"arm", "RightArm", "RightForeArm", "RightHand"},
+        {"armUpper", "RightUpperArm", "RightLowerArm", "RightHand"},
+        {"shoulder", "RightShoulder", "RightArm", "RightForeArm"},
+        {"armL", "LeftArm", "LeftForeArm", "LeftHand"},
+        {"legR", "RightUpLeg", "RightLeg", "RightFoot"},
+        // Q body (28cj) is authored in Blender and keeps dot names.
+        {"q_arm", "UpperArm.R", "ForeArm.R", "Hand.R"},
+        {"q_armL", "UpperArm.L", "ForeArm.L", "Hand.L"},
+        {"q_arm_underscore", "UpperArm_R", "ForeArm_R", "Hand_R"},
+    };
+    const bool ikProbeOn = std::getenv("WHALE3D_IK_PROBE") != nullptr;
+    int ikProbeFrame = 0;
+    const auto probeBody = [](Model* body, const char* tag) {
+        if (!body) return;
+        for (const IkProbe& p : ikProbes) {
             float px = 0.0f, py = 0.0f, pz = 0.0f;
-            const std::string id = std::string("probe_") + p.id;
-            const bool ok = model.setTwoBoneIK(id, p.root, p.mid, p.end,
+            const std::string id = std::string("probe_") + tag + "_" + p.id;
+            const bool ok = body->setTwoBoneIK(id, p.root, p.mid, p.end,
                                                0.0f, 1.0f, 0.0f, 0.01f);
-            const bool rootPos = model.jointPosition(p.root, px, py, pz);
-            SDL_Log("IK probe %s: chain=%d rootPos=%d (%.3f,%.3f,%.3f)",
-                    p.id, ok, rootPos, px, py, pz);
-            model.clearTwoBoneIK(id);
+            const bool rootPos = body->jointPosition(p.root, px, py, pz);
+            SDL_Log("IK probe %s/%s: chain=%d rootPos=%d (%.3f,%.3f,%.3f)",
+                    tag, p.id, ok, rootPos, px, py, pz);
+            body->clearTwoBoneIK(id);
         }
-    }
+        float hx = 0.0f, hy = 0.0f;
+        const bool headProj = body->projectJoint("Head", hx, hy);
+        SDL_Log("IK probe %s: lookat-head=%d (%.3f,%.3f)", tag, headProj, hx, hy);
+    };
     while (running && !ui.quitRequested()) {
         const Uint64 frameStart = SDL_GetTicks();
         if (durationSeconds > 0.0 &&
@@ -1570,6 +1578,18 @@ int main(int argc, char** argv) {
         // The layer must not add its own yaw while look-at owns the aim.
         const float gazeLayerWeight =
             emoGazeOn ? emoGazeWeight : (headAimActive ? 0.0f : cursorGazeWeight);
+        if (std::getenv("WHALE3D_LOOKAT_TRACE")) {
+            static int lookFrame = 0;
+            if (lookFrame++ % 30 == 0) {
+                float ax = 0.0f, ay = 0.0f, az = 0.0f;
+                const bool axis = aimModel &&
+                    aimModel->jointAxis("Head", 0.0f, 0.0f, 1.0f, ax, ay, az);
+                SDL_Log("look: active=%d weight=%.2f gaze=(%.2f,%.2f) "
+                        "layer=%.2f axis=%d (%.2f,%.2f,%.2f)", headAimActive,
+                        cursorGazeWeight, cursorGazeX, cursorGazeY, gazeLayerWeight,
+                        axis, ax, ay, az);
+            }
+        }
         model.applyGazeLean(emoGazeOn ? emoGazeX : cursorGazeX,
                             emoGazeOn ? emoGazeY : cursorGazeY,
                             gazeLayerWeight,
@@ -1587,12 +1607,56 @@ int main(int argc, char** argv) {
             const bool patting = t < waveUntil;
             if (patting) {
                 if (!waveChainOk || waveInstalledOn != aimModel) {
-                    waveChainOk = aimModel->setTwoBoneIK(
-                        "wave", "RightArm", "RightForeArm", "RightHand",
-                        -0.42f, 1.70f, 0.10f, 0.001f);
+                    // The two rigs name the same arm differently: the adult body
+                    // is VRM-style (RightArm), the Q body is Blender-style
+                    // (UpperArm.R) and mirrors the X axis. The target is placed
+                    // beside that body's own head, so neither rig needs a magic
+                    // constant tuned to its proportions.
+                    struct BodyRig {
+                        const char* root;
+                        const char* mid;
+                        const char* end;
+                    };
+                    static const BodyRig kRigs[] = {
+                        {"RightArm", "RightForeArm", "RightHand"},
+                        {"UpperArm.R", "ForeArm.R", "Hand.R"},
+                    };
+                    float hx = 0.0f, hy = 0.0f, hz = 0.0f;
+                    const bool headOk = aimModel->jointPosition("Head", hx, hy, hz);
+                    waveChainOk = false;
+                    for (const BodyRig& rig : kRigs) {
+                        float rx = 0.0f, ry = 0.0f, rz = 0.0f;
+                        if (!aimModel->jointPosition(rig.root, rx, ry, rz)) continue;
+                        const float side = rx >= 0.0f ? 1.0f : -1.0f;
+                        // The Q body's arm is shorter, so a head-relative
+                        // offset that reads as "beside the head" on the adult
+                        // folds the forearm across the chest here. Measured
+                        // once from the shoulder bone instead: the reach that
+                        // keeps the elbow outside the torso.
+                        float sx = 0.0f, sy = 0.0f, sz = 0.0f;
+                        const bool shoulderOk =
+                            aimModel->jointPosition(rig.root, rx, ry, rz) &&
+                            aimModel->jointPosition(rig.mid, sx, sy, sz);
+                        const float reach = shoulderOk
+                            ? std::sqrt((sx - rx) * (sx - rx) + (sy - ry) * (sy - ry) +
+                                        (sz - rz) * (sz - rz)) * 2.0f
+                            : 0.42f;
+                        const float outX = std::clamp(reach * 0.62f, 0.20f, 0.44f);
+                        const float tx = headOk ? hx + side * outX : side * 0.42f;
+                        const float ty = headOk ? hy + 0.14f : 1.70f;
+                        const float tz = headOk ? hz + 0.08f : 0.10f;
+                        if (aimModel->setTwoBoneIK("wave", rig.root, rig.mid,
+                                                   rig.end, tx, ty, tz, 0.001f)) {
+                            waveChainOk = true;
+                            SDL_Log("Wave: chain %s ready target=(%.3f,%.3f,%.3f)",
+                                    rig.root, tx, ty, tz);
+                            break;
+                        }
+                    }
                     waveInstalledOn = aimModel;
-                    SDL_Log("Wave: right-arm chain %s",
-                            waveChainOk ? "ready" : "unavailable");
+                    if (!waveChainOk) {
+                        SDL_Log("Wave: no usable right-arm chain on this body");
+                    }
                 }
                 if (waveChainOk) {
                     aimModel->setTwoBoneIKWeight("wave", 1.0f, 0.25f);
@@ -1606,6 +1670,7 @@ int main(int argc, char** argv) {
             }
         }
         if (dynamicsOn) {
+            // A dragged window leaves the body behind, then the 0.90 leak in
             // DragTarget pulls it back to the centre. The target may overshoot
             // the body bounds so a sustained drag compresses the edge spring.
             dragTarget.push(motionX, motionY);
@@ -1687,6 +1752,13 @@ int main(int argc, char** argv) {
             PerfStats::Timer timer(perf, perf.current().updateUs);
             for (SceneNode* node : scene.drawList()) {
                 node->renderer()->update(t);
+            }
+            // Probe only after a pose has been evaluated: jointPosition and
+            // projectJoint both read the evaluated skeleton.
+            if (ikProbeOn && (ikProbeFrame++ % 90) == 0) {
+                Model* activeProbe = (formNode && formNode->visible() && formModel)
+                                         ? formModel.get() : &model;
+                probeBody(activeProbe, activeProbe == &model ? "adult" : "form2");
             }
             sprite.update(dt);
         }

@@ -126,13 +126,25 @@ def main() -> int:
         if not anchors:
             raise SystemExit("no gaze anchor in the log; cannot aim the pat")
         head_x = int(round(float(anchors[-1][0])))
-        head_y = int(round(float(anchors[-1][1]))) - 24
-        user32.SetCursorPos(head_x, head_y)
-        time.sleep(0.25)
-        user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, None)
-        time.sleep(0.06)
-        user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, None)
-        time.sleep(0.45)
+        head_y = int(round(float(anchors[-1][1])))
+        # Retry a few nearby offsets: the hit mask lags a frame and a click on
+        # transparency falls through to the desktop instead of reaching the pet.
+        log_path = OUT / "lookat_wave.log"
+        clicked = False
+        for dx, dy in ((0, -24), (0, 0), (-12, 8), (12, 8), (0, 18)):
+            user32.SetCursorPos(head_x + dx, head_y + dy)
+            time.sleep(0.3)
+            user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, None)
+            time.sleep(0.06)
+            user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, None)
+            time.sleep(0.45)
+            tail = log_path.read_text(encoding="utf-8", errors="replace")
+            if "Wave: triggered by head pat" in tail:
+                clicked = True
+                break
+        if not clicked:
+            print("warning: no head pat registered after 5 attempts")
+        time.sleep(0.1)
         pat = capture(hwnd, OUT / "pat_wave.png")
         time.sleep(1.4)
         rest = capture(hwnd, OUT / "pat_rest.png")
@@ -144,7 +156,7 @@ def main() -> int:
         report = {
             "head_joint_resolved": "LookAt: Head joint unavailable" not in text,
             "look_at_fallback_warned": "LookAt: Head joint unavailable" in text,
-            "wave_chain_ready": "Wave: right-arm chain ready" in text,
+            "wave_chain_ready": "Wave: chain RightArm ready" in text,
             "wave_chain_unavailable": "Wave: right-arm chain unavailable" in text,
             "wave_triggered": "Wave: triggered by head pat" in text,
             "head_turn_delta_left_right": turn,
