@@ -6,3 +6,4 @@
 2. `assets/` 下的立绘、表情与音效来自生成与公开素材整理，仅供个人非商业使用。将本项目或其素材用于商业用途前，请自行确认相关授权。
 3. 本项目与 DeepSeek 官方无隶属关系，不代表官方立场。
 4. 代码从本文件首次提交所在的 commit 起按 PolyForm Noncommercial 1.0.0 授权；此前的版本仍按 MIT 授权，见 `LICENSE-MIT` 与 `LICENSE-SCOPE.md`。第三方依赖与字体/模型/音频的许可见 `3d/THIRD_PARTY_NOTICES.txt` 及各资产目录内说明。
+5. 角色谱系与逐项署名见 [`CREDITS.md`](CREDITS.md)。角色形象（含本项目衍生的 3D 模型与贴图）按 **CC BY-NC-SA 4.0** 提供：须署名、非商业、相同方式共享；不得叠加额外限制。上游作者：上善无形（溟月）、ZipZipPipe（女仆版）、这个刀子真甜（Q 版）。
