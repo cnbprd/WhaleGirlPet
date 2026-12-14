@@ -89,12 +89,12 @@ main 删除、observe 修改。合并时必须先决定**保留 observe 源码**
 - 残留检查：仓内 `3d/` 跟踪文件无任何 `.cpp/.h/.rc/.cc/.cxx`。
 
 **遗留（无源码环境下失效或待合并处理）**：
-- `tools/test_protocol_fuzz.py`：需编译 `emotion_bus.cpp` + `emotion_bus_probe.cpp`，源码迁出后本机无法 build；main 同样保留该脚本，后续在私有引擎仓环境跑。
-- `3d/tools/lint_sprite_manifest_fixtures.py`：默认读 `3d/tests/fixtures/.../cases.json`（已摘），可用 `--cases` 指向新 fixtures；main 保留脚本。
-- `3d/tools/check_gl_boundary.py`：读 `build.ps1` 取编译 TU 列表，build.ps1 摘除后无法读清单（退出码 2）；属遗留边界工具。
-- `3d/README.md` 第 33/41 行仍写 `build.ps1` 构建命令与源码构成说明，且多处历史叙述引用已删 `.cpp`；该文件与 main 为 content 冲突，合并阶段以 main 版本为准对齐，本轮未改文案。
-- observe 上 `dcc146a` 写入 `3d/main.cpp` 的手势接线随源码迁出；vendor 0.76 已提供 `setLookAt/setTwoBoneIK` 等 API，接线落地需在私有引擎仓侧维护。
+- ~~`tools/test_protocol_fuzz.py`~~：已加前置源码检查，缺失时打印 `SKIP: requires private engine source tree` 并返回 0；私有仓环境再强制编译跑测。
+- ~~`3d/tools/lint_sprite_manifest_fixtures.py`~~：默认 fixtures 缺失时 SKIP 返回 0；显式 `--cases` 传入缺失文件仍 FAIL。
+- ~~`3d/tools/check_gl_boundary.py`~~：`build.ps1` 缺失时 SKIP 返回 0，不再以退出码 2 报错。
+- ~~`3d/README.md` 构建说明死链~~：Build 段已重写为公开仓边界口径，头部与历史叙述里的 `.cpp`/CI 引用已括注迁出私有仓；其余档案性段落合并阶段与 main 对齐。
+- 手势接线核对结论见 `docs/gaze-ik-wiring-audit-20261214.md`：引擎 solver 可用且有离屏回归，但私有仓可见运行时壳未接 `setLookAt/setTwoBoneIK`；原 Windows 壳接线在摘除备份，需在私有仓壳层重建。
 
 ## 6. 信心分
 
-**8.5/10**。冲突清单与分类来自 `merge-tree` 实测，摘除清单、备份、门禁/回归结果均有命令实测依据；扣 1.5 分：README 死链与历史叙述未在本轮改写（留合并阶段），observe 手势接线在私有引擎仓的落地尚未验证，B 类文本未逐行比对。
+**9/10**。冲突清单与分类来自 `merge-tree` 实测，摘除清单、备份、门禁/回归结果均有命令实测依据；本轮已收口 README 死链、三工具 SKIP 前置检查，并完成手势接线分层核对（详见 `gaze-ik-wiring-audit-20261214.md`）。扣 1 分：B 类文本（署名/许可/演示素材）未逐行比对，私有仓其余分支的壳层落地未遍历。
