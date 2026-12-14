@@ -88,7 +88,7 @@
     },
     {
       "path": "models/realistic_v33.wgm",
-      "sha256": "f6101ef03a9f46b2961aa596eef008a701c24bf33b2a88e4c03bad244c57b1ac",
+      "sha256": "09dcc4bcf3a9ce23ff230f5dc26a320ea38092780a17b171dfb4132ff3ff0567",
       "license": "self",
       "provenance": "本项目引擎管线的自产文件"
     },
@@ -118,7 +118,7 @@
     },
     {
       "path": "models/realistic_v45.wgm",
-      "sha256": "de93dd11ab28bf747fcd6953ce82a04192479a21256525bd0d0fecb7bfb29b03",
+      "sha256": "d37178a2c50ca0ce79d0715396a227fc44e1f7dc147d7a849a62ab85ce3c553f",
       "license": "self",
       "provenance": "本项目引擎管线的自产文件"
     },
