@@ -94,6 +94,25 @@ docs/performance-accept/
 docs/toon-accept/
 docs/soak-payload-v3.3-observe-2026-12-01/
 
+# 过程迭代截图 / 浸泡日志 / 旧选型验收产物（最终版走 Release 或 docs/images）
+docs/adult-*-2026*/
+docs/body-base-20261212/
+docs/facebig_*/
+docs/qform-mouth-*/
+docs/qform-accept-28bb*/
+docs/qform-bodyprop-*/
+docs/host-28*/
+docs/tomie-2d/
+docs/asset-library-20261213/
+docs/loli-form-20261213/
+docs/modular-pipeline-20261213/
+docs/oss-3d-pipeline-20261213/
+docs/v47-*.png
+docs/v46-vs-2d-*.png
+docs/v33-*-2026*.png
+docs/3d-vs-2d-*.png
+docs/ref-grid-default.png
+
 # 第三方参考素材：来源未授权，只能本机参考，绝不入库/入包
 素材库/
 
