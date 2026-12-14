@@ -190,7 +190,7 @@ begin
          ExpandConstant('{tmp}\migrate_legacy.ps1') + '" -AppDir "' +
          LegacyDir + '" -BackupDir "' + BackupDir + '"';
   Log('MigrateLegacy: exec');
-  if not Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) then
+  if not Exec(ExpandConstant('{win}\System32\WindowsPowerShell\v1.0\powershell.exe'), Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) then
   begin
     MsgBox('无法启动旧版迁移脚本，数据没有改动。', mbError, MB_OK);
     Exit;
@@ -232,14 +232,17 @@ begin
     Exit;
   end;
 
-  if MsgBox('检测到旧版 2D 3.0.27。' + #13#10 +
-            '旧版卸载器本身有 bug（会报 ExtractTemporaryFile），不能直接运行。' + #13#10 +
-            '安装器会改为直接迁移：保留设置、账号、记忆、语音和模型，' + #13#10 +
-            '删除旧程序文件、快捷方式和旧卸载登记，然后继续安装。' + #13#10#13#10 +
-            '现在开始迁移并升级吗？', mbConfirmation, MB_YESNO) <> IDYES then
+  if not WizardSilent then
   begin
-    Result := '升级已取消。旧版 2D 没有被改动；你可以先退出安装，稍后手动处理。';
-    Exit;
+    if MsgBox('检测到旧版 2D 3.0.27。' + #13#10 +
+              '旧版卸载器本身有 bug（会报 ExtractTemporaryFile），不能直接运行。' + #13#10 +
+              '安装器会改为直接迁移：保留设置、账号、记忆、语音和模型，' + #13#10 +
+              '删除旧程序文件、快捷方式和旧卸载登记，然后继续安装。' + #13#10#13#10 +
+              '现在开始迁移并升级吗？', mbConfirmation, MB_YESNO) <> IDYES then
+    begin
+      Result := '升级已取消。旧版 2D 没有被改动；你可以先退出安装，稍后手动处理。';
+      Exit;
+    end;
   end;
 
   if not MigrateLegacy() then
