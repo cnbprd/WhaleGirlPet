@@ -1,5 +1,21 @@
 {
   "skins": {
+    "tomie": {
+      "skirt_pivot": [
+        0.5,
+        0.43
+      ],
+      "tail_pivot": [
+        0.71,
+        0.5
+      ],
+      "base": "tomie.png",
+      "skirt": "tomie_skirt.png",
+      "tail": "tomie_tail.png",
+      "base_2x": "tomie@2x.png",
+      "skirt_2x": "tomie_skirt@2x.png",
+      "tail_2x": "tomie_tail@2x.png"
+    },
     "default": {
       "skirt_pivot": [
         0.5,

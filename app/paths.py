@@ -245,6 +245,7 @@ def config_file() -> str:
 
 # ---- 素材注册表 ----
 SKINS = {
+    "tomie":     ("富江·女仆 2.5D", "skins/tomie.png"),
     "default":   ("蓝女仆·溟月", "skins/default.png"),
     "longmaid":  ("星绣长裙女仆", "skins/longmaid.png"),
     "blackgown": ("暗夜礼服", "skins/blackgown.png"),
@@ -258,14 +259,15 @@ SKINS = {
 
 # 形态：成熟体 / 萝莉体，切换时自动落到该形态的默认皮肤
 SKIN_FORM = {
+    "tomie": "mature",
     "default": "mature", "longmaid": "mature", "blackgown": "mature",
     "blackgreen": "mature", "blackred": "mature", "jk": "mature", "hanfu": "mature",
     "loli": "loli",
 }
 FORM_LABELS = {"mature": "成熟形态", "loli": "萝莉形态"}
-FORM_DEFAULT_SKIN = {"mature": "default", "loli": "loli"}
+FORM_DEFAULT_SKIN = {"mature": "tomie", "loli": "loli"}
 FORM_SKINS = {
-    "mature": ["default", "longmaid", "blackgown", "blackgreen", "blackred", "jk", "hanfu"],
+    "mature": ["tomie", "default", "longmaid", "blackgown", "blackgreen", "blackred", "jk", "hanfu"],
     "loli": ["loli"],
 }
 
