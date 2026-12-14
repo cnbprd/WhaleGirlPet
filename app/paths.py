@@ -254,7 +254,7 @@ SKINS = {
     "jk":        ("日式学生制服", "skins/jk.png"),
     "hanfu":     ("汉服襦裙", "skins/hanfu.png"),
     "loli":      ("萝莉·溟月", "loli/default.png"),
-    "mature":    ("富江·成熟写实", "skins/mature.png"),
+    "mature":    ("成熟写实", "skins/mature.png"),
 }
 
 # 形态：成熟体 / 萝莉体，切换时自动落到该形态的默认皮肤

@@ -3978,7 +3978,7 @@ class Controller:
         if not os.path.exists(icon_path):
             icon_path = asset_path(os.path.join("ui", "pet.ico"))
         if not os.path.exists(icon_path):
-            icon_path = asset_path(SKINS[self.config.get("skin", "default")][1])
+            icon_path = asset_path(SKINS.get(self.config.get("skin", "default"), SKINS["default"])[1])
         icon = QIcon(icon_path)
         self.app.setWindowIcon(icon)
         self.tray.setIcon(icon)
