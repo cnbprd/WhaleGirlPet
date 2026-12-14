@@ -20,6 +20,8 @@ venv/
 # 大体积原始素材与过程截图（安装包与完整素材见 Release）
 assets/_raw/
 assets/_matting/
+# 第三方参考素材目录（VRM 等），只本机参考，绝不入库/入包
+assets/_ref/
 
 # 第三方打包工具二进制（本地自备，不进仓库）
 tools/inno/
@@ -65,6 +67,8 @@ assets/bgm/
 3d/assets/models/*_backup.vrm
 3d/assets/models/*_prev.vrm
 3d/model_before_*.cpp
+3d/assets/shaders/*.bak
+3d/assets/shaders/*.v23bak
 
 # Step 12 离线 cook 产物（本地生成，进 Release 不进仓库）
 3d/assets/models/*.wgm
@@ -75,6 +79,8 @@ assets/bgm/
 3d/pet-new-*.png
 3d/pet-old.png
 3d/visible-smoke-*.png
+# 根目录本地渲染预览截图，不进仓库
+render-*.png
 3d/*.dll.bak-*
 assets/shaders/*.bak*
 WhaleGirlPet-frame-pacing/
@@ -86,3 +92,7 @@ docs/dual-form-accept/
 docs/performance-accept/
 docs/toon-accept/
 docs/soak-payload-v3.3-observe-2026-12-01/
+
+# 第三方参考素材：来源未授权，只能本机参考，绝不入库/入包
+素材库/
+
