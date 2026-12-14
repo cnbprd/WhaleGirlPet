@@ -10,7 +10,8 @@ Skipped: files that are not part of build.ps1 (legacy snapshots kept on disk).
 
 Usage:
     python 3d/tools/check_gl_boundary.py
-Exit code 0 = clean, 1 = violations, 2 = cannot read build list.
+Exit code 0 = clean or skipped (public checkout, no source tree), 1 = violations,
+2 = build list present but unreadable.
 """
 
 from __future__ import annotations
@@ -41,6 +42,9 @@ def sources_from_build() -> list[Path]:
 
 
 def main() -> int:
+    if not BUILD.exists():
+        print("SKIP: requires private engine source tree (3d/build.ps1 not in public checkout)")
+        return 0
     files = sources_from_build()
     if not files:
         print("build.ps1 lists no .cpp sources", file=sys.stderr)

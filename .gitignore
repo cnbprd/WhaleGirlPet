@@ -63,6 +63,7 @@ assets/bgm/
 
 # 3d 本地构建目录（Step 9 起的 ozz 重编产物，约 500MB）
 3d/third_party/ozz-build-min/
+3d/third_party/ozz-build/
 # 3d 资产/源码的本地备份（并行任务留下的快照，不进仓库）
 3d/assets/models/*_backup.vrm
 3d/assets/models/*_prev.vrm

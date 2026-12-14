@@ -74,7 +74,14 @@ CASES = [
 ]
 
 
+REQUIRED_SOURCES = [ROOT / "3d/emotion_bus.cpp", ROOT / "3d/tools/emotion_bus_probe.cpp"]
+
+
 def main() -> int:
+    missing = [str(p.relative_to(ROOT)) for p in REQUIRED_SOURCES if not p.is_file()]
+    if missing:
+        print("SKIP: requires private engine source tree (missing: " + ", ".join(missing) + ")")
+        return 0
     build_probe()
     port = free_udp_port()
     proc = subprocess.Popen(
