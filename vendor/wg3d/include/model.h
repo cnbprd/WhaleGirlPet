@@ -194,6 +194,12 @@ public:
     // behind by nature: the host calls it after draw() and uses it next frame.
     bool projectJoint(const char* jointName, float& ndcX, float& ndcY,
                       float* ndcZ = nullptr) const;
+    // Model-space counterpart (0.72.0): the named joint's translation from the
+    // last evaluation, before the node/scene transform. Useful as an IK target
+    // source and for debug probes. Returns false for unknown names or before
+    // the first successful update.
+    bool jointPosition(const char* jointName, float& x, float& y,
+                       float& z) const;
     int morphTargetCount() const;
     // v3.4 public morph API. Names are the 13 VRoid Fcl_* slots plus the 52
     // ARKit names the cooked asset actually maps (65 total). `setMorph` writes
@@ -215,6 +221,10 @@ public:
     const char* expressionName() const;
     int animationCount() const;
     int springCount() const;
+    // Reads one spring chain's bend angles and angular velocities. Index is the
+    // same order as springCount(); false when out of range or not loaded.
+    bool springState(int index, float& angleX, float& angleZ,
+                     float& velocityX, float& velocityZ) const;
     bool usesVrm() const;
     const std::string& error() const;
 
@@ -234,6 +244,84 @@ public:
     bool setClip(const std::string& name);
     void nextClip();
     const char* clipName() const;
+
+    // v0.70.0: additive pose layer for upper/lower-body decoupling. The layer
+    // clip is sampled at the same time as the active clip and blended onto the
+    // active pose after the idle/walk crossfade. `mask` accepts:
+    //   "all"   - every joint
+    //   "upper" - the spine subtree (chest, neck, head, arms, hair, ...)
+    //   "lower" - everything else (hips, legs, skirt, tail, ...)
+    //   "none"  - clears the layer
+    //   a comma/semicolon-separated list of joint names (the "mixamorig:"
+    //   prefix is ignored and suffix matching is used, same as setClip()).
+    // `weight` is clamped to [0, 1]; 0 clears the layer. Returns false when
+    // the clip is unknown, the skeleton is not ready, or the mask matches no
+    // joint. The layer persists across setClip() until clearClipLayer().
+    bool setClipLayer(const std::string& clipName, const std::string& mask,
+                      float weight = 1.0f);
+    // Fades an existing layer to `weight` over `fadeSeconds`. A zero or
+    // negative fade applies the weight immediately. Weight 0 keeps the layer
+    // registered but stops it contributing; use clearClipLayer() to remove it.
+    // Returns false when no layer is active or the model is not self-animating.
+    bool setClipLayerWeight(float weight, float fadeSeconds = 0.0f);
+    void clearClipLayer();
+    // Empty string when no layer is active.
+    const char* clipLayerName() const;
+    float clipLayerWeight() const;
+
+    // Two-bone IK (0.72.0). The three joints must form an actual parent chain
+    // (parents[mid] == root, parents[end] == mid). Target and joint positions
+    // are in model space, before the scene/node transform. The solver preserves
+    // both segment lengths, clamps an unreachable target to the reachable shell,
+    // and keeps the current bend plane (falling back to the rest/nearest
+    // perpendicular plane when the chain is straight). It runs after clips and
+    // layers, before spring bones, on every update. `weight` is clamped to
+    // [0,1]; 0 clears that chain. Returns false for unknown/unsupported chains
+    // or non-finite inputs.
+    bool setTwoBoneIK(const std::string& rootJoint,
+                      const std::string& midJoint,
+                      const std::string& endJoint,
+                      float targetX, float targetY, float targetZ,
+                      float weight = 1.0f);
+    // Multiple named chains (0.73.0). `chainId` is a caller-owned label such
+    // as "left_foot" or "right_hand"; up to 8 chains per Model. Installing an
+    // existing id replaces only that chain, so both feet can be planted in the
+    // same update. The named overload rejects an empty id; the legacy overload
+    // above keeps the reserved empty id.
+    bool setTwoBoneIK(const std::string& chainId,
+                      const std::string& rootJoint,
+                      const std::string& midJoint,
+                      const std::string& endJoint,
+                      float targetX, float targetY, float targetZ,
+                      float weight = 1.0f);
+    // Clears every IK chain.
+    void clearTwoBoneIK();
+    // Removes one named chain; the legacy empty id is accepted.
+    void clearTwoBoneIK(const std::string& chainId);
+    // Fades one existing chain (0.74.0) to `weight` over `fadeSeconds`. A zero
+    // or negative fade applies immediately. Weight blends the effective target
+    // from the current end toward the requested target, so a fade is monotonic.
+    // Weight 0 keeps the chain registered but stops solving; use
+    // clearTwoBoneIK(id) to remove it.
+    // Returns false for an unknown chain or non-finite inputs.
+    bool setTwoBoneIKWeight(const std::string& chainId, float weight,
+                            float fadeSeconds = 0.0f);
+
+    // Head/eye look-at (0.75.0). Rotates one joint's local `forward` axis
+    // toward a model-space target, clamped to maxAngleDegrees and blended by
+    // weight. `forward` defaults to +Z; call setLookAtForward() once for rigs
+    // whose facing axis is different. The rotation runs after animation/layers
+    // and before two-bone IK; clearLookAt() releases it. Returns false for an
+    // unknown joint, non-finite input, or weight <= 0 (which clears).
+    bool setLookAt(const std::string& jointName,
+                   float targetX, float targetY, float targetZ,
+                   float weight = 1.0f, float maxAngleDegrees = 45.0f);
+    bool setLookAtForward(float x, float y, float z);
+    void clearLookAt();
+    // Maps a joint-local axis to model space through the current pose. Useful
+    // for look-at diagnostics and for aligning attachments to a bone.
+    bool jointAxis(const char* jointName, float axisX, float axisY, float axisZ,
+                   float& outX, float& outY, float& outZ) const;
 
     // Face frames baked into the atlas: 0 open, 1 blink, 2 smile, 3 mouth open.
     // "auto" resumes the blink scheduler; "open"/"blink"/"smile" force a frame.
