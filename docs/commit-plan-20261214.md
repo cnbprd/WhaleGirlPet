@@ -1,4 +1,36 @@
-# 分批提交清单（2026-12-14，待确认，未执行 add/commit/push）
+# 分批提交清单（2026-12-14）
+
+> **落地状态（2026-12-14 收尾）**：以下 6 组已在本地 `feat/v3.3-observe` 提交，**未 push**（ahead 6 / behind 0）。基线 `b7570e0`。
+>
+> | Commit | 哈希 | 主题 |
+> |---|---|---|
+> | 1 | `2c10798` | feat(skin) tomie 皮肤 + sleep 差分 + 分层资产 |
+> | 2 | `118e936` | feat(pet) 2D 眨眼补丁 + 离屏眨眼回归 |
+> | 3 | `0c33079` | feat(3d) v47 Q 版适配 + 资源护栏 + 28cj tex0 msz |
+> | 4 | `678e176` | fix(security) URL 白名单 + DPAPI secret_store |
+> | 5 | `9c0b7db` | chore(installer) 迁移脚本绝对路径 + 静默跳过 |
+> | 6 | `09dac69` | docs 台账/评审 md + .gitignore + viseme 单测 |
+>
+> **本批暂缓（仍在工作区，未 add）**：
+> - `ASSET-NOTICE.md`（modified）、`CREDITS.md`（untracked）：上游署名未核准，待确认后单独提交。
+> - 578 张 docs 截图 + 85 个 log/json/csv/jpg/txt：调试/验收产物，按口径不随本批入库。
+> - 62 个未跟踪 tools `.py`：档 3 一次性探针 + 2C 存疑/预览脚本 + 2B 待真机复验脚本（`smoke_blink_real`/`test_blink_big`）+ 写配置的 `switch_skin_tomie.py`，第二批再评估。
+> - 历史 v46–v64 评审 md、asset-library 来源/清单 md、loli-form/modular-pipeline/oss 中文 md：与素材授权/题材归属绑定，第二批逐条核。
+>
+> 原始分组方案见下。
+
+> **二次收口（2026-12-14，四项决策已执行）**：
+>
+> | 项 | 决策 | 实测证据 |
+> |---|---|---|
+> | 推送 | `feat/v3.3-observe` 推远端 | ahead 6 → 推送后归零 |
+> | 署名 | `ASSET-NOTICE.md` 第 5 条 + `CREDITS.md` **单独立项提交**，可独立回滚 | 与 `CREDITS.md` 谱系表逐条对应 |
+> | chibi 选型 | **保留仓内 28cj**（已过离屏验收）；28bb 作为 dual 真机对照保留在 `build/`，不回滚资产 | 34,533 tri / 146 nodes / 120 meshes，EXIT=0 |
+> | realistic v7 | 用 `build/realistic/*.glb` 以 **v6 重烤覆盖**，不删除；v7 原件备份 `build/realistic-v7-backup-20261214/` | v33 44,308 tri、v45 31,304 tri（含 97 morph），两者 EXIT=0；`asset_guard` 34/34 OK |
+>
+> v7 拒载的真实原因：仓内所有引擎（vendor 0.69.0 与本仓 0.76.0 头）都是 `kVersion = 6`，读入口判 `version > kVersion → "cooked: bad header"`。**升级 vendor 不会让 v7 变可读**，只能重烤或摘除；先前"引擎太旧"的判断作废。
+>
+> 仍未做：28cj 的 dual 真机双形态与长稳 soak。发版前需补，或在 release note 里降级声明。
 
 > 分支 `feat/v3.3-observe` @ `b7570e0`，与远程 0/0。本清单把已核实可入库的改动按主题聚成 6 个逻辑 commit；档 3 过程探针、坏占位资产、未授权素材、临时外链**排除在本批之外**。
 
