@@ -1210,10 +1210,59 @@ int main(int argc, char** argv) {
     float cursorGazeX = 0.0f, cursorGazeY = 0.0f, cursorGazeWeight = 0.0f;
     int gazeLogFrame = 0;
 
+    // Engine 0.76 supplies a real 3-D look-at and an IK weight envelope, so the
+    // cursor can aim the head in model space and a head pat can raise the right
+    // hand. WHALE3D_LOOKAT=0 / WHALE3D_WAVE=0 keep the pre-0.76 behaviour for
+    // A/B; the old 2-D gaze layer stays as the fallback whenever look-at cannot
+    // resolve the Head joint.
+    const bool lookAtOn = []() {
+        const char* v = std::getenv("WHALE3D_LOOKAT");
+        return !v || std::atoi(v) != 0;
+    }();
+    const bool waveOn = []() {
+        const char* v = std::getenv("WHALE3D_WAVE");
+        return !v || std::atoi(v) != 0;
+    }();
+    bool lookAtWarned = false;
+    float waveUntil = -1.0f;
+    const Model* waveInstalledOn = nullptr;
+    bool waveChainOk = false;
+
     // Alt+left drag orbits; the camera keeps its authored pose until the first
     // gesture, so default framing and pixel baselines stay untouched.
     OrbitCamera orbitCamera;
     bool orbitTouched = false;
+
+    // One-shot rig probe (WHALE3D_IK_PROBE=1): reports which name triples the
+    // engine accepts as a real parent chain, so the gesture does not have to
+    // guess whether "RightArm" is the bone or a mesh node left over from cook.
+    if (std::getenv("WHALE3D_IK_PROBE")) {
+        struct IkProbe {
+            const char* id;
+            const char* root;
+            const char* mid;
+            const char* end;
+        };
+        static const IkProbe probes[] = {
+            {"arm0", "RightArm", "RightForeArm", "RightHand"},
+            {"shoulder", "RightShoulder1", "RightArm", "RightForeArm"},
+            {"armL", "LeftArm", "LeftForeArm", "LeftHand"},
+            {"legR", "RightUpLeg", "RightLeg", "RightFoot"},
+            {"legL", "LeftUpLeg", "LeftLeg7", "LeftFoot6"},
+            {"handTip", "RightArm", "RightForeArm", "RightHandIndex1"},
+            {"shoulderHand", "RightShoulder1", "RightForeArm", "RightHand"},
+        };
+        for (const IkProbe& p : probes) {
+            float px = 0.0f, py = 0.0f, pz = 0.0f;
+            const std::string id = std::string("probe_") + p.id;
+            const bool ok = model.setTwoBoneIK(id, p.root, p.mid, p.end,
+                                               0.0f, 1.0f, 0.0f, 0.01f);
+            const bool rootPos = model.jointPosition(p.root, px, py, pz);
+            SDL_Log("IK probe %s: chain=%d rootPos=%d (%.3f,%.3f,%.3f)",
+                    p.id, ok, rootPos, px, py, pz);
+            model.clearTwoBoneIK(id);
+        }
+    }
     while (running && !ui.quitRequested()) {
         const Uint64 frameStart = SDL_GetTicks();
         if (durationSeconds > 0.0 &&
@@ -1297,12 +1346,19 @@ int main(int argc, char** argv) {
                     if (fx.ready() && model.pickJoint(nx, ny, hit)) {
                         const std::string joint = hit.name ? hit.name : "";
                         const bool head = joint.find("Head") != std::string::npos ||
-                                          joint.find("Neck") != std::string::npos;
+                                          joint.find("Neck") != std::string::npos ||
+                                          joint.find("Hair") != std::string::npos ||
+                                          joint.find("Face") != std::string::npos;
                         fx.spawnBurst(0.0f, head ? 1.47f : 1.18f, -0.06f,
                                       head ? FxSystem::Heart : FxSystem::Circle,
                                       head ? 9 : 5);
                         SDL_Log("pick: joint=%s dist=%.3f kind=%s", joint.c_str(),
                                 hit.distance, head ? "head" : "body");
+                        if (head && waveOn) {
+                            waveUntil = static_cast<float>(SDL_GetTicks() - start) /
+                                            1000.0f + 1.5f;
+                            SDL_Log("Wave: triggered by head pat");
+                        }
                     }
                 }
             } else if (ev.type == SDL_EVENT_MOUSE_BUTTON_UP && ev.button.button == SDL_BUTTON_LEFT) {
@@ -1493,18 +1549,63 @@ int main(int argc, char** argv) {
         } else {
             cursorGazeWeight += (0.0f - cursorGazeWeight) * (1.0f - std::exp(-6.0f * dt));
         }
-        model.applyGazeLean(emoGazeWeight > 0.05f ? emoGazeX : cursorGazeX,
-                            emoGazeWeight > 0.05f ? emoGazeY : cursorGazeY,
-                            emoGazeWeight > 0.05f ? emoGazeWeight : cursorGazeWeight,
+        // 0.74/0.75 integration: true look-at for the cursor aim, two-bone IK
+        // with a weight envelope for the pat gesture. Both run before
+        // renderer->update() so the pose set here is the one uploaded this frame.
+        Model* aimModel = (formNode && formNode->visible() && formModel)
+                              ? formModel.get() : &model;
+        const bool emoGazeOn = emoGazeWeight > 0.05f;
+        bool headAimActive = false;
+        if (aimModel && lookAtOn && !emoGazeOn && cursorGazeWeight > 0.02f) {
+            headAimActive = aimModel->setLookAt(
+                "Head", cursorGazeX * 0.85f, 1.34f + cursorGazeY * 0.55f, 1.60f,
+                std::min(1.0f, cursorGazeWeight * 1.5f), 26.0f);
+            if (!headAimActive && !lookAtWarned) {
+                lookAtWarned = true;
+                SDL_Log("LookAt: Head joint unavailable; keeping the 2-D gaze layer");
+            }
+        } else if (aimModel) {
+            aimModel->clearLookAt();
+        }
+        // The layer must not add its own yaw while look-at owns the aim.
+        const float gazeLayerWeight =
+            emoGazeOn ? emoGazeWeight : (headAimActive ? 0.0f : cursorGazeWeight);
+        model.applyGazeLean(emoGazeOn ? emoGazeX : cursorGazeX,
+                            emoGazeOn ? emoGazeY : cursorGazeY,
+                            gazeLayerWeight,
                             emoLeanX, emoLeanY, emoLeanWeight);
         if (formModel) {
-            formModel->applyGazeLean(emoGazeWeight > 0.05f ? emoGazeX : cursorGazeX,
-                                     emoGazeWeight > 0.05f ? emoGazeY : cursorGazeY,
-                                     emoGazeWeight > 0.05f ? emoGazeWeight : cursorGazeWeight,
+            formModel->applyGazeLean(emoGazeOn ? emoGazeX : cursorGazeX,
+                                     emoGazeOn ? emoGazeY : cursorGazeY,
+                                     gazeLayerWeight,
                                      emoLeanX, emoLeanY, emoLeanWeight);
         }
+        // Head pat raises the right hand. Install happens at pat time: a chain
+        // installed at weight 0 is removed by the engine contract, so the first
+        // frame uses a minimal weight and the envelope does the rest.
+        if (aimModel && waveOn) {
+            const bool patting = t < waveUntil;
+            if (patting) {
+                if (!waveChainOk || waveInstalledOn != aimModel) {
+                    waveChainOk = aimModel->setTwoBoneIK(
+                        "wave", "RightArm", "RightForeArm", "RightHand",
+                        -0.42f, 1.70f, 0.10f, 0.001f);
+                    waveInstalledOn = aimModel;
+                    SDL_Log("Wave: right-arm chain %s",
+                            waveChainOk ? "ready" : "unavailable");
+                }
+                if (waveChainOk) {
+                    aimModel->setTwoBoneIKWeight("wave", 1.0f, 0.25f);
+                }
+            } else if (waveChainOk) {
+                // Zero weight is also the removal signal: fade out, then forget
+                // the chain so the next pat installs a fresh one.
+                aimModel->setTwoBoneIKWeight("wave", 0.0f, 0.50f);
+                waveChainOk = false;
+                waveInstalledOn = nullptr;
+            }
+        }
         if (dynamicsOn) {
-            // A dragged window leaves the body behind, then the 0.90 leak in
             // DragTarget pulls it back to the centre. The target may overshoot
             // the body bounds so a sustained drag compresses the edge spring.
             dragTarget.push(motionX, motionY);
@@ -1606,6 +1707,26 @@ int main(int argc, char** argv) {
         }
 
         fx.update(dt);
+        // Opt-in probe: the projected right hand and spring-0 state are the two
+        // numbers that tell whether the IK chain and the migrated spring state
+        // actually reached the pose.
+        if (std::getenv("WHALE3D_WAVE_TRACE")) {
+            static int traceFrame = 0;
+            if (traceFrame++ % 30 == 0) {
+                float hx = 0.0f, hy = 0.0f;
+                const bool hand = model.projectJoint("RightHand", hx, hy);
+                float px = 0.0f, py = 0.0f, pz = 0.0f;
+                float ex = 0.0f, ey = 0.0f, ez = 0.0f;
+                const bool handPos = model.jointPosition("RightHand", px, py, pz);
+                const bool elbowPos = model.jointPosition("RightForeArm", ex, ey, ez);
+                float aX = 0.0f, aZ = 0.0f, vX = 0.0f, vZ = 0.0f;
+                const bool spring = model.springState(0, aX, aZ, vX, vZ);
+                SDL_Log("trace: wave_left=%.2f hand=%d (%.3f,%.3f) pos=%d "
+                        "(%.3f,%.3f,%.3f) elbow=(%.3f,%.3f,%.3f) spring0=%d "
+                        "(%.3f,%.3f)", waveUntil - t, hand, hx, hy, handPos,
+                        px, py, pz, ex, ey, ez, spring, aX, aZ);
+            }
+        }
         const Mat4 viewProj = scene.camera().viewProjection(
             static_cast<float>(pw) / static_cast<float>(ph));
 
