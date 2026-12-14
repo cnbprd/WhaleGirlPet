@@ -3,6 +3,8 @@
 日期：2026-12-14　分支：`feat/v3.3-observe`　vendor：`wg3d 0.76.0 / int 7600 / C ABI 1`（manifest commit `10d9f28`）
 关联：`docs/branch-divergence-main-20261214.md` §5 遗留末条。
 
+> 更新（同日）：vendor 已同步至 **0.78.0 / 7800**（manifest commit `5840227`），见 `docs/3d-vendor-sync-20261214.md`；§5 第 4 条版本漂移已闭合（私有仓 `examples/scene/main.cpp` 断言对齐 7800）。本文其余结论（solver 有、运行时壳无调用点）不受 vendor 升版影响。
+
 ## 1. 结论速览
 
 vendor 0.76 在**引擎 solver 层**提供了头部注视（LookAt）与双臂/双腿双骨 IK，C++ 符号已导出并有离屏单元回归；但**桌宠端到端"输入 → 眼神跟随 / 挥手 IK"的壳层接线，在公开仓源码摘除后处于无主状态**：私有引擎仓可见的运行时壳（OHOS H5 demo）只接了程序化 `applyGazeLean` 摆动，没有调用 `setLookAt`，也没有调用 `setTwoBoneIK`。

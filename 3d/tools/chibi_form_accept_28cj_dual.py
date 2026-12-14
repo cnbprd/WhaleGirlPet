@@ -21,11 +21,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXE = ROOT / "3d" / "whale3d.exe"
 CHIBI = ROOT / "3d" / "assets" / "models" / "whale_girl_chibi_v47.wgm"
+MANIFEST = ROOT / "vendor" / "wg3d" / "engine-manifest.json"
 OUT = ROOT / "build" / "qform-accept-28cj-dual"
 PORT = 47863
 FORM2_SCALE = 0.95
 FORM2_Y = 0.00
 WM_CLOSE = 0x0010
+
+
+def engine_api() -> str:
+    """Vendor engine version at run time; never hand-edit this on a vendor bump."""
+    try:
+        with MANIFEST.open(encoding="utf-8") as f:
+            return str(json.load(f).get("api_version", "unknown"))
+    except (OSError, ValueError):
+        return "unknown"
 
 
 def launch():
@@ -107,7 +117,7 @@ def main() -> int:
             "asset": "3d/assets/models/whale_girl_chibi_v47.wgm",
             "asset_bytes": CHIBI.stat().st_size,
             "asset_sha256": hashlib.sha256(CHIBI.read_bytes()).hexdigest().upper(),
-            "engine_api": "0.76.0",
+            "engine_api": engine_api(),
             "port": PORT,
             "form2_scale": FORM2_SCALE,
             "form2_y": FORM2_Y,

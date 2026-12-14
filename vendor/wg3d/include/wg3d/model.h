@@ -74,6 +74,17 @@ public:
     // the value the draw loop used to hardcode.
     void setLightDir(float x, float y, float z);
 
+    // v0.77 skinning palette. Skins of up to 128 joints go through the
+    // uJoints uniform array; larger skins (up to the 1024-row palette texture)
+    // are uploaded as an RGBA32F palette and fetched per vertex. setSkinPalette
+    // (true) forces the texture path for every skin, which hosts use to keep a
+    // single code path across assets; it is also how the palette test compares
+    // both paths on one frame. Returns false when the model is not loaded.
+    bool setSkinPalette(bool enabled);
+    bool skinPalette() const;
+    // Largest joint count across the asset's skins; 0 when nothing is skinned.
+    int skinJointCount() const;
+
     int materialCount() const;
 
     // E3: cooked node identity. The index is the file's node order; the name is
@@ -244,6 +255,25 @@ public:
     bool setClip(const std::string& name);
     void nextClip();
     const char* clipName() const;
+
+    // v0.78.0: clip transport. Sampling normally follows the absolute clock
+    // handed to update(), so two models started at different times sit at
+    // different phases. These four calls let a host own that phase:
+    //   setClipSpeed(rate) - 0 freezes the clip and the procedural idle offsets
+    //       (breath/sway); spring chains keep integrating on dt, and face /
+    //       blink / emotion still run. Clamped to [0, 4]; 1.0f before any other
+    //       transport call is a no-op, so untouched models stay bit-identical.
+    //   setClipTime(sec)   - seeks inside the active clip, wrapped into
+    //       [0, duration). Returns false when no clip is loaded.
+    //   clipTime()         - current offset inside the active clip, seconds.
+    //   clipDuration()     - active clip length, 0 when there is none.
+    // The first transport call seeds the internal clock from the current
+    // frame, so the pose continues instead of snapping to t=0.
+    void setClipSpeed(float rate);
+    float clipSpeed() const;
+    bool setClipTime(float seconds);
+    float clipTime() const;
+    float clipDuration() const;
 
     // v0.70.0: additive pose layer for upper/lower-body decoupling. The layer
     // clip is sampled at the same time as the active clip and blended onto the

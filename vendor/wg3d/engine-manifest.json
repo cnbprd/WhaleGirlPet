@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "10d9f28",
-  "source_commit_subject": "feat(spring): carry spring state across hot model swaps (0.76.0)",
+  "source_commit": "5840227",
+  "source_commit_subject": "fix(examples): align scene version assert to 0.78.0 after clip-transport rebase",
   "source_tag": "",
   "source_branch": "main",
-  "api_version": "0.76.0",
-  "api_version_int": 7600,
+  "api_version": "0.78.0",
+  "api_version_int": 7800,
   "c_abi_version": 1,
-  "built_at": "2026-12-14T17:50:35+08:00",
+  "built_at": "2026-12-14T23:07:42+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3693281,
-    "sha256": "ECF9E38D09CD46924CBB01B9121FCC94BCF14A170618B973B293196255156934"
+    "bytes": 3704251,
+    "sha256": "7F5BC8F2ED81A27AA7E7145ED144B7F3890D8207DDCEE5397670E707831A75F8"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 447888,
-    "sha256": "223B0D5BE8E425BAC232DFCF8C884EB2F8A259D99FAFE2994E815BCFFA04D9F7"
+    "bytes": 453360,
+    "sha256": "CA890B831FBC23A1164A4B84AAC2598078DD906F8D0C226D816D75C2CBC1FB21"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
