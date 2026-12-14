@@ -32,6 +32,34 @@
 >
 > 仍未做：28cj 的 dual 真机双形态与长稳 soak。发版前需补，或在 release note 里降级声明。
 
+> **引擎 vendor 升级与运行时接线（2026-12-14 第三批）**
+>
+> | 项 | 结果 |
+> |---|---|
+> | vendored 引擎 | `0.69.0` (`91d9043`) → **`0.76.0`** (`10d9f28`)，`3d/engine` 检出该提交 |
+> | 重新构建 | `wg3d.dll` 3,693,281 B，sha256 `ECF9E38D…56934`；导入库 447,888 B |
+> | vendor 清单 | `vendor/wg3d/engine-manifest.json` 由 `tools/make-vendor-manifest.ps1` 重新生成（44 个头文件，`c_api.h` 首次进入扁平布局） |
+> | 宿主重编 | `3d/whale3d.exe` 1,335,808 B，sha256 `F2AF4A86…7A02`；双形态冒烟 30 fps、无 GL 错误 |
+> | 新 API 落地 | `setLookAt/clearLookAt` 驱动光标注视；`setTwoBoneIK` + `setTwoBoneIKWeight` 驱动摸头挥手；`springState` 供诊断探针 |
+> | 弹簧迁移 | 引擎内部在 `Model::load/loadCookedAsset` 两条路径自动迁移，宿主无需调用；未在本机做长时换装 soak |
+>
+> **踩坑记录（对后续接线有用）**
+> - `setTwoBoneIK(..., weight = 0)` 返回 true 但**会移除链**，等价于"没装"。首帧必须用极小正权重（本次 0.001），否则后续 `setTwoBoneIKWeight` 全部落在不存在的链上。
+> - 骨骼名不是 `RightArm0`。直接用 `[regex]` 扫 wgm 里的 ASCII 会把后续字节粘成后缀（`RightArm0`/`Neck1`/`Spine13`），这些名字 `jointPosition` 解析为 0；真实骨骼名是 `RightArm`。判定办法：`WHALE3D_IK_PROBE=1` 逐个试探三元组，只有父链成立才返回 true。
+> - 摸头判定原本只认 `Head`/`Neck`，实际射线命中的是 `HairBack1`，已把 `Hair`/`Face` 一并算作头部。
+>
+> **28cj dual 真机双形态验收（通过）**
+> - 资产 `3d/assets/models/whale_girl_chibi_v47.wgm`，1,418,378 B，sha256 `7049E22D…7E40`，34,533 tri / 25 joints。
+> - 布局用生产口径 `0.95x / y=0.00`（不是 28bb 截图用的 1.30x）。
+> - 成人→Q 版画面差 **3.699**，切回成人回位差 **0.137**（< 差值一半）；`second body ready`、`Scene: 2 nodes`、两次 `Form:` 日志、Python `set_form` 双向返回 true 全部成立。
+> - 脚本：`3d/tools/chibi_form_accept_28cj_dual.py`；报告 `build/qform-accept-28cj-dual/chibi_form_accept.json`。
+> - 仍未做：30 min 以上 soak、以及 28cj 在装包环境（`dist/`）里的同一套切换。
+>
+> **look-at / 挥手验收（通过）**
+> - `3d/tools/lookat_wave_accept.py`：Head 关节解析成功、右臂链 ready、摸头触发、左右注视帧的头部区域差 1.733（>0.8 阈值），面部特征质心 0.4853 → 0.5278（方向与光标一致）。
+> - 挥手轨迹（模型空间）：右手 `(-0.089, 0.904, 0.027)` → `(-0.387, 1.620, 0.091)`，目标 `(-0.42, 1.70, 0.10)`；0.45 s 后截图可见手抬到头侧，1.4 s 后回落。
+> - 回退开关：`WHALE3D_LOOKAT=0` / `WHALE3D_WAVE=0` 恢复 0.69 行为。
+
 > 分支 `feat/v3.3-observe` @ `b7570e0`，与远程 0/0。本清单把已核实可入库的改动按主题聚成 6 个逻辑 commit；档 3 过程探针、坏占位资产、未授权素材、临时外链**排除在本批之外**。
 
 ## 提交前硬约束
