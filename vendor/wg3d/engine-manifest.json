@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "d4e826f",
-  "source_commit_subject": "chore(examples,hosts): drop the 0.79.1 packaging workarounds",
-  "source_tag": "v0.79.1",
+  "source_commit": "0b4f689",
+  "source_commit_subject": "docs(hosts): record the product-shell restoration and the 0.80 build state",
+  "source_tag": "v0.80.0",
   "source_branch": "main",
-  "api_version": "0.79.1",
-  "api_version_int": 7901,
+  "api_version": "0.80.0",
+  "api_version_int": 8000,
   "c_abi_version": 1,
-  "built_at": "2026-12-15T13:10:50+08:00",
+  "built_at": "2026-12-15T20:47:40+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3704531,
-    "sha256": "9B255CC5A3EE1E71D9FE43D743DDB87DDB08718F3954996935660684CAEAABCB"
+    "bytes": 3705899,
+    "sha256": "E1DD7BE95A1A9A7BA9FBC3923CC5C74D1EDA86AB3E118B46271C85D87F6D4995"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 454060,
-    "sha256": "6B62FDFF1409297976FC33161AAB7B639D6B33F549766FCE8FAAFBC19C635A4F"
+    "bytes": 456180,
+    "sha256": "979A3036A2EBD5986B1AD064F649A91A8BFE0CD06517EDA983249B4DC704283F"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

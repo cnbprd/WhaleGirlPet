@@ -283,6 +283,18 @@ public:
     float clipTime() const;
     float clipDuration() const;
 
+    // v0.80.0: crossfade length for idle/walk switches. The cooked asset
+    // carries its own value; this overrides it for every following switch
+    // (clamped to [0, 2] seconds, 0 = hard cut). A negative value restores the
+    // asset default. The value is read when a switch starts, so calling it in
+    // the middle of a fade does not rescale the fade that is already running.
+    void setClipFadeSeconds(float seconds);
+    float clipFadeSeconds() const;
+    // Progress of the crossfade that is running right now: 0 at the switch,
+    // approaching 1 before it ends, and exactly 0 when no fade is active. Hosts
+    // use it to hold input or gate a one-shot effect until the pose settles.
+    float clipFadeWeight() const;
+
     // v0.70.0: additive pose layer for upper/lower-body decoupling. The layer
     // clip is sampled at the same time as the active clip and blended onto the
     // active pose after the idle/walk crossfade. `mask` accepts:
