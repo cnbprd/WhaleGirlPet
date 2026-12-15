@@ -32,6 +32,23 @@ const char* wg3d_c_api_version_string(void);
 int32_t wg3d_c_api_version_int(void);
 int32_t wg3d_c_abi_version(void);
 
+/*
+ * Version handshake (0.89.0). Call once after binding to the library, before
+ * creating any handle: required_abi is WG3D_C_ABI_VERSION as compiled into the
+ * consumer, minimum_api is the WG3D_API_VERSION int (from wg3d/version.h) the
+ * consumer was built against. Returns WG3D_C_COMPAT_OK (0) when this runtime
+ * can serve the consumer: the ABI must match exactly and the runtime's API
+ * version must be at least minimum_api (a newer runtime serves an older
+ * consumer; an older runtime never claims compatibility). Any other value is
+ * a negative code and a message is left in wg3d_c_last_error(). The call has
+ * no side effects on engine state.
+ */
+#define WG3D_C_COMPAT_OK 0
+#define WG3D_C_COMPAT_ABI_MISMATCH (-1)
+#define WG3D_C_COMPAT_API_TOO_OLD (-2)
+#define WG3D_C_COMPAT_BAD_REQUEST (-3)
+int32_t wg3d_c_check_compat(int32_t required_abi, int32_t minimum_api);
+
 /* Last failure on this thread; empty string when nothing failed. */
 const char* wg3d_c_last_error(void);
 void wg3d_c_clear_error(void);
