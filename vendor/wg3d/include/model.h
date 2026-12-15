@@ -85,6 +85,14 @@ public:
     // Largest joint count across the asset's skins; 0 when nothing is skinned.
     int skinJointCount() const;
 
+    // v0.79.0: how many joint-palette texture uploads the most recent draw()
+    // issued. Joint matrices are constant inside one draw, so a model whose
+    // batches share a skin should report 1 here no matter how many batches it
+    // has; 0 means no batch took the texture path. WHALE3D_PALETTE_DEDUPE=0
+    // restores the 0.77 behaviour of uploading once per batch, which is how
+    // the A/B side of the upload-count test is produced.
+    int paletteUploads() const;
+
     int materialCount() const;
 
     // E3: cooked node identity. The index is the file's node order; the name is

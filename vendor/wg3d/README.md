@@ -6,15 +6,20 @@ Do not add `src/*.cpp`, `src/*.h`, or a `3d/engine` submodule back to this repos
 
 ## Contents
 
-Engine **0.78.0**, vendored 2026-12-14 from `main` (`5840227`).
+Engine **0.79.0**, vendored 2026-12-15 from `main` (`8423703`).
 
-Since 0.76.0 the public surface grew twice, both purely additive (no removals or
-signature changes; the static-archive symbol baseline went 422 -> 468):
+Since 0.76.0 the public surface grew three times, all purely additive (no
+removals or signature changes; the static-archive symbol baseline went
+422 -> 468 -> 469):
 
 - 0.77.0 — skinning palette: `Model::setSkinPalette`, `skinPalette`,
   `skinJointCount` lift the 128-joint uniform cap via an RGBA32F palette texture.
 - 0.78.0 — clip transport: `Model::setClipSpeed`, `clipSpeed`, `setClipTime`,
   `clipTime`, `clipDuration` let a host own clip phase (pause / speed / seek).
+- 0.79.0 — skin-palette upload dedupe: batches that share a skin now upload the
+  palette once per draw instead of once per batch, and `Model::paletteUploads()`
+  reports how many uploads the last `draw()` issued (`WHALE3D_PALETTE_DEDUPE=0`
+  restores the per-batch behaviour for A/B).
 
 - `include/` — public SDK headers, two layouts that describe the same contract:
   - `include/wg3d/` — the canonical namespaced headers (`wg3d/model.h`, …), plus
