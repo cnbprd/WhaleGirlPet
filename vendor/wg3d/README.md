@@ -6,7 +6,7 @@ Do not add `src/*.cpp`, `src/*.h`, or a `3d/engine` submodule back to this repos
 
 ## Contents
 
-Engine **0.79.0**, vendored 2026-12-15 from `main` (`8423703`).
+Engine **0.79.1**, vendored 2026-12-15 from `main` (`d4e826f`, tag `v0.79.1`).
 
 Since 0.76.0 the public surface grew three times, all purely additive (no
 removals or signature changes; the static-archive symbol baseline went
@@ -20,6 +20,11 @@ removals or signature changes; the static-archive symbol baseline went
   palette once per draw instead of once per batch, and `Model::paletteUploads()`
   reports how many uploads the last `draw()` issued (`WHALE3D_PALETTE_DEDUPE=0`
   restores the per-batch behaviour for A/B).
+- 0.79.1 — package fix, no API change: the CMake targets now export their SDL3
+  include/link dependency and the platform libraries (`cabinet` for the cooked-asset
+  decompression), so a consumer can link `wg3d::core` from one install prefix
+  instead of adding `find_package(SDL3)` and a second prefix. Headers are identical
+  to 0.79.0 apart from `version.h`.
 
 - `include/` — public SDK headers, two layouts that describe the same contract:
   - `include/wg3d/` — the canonical namespaced headers (`wg3d/model.h`, …), plus

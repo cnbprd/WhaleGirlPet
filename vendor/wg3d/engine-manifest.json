@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "8423703cad2e9fcc1cbfd3d744d5f96d78cbf773",
-  "source_commit_subject": "fix(examples): align scene assert to 0.79 and forward the SDL3 prefix in the sample build",
-  "source_tag": "v0.79.0",
+  "source_commit": "d4e826f",
+  "source_commit_subject": "chore(examples,hosts): drop the 0.79.1 packaging workarounds",
+  "source_tag": "v0.79.1",
   "source_branch": "main",
-  "api_version": "0.79.0",
-  "api_version_int": 7900,
+  "api_version": "0.79.1",
+  "api_version_int": 7901,
   "c_abi_version": 1,
-  "built_at": "2026-12-14T23:52:24+08:00",
+  "built_at": "2026-12-15T13:10:50+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 3704531,
-    "sha256": "69DC3E811653C7C4EBA8640FE4BA8C66C5C8149F77FDC80715AA30FD897FF81A"
+    "sha256": "9B255CC5A3EE1E71D9FE43D743DDB87DDB08718F3954996935660684CAEAABCB"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 454060,
-    "sha256": "192C9DE5A429132CB40EECBD0BF83276D9C5DAD3FEF0EECDFFFE7187070F57B5"
+    "sha256": "6B62FDFF1409297976FC33161AAB7B639D6B33F549766FCE8FAAFBC19C635A4F"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

@@ -15,8 +15,8 @@
 
 #define WG3D_API_VERSION_MAJOR 0
 #define WG3D_API_VERSION_MINOR 79
-#define WG3D_API_VERSION_PATCH 0
-#define WG3D_API_VERSION_STRING "0.79.0"
+#define WG3D_API_VERSION_PATCH 1
+#define WG3D_API_VERSION_STRING "0.79.1"
 
 // Integer form for compile-time comparisons: major * 10000 + minor * 100 + patch.
 #define WG3D_API_VERSION \
