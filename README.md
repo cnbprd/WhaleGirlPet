@@ -4,6 +4,8 @@
 
 > **项目状态（2026-11-30）**：公开版仍是 **`v3.2.0-sprite`**；3D 身体正在本机分支 `feat/v3.3-observe` 上重做（humanforge 真人比例资产 + 表情线 + 后脑发壳 + 球壳眼睑 + 胸衣重做），版本号 `v3.3.0-observe`；仓库已于 2026-11-30 转为 public，分支 `feat/v3.3-observe` 可直接阅读，但**未打 tag、未发 Release**，改动与实测见 [`CHANGELOG.md`](CHANGELOG.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
 
+> **分支与许可（2026-12-15）**：`main` 是 **MIT 历史归档分支**（停在 `v3.3.1-toon-dual`，代码按 MIT）；新版本在 `feat/v3.3-observe` 及后续 Release，代码按 PolyForm Noncommercial 1.0.0。旧 MIT 副本无法收回，版本分界与允许/禁止用途见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)，MIT 原文保留在 [`LICENSE-MIT`](LICENSE-MIT)。
+
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
   <br>

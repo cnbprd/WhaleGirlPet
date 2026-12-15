@@ -1,0 +1,5 @@
+# Release-input text files must keep exact bytes on Windows checkouts.
+content.json text eol=lf
+
+# Cooked models are binary release inputs.
+*.wgm binary

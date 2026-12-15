@@ -10,6 +10,8 @@
 
 因此，本仓库从新版本起属于 **source-available / 非商业许可**，不再属于 OSI 定义的开源软件。请不要在新版本 README 或发布页继续写“MIT 开源”。
 
+补充（2026-12-15 与 `main` 合并后）：`main` 是 **MIT 历史归档分支**，其内容停留在 `v3.3.1-toon-dual` 一档，仍按根目录 [`LICENSE`](LICENSE) 的 MIT 授权；新版本能力（v3.3-observe 之后的 3D 重做、vendor 0.79.1）只在 `feat/v3.3-observe` 及后续 Release 上推进。两个分支的许可差异不是笔误，`main` 的 MIT 状态不会被本文件追溯改变。
+
 ## 2. 允许的用途
 
 在你遵守 [`LICENSE`](LICENSE) 的前提下，作为对 PolyForm Noncommercial 的附加许可（不减少其限制），允许：

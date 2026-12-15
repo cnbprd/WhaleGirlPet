@@ -20,11 +20,11 @@ The 2D PySide6 tree and its historical installers are archived and are not part 
 | Reviewer | [cnbprd](https://github.com/cnbprd) | Reviews changes from non-committers before merge |
 | Approver | [cnbprd](https://github.com/cnbprd) | Approves each signing request for a release |
 
-All team members must use multi-factor authentication for GitHub and SignPath. The project is maintained by its owner; there is no separate commercial dual-licensing or closed-source component.
+All team members must use multi-factor authentication for GitHub and SignPath. The project is maintained by its owner. The 3D engine is proprietary and kept in a private repository; the public default branch is an MIT historical archive with no 3D engine source. New application-layer code is source-available under PolyForm Noncommercial, with separate commercial licensing available on request.
 
 ## Build and metadata
 
-- Source and build scripts are public: `3d/build.ps1`, `3d/main.cpp`, `3d/model.cpp`, `3d/shell_ui.cpp`, `3d/emotion_bus.cpp`, `3d/whale3d.rc`, `installer/whale3d.iss` / `installer/build_3d_installers.ps1`, and the 3D GitHub Actions workflow `.github/workflows/3d-build.yml`.
+- Release binaries are built from the private 3D engine plus the public application layer. The default branch does not contain engine source or 3D build scripts; historical MIT source remains available at the `v3.2.0-sprite` tag and earlier tags.
 - The signed executable carries the product name `WhaleGirlPet`, product version `3.2.0.0`, file description `WhaleGirl desktop pet`, and original filename `whale3d.exe`.
 - The Inno Setup installer uses product name `鲸鱼娘` and the same version as the release tag; its version metadata is set in `installer/whale3d.iss`.
 - Signing order: sign `whale3d.exe` before packaging, compile the installer from the signed payload, then sign the installer and regenerate `.sha256`.

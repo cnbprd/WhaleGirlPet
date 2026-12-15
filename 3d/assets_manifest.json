@@ -147,6 +147,12 @@
       "provenance": "本项目引擎管线的自产文件"
     },
     {
+      "path": "models/whale_girl_chibi.wgm",
+      "sha256": "b6ebdbb64c9631ab4356117da6842a59e37f9380366b65d80bdb457cdc6de326",
+      "license": "self",
+      "provenance": "v3.3.1 双形态发布资产（main 1fe68cb），本项目引擎管线自产；0.79.1 宿主离屏加载通过（17844 tris / 30 nodes）"
+    },
+    {
       "path": "models/whale_girl_chibi_v47.tex0.msz",
       "sha256": "a369c9e77c3df38eceb565b0dafb1db86c5b705c08b89b206fcc489798f4be94",
       "license": "self",
