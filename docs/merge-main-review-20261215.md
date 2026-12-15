@@ -60,3 +60,29 @@ main 独有的 16 个提交里，真正带内容的是：`1fe68cb`（v3.3.1 Toon
 信心分：**8.5/10**。分叉数、冲突清单、文件字节/哈希/尺寸、提交列表均为 `git merge-tree`
 / `git cat-file` / `git log` 实测；扣 1.5 分：署名事实未向第三方核实，页面渲染与资产扩容
 只能合并后验。
+
+## 5. 执行记录（2026-12-15，已完成）
+
+- 实际冲突 **9 个**（上文的 10 是把 `docs/demo` 两张图按"文件"和"二进制"分别计过一遍）。
+- 合并提交 `4c28c00`，`git merge --no-ff origin/main`；9 个冲突全部 `checkout --ours`
+  后 `git diff --quiet 482f00c -- <file>` **逐一验证与原 observe 树字节一致**。
+- 合并真实带入：`3d/assets/models/whale_girl_chibi.wgm`（2,063,641 B / `B6EBDBB6…`）、
+  `.gitattributes`、`docs/release/v3.3.1-toon-dual.md`、`CODE_SIGNING_POLICY.md` 与
+  `docs/code-signing.md` 的措辞更新。
+- **门禁当场抓到预期问题**：`asset_guard` 报 `models/whale_girl_chibi.wgm <- 未在
+  manifest 登记`。处理：先用 0.79.1 宿主离屏加载（`17844 triangles, 30 nodes`）确认是
+  可加载的自产发布资产，再登记进 `3d/assets_manifest.json`（license `self`、provenance
+  指向 `1fe68cb`），条目 34 → **35**。
+- 合并还把 `assets/passes.json` 与 `assets/shaders/*` 重新带了回来（main 侧仍在），已再次
+  `git rm`，保持 2026-12-15 的边界提交不被回填；`.gitattributes` 里指向这两个路径的
+  `text eol=lf` 规则一并删掉。
+- `LICENSE-SCOPE.md` §1 与 README 各加一段"main 是 MIT 归档分支"，消除两分支许可差异
+  看起来像笔误的问题。
+- 合并后：边界门禁 EXIT=0（`tracked_engine_paths=[]`）、API 门禁 EXIT=0（0.79.1/7901）、
+  `asset_guard` EXIT=0（33 文件 / 35 条）、`app` 导入冒烟 OK。
+- 推送 `482f00c..4c28c00`。此后 observe 相对 main：**落后 374 / 领先 0**，
+  即 observe 已成为 main 的严格超集，下一步的快进（把 main 指到 observe）是纯发布决策，
+  不会再产生冲突。
+
+展示图取边已按建议落地：`docs/demo/whale3d-demo.png` = `A4C799F9…`、
+`whale3d-demo.gif` = `1E9BF415…`（均为 observe 版，无 2D 叠加）。
