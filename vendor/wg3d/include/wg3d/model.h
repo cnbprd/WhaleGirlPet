@@ -317,6 +317,29 @@ public:
     // True from playClipOnce() until the hand-back fires.
     bool clipOnceActive() const;
 
+    // v0.86.0: clip events. An asset clip can carry named markers at fixed
+    // times, authored per animation in the source glTF as
+    //   animations[i].extras.wg3dEvents = [{"time": 0.5, "name": "apex"}, ...]
+    // and cooked into .wgm v8 (older assets simply have none). While the active
+    // clip plays, every marker the playhead crosses is queued once, in time
+    // order; a looping clip queues them again on every pass (a wrap posts the
+    // tail of the clip before its head). The additive layer never posts
+    // markers. Seeking with setClipTime() does not fire the markers skipped
+    // over, and a one-shot clip flushes the markers up to its last frame when
+    // it hands back.
+    //   clipEventCount(name) - markers on the named clip; 0 for idle/walk, an
+    //       unknown name, or a model without the self animator.
+    //   clipEventAt(name, index, ...) - time-sorted marker access, false when
+    //       the name or index does not resolve.
+    //   pendingClipEventCount() / pollClipEvent() - drain the queue of markers
+    //       crossed so far, oldest first; pollClipEvent() returns false when
+    //       the queue is empty.
+    int clipEventCount(const std::string& clipName) const;
+    bool clipEventAt(const std::string& clipName, int index, std::string& name,
+                     float& timeSeconds) const;
+    int pendingClipEventCount() const;
+    bool pollClipEvent(std::string& name, float& timeSeconds);
+
     // v0.70.0: additive pose layer for upper/lower-body decoupling. The layer
     // clip is sampled at the same time as the active clip and blended onto the
     // active pose after the idle/walk crossfade. `mask` accepts:

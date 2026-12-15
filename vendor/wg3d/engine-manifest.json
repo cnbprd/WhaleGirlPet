@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "3ee93b3",
-  "source_commit_subject": "feat(clips): playClipOnce() plays a named clip once and hands back to the interrupted clip (0.85.0)",
-  "source_tag": "v0.85.0",
+  "source_commit": "b127cd0",
+  "source_commit_subject": "feat(anim): clip events from glTF extras.wg3dEvents into .wgm v8 and a runtime queue (0.86.0)",
+  "source_tag": "v0.86.0",
   "source_branch": "main",
-  "api_version": "0.85.0",
-  "api_version_int": 8500,
+  "api_version": "0.86.0",
+  "api_version_int": 8600,
   "c_abi_version": 1,
-  "built_at": "2026-12-16T03:02:22+08:00",
+  "built_at": "2026-12-16T03:55:16+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3724745,
-    "sha256": "9BBD75951DC2DE3338D144850EA6EA77690CB16E06779CB8C8F2A2AD844299CE"
+    "bytes": 3782751,
+    "sha256": "6259225542DCAB35E1ABA6A321E39DDCAF06A4F6C2175C58462EA0833A2CBAF3"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 465088,
-    "sha256": "F724AA6503B9A512ACFFEC8A059B797A647E386CC0005FA264807F7D07BB56BC"
+    "bytes": 474004,
+    "sha256": "87B0A21D120D6912C7646B1C40F8AE4EB0D159201E3E2EED5D5374F4E1074889"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
