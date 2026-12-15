@@ -88,3 +88,20 @@
 - 未逐张打开 581 张截图核对内容，目录归类依据命名与所在批次；个别目录可能混有应保留的最终帧，提取时需目检。
 - `asset-library-20261213` 的素材授权状态未核，是 A/C 入库前的主要风险点。
 - 信心分：**8.5/10**。脚本依赖关系、目录数量、文件类型均有 `git ls-files` / `git status` / `Select-String` 实测；扣 1.5 分：截图内容未逐张目检，文档来源署名未逐条审阅。
+
+## 7. 追加：B 类脚本落地为忽略规则（2026-12-15）
+
+上一轮遗留的 62 个未跟踪项（59 个 `tools/*.py` + 3 个 `3d/tools/chibi_form_accept_28bb_*.py`）
+经逐个确认，全部是 2D 立绘（tomie 素材）做眼、边、尾、眨眼量化的一次性调参脚本：
+
+- 文件名或内容带内部代号，按"对外不出现字样"口径不入库；
+- 没有产品代码 import 它们，也没有 CI 引用；
+- 其中 `check_tomie_actual.py` 之类名字像门禁，实际是本地比对工具，与
+  `check_engine_boundary.py` / `check_engine_api.py` 无关。
+
+处置：在 `.gitignore` 末尾逐条列出（不写 `tools/*eye*.py` 这类宽通配，避免以后正经
+工具被误挡），文件本身留在本地磁盘。落地后 `git status --porcelain` 只剩 `.gitignore`
+一项改动，`check-ignore` 抽样三条命中对应行号。
+
+结论：公开仓 tracked 与 untracked 两侧都收口，未跟踪项从 62 归零；后续若要复用某个
+脚本，先从忽略清单里删掉该行再 `git add`。

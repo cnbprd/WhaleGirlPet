@@ -116,3 +116,68 @@ docs/ref-grid-default.png
 # 第三方参考素材：来源未授权，只能本机参考，绝不入库/入包
 素材库/
 
+# 2D 立绘一次性调参/探针脚本（2026-12-15 甄别）：为 tomie 素材做眼/边/尾/眨眼
+# 量化的一次性工具，文件名与内容都带内部代号，按对外中性命名口径不入库。
+# 逐条列出而不写通配，避免以后同名前缀的正经工具被一起挡掉。
+tools/align_blink.py
+tools/analyze_built_edge.py
+tools/analyze_tomie_edge.py
+tools/analyze_tomie_edge2.py
+tools/bbox_dbg.py
+tools/bbox_tail.py
+tools/bbox_tomie.py
+tools/bench_blink.py
+tools/build_tomie_2d.py
+tools/build_tomie_layers.py
+tools/check_tomie_actual.py
+tools/cmp_dbg_blink.py
+tools/cmp_eye_1x.py
+tools/cmp_eye_raw.py
+tools/cmp_eye_ref.py
+tools/cmp_openeyes.py
+tools/crop_eye.py
+tools/crop_eye2.py
+tools/crop_tomie_edge.py
+tools/debug_tomie_layers.py
+tools/diff_bbox_blink.py
+tools/diff_blink_frames.py
+tools/diff_blink_regions.py
+tools/dl_openeyes.py
+tools/eye_profile.py
+tools/eye_ruler2.py
+tools/find_eyes.py
+tools/find_iris.py
+tools/find_iris2.py
+tools/find_sclera.py
+tools/fix_tomie_tail.py
+tools/grid_tomie.py
+tools/locate_eyes.py
+tools/make_blink_panel.py
+tools/make_blink_panel_big.py
+tools/make_tomie_contact.py
+tools/make_tomie_desktop_mock.py
+tools/mark_eye_try.py
+tools/mark_eyes.py
+tools/measure_tomie_proportions.py
+tools/plot_tomie_proportions.py
+tools/preview_eye_highlight.py
+tools/probe_alpha.py
+tools/probe_tail2.py
+tools/profile_edge.py
+tools/profile_edge2.py
+tools/render_tomie.py
+tools/render_tomie_actual.py
+tools/render_tomie_move.py
+tools/ruler_face.py
+tools/smoke_blink_real.py
+tools/switch_skin_tomie.py
+tools/tail_on_black.py
+tools/tail_on_gray.py
+tools/test_blink_big.py
+tools/test_edge_erode.py
+tools/test_tomie_erode.py
+tools/tomie_grid.py
+tools/zoom_leg.py
+# 3D 形态验收脚本的本地变体（tracked 基线是 chibi_form_accept_28bb.py）
+3d/tools/chibi_form_accept_28bb_*.py
+
