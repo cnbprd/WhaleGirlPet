@@ -294,6 +294,16 @@ public:
     // approaching 1 before it ends, and exactly 0 when no fade is active. Hosts
     // use it to hold input or gate a one-shot effect until the pose settles.
     float clipFadeWeight() const;
+    // v0.81 continuous gait blend: weight 0 = idle pose, 1 = walk pose, values
+    // between mix both clips every frame (no timed fade involved). Negative
+    // releases the override; setClip() also releases it.
+    void setClipBlend(float weight);
+    float clipBlend() const;
+    // v0.82 named clips: every animation cooked into the asset can be played by
+    // its glTF name. The list always starts with the two procedural clips,
+    // "idle" and "walk"; asset clips follow in file order. setClip() returns
+    // false for an unknown name.
+    std::vector<std::string> clipNames() const;
 
     // v0.70.0: additive pose layer for upper/lower-body decoupling. The layer
     // clip is sampled at the same time as the active clip and blended onto the

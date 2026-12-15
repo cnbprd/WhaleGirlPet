@@ -6,11 +6,11 @@ Do not add `src/*.cpp`, `src/*.h`, or a `3d/engine` submodule back to this repos
 
 ## Contents
 
-Engine **0.79.1**, vendored 2026-12-15 from `main` (`d4e826f`, tag `v0.79.1`).
+Engine **0.83.0**, vendored 2026-12-16 from `main` (`d7f7fd4`, tag `v0.83.0`).
 
-Since 0.76.0 the public surface grew three times, all purely additive (no
+Since 0.76.0 the public surface grew seven times, all purely additive (no
 removals or signature changes; the static-archive symbol baseline went
-422 -> 468 -> 469):
+422 -> 468 -> 469 -> 472 -> 474 -> 482 -> 483):
 
 - 0.77.0 — skinning palette: `Model::setSkinPalette`, `skinPalette`,
   `skinJointCount` lift the 128-joint uniform cap via an RGBA32F palette texture.
@@ -25,13 +25,29 @@ removals or signature changes; the static-archive symbol baseline went
   decompression), so a consumer can link `wg3d::core` from one install prefix
   instead of adding `find_package(SDL3)` and a second prefix. Headers are identical
   to 0.79.0 apart from `version.h`.
+- 0.80.0 — clip fade: `setClipFadeSeconds` / `clipFadeSeconds` / `clipFadeWeight`
+  let the host override the idle⇄walk crossfade length (clamped to `[0, 2]`, `0` =
+  hard cut, negative restores the asset value), and the procedural idle layer now
+  rides the same weight instead of dropping out on the first frame.
+- 0.81.0 — gait blend: `setClipBlend(w)` mixes idle and walk by a host weight
+  (`0` idle, `1` walk, negative releases) so a walk cycle can follow stick or speed
+  without a timed switch; the pose is a pure function of the weight.
+- 0.82.0 — named clips: every glTF animation in the cooked asset is baked onto the
+  self skeleton, so `clipNames()` lists them and `setClip(name)` / `nextClip()` play
+  any of them, not just `idle`/`walk`. Container format went to v7 (v4–v6 still
+  load); asset clips that collide with a procedural name gain an `#asset` suffix.
+- 0.83.0 — unanimated-joint inheritance: a clip that drives only part of the rig
+  keeps the idle pose on the rest instead of snapping those joints to rest
+  (`WHALE3D_CLIP_INHERIT=0` restores the old behaviour). This is what makes a
+  half-body gesture usable on the desktop pet.
 
 - `include/` — public SDK headers, two layouts that describe the same contract:
   - `include/wg3d/` — the canonical namespaced headers (`wg3d/model.h`, …), plus
     `wg3d/version.h` (API version) and `wg3d/c_api.h` (C ABI v1).
-  - `include/` top level and `include/core/` — flat compatibility headers that
-    forward to `wg3d/`. `3d/build.ps1` puts only `vendor/wg3d/include` on the
-    include path, so `#include "model.h"` keeps working unchanged.
+  - `include/` top level and `include/core/` — flat compatibility copies of the
+    same headers (byte-identical content, not forwarding shims). `3d/build.ps1`
+    puts only `vendor/wg3d/include` on the include path, so `#include "model.h"`
+    keeps working unchanged.
 - `bin/wg3d.dll` — prebuilt engine runtime, built from the private engine source.
 - `lib/libwg3d.dll.a` — import library for `wg3d.dll`; it contains no engine code.
 - `engine-manifest.json` — engine commit/tag, API and C ABI version, build toolchain,
