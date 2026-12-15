@@ -317,6 +317,22 @@ public:
     // True from playClipOnce() until the hand-back fires.
     bool clipOnceActive() const;
 
+    // v0.87.0: clip queue. queueClip() appends a one-shot clip behind the one
+    // playing now; when nothing is playing it starts at once, exactly like
+    // playClipOnce(). Each queued clip starts at t = 0 on the frame the
+    // previous clip reaches its duration (same crossfade rules), posts its own
+    // markers while it is the active clip, and after the last queued clip the
+    // model still hands back to the clip the queue interrupted. Returns false
+    // for an unknown name, a non-self animator, or a clip with zero duration
+    // (the queue is left unchanged). setClip()/nextClip()/playClipOnce() drop
+    // the waiting clips; clearClipQueue() drops only the waiting clips and
+    // lets the current one-shot finish and hand back.
+    //   clipQueueCount()  - clips still waiting (not counting the one playing).
+    //   clearClipQueue()  - drops the waiting clips, returns how many.
+    bool queueClip(const std::string& name);
+    int clipQueueCount() const;
+    int clearClipQueue();
+
     // v0.86.0: clip events. An asset clip can carry named markers at fixed
     // times, authored per animation in the source glTF as
     //   animations[i].extras.wg3dEvents = [{"time": 0.5, "name": "apex"}, ...]
