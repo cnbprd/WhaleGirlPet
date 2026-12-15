@@ -379,6 +379,23 @@ public:
     // Empty string when no layer is active.
     const char* clipLayerName() const;
     float clipLayerWeight() const;
+    // Layer transport (0.88.0). By default the layer clip is sampled at the
+    // active clip's time, so both always sit on the same phase. Seek or speed
+    // on the layer detaches it onto its own clock, seeded from the phase it
+    // was showing (no pose jump), wrapped by the layer clip's own length:
+    //   setClipLayerTime(0.6f)      -> layer starts 0.6 s into its clip
+    //   setClipLayerSpeed(0.5f)     -> layer runs at half the base's rate
+    //   setClipLayerSpeed(0.0f)     -> layer freezes while the base plays on
+    // setClipLayerSpeed(1.0f) on an attached layer is a no-op (stays shared);
+    // use setClipLayerTime() to detach at speed 1. setClipLayerTime returns
+    // false when no layer is active (or the input is not finite); speeds are
+    // clamped to [0, 4]. The layer clock keeps running while the layer weight
+    // is 0 and never fires clip events or affects clipTime(). Installing the
+    // next layer (setClipLayer) or clearClipLayer() resets the transport.
+    bool setClipLayerTime(float seconds);
+    float clipLayerTime() const;
+    void setClipLayerSpeed(float rate);
+    float clipLayerSpeed() const;
 
     // Two-bone IK (0.72.0). The three joints must form an actual parent chain
     // (parents[mid] == root, parents[end] == mid). Target and joint positions
