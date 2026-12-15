@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "d7f7fd4",
-  "source_commit_subject": "feat(clips): asset clips inherit the idle pose on joints they do not animate (0.83.0)",
-  "source_tag": "v0.83.0",
+  "source_commit": "5395c9c",
+  "source_commit_subject": "feat(clips): clip layer accepts any named clip and skips joints it does not drive (0.84.0)",
+  "source_tag": "v0.84.0",
   "source_branch": "main",
-  "api_version": "0.83.0",
-  "api_version_int": 8300,
+  "api_version": "0.84.0",
+  "api_version_int": 8400,
   "c_abi_version": 1,
-  "built_at": "2026-12-16T00:10:16+08:00",
+  "built_at": "2026-12-16T01:41:38+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3720839,
-    "sha256": "B47AF75ECE940AA1CD3BCAC562274DB8D485DB9AC4CF612D47E217F60A5161A1"
+    "bytes": 3722887,
+    "sha256": "93146D5726667FD7B2EC0DFA9B3088BE699E669B797AE017E0EF6D44AE758BD6"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 464236,
-    "sha256": "B6CF07CDFE7844606782384958E66755FAEA43206910460006054632F82A7927"
+    "sha256": "B8048BDCDAFE8FC6891660CE48AEAA277867537864D3178B8991820C4F0AFE7C"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
