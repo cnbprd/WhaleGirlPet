@@ -49,6 +49,24 @@ int32_t wg3d_c_abi_version(void);
 #define WG3D_C_COMPAT_BAD_REQUEST (-3)
 int32_t wg3d_c_check_compat(int32_t required_abi, int32_t minimum_api);
 
+/*
+ * Version bundle (0.91.0). One call reports the runtime's version dimensions so
+ * a consumer can range-check the formats it hands over without parsing strings:
+ * the API/ABI pair above, the cooked .wgm container range this runtime loads
+ * (wgm_format_max is what the cooker writes) and the scene.json schema the
+ * loader accepts. Values mirror WG3D_* in wg3d/version.h.
+ */
+typedef struct wg3d_versions {
+    int32_t api_version_int;      /* WG3D_API_VERSION, e.g. 9100 */
+    int32_t c_abi_version;        /* WG3D_C_ABI_VERSION */
+    int32_t wgm_format_min;       /* oldest .wgm container accepted */
+    int32_t wgm_format_max;       /* newest .wgm container accepted / written */
+    int32_t scene_schema_version; /* scene.json schema read and written */
+} wg3d_versions;
+
+/* Fills *out with the version bundle. Returns 1, or 0 when out is NULL. */
+int32_t wg3d_c_get_versions(wg3d_versions* out);
+
 /* Last failure on this thread; empty string when nothing failed. */
 const char* wg3d_c_last_error(void);
 void wg3d_c_clear_error(void);
