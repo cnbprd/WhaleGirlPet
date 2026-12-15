@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "5395c9c",
-  "source_commit_subject": "feat(clips): clip layer accepts any named clip and skips joints it does not drive (0.84.0)",
-  "source_tag": "v0.84.0",
+  "source_commit": "3ee93b3",
+  "source_commit_subject": "feat(clips): playClipOnce() plays a named clip once and hands back to the interrupted clip (0.85.0)",
+  "source_tag": "v0.85.0",
   "source_branch": "main",
-  "api_version": "0.84.0",
-  "api_version_int": 8400,
+  "api_version": "0.85.0",
+  "api_version_int": 8500,
   "c_abi_version": 1,
-  "built_at": "2026-12-16T01:41:38+08:00",
+  "built_at": "2026-12-16T03:02:22+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3722887,
-    "sha256": "93146D5726667FD7B2EC0DFA9B3088BE699E669B797AE017E0EF6D44AE758BD6"
+    "bytes": 3724745,
+    "sha256": "9BBD75951DC2DE3338D144850EA6EA77690CB16E06779CB8C8F2A2AD844299CE"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 464236,
-    "sha256": "B8048BDCDAFE8FC6891660CE48AEAA277867537864D3178B8991820C4F0AFE7C"
+    "bytes": 465088,
+    "sha256": "F724AA6503B9A512ACFFEC8A059B797A647E386CC0005FA264807F7D07BB56BC"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

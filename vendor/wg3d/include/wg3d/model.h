@@ -305,6 +305,18 @@ public:
     // false for an unknown name.
     std::vector<std::string> clipNames() const;
 
+    // v0.85.0: one-shot playback. playClipOnce() starts the named clip at t = 0
+    // on its own timer and plays it exactly once; when it reaches its duration
+    // the model hands back to the clip that was active when the one-shot
+    // started (with the usual clip fade), so an emote returns to idle/walk
+    // without the host polling clipTime(). setClip()/nextClip() while a
+    // one-shot is in flight cancel the hand-back. Returns false for an unknown
+    // name, a non-self animator, or a clip with zero duration. clipTime()
+    // reports the one-shot's own elapsed time while it is active.
+    bool playClipOnce(const std::string& name);
+    // True from playClipOnce() until the hand-back fires.
+    bool clipOnceActive() const;
+
     // v0.70.0: additive pose layer for upper/lower-body decoupling. The layer
     // clip is sampled at the same time as the active clip and blended onto the
     // active pose after the idle/walk crossfade. `mask` accepts:
