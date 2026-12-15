@@ -137,12 +137,15 @@ SHA256 29FEF67D9EF78F290C061155E01078623F0DCCCE7ACF5E07F3EE4A52715A2333
 
 这层 C ABI 是 v3.4/v3.5 的独立工作，不和当前 v3.3.0 冒烟混在一起。
 
-## 6. 仍然公开的内容
+## 6. 仍然公开的内容（2026-12-15 修订）
 
-`assets/shaders/model.frag`、`model.vert` 仍在公开树里。它们是运行时要加载的
-GLSL 文本，不是这次 C++ 引擎源码边界的一部分。如果要把 shader 也当核心 IP，
-下一步应做“预编译/加密 shader 包 + 运行时解包”，而不是只删文本文件；
-那是单独的构建链改造，当前没做。
+~~`assets/shaders/model.frag`、`model.vert` 仍在公开树里。~~ **已摘除**：0.79.1 上
+实测确认内置 pass 的着色器编译在 `wg3d.dll` 内（无 `assets/` 目录也能正常渲染），
+磁盘上的 GLSL 文本只是冗余副本，且与 `vendor/wg3d/README.md` 的”公开仓不含
+shader pass code”承诺矛盾。`assets/passes.json`（可选额外 pass 配置）与
+`3d/assets/shaders/*` 一并移除，并写入 `check_engine_boundary.py` 的
+`BANNED_ENGINE_PATHS`。详见 `docs/branch-divergence-main-20261214.md` §8。
+历史提交里的旧文本无法撤回，这一点与 C++ 源码同一条口径。
 
 公共头里的 `core/math.h`、`scene.h` 等仍有 inline 泛型工具代码。它们不包含
 模型加载器、骨架采样器、弹簧求解器、morph 仲裁或 pass 实现；如果要求连这些

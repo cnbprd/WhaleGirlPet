@@ -41,8 +41,8 @@ main 删除、observe 修改。合并时必须先决定**保留 observe 源码**
 | `LICENSE` | 两边各改 |
 | `LICENSE-SCOPE.md` | 两边各改 |
 | `README.md` | 两边各改 |
-| `assets/passes.json` | 两边各改 |
-| `assets/shaders/model.frag` / `model.vert` / `outline.frag` | 两边各改 |
+| ~~`assets/passes.json`~~ | **已从 observe 删除**（2026-12-15，见 §8），合并时保留删除 |
+| ~~`assets/shaders/model.frag` / `model.vert` / `outline.frag`~~ | **已从 observe 删除**（同上），合并时保留删除 |
 | `docs/index.html` | 两边各改 |
 | `docs/visibility-plan.md` | 两边各改 |
 | `3d/README.md` | content 冲突 |
@@ -94,6 +94,36 @@ main 删除、observe 修改。合并时必须先决定**保留 observe 源码**
 - ~~`3d/tools/check_gl_boundary.py`~~：`build.ps1` 缺失时 SKIP 返回 0，不再以退出码 2 报错。
 - ~~`3d/README.md` 构建说明死链~~：Build 段已重写为公开仓边界口径，头部与历史叙述里的 `.cpp`/CI 引用已括注迁出私有仓；其余档案性段落合并阶段与 main 对齐。
 - 手势接线核对结论见 `docs/gaze-ik-wiring-audit-20261214.md`：引擎 solver 可用且有离屏回归，但私有仓可见运行时壳未接 `setLookAt/setTwoBoneIK`；原 Windows 壳接线在摘除备份，需在私有仓壳层重建。
+
+## 8. shader 文本也从公开树摘除（2026-12-15）
+
+`docs/engine-boundary.md` §6 曾把 `assets/shaders/*.frag|vert` 记为"运行时要加载的
+GLSL 文本，暂留公开"。0.79.1 上做了实测，这个前提已经不成立：
+
+- 在完全没有任何 `assets/` 目录的隔离目录里跑 `whale_pet_win.exe --hit-probe`
+  （`build\shader-embed-probe\`，只有 exe + `wg3d.dll` + `SDL3.dll` + 运行库），
+  仍然 `hit mask: PASS`、轮廓覆盖率正常 → **内置 model pass 的着色器在 DLL 里，
+  不依赖磁盘 GLSL**。
+- `assets/passes.json` 自己的注释也写明"删掉这个文件就退回单默认 pass"，
+  即它是可选的**额外 pass 配置**，不是运行时必需。
+- 仓内没有任何产品代码引用这两个路径（`git grep` 仅命中验收脚本里的字符串标签）。
+
+同时 `vendor/wg3d/README.md` 的对外承诺是"公开仓拿不到 shader pass code"，
+上述文本与这条承诺直接矛盾。故本轮一次性摘除 6 个跟踪文件：
+
+```
+assets/passes.json
+assets/shaders/model.frag  model.vert  outline.frag
+3d/assets/shaders/model.frag  model.vert
+```
+
+并把它们写进 `check_engine_boundary.py` 的 `BANNED_ENGINE_PATHS`，防止再被加回。
+撤除后三门禁全绿（boundary / api / asset_guard 均 EXIT=0，34/34）。
+
+**副作用与边界**：main 侧同一批文件也被改过，合并时这 4 条 add/add 冲突变成
+"我方删除 vs 对方修改"，按删除收口即可；若将来产品真要自定义 pass，做法是
+把候选 `passes.json` + 着色器放进安装包 payload（`docs/dual-install-accept/README.md`
+已有先例），而不是回填公开源码树。
 
 ## 6. 信心分
 

@@ -39,6 +39,17 @@ BANNED_ENGINE_PATHS = {
     "3d/model_pre_inplace.h",
     "3d/model_pre_tray_backup.cpp",
     "3d/model_pre_tray_backup.h",
+    # GLSL pass sources are engine implementation too: vendor/wg3d/README.md says
+    # the public repo gets "not ... shader pass code". The built-in passes are
+    # compiled into wg3d.dll (a smoke run renders with no assets dir on disk), and
+    # assets/passes.json is an optional extra-pass config, so neither belongs here.
+    "assets/passes.json",
+    "assets/shaders/model.vert",
+    "assets/shaders/model.frag",
+    "assets/shaders/outline.frag",
+    "3d/assets/shaders/model.vert",
+    "3d/assets/shaders/model.frag",
+    "3d/assets/shaders/outline.frag",
 }
 
 
