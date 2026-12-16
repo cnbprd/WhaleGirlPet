@@ -25,14 +25,17 @@ struct WG3D_EXPERIMENTAL PerformanceParams {
 // side (0..1), `rimStrength` the thresholded cool rim light (0..1),
 // `outlineWidth` the object-space inverted-hull expansion (0 disables the
 // outline pass; clamped to 0..0.05), and `outlineColor` the RGBA outline color
-// (each channel 0..1). Defaults keep the outline thin and readable on a
-// ~1.6 m character. The smooth path is untouched while toon is disabled.
+// (each channel 0..1). 0.98.0 adds `faceLift` (0..1, default 0.55): how far
+// face-atlas pixels are pulled toward the fully lit band so the expression
+// stays readable. Defaults keep the outline thin and readable on a ~1.6 m
+// character. The smooth path is untouched while toon is disabled.
 struct WG3D_STABLE ToonStyle {
     int bands = 3;
     float shadowStrength = 0.65f;
     float rimStrength = 0.35f;
     float outlineWidth = 0.008f;
     float outlineColor[4] = {0.07f, 0.08f, 0.14f, 1.0f};
+    float faceLift = 0.55f;
 };
 
 // Minimal glTF 2.0 (GLB) skinned-mesh model for the WhaleGirl 3D shell.
@@ -150,11 +153,20 @@ public:
     void setTint(float r, float g, float b, float a = 1.0f);
 
     // Per-draw overrides. The values are alive only for one draw call, so the
-    // same Model can render several scene objects with different tints or
-    // material slots without cloning its GPU state.
+    // same Model can render several scene objects with different tints,
+    // material slots or toon styles without cloning its GPU state.
     struct DrawParams {
         const float* tint = nullptr;  // RGBA; nullptr keeps setTint()/material color
         int materialOverride = -1;    // <0 keeps the primitive's own material
+        // 0.98.0 per-draw toon override. `toon` (when non-null) renders this
+        // draw with that style and enables cel shading + its outline even if
+        // the model-level toon is off; values are clamped like setToonStyle(),
+        // and a non-finite style is ignored (the model-level state is used).
+        // `disableToon = true` forces the smooth path for this draw even if
+        // the model-level toon is on. `toon` takes precedence when both are
+        // set. Neither field mutates toonEnabled()/toonStyle().
+        const ToonStyle* toon = nullptr;
+        bool disableToon = false;
     };
 
     void draw(const float viewProjection[16]);
