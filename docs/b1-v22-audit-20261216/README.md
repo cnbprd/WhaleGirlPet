@@ -466,3 +466,10 @@
 - 0.101 壳回归（`win-shell-0101/whale3d.exe` + v74）：UDP 端口 47997 发 happy0.9 → surprised0.9 → sad0.8 → neutral0.4，四条全部 `Emotion:` 接受无 ignored；`passes: registered model_dup` 无内置描边；抓帧 `v74_on_0101_surprised.png` 可见亮色 2-band Toon + 172cm 满身取景 + 白色头饰 + 惊讶睁眼张口，`_neutral.png` 窄眼闭嘴对照正常。
 - asset_guard 复跑 exit 0。
 - 仍开项：围裙白胸兜若要做得先解决与内层胸片的重叠（需外推 z 或删内层被遮面）再谈；尾/裙逐三角穿模定量未做；围裙胸结/金边贴图级。
+
+## 72. v77 白胸兜落地（z 外推 + 法线径向重写）入库（12-17）
+- 根因定位：v76 灰斑并非单纯 z-fight；外推前片 z +8mm 后灰斑仍在（`v77_chest_zoom.png` 首版），实为该 504v 前片 NORMAL 杂乱，白料受光出灰斑。遂在 `_patch_v77_bibz.py` 加第三遍：按躯干中轴 (0,1.16,0.02) 重写这 504v 法线为径向朝外（dy×0.7），重烤后白胸兜纯白无斑（`v77_chest_zoom.png` 终版）。
+- 内容：MaidOutfitMesh prim1 内 504v 胸口前片 y1.072-1.260 / x±0.101 / z0.13-0.222，UV cell0 Navy→cell1 LaceWhite（u 0.0312→0.0938），z +0.008，法线径向；共 3 处改动，其余几何/蒙皮/材质/索引不动。新增 `build/body/_patch_v77_bibz.py`（由 v76 脚本派生）。cook 正常：83,531 tri / 188 joints / 570 morph / 36 springs。
+- 验收：壳 `win-shell-0101` headless 60 帧 `v77_headless_summary.txt` fps=70.43 p50=1.57ms p95=2.71ms p99=4.83ms rss=190.2MB private=307.4MB；窗口态 UDP 端口 47998（正式路径）happy→surprised→sad→neutral 四条全收无 ignored，draw plan `primitives=30 batches=15 merged=4 max_batch=12`（仍 15 batches / 8 材质门禁内）；三视图 `v77_views.png`（0/35/90°），正面/35° 白胸兜清晰、侧面仅薄边不穿。
+- 入库：27 文件到 `3d/assets/models/whale_girl_b1_maid_v77_bibz.*`，manifest +27（总 305），asset_guard 扫描 303 exit 0（OK 全部白名单内）；主项目提交 `9f573b5 3d: add v77 white-apron-bib maid asset` 已 push 到 `feat/v3.3-observe`。active 资产升级为 v77。
+- 仍开项：v75_unlit（9 材质）仍不采用；尾/裙逐三角穿模定量未做；围裙胸结/金边仍贴图级。
