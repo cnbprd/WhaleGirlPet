@@ -163,6 +163,22 @@ int32_t wg3d_c_scene_load(const char* path, wg3d_scene_desc* out);
 int32_t wg3d_c_scene_loader_count(void);
 const char* wg3d_c_scene_loader_extension(int32_t index);
 
+/*
+ * Scene saver dispatch (0.93.0). Writes a scene description to any path that
+ * has a saver: ".json" (case-insensitive) uses the built-in saveSceneJson()
+ * with its validation; any other extension is matched against the savers
+ * plugins registered, and the scene is checked with validateSceneDesc()
+ * before the plugin sees it. Returns 1 on success; on failure 0 with
+ * wg3d_c_last_error() set (plugin errors arrive in the same buffer).
+ *
+ * wg3d_c_scene_saver_count() / wg3d_c_scene_saver_extension(index) list the
+ * registered plugin savers (normalised lowercase extension with its dot);
+ * extension() returns NULL when index is out of range.
+ */
+int32_t wg3d_c_scene_save(const char* path, const wg3d_scene_desc* desc);
+int32_t wg3d_c_scene_saver_count(void);
+const char* wg3d_c_scene_saver_extension(int32_t index);
+
 #ifdef __cplusplus
 }  /* extern "C" */
 #endif
