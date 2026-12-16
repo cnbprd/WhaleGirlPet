@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "3f431b8c7f92c1306ac89566d394488f03012df9",
-  "source_commit_subject": "v0.98.0: Per-draw toon overrides and faceLift",
-  "source_tag": "v0.98.0",
+  "source_commit": "ebc8fff9b009ee7464d8d5e12bc992775e4ab553",
+  "source_commit_subject": "v0.99.0: Toon rim/shadow color and screen-space outline",
+  "source_tag": "v0.99.0",
   "source_branch": "main",
-  "api_version": "0.98.0",
-  "api_version_int": 9800,
+  "api_version": "0.99.0",
+  "api_version_int": 9900,
   "c_abi_version": 1,
-  "built_at": "2026-12-17T00:22:51+08:00",
+  "built_at": "2026-12-17T01:51:44+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3876982,
-    "sha256": "A49D9A10A6A1A37D00207EE41F1932814CBDC4FBAC1374956E29B8BA6641E5E8"
+    "bytes": 3884626,
+    "sha256": "534BD3238BE2A929DD7ADCA03ED3074385413F10FB64C19419944150E672330E"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 493832,
-    "sha256": "A61F1B927B4600C8128BFC82ABA23BE890FAF7170BD92915F11333B138CC1B35"
+    "bytes": 495416,
+    "sha256": "3B67A4B1D4625BAB0F8B10D76A0011BF1E4D86CE634404D4A9EB4ECA35286DC3"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

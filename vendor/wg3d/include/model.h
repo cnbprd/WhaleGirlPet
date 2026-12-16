@@ -27,8 +27,13 @@ struct WG3D_EXPERIMENTAL PerformanceParams {
 // outline pass; clamped to 0..0.05), and `outlineColor` the RGBA outline color
 // (each channel 0..1). 0.98.0 adds `faceLift` (0..1, default 0.55): how far
 // face-atlas pixels are pulled toward the fully lit band so the expression
-// stays readable. Defaults keep the outline thin and readable on a ~1.6 m
-// character. The smooth path is untouched while toon is disabled.
+// stays readable. 0.99.0 adds `rimColor` (RGB 0..1, default {0.62, 0.80,
+// 1.0}, the previous hardcoded rim tint), `shadowTint` (RGB 0..1, default
+// {1, 1, 1}, multiplied into the ambient term before `shadowStrength`) and
+// `outlinePixels` (screen-space outline width in pixels, clamped 0..16;
+// > 0 overrides the object-space `outlineWidth`, 0 keeps object-space mode).
+// Defaults keep the outline thin and readable on a ~1.6 m character. The
+// smooth path is untouched while toon is disabled.
 struct WG3D_STABLE ToonStyle {
     int bands = 3;
     float shadowStrength = 0.65f;
@@ -36,6 +41,9 @@ struct WG3D_STABLE ToonStyle {
     float outlineWidth = 0.008f;
     float outlineColor[4] = {0.07f, 0.08f, 0.14f, 1.0f};
     float faceLift = 0.55f;
+    float rimColor[3] = {0.62f, 0.80f, 1.0f};
+    float shadowTint[3] = {1.0f, 1.0f, 1.0f};
+    float outlinePixels = 0.0f;
 };
 
 // Minimal glTF 2.0 (GLB) skinned-mesh model for the WhaleGirl 3D shell.
