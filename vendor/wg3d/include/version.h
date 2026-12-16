@@ -14,9 +14,9 @@
 // release notes.
 
 #define WG3D_API_VERSION_MAJOR 0
-#define WG3D_API_VERSION_MINOR 91
+#define WG3D_API_VERSION_MINOR 92
 #define WG3D_API_VERSION_PATCH 0
-#define WG3D_API_VERSION_STRING "0.91.0"
+#define WG3D_API_VERSION_STRING "0.92.0"
 
 // Integer form for compile-time comparisons: major * 10000 + minor * 100 + patch.
 #define WG3D_API_VERSION \
@@ -35,6 +35,12 @@
 // 0.91.0) are treated as schema 1. A file with a newer schema is rejected.
 #define WG3D_SCENE_SCHEMA_VERSION 1
 
+// Plugin ABI version (0.92.0): the binary contract between the runtime host
+// and a loadable plugin module (see wg3d/plugin_api.h). It changes only when
+// the host API table layout, the plugin descriptor or the entry-point
+// signature changes, and evolves independently from the C ABI version above.
+#define WG3D_PLUGIN_ABI_VERSION 1
+
 // Stability markers for headers and individual declarations. P0.1 defines the
 // markers and documents the supported surface; header-by-header annotations
 // follow in P0.2 without changing the ABI.
@@ -51,5 +57,6 @@ inline constexpr const char* kApiVersionString = WG3D_API_VERSION_STRING;
 inline constexpr int kWgmFormatMin = WG3D_WGM_FORMAT_MIN;
 inline constexpr int kWgmFormatMax = WG3D_WGM_FORMAT_MAX;
 inline constexpr int kSceneSchemaVersion = WG3D_SCENE_SCHEMA_VERSION;
+inline constexpr int kPluginAbiVersion = WG3D_PLUGIN_ABI_VERSION;
 }  // namespace wg3d
 #endif

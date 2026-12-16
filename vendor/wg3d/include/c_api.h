@@ -118,6 +118,51 @@ int32_t wg3d_scene_desc_get_camera(const wg3d_scene_desc* desc,
 int32_t wg3d_scene_json_load(const char* path, wg3d_scene_desc* out);
 int32_t wg3d_scene_json_save(const char* path, const wg3d_scene_desc* desc);
 
+/*
+ * Plugin host v1 (0.92.0). See wg3d/plugin_api.h for the plugin-side contract.
+ *
+ * wg3d_c_plugin_load() loads a shared library, resolves WG3D_PLUGIN_ENTRY,
+ * hands it the host API table and keeps the library resident. Returns the new
+ * plugin's slot (>= 1), or 0 on failure with wg3d_c_last_error() set:
+ * unloadable file, missing entry point, entry returned 0, ABI mismatch,
+ * empty or duplicate name, or an invalid / duplicate / reserved extension.
+ * A failed load leaves no loader and no slot behind: slot ids are assigned
+ * only to libraries that loaded, and are never reused. Calls are main-thread;
+ * the registry itself is mutex-protected.
+ *
+ * wg3d_c_plugin_unload() calls the plugin's shutdown hook (if any), removes
+ * the loaders it registered, then unloads the library. Returns 1, or 0 for an
+ * unknown or already unloaded slot. Slot ids are never reused.
+ *
+ * wg3d_c_plugin_count() is the number of plugins loaded right now.
+ * wg3d_c_plugin_abi_version() returns WG3D_PLUGIN_ABI_VERSION.
+ * wg3d_c_plugin_name/version() return borrowed strings owned by the slot, or
+ * NULL for an unknown slot.
+ */
+int32_t wg3d_c_plugin_load(const char* path);
+int32_t wg3d_c_plugin_unload(int32_t slot);
+int32_t wg3d_c_plugin_count(void);
+int32_t wg3d_c_plugin_abi_version(void);
+const char* wg3d_c_plugin_name(int32_t slot);
+const char* wg3d_c_plugin_version(int32_t slot);
+
+/*
+ * Scene loader dispatch (0.92.0). Loads a scene description from any path
+ * that has a loader: ".json" (case-insensitive) uses the built-in JSON loader
+ * with the same validation as wg3d_scene_json_load(); any other extension is
+ * matched against the loaders plugins registered, and the scene the plugin
+ * built must satisfy validateSceneDesc() (non-empty, every object has a
+ * model, camera in range). Returns 1 on success; on failure 0 with
+ * wg3d_c_last_error() set and *out left untouched.
+ *
+ * wg3d_c_scene_loader_count() / wg3d_c_scene_loader_extension(index) list the
+ * registered plugin loaders (normalised lowercase extension with its dot);
+ * extension() returns NULL when index is out of range.
+ */
+int32_t wg3d_c_scene_load(const char* path, wg3d_scene_desc* out);
+int32_t wg3d_c_scene_loader_count(void);
+const char* wg3d_c_scene_loader_extension(int32_t index);
+
 #ifdef __cplusplus
 }  /* extern "C" */
 #endif
