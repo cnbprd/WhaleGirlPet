@@ -20,6 +20,21 @@ struct WG3D_EXPERIMENTAL PerformanceParams {
     float springDrag = 1.0f;       // multiplier of VRM drag
 };
 
+// 0.97.0 toon / cel shading. `bands` is the number of diffuse steps (clamped
+// to 2..8), `shadowStrength` how deeply the ambient term darkens on the shadow
+// side (0..1), `rimStrength` the thresholded cool rim light (0..1),
+// `outlineWidth` the object-space inverted-hull expansion (0 disables the
+// outline pass; clamped to 0..0.05), and `outlineColor` the RGBA outline color
+// (each channel 0..1). Defaults keep the outline thin and readable on a
+// ~1.6 m character. The smooth path is untouched while toon is disabled.
+struct WG3D_STABLE ToonStyle {
+    int bands = 3;
+    float shadowStrength = 0.65f;
+    float rimStrength = 0.35f;
+    float outlineWidth = 0.008f;
+    float outlineColor[4] = {0.07f, 0.08f, 0.14f, 1.0f};
+};
+
 // Minimal glTF 2.0 (GLB) skinned-mesh model for the WhaleGirl 3D shell.
 // Supports: one buffer, bufferViews/accessors, triangles, materials with
 // baseColorFactor + baseColorTexture, node hierarchy, skins, and LINEAR
@@ -73,6 +88,20 @@ public:
     // Key light direction in world space; the shader normalizes it. Default is
     // the value the draw loop used to hardcode.
     void setLightDir(float x, float y, float z);
+
+    // 0.97.0 toon shading. Call after load(); both setters return false when
+    // the model is not loaded (and setToonStyle also rejects non-finite
+    // inputs without changing the current style). setToon(true) switches the
+    // base model pass to quantized cel lighting and, when outlineWidth > 0,
+    // registers one built-in inverted-hull outline pass (same program, extra
+    // draw per batch, counted in drawStats()); disabled or outlineWidth == 0
+    // removes only that built-in pass. `WHALE3D_TOON=1` enables the default
+    // style at load time for hosts that cannot call the API. `style()` is
+    // copied by cloneInstance(); toggling a clone does not rewire its source.
+    bool setToon(bool enabled);
+    bool toonEnabled() const;
+    bool setToonStyle(const ToonStyle& style);
+    ToonStyle toonStyle() const;
 
     // v0.77 skinning palette. Skins of up to 128 joints go through the
     // uJoints uniform array; larger skins (up to the 1024-row palette texture)

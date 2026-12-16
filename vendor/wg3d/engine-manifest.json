@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "eb5d3113b88164951936c13ef55814a0d7637a27",
-  "source_commit_subject": "feat(python): add installed Python quickstart + tutorial + install-tree gate (0.96.0)",
-  "source_tag": "v0.96.0",
+  "source_commit": "d630c54b39d2bf945e5f4c844885fbd2087a0802",
+  "source_commit_subject": "v0.97.0: Toon shading and built-in inverted-hull outline",
+  "source_tag": "v0.97.0",
   "source_branch": "main",
-  "api_version": "0.96.0",
-  "api_version_int": 9600,
+  "api_version": "0.97.0",
+  "api_version_int": 9700,
   "c_abi_version": 1,
-  "built_at": "2026-12-16T22:02:05+08:00",
+  "built_at": "2026-12-16T23:10:56+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3859162,
-    "sha256": "7FBD8DDC8AFE9324F3F8EC4CE01F2A9B40FA5EB94EE7B939700BEC98ED5C76A4"
+    "bytes": 3874650,
+    "sha256": "252C0D7F2748C21C58C4793F07C043A046F800BFF5DFDA2656CADAF7220BA975"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 488640,
-    "sha256": "2C71DB32792FA4C1AC296F91FD2ACA8D6D1649BDD89085905F38CE269C6F8D4E"
+    "bytes": 493832,
+    "sha256": "5D99A3F0C34B4F46DC7F32C65D83569F663F19CC6EA4492A32F7A8940FDD2C41"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
