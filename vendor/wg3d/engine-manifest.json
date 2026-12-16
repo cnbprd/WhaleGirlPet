@@ -2,14 +2,14 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "5e038f7789900a4faaeba64526ec24654638a65b",
-  "source_commit_subject": "release: v0.100.0 per-material unlit, wgm v9, surprise emotion fix",
+  "source_commit": "57017ac3624a004932868d1b7149b70268b12dd1",
+  "source_commit_subject": "release: v0.100.0 per-material unlit materials, wgm v9, docs and gates",
   "source_tag": "v0.100.0",
   "source_branch": "main",
   "api_version": "0.100.0",
   "api_version_int": 10000,
   "c_abi_version": 1,
-  "built_at": "2026-12-17T02:51:08+08:00",
+  "built_at": "2026-12-17T03:28:25+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
@@ -19,7 +19,7 @@
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 500696,
-    "sha256": "DADD88E3800523B86A2D46160618C5C25EC995017A06343057470E440C288655"
+    "sha256": "3AF32836F1813C924FD03E588373E739F466717078EE6B1A6CEA9ACE24E4AC6D"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
