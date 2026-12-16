@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "65808e0a0e5324315545122da5d111ed26f97749",
-  "source_commit_subject": "feat(sdk): ship quickstart + integration guide in SDK install tree (0.94.0)",
-  "source_tag": "v0.94.0",
+  "source_commit": "7a3c8e3c53b26cca10354bcc280d8970dc81742e",
+  "source_commit_subject": "feat(abi): add plugin ABI snapshot + drift gate, ship both ABI catalogs in SDK (0.95.0)",
+  "source_tag": "v0.95.0",
   "source_branch": "main",
-  "api_version": "0.94.0",
-  "api_version_int": 9400,
+  "api_version": "0.95.0",
+  "api_version_int": 9500,
   "c_abi_version": 1,
-  "built_at": "2026-12-16T13:12:56+08:00",
+  "built_at": "2026-12-16T13:48:05+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 3859162,
-    "sha256": "B4C4F758205E6C105624BAF1C4D5D4A3022AAD2AAE67272DA3D4B2AC0F496904"
+    "sha256": "93FCF2AAB707AD097A2AB872D095351BB27321057AB6DFF402C512A0082F228F"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 488640,
-    "sha256": "65135B5C6CFA7319F5E44BC9C3D71457513EFAC541C2765156D8530ED084AC30"
+    "sha256": "D9176AD52B3B464E7507D160521B43483F426BD083BF365D498CCD42A2260A56"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
