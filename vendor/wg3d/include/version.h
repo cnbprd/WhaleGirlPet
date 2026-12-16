@@ -14,9 +14,9 @@
 // release notes.
 
 #define WG3D_API_VERSION_MAJOR 0
-#define WG3D_API_VERSION_MINOR 99
+#define WG3D_API_VERSION_MINOR 100
 #define WG3D_API_VERSION_PATCH 0
-#define WG3D_API_VERSION_STRING "0.99.0"
+#define WG3D_API_VERSION_STRING "0.100.0"
 
 // Integer form for compile-time comparisons: major * 10000 + minor * 100 + patch.
 #define WG3D_API_VERSION \
@@ -28,7 +28,7 @@
 // readers accept every version in [WG3D_WGM_FORMAT_MIN, WG3D_WGM_FORMAT_MAX]
 // (v4 and older-format files without the newer sections still load).
 #define WG3D_WGM_FORMAT_MIN 4
-#define WG3D_WGM_FORMAT_MAX 8
+#define WG3D_WGM_FORMAT_MAX 9
 
 // scene.json schema version written by saveSceneJson() and read by
 // loadSceneJson(). Files without a top-level "schema" key (written before

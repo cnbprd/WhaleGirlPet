@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "ebc8fff9b009ee7464d8d5e12bc992775e4ab553",
-  "source_commit_subject": "v0.99.0: Toon rim/shadow color and screen-space outline",
-  "source_tag": "v0.99.0",
+  "source_commit": "5e038f7789900a4faaeba64526ec24654638a65b",
+  "source_commit_subject": "release: v0.100.0 per-material unlit, wgm v9, surprise emotion fix",
+  "source_tag": "v0.100.0",
   "source_branch": "main",
-  "api_version": "0.99.0",
-  "api_version_int": 9900,
+  "api_version": "0.100.0",
+  "api_version_int": 10000,
   "c_abi_version": 1,
-  "built_at": "2026-12-17T01:51:44+08:00",
+  "built_at": "2026-12-17T02:51:08+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3884626,
-    "sha256": "534BD3238BE2A929DD7ADCA03ED3074385413F10FB64C19419944150E672330E"
+    "bytes": 3890798,
+    "sha256": "1AF47D01BA7A3A93D65A41175F6D90DD31DF47FF3E74777BBE32CFB22F7AE1C4"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 495416,
-    "sha256": "3B67A4B1D4625BAB0F8B10D76A0011BF1E4D86CE634404D4A9EB4ECA35286DC3"
+    "bytes": 500696,
+    "sha256": "DADD88E3800523B86A2D46160618C5C25EC995017A06343057470E440C288655"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

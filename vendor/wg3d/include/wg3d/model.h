@@ -135,6 +135,17 @@ public:
 
     int materialCount() const;
 
+    // 0.100.0 per-material unlit. A model loaded from glTF sets this on
+    // materials that carry KHR_materials_unlit without VRMC_materials_mtoon;
+    // .wgm v9 stores the flag, and v4-v8 cooked files default to lit. The
+    // setter flips one slot at runtime (including on loaded .wgm models),
+    // refuses an invalid slot or an unloaded model, and returns the previous
+    // state through materialUnlit(). An unlit slot outputs its albedo
+    // directly after texture sampling, skipping the toon and smooth lighting
+    // branches (outline passes are unchanged).
+    bool setMaterialUnlit(int slot, bool unlit);
+    bool materialUnlit(int slot) const;
+
     // E3: cooked node identity. The index is the file's node order; the name is
     // the stable handle scene and gameplay code use ("hand_R", "camera_follow").
     // nodeIndex() returns -1 for an unknown name; nodeName() returns an empty
