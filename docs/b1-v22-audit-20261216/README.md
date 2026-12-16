@@ -473,3 +473,10 @@
 - 验收：壳 `win-shell-0101` headless 60 帧 `v77_headless_summary.txt` fps=70.43 p50=1.57ms p95=2.71ms p99=4.83ms rss=190.2MB private=307.4MB；窗口态 UDP 端口 47998（正式路径）happy→surprised→sad→neutral 四条全收无 ignored，draw plan `primitives=30 batches=15 merged=4 max_batch=12`（仍 15 batches / 8 材质门禁内）；三视图 `v77_views.png`（0/35/90°），正面/35° 白胸兜清晰、侧面仅薄边不穿。
 - 入库：27 文件到 `3d/assets/models/whale_girl_b1_maid_v77_bibz.*`，manifest +27（总 305），asset_guard 扫描 303 exit 0（OK 全部白名单内）；主项目提交 `9f573b5 3d: add v77 white-apron-bib maid asset` 已 push 到 `feat/v3.3-observe`。active 资产升级为 v77。
 - 仍开项：v75_unlit（9 材质）仍不采用；尾/裙逐三角穿模定量未做；围裙胸结/金边仍贴图级。
+
+## 73. v77 尾-裙穿模定量（技术债收口）（12-17）
+- 工具：`build/body/_check_v77_tail_skirt.py`（无物理引擎，边-三角 Möller–Trumbore 双向相交 + 包围球预筛）；报告 `docs/b1-v22-audit-20261216/v77_tail_skirt_report.txt`。
+- 网格：TailSCrescent 744 tri vs 裙区 2110 tri（深蓝裙身/金边 y<1.00 + 白围裙 y<1.05 + 荷叶边 112）。
+- 实测：rest 相交 52 对（尾 19 tri / 裙 17 tri），区域仅限右后髋尾根 x[0.086,0.165] y[0.896,1.006] z[-0.136,-0.050] 的深蓝裙身 p0；白围裙/金边/荷叶边 0 相交。刚性摆尾 yaw -40..+40° 保持 46-58 对，无新增区域。
+- 消除成本：网格搜索刚性平移需 dz≤-0.10m 或 (dx+0.03,dz-0.08) 或 dx≥+0.06m 才归零，必然拉脱尾根与腰背连接；外观 0/35/55/90/180° 未见破面。判定：尾根安装重叠属可接受低风险技术债，彻底修需重做尾根从裙摆下沿穿出的曲线，不做整体平移。
+- 仍开项：围裙胸结/金边贴图级；v75_unlit 9 材质不采用。
