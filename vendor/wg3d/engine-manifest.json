@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "57017ac3624a004932868d1b7149b70268b12dd1",
-  "source_commit_subject": "release: v0.100.0 per-material unlit materials, wgm v9, docs and gates",
-  "source_tag": "v0.100.0",
+  "source_commit": "83403b6ed6693477102d484460150976e7b749e3",
+  "source_commit_subject": "release: v0.101.0 rest-relative additive clip layer, docs and gates",
+  "source_tag": "v0.101.0",
   "source_branch": "main",
-  "api_version": "0.100.0",
-  "api_version_int": 10000,
+  "api_version": "0.101.0",
+  "api_version_int": 10100,
   "c_abi_version": 1,
-  "built_at": "2026-12-17T03:28:25+08:00",
+  "built_at": "2026-12-17T03:57:19+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3890798,
-    "sha256": "1AF47D01BA7A3A93D65A41175F6D90DD31DF47FF3E74777BBE32CFB22F7AE1C4"
+    "bytes": 3892854,
+    "sha256": "4566B6A8485D71BD01FB629B791F79548105332F27DF160947A62FDD61FB5625"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 500696,
-    "sha256": "3AF32836F1813C924FD03E588373E739F466717078EE6B1A6CEA9ACE24E4AC6D"
+    "bytes": 502048,
+    "sha256": "4AE35F3BA4C47F0F4008D8BAA434C9F80756C3486D94C64B1F4AAC5E80D456FA"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

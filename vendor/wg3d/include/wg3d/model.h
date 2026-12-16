@@ -456,6 +456,19 @@ public:
     float clipLayerTime() const;
     void setClipLayerSpeed(float rate);
     float clipLayerSpeed() const;
+    // v0.101.0: layer blend mode. The default (false) is an override blend:
+    // each masked joint is lerped from the base pose toward the layer clip's
+    // absolute pose. Additive mode (true) instead treats the layer as a
+    // rest-relative delta: rotation is the layer's rotation relative to rest
+    // composed onto the base pose, translation adds (layer - rest) and scale
+    // multiplies (layer / rest), all scaled by the layer weight. This keeps
+    // an emote or gesture from erasing the base clip's pose on the same joint
+    // (e.g. Wave layered over walk). Uncovered joints and unmasked joints are
+    // left alone exactly like override mode. Returns false when no layer is
+    // active or the model is not self-animating. Installing a new layer
+    // (setClipLayer) or clearClipLayer() resets the mode to override.
+    bool setClipLayerAdditive(bool additive);
+    bool clipLayerAdditive() const;
 
     // Two-bone IK (0.72.0). The three joints must form an actual parent chain
     // (parents[mid] == root, parents[end] == mid). Target and joint positions
