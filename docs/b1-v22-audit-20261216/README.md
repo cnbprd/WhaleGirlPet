@@ -934,3 +934,9 @@
 - 入库：`_manifest_v134.py`（manifest 1709→1736）；asset_guard 扫描 1734/manifest 1736 exit 0；`whale_girl_b1_maid_v134_headdress_trim.vrm` 24,921,388B SHA256 `DAA7164C0E66B1892EB41615968DFD884E7BE8255C8799013CF48FAD5AF86F6B`、`.wgm` 3,475,663B `61D1C6E66E79ED50725AE48AB16B3AAAF7961EF6A914E0478C70FB4046565353` + tex0..24（27 文件 34,383,466B）。
 - 备注：顺带修正第 142 节 SHA256SUMS 条数 58→59（实际 59 条）。
 - 遗留：v134 未打 RC/安装包；头饰金边为 8mm 封边条带（非独立描边几何）；尾鳍单叶、穿模定量仍未做。
+
+## 144. v134 RC + 测试安装包（12-18）
+- RC 档案 `build\candidates\b1-maid-v134-rc-20261218\`：assets 27 文件 34,383,466B（不入 git）、evidence 29 文件、installer exe 11,702,890B（不入 git）+ .sha256、RC_NOTES.md、SHA256SUMS.txt（59 条）。
+- 安装包 `WhaleGirlPet-Setup-3.4.2-maid-v134-dev.exe` 11,702,890B SHA256 `19f71b36f875adaf326692750b8cde342749472a4f83e2819db556b0b74d98f6`，AppId `WhaleGirlPet3D-Test-MaidV134`；载荷由 v133 zip 解到 `build\payload-staging-v134` 删 `whale_girl.*` 后 cook v134 VRM：`whale_girl.wgm` 103,739 tris / 3,474,963B SHA `6D97EC28…92E2C0`，25 tex 侧车与模型目录逐字节一致；32 文件 22,380,132B；zip `dist\3d\whale3d-maid-v134-dev.zip` 11,509,471B / 32 条目。
+- 安装实测：静默安装 `build\install-test-maid-v134` exit=0 38 文件；卸载键 HKCU `WhaleGirlPet3D-Test-MaidV134_is1` 存在；wgm 与 tex12 哈希一致。
+- 安装版（无模型参数）headless：`v134_installed_face.png`、`v134_installed_head34b.png`、idle 35°（50.68fps/1.55ms/rss171.9）、walk 35°（48.94fps/2.26ms/rss192.7）、冒烟 idle 57.41fps/1.61ms；安装版 UDP 48048 四情绪全收（`v134_inst_udp.log`）。
