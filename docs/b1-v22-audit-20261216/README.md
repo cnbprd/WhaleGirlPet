@@ -711,3 +711,10 @@
 - 排错：首版把帽檐当圆（R0.1408）导致新层在 z 方向外扩到 −0.189..0.160 像个大盘子；改按椭圆 AX/BZ 比例生成后收进帽檐轮廓，并把外扩从 1.045→1.125 收到 1.028→1.076、瓣数 12→16，避免两侧像硬纸片角。
 - 效果：头饰下缘露出第二层白荷叶衬边，正面/35° 可见主冠与衬边的双层白褶，从“单层扁片”变为有厚度的两层。
 - 验收：四视图 `v110_four_views.png`、对比 `v109_vs_v110_headdress.png`、多角度 `v110_head_angles.png`、walk `v110_walk_35.png`；idle p50 2.10ms/rss 191.3MB、walk p50 1.96ms/fps 52.78（idle 帧率读数 26.01fps 系本机后台卡顿尖峰，p50 未退化）；UDP 48018 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1115→1142、asset_guard 扫描 1140 OK exit 0。
+
+## 111. v111 袖筒腕口加金边（12-17）
+- 资产：`whale_girl_b1_maid_v111_sleeve_gold.vrm/.wgm`（+tex0..24.msz）；`_patch_v111_sleeve_gold.py` 在 v110 上给 mesh6 prim0 追加金边覆盖层。
+- 改动：prim0 藏青袖筒（joint50/69，UV cell0 0.03125）L 轴 l∈[-0.050,-0.014] 区间共选 104 个三角面（+x 54、−x 50，腕帧 C0=(0.458,1.2735,0.102)、d=(0.958,0.159,−0.240)，−x 镜像），每个三角复制 3 个顶点沿顶点法线外移 2.8mm，UV 改金 cell2 0.15625，JOINTS/WEIGHTS 原样复制；新增 312v/104tri，prim0 16199v/25892tri，cook 89,071 tri。基座沿用上一版，未动其它网格；J dtype 仍 uint8(5121)、索引 uint16(5123)。
+- 说明：腕端袖筒低模稀疏（腕部 3cm 内仅 38 个 joint50 顶点，且截面不是规整圆），尝试解析椭圆环难贴合，改用“选中现有面片叠加”的方式保证金边完全贴合袖面并随蒙皮变形。
+- 效果：两侧手腕上方藏青袖筒出现一圈金边，与裙摆双金线、领结金边呼应；正面/35° 可见，边缘略随低模折线呈小锯齿。
+- 验收：四视图 `v111_four_views.png`、对比 `v110_vs_v111_sleeve.png`、walk `v111_walk_35.png`；idle p50 5.49ms/rss 191.2MB、walk 53.64fps/p50 2.15ms；UDP 48019 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1142→1169、asset_guard 扫描 1167 OK exit 0。
