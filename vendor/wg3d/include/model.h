@@ -481,6 +481,40 @@ public:
     bool setClipLayerAdditive(bool additive);
     bool clipLayerAdditive() const;
 
+    // v0.103.0: ordered clip-layer stack. Layers composite bottom-to-top in
+    // index order (layer 0 first, highest index last). Each layer has its own
+    // clip, mask, weight/fade envelope, override/additive mode and transport.
+    // The singular API above always addresses layer 0: setClipLayer() replaces
+    // layer 0 (inserting it when the stack is empty) and leaves higher layers
+    // intact; clearClipLayer() removes the whole stack; clipLayerName/Weight/
+    // Time/Speed/Additive read or write layer 0. A layer with weight 0 stays
+    // registered but skipped. Up to kMaxClipLayers layers may be installed.
+    static constexpr int kMaxClipLayers = 8;
+    // Appends a layer above the current top and returns its 0-based index, or
+    // -1 on failure (model not ready/legacy OZZ path, unknown/zero-length
+    // clip, empty/none mask or no matched joint, non-finite weight, or stack
+    // full). Weight is clamped to [0, 1]. Fresh layers start in override mode
+    // on the shared base clock at speed 1.0. The clip persists across setClip()
+    // until removed.
+    int addClipLayer(const std::string& clipName, const std::string& mask,
+                     float weight = 1.0f);
+    // Removes the layer at index and shifts higher layers down by one.
+    bool removeClipLayer(int index);
+    int clipLayerCount() const;
+    // Per-index controls; invalid index (or model not self-animating) leaves
+    // state untouched and returns false (setters) or the same defaults as the
+    // singular accessors (name "", weight 0, additive false, time 0, speed 1).
+    bool setClipLayerAtWeight(int index, float weight,
+                              float fadeSeconds = 0.0f);
+    bool setClipLayerAtAdditive(int index, bool additive);
+    bool setClipLayerAtTime(int index, float seconds);
+    void setClipLayerAtSpeed(int index, float rate);
+    const char* clipLayerNameAt(int index) const;
+    float clipLayerWeightAt(int index) const;
+    bool clipLayerAdditiveAt(int index) const;
+    float clipLayerTimeAt(int index) const;
+    float clipLayerSpeedAt(int index) const;
+
     // Two-bone IK (0.72.0). The three joints must form an actual parent chain
     // (parents[mid] == root, parents[end] == mid). Target and joint positions
     // are in model space, before the scene/node transform. The solver preserves
