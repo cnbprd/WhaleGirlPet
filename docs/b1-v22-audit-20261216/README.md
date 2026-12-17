@@ -619,3 +619,9 @@
 - 改动（`build/body/_patch_v97_skirt_gold.py`，输入 v96）：在白色围裙下摆、扇贝蕾丝上缘（y0.80-0.836）贴面加金色双股织带——主带 4 行（y 0.800/0.808/0.817/0.825，z 偏离围裙面 +8~12mm，中间微鼓成绳纹高光）+ 细伴线 2 行（y0.831/0.836，+8mm），x∈±0.236 共 121 列；用围裙下摆 4 次多项式 z(x) 贴面，UV 取 material6 cell2 金（0.15625,0.5），法线朝 +z。原语合并进 prim7（围裙蕾丝，同 material6/joint0 权重1），不新增 primitive，保持总数 31。
 - 排错：① 先做整圈裙摆金边——cook 后四视图毫无金色，先误判为新增 primitive 超 31 上限被截断，后定位真实原因是金边 y0.712-0.755 正好被 v94 围裙扇贝蕾丝（y0.75-0.79 下垂）整段挡在身后；② 改贴到围裙蕾丝上缘以上后立刻可见；cook 85,999 tri（+960 tri），仍 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs。
 - 验收：四视图 `v97_four_views.png` 正面/35° 金带清晰，侧面收在围裙侧缘，背面无围裙故无金带（正常）；`v97_gold_zoom.png`（4 倍局部）；`v97_walk_35.png` walk 金带随围裙无撕裂/不穿模；UDP 端口 48003：四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v97_release_udp_*.png`；idle fps=58.12/p50 1.34ms/rss 170.1MB，walk fps=48.31/p50 1.67ms/rss 190.7MB；27 文件 `whale_girl_b1_maid_v97_apron_gold.*` 入库，manifest 总 791，asset_guard 扫描 789 exit 0；active 升级 v97。
+
+## 97. v98 围裙收窄露出藏青裙身（12-17）
+- 问题：参考立绘是「藏青裙 + 白色围裙盖在正中」，两侧露出藏青裙面与金纹；我们的 prim1 围裙裙片横向 ±0.24 把整个正面盖严，v97 正面读成“白裙”，看不到藏青裙。
+- 改动（`build/body/_patch_v98_apron_narrow.py`，输入 v97）：对 prim1 围裙（y<1.095 的裙片，胸前 bib y≥1.095 不动）与 prim7 上的 v94 蕾丝+v97 金边做 x 收窄：sx(y)=0.70（裙段）→0.86（腰 y1.000→1.085 smoothstep 收拢），x'=x·sx，z'=zpoly(x')+(z−zpoly(x)) 保持贴原围裙曲面；法线 nx 按 1/sx 缩放再归一；拓扑/权重/骨骼/材质不变。裙片 x 范围 ±0.244→±0.171，蕾丝金边 ±0.251→±0.176。
+- 效果：`v97_vs_v98_front.png`（左 v97 右 v98）；`v98_waist_zoom.png` 正面白围裙居中、两侧露出藏青裙身与白褶；`v98_four_views.png` 35°/侧面为白围裙+藏青裙层叠，背面不变；`v98_walk_35.png` walk 无撕裂/穿插。
+- 验收：cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；UDP 端口 48005 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v98_release_udp_*.png`；idle fps=56.74/p50 2.35ms/rss 190.6MB，walk fps=51.38/p50 1.85ms/rss 190.5MB（后台噪声下）；27 文件 `whale_girl_b1_maid_v98_apron_narrow.*` 入库，manifest 818，asset_guard exit 0；active 升级 v98。
