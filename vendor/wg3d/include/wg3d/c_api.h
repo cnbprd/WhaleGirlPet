@@ -3,7 +3,7 @@
 
 /*
  * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
- * (0.111.0).
+ * (0.112.0).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
  * It exposes the scene description / scene.json layer, version identities,
@@ -18,6 +18,10 @@
  * Since 0.110.0 it exposes the ordered clip-layer stack (override/additive,
  * weight fades, per-layer transport and loop mode) plus the base clip
  * crossfade length/weight and continuous idle/walk blend override.
+ * Since 0.112.0 it also exposes the Model character-control surface: semantic
+ * morph targets and expression presets, face/speaking/gaze-lean/performance
+ * layers, model-space joint probes, two-bone IK chains, look-at and spring
+ * controls.
  * App and RenderDevice remain C++-only (see wg3d/app.h and
  * wg3d/render_device.h); Model is reachable through the runtime functions
  * below.
@@ -306,6 +310,23 @@ typedef struct wg3d_runtime_draw_item {
     int32_t has_matrix;
     float model_matrix[16];
 } wg3d_runtime_draw_item;
+
+/*
+ * Continuous performance parameters (0.112.0). Plain C mirror of
+ * wg3d::PerformanceParams in wg3d/model.h; field order and defaults are
+ * identical (24 bytes, alignment 4). wg3d_c_performance_params_default()
+ * fills breath_rate=breath_depth=sway_amp=spring_stiffness=spring_drag=1 and
+ * head_tilt=0. The runtime setter clamps each field like Model and rejects any
+ * non-finite value without changing state.
+ */
+typedef struct wg3d_performance_params {
+    float breath_rate;       /* 0.25..2.5 multiplier of the 3.2 s baseline */
+    float breath_depth;      /* 0..2 multiplier of spine/chest pitch */
+    float sway_amp;          /* 0..2 multiplier of the 6.4 s sway */
+    float head_tilt;         /* -1..1 head/neck roll */
+    float spring_stiffness;  /* 0.5..1.6 multiplier of VRM stiffness */
+    float spring_drag;       /* 0.5..1.6 multiplier of VRM drag */
+} wg3d_performance_params;
 
 /*
  * Fills *out with the default ToonStyle (bands=3, shadow_strength=0.65,
@@ -644,6 +665,153 @@ int32_t wg3d_c_runtime_model_set_clip_blend(wg3d_runtime* runtime,
                                             int32_t model, float weight);
 int32_t wg3d_c_runtime_model_clip_blend(const wg3d_runtime* runtime,
                                         int32_t model, float* out_weight);
+
+/*
+ * Runtime v4 (0.112.0): character-control surface of Model exposed to C.
+ * Every function uses the same 1 success / 0 failure rule as runtime v2/v3
+ * unless noted; failures set wg3d_c_last_error(). All string inputs must be
+ * non-NULL and non-empty (clear_two_bone_ik / set_two_bone_ik_weight accept an
+ * empty chain id to address Model's reserved legacy chain). All float inputs
+ * must be finite; non-finite input fails without mutating model state.
+ *
+ * These calls mutate CPU-side model state and sample it on the next
+ * wg3d_c_runtime_advance(): call advance() before reading pose-derived data
+ * (morph_weight, mouth_open, spring_state, joint_position/joint_axis) or
+ * rendering. Simple name getters and counters are immediate.
+ */
+
+/* --- semantic morph targets and expression presets ----------------------- */
+
+/* Number of semantic morph names (70 on current assets: 13 Fcl + 52 ARKit +
+ * 5 visemes), or -1 for an invalid runtime/model. */
+int32_t wg3d_c_runtime_model_morph_name_count(const wg3d_runtime* runtime,
+                                              int32_t model);
+/* Borrowed semantic name at `index` (model-owned), or NULL out of range. */
+const char* wg3d_c_runtime_model_morph_name(const wg3d_runtime* runtime,
+                                            int32_t model, int32_t index);
+/* Number of morph targets actually present in the cooked asset; -1 for an
+ * invalid runtime/model. */
+int32_t wg3d_c_runtime_model_morph_target_count(const wg3d_runtime* runtime,
+                                                int32_t model);
+/* Sets a manual morph override (lookup is case-insensitive like Model); weight
+ * is clamped to [0,1]. Unknown/absent targets fail. */
+int32_t wg3d_c_runtime_model_set_morph(wg3d_runtime* runtime, int32_t model,
+                                       const char* name, float weight);
+/* Releases one manual override; false for unknown names. */
+int32_t wg3d_c_runtime_model_clear_morph(wg3d_runtime* runtime, int32_t model,
+                                         const char* name);
+/* Releases every manual override and resets the expression label to neutral. */
+int32_t wg3d_c_runtime_model_clear_morphs(wg3d_runtime* runtime,
+                                          int32_t model);
+/* 1 when the asset maps `name`, 0 when absent (or invalid input with error). */
+int32_t wg3d_c_runtime_model_has_morph(const wg3d_runtime* runtime,
+                                       int32_t model, const char* name);
+/* Writes the current weight in [0,1] as of the last advance(); fails for an
+ * unknown target or a NULL out pointer. */
+int32_t wg3d_c_runtime_model_morph_weight(const wg3d_runtime* runtime,
+                                          int32_t model, const char* name,
+                                          float* out_weight);
+/* Applies a named expression preset (neutral, happy/joy, sad/sorrow, angry,
+ * surprised/surprise, relaxed/calm, wink, sleepy, thinking/think, blink) scaled
+ * by weight in [0,1], replacing the manual morph layer. */
+int32_t wg3d_c_runtime_model_apply_expression(wg3d_runtime* runtime,
+                                              int32_t model,
+                                              const char* preset, float weight);
+/* Borrowed active expression label ("neutral", "happy", "custom", ...). */
+const char* wg3d_c_runtime_model_expression_name(const wg3d_runtime* runtime,
+                                                 int32_t model);
+
+/* --- face, speaking, gaze/lean and continuous performance ---------------- */
+
+/* Forces a face frame: "auto", "open", "blink", "smile", "sad", "angry";
+ * unknown names fail (mirrors Model::setFace()). */
+int32_t wg3d_c_runtime_model_set_face(wg3d_runtime* runtime, int32_t model,
+                                      const char* name);
+const char* wg3d_c_runtime_model_face_name(const wg3d_runtime* runtime,
+                                           int32_t model);
+const char* wg3d_c_runtime_model_face_mode(const wg3d_runtime* runtime,
+                                           int32_t model);
+/* Toggles amplitude mouth motion; level is clamped to [0,1]. */
+int32_t wg3d_c_runtime_model_set_speaking(wg3d_runtime* runtime,
+                                          int32_t model, int32_t speaking,
+                                          float level);
+/* Current smoothed mouth blend in [0,1] as of the last advance(). */
+int32_t wg3d_c_runtime_model_mouth_open(const wg3d_runtime* runtime,
+                                        int32_t model, float* out_open);
+/* Pose layer: gaze/lean coordinates in [-1,1]; a weight <= 0 releases that
+ * layer. Mirrors Model::applyGazeLean(). */
+int32_t wg3d_c_runtime_model_apply_gaze_lean(
+    wg3d_runtime* runtime, int32_t model, float gaze_x, float gaze_y,
+    float gaze_weight, float lean_x, float lean_y, float lean_weight);
+/* Fills *out with PerformanceParams defaults. Returns 1, or 0 for NULL. */
+int32_t wg3d_c_performance_params_default(wg3d_performance_params* out);
+/* Applies breath/sway/head-tilt/spring multipliers with the same attack/release
+ * envelope rules as Model::applyPerformance(); updates on the next advance(). */
+int32_t wg3d_c_runtime_model_apply_performance(
+    wg3d_runtime* runtime, int32_t model,
+    const wg3d_performance_params* params, float attack_ms, float release_ms);
+
+/* --- joint probes, two-bone IK, look-at and springs ---------------------- */
+
+/* Model-space joint position; out_xyz must hold 3 floats and is written only
+ * on success. */
+int32_t wg3d_c_runtime_model_joint_position(const wg3d_runtime* runtime,
+                                            int32_t model, const char* joint,
+                                            float* out_xyz);
+/* Maps a joint-local axis to model space through the current pose; out_xyz
+ * must hold 3 floats and is written only on success. */
+int32_t wg3d_c_runtime_model_joint_axis(const wg3d_runtime* runtime,
+                                        int32_t model, const char* joint,
+                                        float axis_x, float axis_y,
+                                        float axis_z, float* out_xyz);
+/* Installs/replaces a named two-bone IK chain (up to 8 per model); all three
+ * joints must form a parent chain and the target is in model space. The solver
+ * samples the new chain on the next advance(). */
+int32_t wg3d_c_runtime_model_set_two_bone_ik(
+    wg3d_runtime* runtime, int32_t model, const char* chain_id,
+    const char* root_joint, const char* mid_joint, const char* end_joint,
+    float target_x, float target_y, float target_z, float weight);
+/* Removes one named chain (empty chain_id addresses the legacy chain). */
+int32_t wg3d_c_runtime_model_clear_two_bone_ik(wg3d_runtime* runtime,
+                                               int32_t model,
+                                               const char* chain_id);
+/* Removes every IK chain from the model. */
+int32_t wg3d_c_runtime_model_clear_all_two_bone_ik(wg3d_runtime* runtime,
+                                                   int32_t model);
+/* Fades one existing chain to weight over fade_seconds (<= 0 applies at once). */
+int32_t wg3d_c_runtime_model_set_two_bone_ik_weight(wg3d_runtime* runtime,
+                                                    int32_t model,
+                                                    const char* chain_id,
+                                                    float weight,
+                                                    float fade_seconds);
+/* Rotates one joint's local forward axis toward a model-space target, clamped
+ * to max_angle_degrees and blended by weight; weight <= 0 clears look-at. */
+int32_t wg3d_c_runtime_model_set_look_at(wg3d_runtime* runtime, int32_t model,
+                                         const char* joint, float target_x,
+                                         float target_y, float target_z,
+                                         float weight,
+                                         float max_angle_degrees);
+/* Selects the joint-local look-at forward axis (normalized; zero vector fails). */
+int32_t wg3d_c_runtime_model_set_look_at_forward(wg3d_runtime* runtime,
+                                                 int32_t model, float x,
+                                                 float y, float z);
+int32_t wg3d_c_runtime_model_clear_look_at(wg3d_runtime* runtime, int32_t model);
+/* Live spring chain count, or -1 for an invalid runtime/model. */
+int32_t wg3d_c_runtime_model_spring_count(const wg3d_runtime* runtime,
+                                          int32_t model);
+/* Reads one spring chain into out_state[4] =
+ * {angle_x, angle_z, velocity_x, velocity_z}; out_state is written only on
+ * success. */
+int32_t wg3d_c_runtime_model_spring_state(const wg3d_runtime* runtime,
+                                          int32_t model, int32_t index,
+                                          float* out_state);
+int32_t wg3d_c_runtime_model_set_spring_enabled(wg3d_runtime* runtime,
+                                                int32_t model,
+                                                int32_t enabled);
+/* Inertial window/body motion in pixels since the previous frame, fed to the
+ * spring solver (mirrors Model::setMotionInput()). */
+int32_t wg3d_c_runtime_model_set_motion_input(wg3d_runtime* runtime,
+                                              int32_t model, float dx, float dy);
 
 #ifdef __cplusplus
 }  /* extern "C" */
