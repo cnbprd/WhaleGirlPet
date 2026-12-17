@@ -823,5 +823,5 @@
 ## 129. v126 定为发布候选（RC）档案 + 干净环境三次性能复测（12-17）
 - 结论：当前女仆线以 **v126** `whale_girl_b1_maid_v126_haircurl` 为发布候选（RC），不再在发型上继续做顶点变形。
 - 干净复测（清掉 whale3d 残留、等 0.8s，3 连跑）：idle 45.57/57.41/61.69 fps、p50 2.26/1.71/1.79 ms、rss 191.7MB → 中位 57.41fps/1.79ms；walk 52.91/55.20/62.40 fps、p50 3.03/1.93/2.13 ms、rss 191.6MB → 中位 55.20fps/2.13ms。原始 json 见 `build/route_b/v126_rc_{idle,walk}_{1..3}.json`。
-- RC 档案：`build/candidates/b1-maid-v126-rc-20261217/`，含 `RC_NOTES.md`、`SHA256SUMS.txt`（39 条，覆盖 assets 副本 27 个 + evidence 13 个）、`assets/`（v126 vrm/wgm/tex0..24 共 27 文件 31,522,344B，vrm SHA256 457F1299…2DE1、wgm SHA256 D9F8E7D1…E72E）、`evidence/`（验收板、四视图、卷发对比、walk 帧、UDP 日志与抓帧、3×idle + 3×walk 原始读数）。模型副本体积大不入跟踪，git 只收 RC_NOTES/SHA256SUMS/evidence；资产本体仍以 `3d/assets/models/whale_girl_b1_maid_v126_haircurl.*` 为准（已入库）。
+- RC 档案：`build/candidates/b1-maid-v126-rc-20261217/`，含 `RC_NOTES.md`、`SHA256SUMS.txt`（43 条，覆盖 assets 副本 27 个 + evidence 15 个 + RC_NOTES.md 自身）、`assets/`（v126 vrm/wgm/tex0..24 共 27 文件 31,522,344B，vrm SHA256 457F1299…2DE1、wgm SHA256 D9F8E7D1…E72E）、`evidence/`（验收板、四视图、卷发对比、walk 帧、UDP 日志与抓帧、3×idle + 3×walk 原始读数）。模型副本体积大不入跟踪，git 只收 RC_NOTES/SHA256SUMS/evidence；资产本体仍以 `3d/assets/models/whale_girl_b1_maid_v126_haircurl.*` 为准（已入库）。
 - RC_NOTES 已如实列出 7 条已知差距（发型页卷非螺旋大卷、脸眼贴图未重绘、头饰侧面薄、尾鳍尖梢偏细、背面腰后蝴蝶结未做、四视图为 idle 外张手、安装包未做且未签名）。下一步：基于本 RC 出安装包时须附 SHA256 与手动校验说明。
