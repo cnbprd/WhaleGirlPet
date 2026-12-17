@@ -6529,6 +6529,168 @@
       "sha256": "0867b8b5ea27701b0ad670eef3a34dc4ba2f39aab7cc4ffe10a6c5f19475e8d3",
       "license": "self",
       "provenance": "v108 白袖口由尖星改为圆扇贝荷叶：prim3 中 joint50/69 两个 160v×2(320v/512tri) 旧袖口整体移除，按腕帧 C0=(0.458,1.2735,0.102)/d=(0.958,0.159,-0.240) 重建 32 段、6 瓣 cos、6 环×2 层袖口（内层 l0→0.046 r0.026→0.050 rw 0→10.5mm、外层 l0→0.063 r0.027→0.056 rw 0→13mm，相位 0/π/3），左右对称 768v/1280tri，UV cell3 白，权重 joint50(+x)/69(−x)；cook 88023 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex12.msz",
+      "sha256": "b80f77cf08f761eb62f3cbd4d458b5daee1d73fe1db5acc3d290af8932da7607",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex22.msz",
+      "sha256": "2c2bd0e16acccbcec6986bd3abdd252186902921ab75e5764dcd30e211fea6fc",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex23.msz",
+      "sha256": "c824b0425cced27ce33360e32c8790c32ed3f58eae9aae5e7a434d0d093fc4f1",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex24.msz",
+      "sha256": "78dcaabc9e259b71070cff1465b3baac1fd99ef2cbdeaed13afd2782e9a9dae3",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.vrm",
+      "sha256": "7b778ca0022e890d3947ae3dd8f73f94f4aa05a91ed99a94a0b51abf0e175e5d",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v109_underscallop.wgm",
+      "sha256": "9fb4382f278bfcf6d938cd2c381200c228b5b4200e05a906cee6e3dcbcd8ec7d",
+      "license": "self",
+      "provenance": "v109 白衬裙下摆重做双层扇贝荷叶：mesh13 ApronFrill 原 87v/112tri 低模不规则白边整体替换为以 (0,0.030) 为心、±84° 弧、48 段 5 环 × 2 层(外/内层相位差 π)的规整荷叶边，11 瓣 cos(24θ) 波纹，外缘 R0.257→0.320 / y0.766→0.681（波幅 13.5mm/11.5mm）、内层 R0.251→0.310 / y0.764→0.671（波幅 14/12.5mm）露于下缘；490v/768tri，UV cell1 白 0.09375，joint0=1；cook 88679 tri"
     }
   ]
 }

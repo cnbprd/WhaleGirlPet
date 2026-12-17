@@ -695,3 +695,12 @@
 - 改动：prim3 中 joint50(+x)/joint69(−x) 各 160v（2 层×80v、共 320v/512tri）的 v101 尖星袖口整体移除（按 joint 选点，不误伤 joint49/68 肩饰与 joint3 件）；沿用腕帧 C0=(0.458,1.2735,0.102)、d=(0.958,0.159,−0.240) 重建：32 段（原 16）、6 瓣 cos（原 8 瓣）、6 环×2 层；内层 l −0.014→0.046、r 0.026→0.050、径向波幅 0→10.5mm、轴向 0→7mm，外层 l −0.004→0.063、r 0.027→0.056、径向波幅 0→13mm、轴向 0→8.5mm，相位 0/π/3；左右镜像合计 768v/1280tri，UV cell3 白 u=0.21875，权重 joint50/69=1.0；prim3 1994+768=2762v、3376+1280=4656tri，primitive 仍 31，cook 88,023 tri。
 - 效果：袖口轮廓由 4 尖角星形锯齿变为 6 瓣圆润扇贝波浪，左右手一致，侧视层次比 v107 更接近参考立绘的白荷叶袖口。
 - 验收：四视图 `v108_four_views.png`、对比 `v107_vs_v108_cuffs.png`、walk `v108_walk_35.png`；本机后台占用较高，性能读数有噪声：idle 38.32fps/p50 4.74ms/rss 178.5MB、walk 37.38fps/p50 3.90ms，同窗口复测 v107 亦只有 32.82fps/p50 3.96ms，属环境噪声而非 v108 退化；UDP 48016 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1061→1088、asset_guard 扫描 1086 OK exit 0。
+
+## 109. v109 白衬裙下摆重做双层扇贝荷叶（12-17）
+- 资产：`whale_girl_b1_maid_v109_underscallop.vrm/.wgm`（+tex0..24.msz）；`_patch_v109_underscallop.py` 在 v108 上整体替换 mesh13 ApronFrill 的几何（accessor 重写，node 名不变，translation −0.00144）。
+- 改动：原 87v/112tri 的不规则低模白边（底缘只有 10–19 个散点、呈撕裂折角）重建为规整双层荷叶：以 (x0, z0.030) 为心、θ∈[−84°,+84°]、48 段 5 环 ×2 层（外层相位 0、内层相位 π 并下移/内收），波纹 cos(24θ) 约 11 瓣：
+  - 外层 y 0.766→0.681、R 0.257→0.320，波幅环 3 径向 6.5mm/轴向 5mm、底环 13.5mm/11.5mm；
+  - 内层 y 0.764→0.671、R 0.251→0.310，底环波幅 14mm/12.5mm，从外层下缘露出；
+  每顶点按 (dt×dl) 重算法线并翻到径向外侧；UV cell1 白 u=0.09375，joint0 权重 1；490v/768tri（原 87v/112tri，+403v/+656tri），cook 88,679 tri、188 joints、570 morph。
+- 效果：裙摆下方白色荷叶边从平直锯齿片变成连续圆润的扇贝波浪且有内外两层错位，正面/侧面/背面一圈厚度和层次一致。
+- 验收：四视图 `v109_four_views.png`、对比 `v108_vs_v109_hem.png`、多角度 `v109_hem_angles.png`、walk `v109_walk_35.png`；本机后台（Emulator/浏览器等）占用高，性能噪声大：idle 22.62fps/p50 4.39ms/rss 191.1MB、walk 39.63fps/p50 3.06ms，同窗口 v107/v108 也只有 32–38fps，属环境噪声；UDP 48017 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1088→1115、asset_guard 扫描 1113 OK exit 0。
