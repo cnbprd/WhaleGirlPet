@@ -755,3 +755,11 @@
 - 改动：① `_patch_v117_hemruffle.py` 在 prim3 中精准删掉原 192v/192tri 裙底白边（全部为白 cell3、joints 89/92/95/102/105/108 混合），原 hem 是半径 0.2368 的短圆筒(y0.698–0.737)；新建 96 段×5 环、16 瓣 cos 荷叶边：y0.741→0.687、R 0.238→0.264、径向波幅 0→50mm、纵向 0→9mm，法线径向外+微向下，weights 用最近 3 个原顶点按距离反比混合后取前 4；480v/768tri，prim3 3050v/5232tri。首版 48 段×24 瓣同样呈锯齿，改 96×16 后圆顺。② `_patch_v118_frillfine.py` 整体重建 mesh13 ApronFrillMesh prim0：原 490v/768tri → 96 段（θ∈[−84°,84°]）×6 环×2 层、12 瓣 cos，外层 y0.765→0.681 R0.256→0.320、内层 y0.764→0.670 R0.250→0.308 相位差 π，波幅 s^1.6 渐增（外层底环 13.5/9.5mm、内层 14/10.5mm），1152v/1900tri，joint0 权重 1，UV cell1 0.09375。
 - 效果：正面白衬裙下摆从尖锯齿变为连续圆润的扇贝波浪；90° 侧视裙底露出一圈平滑白荷叶。v117 中间模型未入库已删除，直接以 v118 为正式版。
 - 验收：四视图 `v118_four_views.png`、对比 `v116_vs_v118_hem.png`、侧视放大 `v118_side_hem_zoom.png`、walk `v118_walk_35.png`；cook 91,009 tri、188 joints、570 morph；idle 44.99fps/p50 2.09ms/rss 170.7MB、walk 29.17fps/p50 2.67ms；UDP 48025 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1304→1331、asset_guard 扫描 1329 OK exit 0。
+
+## 119. v119 修复 prim0 JOINTS_0 坏 accessor（12-17）
+- 资产：`whale_girl_b1_maid_v119_jointsfix.vrm/.wgm`（+tex0..24.msz）；`_patch_v119_jointsfix.py` 在 v118 上修复 mesh6 prim0 的 JOINTS_0。
+- 严重问题：v112 加金珠时把 JOINTS_0 读成扁平数组再按单列拼接（`Jt.reshape(-1,1)` + 新顶点 1 列），写出一个 count=65049、byteLength=65049 的“VEC4 uint8” accessor（应为 16452 行×4 字节=65808）。引擎按 VEC4 读时顶点 i 实际取到 4i..4i+3 字节，即顶点 0..16198 的关节全部错位（只有权重还对）；v112–v118 的动画变形实际建立在错误关节上，这次全面整形也顺带暴露（用脚本核对时 IndexError 才发现）。金珠 253 个顶点的第 4 选项还只写了最近顶点 joint0 一个字节。
+- 修复：原 64796 字节 reshape(16199,4) 还原顶点 0..16198 的合法 joints；253 颗金珠顶点按位置找最近裙摆金边顶点（2936 个候选）复制其整行 joints+weights；另写新的 `JOINTS_0` accessor：count 16452、VEC4、uint8、byteLength 65808；`WEIGHTS_0` 重写为 float32 并校验每行和=1。
+- 全模型结构体检（脚本逐 mesh/primitive）：所有 primitive 的 POSITION/NORMAL/TEXCOORD/JOINTS/WEIGHTS count 一致、weight 行和=1、索引 max<顶点数，bad prims=0；cook 91,009 tri、188 joints、570 morph。
+- 效果：静止帧与 v118 观感基本一致，但蒙皮关节归位后骨架动画（idle/walk 摆腿、裙摆骨、袖筒骨）不再错位；后续所有补丁以 v119 为基座。
+- 验收：四视图 `v119_four_views.png`、对比 `v118_vs_v119_jointsfix.png`；idle 41.20fps/p50 2.87ms/rss 191.4MB、walk 29.94fps/p50 1.99ms；UDP 48026 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1331→1358、asset_guard 扫描 1356 OK exit 0。另产出 v118 对照总览 `v118_review_board.png`（六项特写）。

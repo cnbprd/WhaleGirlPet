@@ -7987,6 +7987,168 @@
       "sha256": "ed9680202ae388c380e41c8690225af1fa1bbcc922be77891d9d17850f01a8b6",
       "license": "self",
       "provenance": "v118 双层白衬裙荷叶边提高分辨率 + 裙底白荷叶重做：① mesh13 ApronFrill 490v/768tri 整体重建为 96 段×6 环×2 层、12 瓣 cos，1152v/1900tri（平滑扇贝不再尖齿）；② prim3 原 192v/192tri 锯齿裙底白边( joints 89/92/95/102/105/108 ) 删除并重建 96 段×5 环 16 瓣荷叶边 480v/768tri（IDW 取最近 3 原顶点混合权重），prim3 3050v/5232tri；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex12.msz",
+      "sha256": "b80f77cf08f761eb62f3cbd4d458b5daee1d73fe1db5acc3d290af8932da7607",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex22.msz",
+      "sha256": "f2eda958e6c387fa05acf68933ffe2446e74884a1bf3e5eea1a3896fb2991479",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex23.msz",
+      "sha256": "c824b0425cced27ce33360e32c8790c32ed3f58eae9aae5e7a434d0d093fc4f1",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex24.msz",
+      "sha256": "78dcaabc9e259b71070cff1465b3baac1fd99ef2cbdeaed13afd2782e9a9dae3",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.vrm",
+      "sha256": "8ec9ca2ac756ccb48a1d4b83d2810e43e446ce685696d058d9f6c766ae9ee0a4",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v119_jointsfix.wgm",
+      "sha256": "0dafd450e318792a8630c683d518e30707a9a52edc5043227064a14ea10cdcb9",
+      "license": "self",
+      "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
     }
   ]
 }
