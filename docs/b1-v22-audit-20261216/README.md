@@ -614,3 +614,8 @@
 - 改动（`build/body/_patch_v96_hair_curl.py`，输入 v95）：在 v95 基础上再叠一层卷曲位移——A=0.024、波长 0.18m，dx=A·w·[sin(ph)+0.32·sin(2ph+0.7)]·sgn(x)·下摆加权 + 0.014·w·sgn(x) 发尾外扩，dz=0.55A·w·cos(ph)+0.30A·w·cos(2ph+0.7)；y≥1.42 仍完全不动。本次增量 max|dx|=0.037、max|dz|=0.020（含 v95 累计约 3.7cm/2.0cm）。仅改 POSITION。
 - 效果：`v96_four_views.png` 背面长发下摆卷曲明显、侧面发尾成束翘起、35° 两侧卷发不穿耳鳍/尾巴；`v94_vs_v96_front.png` 对比；`v96_walk_35.png` walk 无撕裂。
 - 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v96_walk_summary.txt`、`v96_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v96_hair_curl.*` 入库，manifest 总 764，asset_guard exit 0；active 升级 v96。
+
+## 96. v97 围裙金边双股织带（12-17）
+- 改动（`build/body/_patch_v97_skirt_gold.py`，输入 v96）：在白色围裙下摆、扇贝蕾丝上缘（y0.80-0.836）贴面加金色双股织带——主带 4 行（y 0.800/0.808/0.817/0.825，z 偏离围裙面 +8~12mm，中间微鼓成绳纹高光）+ 细伴线 2 行（y0.831/0.836，+8mm），x∈±0.236 共 121 列；用围裙下摆 4 次多项式 z(x) 贴面，UV 取 material6 cell2 金（0.15625,0.5），法线朝 +z。原语合并进 prim7（围裙蕾丝，同 material6/joint0 权重1），不新增 primitive，保持总数 31。
+- 排错：① 先做整圈裙摆金边——cook 后四视图毫无金色，先误判为新增 primitive 超 31 上限被截断，后定位真实原因是金边 y0.712-0.755 正好被 v94 围裙扇贝蕾丝（y0.75-0.79 下垂）整段挡在身后；② 改贴到围裙蕾丝上缘以上后立刻可见；cook 85,999 tri（+960 tri），仍 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs。
+- 验收：四视图 `v97_four_views.png` 正面/35° 金带清晰，侧面收在围裙侧缘，背面无围裙故无金带（正常）；`v97_gold_zoom.png`（4 倍局部）；`v97_walk_35.png` walk 金带随围裙无撕裂/不穿模；UDP 端口 48003：四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v97_release_udp_*.png`；idle fps=58.12/p50 1.34ms/rss 170.1MB，walk fps=48.31/p50 1.67ms/rss 190.7MB；27 文件 `whale_girl_b1_maid_v97_apron_gold.*` 入库，manifest 总 791，asset_guard 扫描 789 exit 0；active 升级 v97。
