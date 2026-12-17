@@ -520,3 +520,9 @@
 - v83（输入 v81，采纳）：仅重写 prim1 y<1.03 的 640 顶点法线为水平径向外+微上仰 (nx,0.10,nz)/‖·‖（围绕 x=z=0 轴），几何/UV/蒙皮/调色板/胸兜法线不动。效果：`v81_vs_v83_front.png` 围裙由灰渐变→纯净白，与白胸兜/头饰/荷叶边同色，褶皱层次保留；`v81_vs_v83_side.png` 侧面围裙亦转白无新破面。1.05 行（含胸兜下缘）与原 y>=1.03 顶点未动。
 - 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v83_headless_summary.txt` fps=48.01 p50=3.90ms p95=8.90ms p99=11.16ms rss=194.2MB（仍受后台负载影响，非空闲 ~70fps）；正式路径四视图重渲 `v83_view_{0,35,90,180}.ppm` → `v83_four_views.png`。
 - 入库：27 文件 `whale_girl_b1_maid_v83_apron_normals.*`，manifest +27 总 440，asset_guard 扫描 438 exit 0；active 升级为 v83。
+
+## 80. v84 胸兜后收贴合上衣（12-17）
+- 根因量测：v83 侧视胸兜白色前缘像“C 形挂钩”悬在胸前。按高度同位对比：MaidOutfitMesh prim1 胸兜（y>1.05，504v）外表面 zmax 在 y1.07-1.25 区域为 0.166-0.230，而上衣 prim0 同高度前表面 zmax 0.137-0.208，胸兜整体悬浮间隙 +2.1~+2.9cm。
+- v84（输入 v83，采纳）：胸兜 504v 整体 z-0.015，并同步 accessor min；间隙收至 +0.6~+1.4cm，不再外翘且仍不穿入上衣。`v83_vs_v84_torso_zoom.png` 侧面胸兜贴回胸廓、`v83_vs_v84_front.png` 正面胸兜/金线/鲸标完全一致无穿模掉面（胸兜 r>0 法线近似不变，未改法线/UV/几何拓扑）。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v84_headless_summary.txt` 已出；`v84_front.ppm`、`v84_side.ppm`、`v84_35.ppm` 留档。
+- 入库：27 文件 `whale_girl_b1_maid_v84_bib_snug.*`，manifest +27；asset_guard 通过；active 升级为 v84。
