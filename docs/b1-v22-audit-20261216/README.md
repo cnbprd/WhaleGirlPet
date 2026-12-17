@@ -574,3 +574,10 @@
 - 改动（`build/body/_patch_v91_headband.py`，输入 v90）：删除旧两片平面 prim，重建 HeaddressMesh--prim0 白色褶边环冠（LaceWhite cell1）：48 段×5 行共 240v/384 tri，底部椭圆 rx0.104/rz0.124、顶部 rx0.130/rz0.152，y 1.690→1.772，12 齿齿瓣顶缘锯齿高差 2.2cm、径向波褶 9mm、整环按 -0.012·cosθ 后倾（前低后高）；prim1 藏青细带(0.14 高度环带)+脑后蝴蝶结（双环/结/双飘带 116v/106 tri，cell6）。全部 JOINTS=9(Head) 权重 1，随头刚性运动；doubleSided 材质无需背面。
 - 效果：`v91_four_views.png` 正面为头顶白色褶边冠、35° 有体积感、90° 侧视呈环头一圈的后倾发箍+后脑蓝结（不再是竖条）、180° 背面蓝结居中；`v91_head_zoom.png`、`v91_walk_35.png` walk 下随头无撕裂。
 - 验收：cook 83,727 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v91_walk_summary.txt` walk fps=38.34 p50 2.09ms rss 190.3MB；`v91_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v91_headband_ring.*` 入库，manifest 总 629，asset_guard exit 0；active 升级 v91。
+
+## 89. v92 女仆头饰（纠正 v91 环冠误做）（12-17）
+- 纠错：v91 把发箍做成了绕头一圈的立体“小礼帽/环冠”，与用户要的**女仆头饰**（耳到耳架在头顶的白色荷叶边拱形发箍，配蓝滚边/脑后蓝结）不符；v92 回退输入到 v90 另起炉灶。
+- 改动（`build/body/_patch_v92_maid_headdress.py`，输入 v90）：HeaddressMesh prim0 白色荷叶边拱形发箍（cell1）：65 段（φ∈±1.36rad=±78°）×5 列（前后宽 9.2cm，偏后 ZW=-0.060..+0.032）单层鼓面壳 325v/512 tri，拱椭圆 ax0.120/ay0.128 圆心(0,1.632)，7 齿齿瓣（顶缘高差 2.6cm + 底 2.4cm，两端渐收贴耳），截面 WZ=[0.20,0.72,1.0,0.72,0.20] 两侧贴头、中间径向隆起成荷叶褶团；法线按拱切向×宽度切向朝外；prim1 藏青细滚边沿拱底（cell6）+ 脑后蓝蝴蝶结（双环/结/双飘带，z=-0.088,y=1.700）。全部 JOINTS=9(Head) 权重 1。
+- 排错：首版误把 (i,t,k) 做成 3D 体网格导致侧视只剩梳齿状竖条；改为 (φ,k) 2D 鼓面壳后侧视变实体；再把前后宽 12.8cm→9.2cm、截面两侧收贴，消除“白帽子/药盒”感。
+- 效果：`v92_four_views.png` 正面头顶白色荷叶边拱+蓝滚边弧线（`v92_head_zoom.png`）、35° 立体褶边（`v92_35_head_zoom.png`）、90° 紧贴头顶的小荷叶团（`v92_side_head_zoom.png`）、180° 脑后蓝结；`v92_walk_35.png` walk 随头无撕裂。
+- 验收：cook 83,887 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v92_walk_summary.txt` fps=57.77 p50 2.92ms rss 194.4MB；`v92_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v92_maid_headdress.*` 入库，manifest 总 656，asset_guard exit 0；active 升级 v92（v91 保留历史，不再作 active）。
