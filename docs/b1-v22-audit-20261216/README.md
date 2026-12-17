@@ -635,3 +635,11 @@
 - 改动（`build/body/_patch_v100_headdress_full.py`，输入 v99）：HeaddressMesh 两个 primitive（prim0 双层白色荷叶边 650v、prim1 藏青滚边+脑后蝴蝶结 119v）绕支点 (0,1.66,0) 非均匀放大 S=(1.14,1.12,1.10)，法线按 1/S 缩放归一；白边 x±0.125→±0.143、y1.658-1.812→1.659-1.832、z -0.054..0.031→-0.059..0.035；蓝边同步。拓扑/权重/骨骼/材质不变。
 - 效果：`v99_vs_v100_head.png`（左 v99 右 v100，头部 4 倍）白色荷叶边更高更宽、正面/35° 头部轮廓更接近参考的大女仆头饰，蓝色滚边仍贴合无分离；`v100_35_head_zoom.png` 3/4 侧面无穿发/悬空；`v100_four_views.png` 四视图；`v100_walk_35.png` walk 无撕裂。
 - 验收：cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；UDP 端口 48007 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v100_release_udp_*.png`；idle fps=71.99/p50 1.58ms/p95 2.45ms/rss 190.5MB，walk p50 1.59ms/p95 2.39ms/rss 194.6MB；27 文件 `whale_girl_b1_maid_v100_headdress_full.*` 入库，manifest 872，asset_guard exit 0；active 升级 v100。
+
+## 100. v100 发版候选收口与参考对比总图（12-17）
+- 资产：active 仍为 `whale_girl_b1_maid_v100_headdress_full.vrm/.wgm`（+tex0..24.msz，27 文件已入库 push `da79652`）；cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；manifest 872 条、asset_guard 扫描 870 exit 0。
+- 回归状态（v100）：四视图 `v100_four_views.png`、walk `v100_walk_35.png`（p50 1.59ms/p95 2.39ms/rss 194.6MB）、idle fps 71.99/p50 1.58ms/rss 190.5MB；UDP 端口 48007 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v100_release_udp_*.png`。
+- 对比总图：`v100_vs_reference_sheet.png`（2821×670，左参考立绘 FRONT/SIDE/BACK/CLOSE-UP，右 v100 四视图，标注 172cm/腰58/臀75/腿101）。
+- v90→v100 完成项：白丝袜法线提亮、女仆拱形双层错位蕾丝头饰（纠错去掉环冠）+ 放大 1.14、围裙下摆扇贝蕾丝、双谐波发尾卷、围裙金色双股织带、围裙收窄露出藏青裙、裙底白褶微调、头饰放大。
+- 对比图仍可见的差距（待后续，不影响当前功能验收）：① 参考为长藏青袖+白荷叶袖口，当前是露前臂+白色球形袖口（42v 双球体，重构长袖需新几何）；② 参考裙摆金纹更繁复（当前仅围裙金色织带，藏青裙摆金纹需能跟随裙骨蒙皮的贴花/新几何）；③ 参考肩部白色荷叶褶更蓬，当前肩白片偏平；④ 参考胸口藏青大蝴蝶结更大、裙摆更 A 字展开；⑤ 尾巴无骨链/SpringBone 的既有技术债。
+- 结论：v100 作为当前可发版候选，建议下一步优先做「长袖+荷叶袖口」几何重构或发布侧打包（未签名说明+SHA256）。
