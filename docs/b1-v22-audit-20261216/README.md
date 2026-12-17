@@ -781,3 +781,9 @@
 - 排错：首版 R3.4mm/外偏 2.2mm 被围裙褶皱吞掉只露金点；R4.8/外偏 4mm 露半被裁；最终外偏 9mm 完整呈现 9 颗椭圆金珠，嵌在上下两条金线之间。
 - 验收：lint PASS（`meshes=15 prims=31 tris=91099 joints=188`）；四视图 `v121_four_views.png`、特写对比 `v120_vs_v121_apronbeads.png`、walk `v121_walk_35.png`；idle 24.06fps/p50 6.27ms/rss 170.7MB、walk 30.01fps/p50 3.24ms（后台噪声）；UDP 48028 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1385→1412、asset_guard exit 0。
 - 阶段验收板：`v121_stage_board.png`（1800×1350，四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写），脚本 `build/body/_board_v121.py`。
+
+## 123. v122 女仆头饰加宽：外层荷叶前檐 + 内领填缝（12-17）
+- 资产：`whale_girl_b1_maid_v122_headdress.vrm/.wgm`；`_patch_v122_headdress.py` 在 v121 上改 mesh7 prim0。
+- 改动：实测头饰拱为椭圆 YC=1.635、Rx0.160、Ry0.194（覆盖 α±102°，y1.625–1.829）。追加外层前檐：96 段×6 环、12 瓣 cos 波（|sin|^0.55），scale=1.00+(0.060+0.090w+0.055·side)·r^1.3、z=0.016+g(0.052+0.020w)−0.012·side·g、侧翼 y 再 −0.038·side·g·t²；bbox x±0.19、y1.552–1.856、z0.016–0.088。再加 3 环内领（scale 0.86/0.93/1.0、z0.042→0.016）填掉旧带与外檐之间的径向缝。合计 873v/1344tri，白 cell1 0.09375、joint9 权重1；prim0 842v→1715v，cook 92,443 tri（+1344）。
+- 排错：① 初版外檐过薄（ext 0.03+0.032）像细线圈 → 放到 0.06+0.09；② 外檐与旧带之间前视透出黑缝 → 加 3 环内领填缝；首轮补丁锚点插错位置 NameError 已修。
+- 验收：lint PASS（15 mesh/31 prims/92443 tris/188 joints）；四视图 `v122_four_views.png`、对比 `v121_vs_v122_headdress.png`、walk `v122_walk_35.png`；idle 14.90fps/p50 9.65ms/rss 171.0MB、walk 16.29fps/p50 3.69ms（本机后台噪声重）；UDP 48029 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1412→1439、asset_guard 扫描 1437 exit 0。
