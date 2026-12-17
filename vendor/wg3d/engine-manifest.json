@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "afb3b8944e2af51c2d94cddcf98d095c1e3bfdcf",
-  "source_commit_subject": "release: v0.106.0 C ABI offscreen runtime and Python runtime bindings",
-  "source_tag": "v0.106.0",
+  "source_commit": "5b373c667e49e496cb3ae8e24105b20f699638fa",
+  "source_commit_subject": "release: v0.107.0 plugin ABI v1.2 custom node, anim source and resource loader extensions",
+  "source_tag": "v0.107.0",
   "source_branch": "main",
-  "api_version": "0.106.0",
-  "api_version_int": 10600,
+  "api_version": "0.107.0",
+  "api_version_int": 10700,
   "c_abi_version": 1,
-  "built_at": "2026-12-17T15:03:21+08:00",
+  "built_at": "2026-12-17T16:07:52+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3959541,
-    "sha256": "36039FCBE8A67F040D7C0873A6CC20330336EED09C8C4A273247AA5010D3C7CF"
+    "bytes": 3963783,
+    "sha256": "CA3473E4DFE2230ABBB36C0EFEF497A3D460551E6A6620C0C499C06B1D923A7D"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 525988,
-    "sha256": "3F7A33916F5E42CC099F81CF0B4438131010CDAE763E83EA243B43149EC93A6F"
+    "bytes": 538300,
+    "sha256": "7FFCF508945C2DEC62EC37CFA3EC81E34B1BEA4901437802422928F90F4F203B"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

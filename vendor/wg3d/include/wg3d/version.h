@@ -14,9 +14,9 @@
 // release notes.
 
 #define WG3D_API_VERSION_MAJOR 0
-#define WG3D_API_VERSION_MINOR 106
+#define WG3D_API_VERSION_MINOR 107
 #define WG3D_API_VERSION_PATCH 0
-#define WG3D_API_VERSION_STRING "0.106.0"
+#define WG3D_API_VERSION_STRING "0.107.0"
 
 // Integer form for compile-time comparisons: major * 10000 + minor * 100 + patch.
 #define WG3D_API_VERSION \
@@ -39,7 +39,8 @@
 // and a loadable plugin module (see wg3d/plugin_api.h). It changes only for an
 // incompatible change to the contract (reordering, a changed signature, a
 // changed entry point); appending fields to wg3d_host_api keeps this version
-// and is negotiated through struct_size (table 48 B in 0.92.0, 80 B in 0.93.0).
+// and is negotiated through struct_size (table 48 B in 0.92.0, 80 B in 0.93.0,
+// 104 B in 0.107.0).
 #define WG3D_PLUGIN_ABI_VERSION 1
 
 // Stability markers for headers and individual declarations. P0.1 defines the

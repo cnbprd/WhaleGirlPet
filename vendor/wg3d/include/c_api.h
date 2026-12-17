@@ -2,15 +2,17 @@
 #define WG3D_C_API_H
 
 /*
- * wg3d C ABI v1 — headless data layer + offscreen runtime (0.106.0).
+ * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
+ * (0.107.0).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
- * It exposes the scene description / scene.json layer, version identities and,
- * since 0.106.0, an opaque offscreen runtime that owns a hidden SDL/OpenGL
- * context, loads cooked .wgm models, plays named clips and renders RGBA8
- * frames. App and RenderDevice remain C++-only (see wg3d/app.h and
- * wg3d/render_device.h); Model is reachable through the runtime functions
- * below.
+ * It exposes the scene description / scene.json layer, version identities,
+ * plugin host services (scene loaders/savers, custom node types, animation
+ * sources and resource loaders) and, since 0.106.0, an opaque offscreen
+ * runtime that owns a hidden SDL/OpenGL context, loads cooked .wgm models,
+ * plays named clips and renders RGBA8 frames. App and RenderDevice remain
+ * C++-only (see wg3d/app.h and wg3d/render_device.h); Model is reachable
+ * through the runtime functions below.
  *
  * The runtime section needs a working OpenGL 3.3 driver and an SDL video
  * backend on the calling thread (a desktop session on Windows/Linux). The
@@ -188,6 +190,71 @@ const char* wg3d_c_scene_loader_extension(int32_t index);
 int32_t wg3d_c_scene_save(const char* path, const wg3d_scene_desc* desc);
 int32_t wg3d_c_scene_saver_count(void);
 const char* wg3d_c_scene_saver_extension(int32_t index);
+
+/*
+ * Custom node types (0.107.0, plugin host table v1.2). A node instance is a
+ * host-owned value producer backed by a node type a plugin registered. Type
+ * names are 1-31 chars of [A-Za-z0-9_.-], case-insensitive, normalized to
+ * lowercase. Node ids start at 1 and are never reused.
+ *
+ * wg3d_c_node_create() creates an instance of `type` from `args` (NULL means
+ * empty) and returns its id (>= 1), or 0 on failure with wg3d_c_last_error()
+ * set. wg3d_c_node_update() calls the type's update callback with finite
+ * time / delta (delta >= 0) and copies the four finite outputs into out_value
+ * (out_value may be NULL). wg3d_c_node_value() copies the last successful
+ * update's four values. wg3d_c_node_destroy() destroys an instance; NULL-like
+ * or unknown ids fail. wg3d_c_node_count() is the number of live instances.
+ * wg3d_c_node_type_count() / wg3d_c_node_type_name(index) list the registered
+ * types (name() returns NULL out of range). Call every function from the
+ * thread that owns the plugin registry.
+ */
+int32_t wg3d_c_node_type_count(void);
+const char* wg3d_c_node_type_name(int32_t index);
+int32_t wg3d_c_node_create(const char* type, const char* args);
+int32_t wg3d_c_node_update(int32_t node, float time, float delta,
+                           float* out_value);
+int32_t wg3d_c_node_value(int32_t node, float* out_value);
+int32_t wg3d_c_node_count(void);
+int32_t wg3d_c_node_destroy(int32_t node);
+
+/*
+ * Custom animation sources (0.107.0, plugin host table v1.2). Names use the
+ * same rules as node types. wg3d_c_anim_source_count() /
+ * wg3d_c_anim_source_name(index) list registered sources.
+ * wg3d_c_anim_source_info() writes the duration (> 0, finite) and value count
+ * (1..64) for a named source; either out pointer may be NULL. Returns 1 on
+ * success, 0 with wg3d_c_last_error() set for an unknown name or when both
+ * out pointers are NULL. wg3d_c_anim_source_sample() calls the sampler at finite `time`;
+ * out_values must hold exactly value_count finite floats. Returns 1 on
+ * success, 0 on failure.
+ */
+int32_t wg3d_c_anim_source_count(void);
+const char* wg3d_c_anim_source_name(int32_t index);
+int32_t wg3d_c_anim_source_info(const char* name, float* out_duration,
+                                int32_t* out_value_count);
+int32_t wg3d_c_anim_source_sample(const char* name, float time,
+                                  float* out_values, int32_t value_count);
+
+/*
+ * Resource loaders (0.107.0, plugin host table v1.2). wg3d_resource is an
+ * opaque host-owned byte buffer. wg3d_c_resource_load() matches the path's
+ * extension against plugins' resource loaders (same extension rules as scene
+ * loaders; ".json" is reserved) and copies the returned bytes, up to 64 MiB.
+ * Returns a new resource (destroy it with wg3d_c_resource_destroy()), or NULL
+ * on failure with wg3d_c_last_error() set. wg3d_c_resource_size() returns -1
+ * for NULL; wg3d_c_resource_data() returns NULL for NULL or empty resources.
+ * The buffer is independent of the plugin: it stays valid until destroyed even
+ * after the plugin is unloaded. wg3d_c_resource_loader_count() /
+ * wg3d_c_resource_loader_extension(index) list registered extensions
+ * (lowercase with leading dot), extension() returns NULL out of range.
+ */
+typedef struct wg3d_resource wg3d_resource;
+wg3d_resource* wg3d_c_resource_load(const char* path);
+int32_t wg3d_c_resource_size(const wg3d_resource* resource);
+const unsigned char* wg3d_c_resource_data(const wg3d_resource* resource);
+void wg3d_c_resource_destroy(wg3d_resource* resource);
+int32_t wg3d_c_resource_loader_count(void);
+const char* wg3d_c_resource_loader_extension(int32_t index);
 
 /*
  * Offscreen runtime (0.106.0). One opaque wg3d_runtime owns a hidden SDL
