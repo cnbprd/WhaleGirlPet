@@ -540,3 +540,9 @@
 - 思路：v82 的 z 平移回收曾让腰侧藏青裙面露边穿插；改为径向缩放——MaidOutfitMesh prim1 y<1.03 的 640v 以中轴为心按 s=1-0.055·t（t=(1.02-y)/0.30 截断 0..1）同时缩 x/z，保持围裙全程在裙面之外（下摆角间隙 1.8cm、腰段 >3cm）。
 - 量测：下摆前向 zmax .306→.289、xmax .255→.241；`v83_vs_v87_side.png` 侧面围裙前倾收窄、轮廓更贴裙且无藏青露边；`v86_vs_v87_front.png` 正面围裙/鲸标/胸兜一致无穿模；`v87_35.png` 留档。
 - 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v87_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v87_apron_radial.*` 入库，manifest +27，asset_guard 通过；active 升级为 v87。
+
+## 83. v87 发布前验收（12-17）
+- 四视图：正式路径 `whale_girl_b1_maid_v87_apron_radial.wgm` 渲染 `v87_view_{0,35,90,180}.ppm` → `v87_four_views.png`、`v87_release_sheet.png`（含参考对照）；白胸兜/围裙/头饰/耳鳍/鲸尾/背面均无新破面或穿插。
+- walk 步态：`--clip=walk --camera=1.921,1.00,2.744,0,0.88,0` 出 `v87_walk_35.png`；`v87_walk_summary.txt` fps=70.05 p50=1.64ms p95=3.16ms p99=5.99ms rss=194.4MB（空闲基线）。
+- UDP 正式路径回归（`win-shell-0101` 端口 48000，等 5.6s 发）：happy→surprised→sad→neutral 四条全收无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`；抓帧 `v87_release_udp*.png`。
+- 结论：v87 可作为当前 release candidate；剩余仅为观感级小项（肩后头饰白边、袖子螺旋布褶、胸兜上角原装版型缺口）。
