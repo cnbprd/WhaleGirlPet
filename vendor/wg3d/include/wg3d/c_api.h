@@ -2,12 +2,19 @@
 #define WG3D_C_API_H
 
 /*
- * wg3d C ABI v1 — headless data layer.
+ * wg3d C ABI v1 — headless data layer + offscreen runtime (0.106.0).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
- * It exposes the scene description / scene.json layer and version identities.
- * It does NOT expose App, Model, RenderDevice or any GL-owning type: those are
- * still C++-only (see wg3d/app.h and wg3d/model.h).
+ * It exposes the scene description / scene.json layer, version identities and,
+ * since 0.106.0, an opaque offscreen runtime that owns a hidden SDL/OpenGL
+ * context, loads cooked .wgm models, plays named clips and renders RGBA8
+ * frames. App and RenderDevice remain C++-only (see wg3d/app.h and
+ * wg3d/render_device.h); Model is reachable through the runtime functions
+ * below.
+ *
+ * The runtime section needs a working OpenGL 3.3 driver and an SDL video
+ * backend on the calling thread (a desktop session on Windows/Linux). The
+ * C ABI data layer alone has no GL or SDL dependency.
  *
  * Conventions:
  *   - Functions return 1 on success and 0 on failure unless the docs say
@@ -17,6 +24,9 @@
  *     create/destroy pair. Passing NULL never crashes; it fails.
  *   - Strings handed in are copied. Strings handed back are owned by the
  *     handle and stay valid until the handle is destroyed or mutated.
+ *   - A runtime handle is single-threaded: every call that uses it must come
+ *     from the thread that created it. The runtime switches its hidden GL
+ *     context in for each call and restores the caller's current context.
  */
 
 #include <stdint.h>
@@ -178,6 +188,80 @@ const char* wg3d_c_scene_loader_extension(int32_t index);
 int32_t wg3d_c_scene_save(const char* path, const wg3d_scene_desc* desc);
 int32_t wg3d_c_scene_saver_count(void);
 const char* wg3d_c_scene_saver_extension(int32_t index);
+
+/*
+ * Offscreen runtime (0.106.0). One opaque wg3d_runtime owns a hidden SDL
+ * window and an OpenGL 3.3 core context, a runtime clock and a table of
+ * loaded cooked .wgm models. The caller does not need to create a window or
+ * a GL context; each call makes the runtime context current and restores the
+ * caller's previous context on return. Call every function below from the
+ * thread that created the runtime.
+ */
+typedef struct wg3d_runtime wg3d_runtime;
+
+/*
+ * Creates a runtime with an offscreen target of width x height pixels
+ * (each in 1..4096). Returns NULL on failure and sets wg3d_c_last_error()
+ * (no SDL video backend, OpenGL 3.3 context creation failed, invalid size).
+ */
+wg3d_runtime* wg3d_c_runtime_create(int32_t width, int32_t height);
+
+/* Destroys the runtime, its models and its hidden window/context. NULL is ok. */
+void wg3d_c_runtime_destroy(wg3d_runtime* runtime);
+
+/* Target size; 0 for NULL. */
+int32_t wg3d_c_runtime_width(const wg3d_runtime* runtime);
+int32_t wg3d_c_runtime_height(const wg3d_runtime* runtime);
+
+/*
+ * Advances the runtime clock by delta_seconds (>= 0, finite) and updates every
+ * loaded model at the new absolute time. Returns 1, or 0 on failure.
+ */
+int32_t wg3d_c_runtime_advance(wg3d_runtime* runtime, float delta_seconds);
+
+/*
+ * Number of loaded models; -1 when runtime is NULL.
+ */
+int32_t wg3d_c_runtime_model_count(const wg3d_runtime* runtime);
+
+/*
+ * Loads a cooked .wgm asset and returns its model id (>= 1), or 0 on failure
+ * with wg3d_c_last_error() set. The new model is updated at the runtime's
+ * current clock. Ids are never reused within one runtime.
+ */
+int32_t wg3d_c_runtime_model_load(wg3d_runtime* runtime, const char* path);
+
+/* Unloads a model (releasing its GL objects). Returns 1, or 0 if unknown/NULL. */
+int32_t wg3d_c_runtime_model_unload(wg3d_runtime* runtime, int32_t model);
+
+/*
+ * Switches a loaded model to the named clip (built-in "idle"/"walk" or any
+ * asset clip) and samples it at the runtime's current time. Returns 1, or 0
+ * when the model or clip name is unknown.
+ */
+int32_t wg3d_c_runtime_model_play_clip(wg3d_runtime* runtime, int32_t model,
+                                       const char* name);
+
+/*
+ * Borrowed UTF-8 name of the active clip, owned by the model and valid until
+ * play_clip()/unload()/destroy(); NULL when the model is invalid.
+ */
+const char* wg3d_c_runtime_model_clip_name(const wg3d_runtime* runtime,
+                                           int32_t model);
+
+/*
+ * Renders one model into rgba. view_projection points to 16 floats in
+ * column-major order, the same convention as Model::draw() in wg3d/model.h;
+ * model_matrix may be NULL for identity. rgba must hold rgba_bytes ==
+ * width * height * 4 bytes; pixels are RGBA8 with the first row at the top
+ * of the image and a transparent (0,0,0,0) background. Returns 1, or 0 on
+ * failure (invalid model, bad buffer size, GL error) leaving a message in
+ * wg3d_c_last_error().
+ */
+int32_t wg3d_c_runtime_render_frame(wg3d_runtime* runtime, int32_t model,
+                                    const float* view_projection,
+                                    const float* model_matrix,
+                                    unsigned char* rgba, int32_t rgba_bytes);
 
 #ifdef __cplusplus
 }  /* extern "C" */

@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "f6decb740f9149a566b4504ab9ae7180ab5e07a2",
-  "source_commit_subject": "release: v0.105.0 OpenHarmony GLES 3.2 revalidation gate and HAP evidence",
-  "source_tag": "v0.105.0",
+  "source_commit": "afb3b8944e2af51c2d94cddcf98d095c1e3bfdcf",
+  "source_commit_subject": "release: v0.106.0 C ABI offscreen runtime and Python runtime bindings",
+  "source_tag": "v0.106.0",
   "source_branch": "main",
-  "api_version": "0.105.0",
-  "api_version_int": 10500,
+  "api_version": "0.106.0",
+  "api_version_int": 10600,
   "c_abi_version": 1,
-  "built_at": "2026-12-17T14:22:10+08:00",
+  "built_at": "2026-12-17T15:03:21+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 3919113,
-    "sha256": "F1383B3EC4C8C7426F5DE90EA56D24F555ECF0E94E9BD95C44D5E5E214D80912"
+    "bytes": 3959541,
+    "sha256": "36039FCBE8A67F040D7C0873A6CC20330336EED09C8C4A273247AA5010D3C7CF"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 517800,
-    "sha256": "2CF51EE2C69D43C036437C3AFA3376C3E2EFE62EDF2D8EE2D00A5EB8846FD6B8"
+    "bytes": 525988,
+    "sha256": "3F7A33916F5E42CC099F81CF0B4438131010CDAE763E83EA243B43149EC93A6F"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
