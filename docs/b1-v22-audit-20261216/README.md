@@ -670,3 +670,10 @@
 - 改动：绕 (0,1.392,0.105) 非均匀放大 S=(1.60,1.38,1.25)，整体 z +0.004，法线按 1/S 缩放归一；结果 x±0.090、y1.327–1.449、z0.093–0.202。金边黑蝴蝶结从原先几乎被藏青胸甲吞没，变为胸前清晰可见的蝴蝶结；与参考立绘（藏青金边领结）配色结构一致。
 - 排错：首版 DZ=0.018 时正面效果好，但 35° 侧视蝴蝶结整体前飘约 2cm；改 DZ=0.004 后正面仍可见、侧面贴合胸甲不悬空。
 - 验收：cook 86,671 tri（未增面）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v104_four_views.png`、对比 `v103_vs_v104_chest.png`、35° `v104_35.png`/`v104_35_chest.png`、walk `v104_walk_35.png`/`v104_walk_back.png`；idle 62.15fps/p50 1.66ms/p95 4.37ms/rss 190.7MB，walk 65.56fps/p50 1.70ms/p95 3.55ms/rss 190.7MB；UDP 48012 四情绪全收、Springs 36/36、无 ignored；manifest 953→980、asset_guard 扫描 978 exit 0。
+
+## 105. v105 围裙胸兜换藏青小圆扣（12-17）
+- 资产：`whale_girl_b1_maid_v105_buttons.vrm/.wgm`（+tex0..24.msz）；`_patch_v105_buttons.py` 在 v104 上处理 mesh6 MaidOutfit prim4（204v，UV cell2 金）。
+- 改动：prim4 原为 6 条金横杠（18v×6 + 12 封盖，x±0.033、y1.143–1.272、z0.174–0.194，位于围裙白胸兜正中），被替换为 6 颗圆形藏青衬衫扣：每颗 14 段圆盘+圆心（15v，14 tri），半径 0.0085，z=横杠中点+0.0035 贴住胸兜，UV cell0 0.03125（藏青），法线 +z，蒙皮权重取原横杠最近顶点。合计 90v/84tri，primitive 仍 31。
+- 效果：胸口从“金色梯子横条”变为一排 6 颗藏青小圆扣，与参考立绘白衬衫小圆扣观感一致，金色只保留领结+胸甲下缘两枚金饰，视觉更干净。
+- 试验记录（已弃）：另做过 `_patch_v105_shoulder_puff.py` 尝试把两个 56v 肩部白饰放大约 1.12/1.14/1.32，渲染 `v104_vs_v105_shoulder.png` 观感提升微弱且领口出小白尖，已删除脚本与试验模型文件，不入库。
+- 验收：cook 86,587 tri、188 joints、570 morph；四视图 `v105_four_views.png`、对比 `v104_vs_v105_chest.png`、walk `v105_walk_35.png`；idle 58.32fps/p50 1.56ms/p95 3.27ms/rss 190.6MB；UDP 48013 四情绪（happy/surprised/sad/neutral）全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 980→1007、asset_guard 扫描 1005 OK exit 0。
