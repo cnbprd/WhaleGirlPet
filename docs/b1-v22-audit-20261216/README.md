@@ -919,3 +919,9 @@
 - 验收：vrm_lint OK（15 mesh/31 prims/103739 tris/188 joints）；cook 103,739/570/36；四视图 `v133_four_views.png`、头饰特写对照 `v132_v133_head_cmp.png`（上排 v132、下排 v133：前/侧/后/顶四机位）、`v133_head_strip.png`、`v133_walk_35.png`、`v133_stage_board.png`；UDP 48045 四情绪全收；3 次 idle 59.77/25.17/31.07 fps（中位 31.07，p50 1.80/2.77/2.97 中位 2.77ms，波动归因机器负载）、walk 29.06/56.23/59.67（中位 56.23，p50 2.25/1.76/1.53 中位 1.76ms）；rss 171.9–192.9。
 - 入库：`_manifest_v133.py`（manifest 1682→1709）；asset_guard 扫描 1707/manifest 1709 exit 0；`whale_girl_b1_maid_v133_headdress.vrm` 24,898,764B SHA256 `0BDC56D79C99CE7FFC89417166C462AC7C21F7E3E0D82F9BA022A3C98B373723`、`.wgm` 3,460,994B `02386A0ED8BCAED6E32A0EC75EBF36396F64EC417E1F792D9DD58522DBCC492E` + tex0..24。
 - 遗留：头饰仍无金边/蕾丝贴图细节（实色色块）；外翻帽檐/向后垂纱未做；v133 未打 RC/安装包。
+
+## 142. v133 RC + 测试安装包（12-18）
+- RC 档案 `build\candidates\b1-maid-v133-rc-20261218\`：assets 27 文件 34,346,173B（不入 git）、evidence 29 文件、installer exe 11,703,516B（不入 git）+ .sha256、RC_NOTES.md、SHA256SUMS.txt（58 条）。
+- 安装包 `WhaleGirlPet-Setup-3.4.2-maid-v133-dev.exe` 11,703,516B SHA256 `96bd3e0222f50b72b85a130c46e84c800fcf7399a3d54ef84b82d9d6cdcc079b`，AppId `WhaleGirlPet3D-Test-MaidV133`；载荷由 v132 zip 解到 `build\payload-staging-v133` 删 `whale_girl.*` 后 cook v133 VRM：`whale_girl.wgm` 103,739 tris / 3,460,419B SHA `C17A76AE…50072`，25 tex 侧车与模型目录逐字节一致；32 文件 22,365,588B；zip `dist\3d\whale3d-maid-v133-dev.zip` 11,506,183B / 32 条目。
+- 安装实测：静默安装 `build\install-test-maid-v133` exit=0 38 文件；卸载键 HKCU `WhaleGirlPet3D-Test-MaidV133_is1` 存在；wgm 与 tex12 哈希一致。
+- 安装版（无模型参数）headless：`v133_installed_face.png`、`v133_installed_head34b.png`、idle 35°（74.11fps/1.14ms/rss192.5）、walk 35°（75.14fps/1.22ms/rss192.8）、冒烟 idle 73.22fps/1.23ms；安装版 UDP 48046 四情绪全收（`v133_inst_udp.log`）。
