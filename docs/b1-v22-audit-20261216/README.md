@@ -603,3 +603,9 @@
 - UDP（`win-shell-0101`，端口 48001，WaitMs 5600，`v94_release_udp.log`）：happy→surprised→sad→neutral 四条 Emotion 全收无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=31 batches=15 merged=4 max_batch=13`（新增围裙蕾丝 prim 后 primitives 30→31、max_batch 12→13，batches 仍 15）；抓帧 `v94_release_udp_surprised.png/surprised2/sad/neutral.png`。
 - 对比图：`v94_vs_reference_sheet.png`（参考立绘 + v94 四视图 + 身体数据条）。
 - 结论：v94 通过四视图/walk/UDP/asset_guard 回归，作为当前 release candidate。
+
+## 94. v95 长发尾部波浪卷度（12-17）
+- 问题：参考立绘是蓬松大波浪长卷发，v94 发尾仍是直筒，四视图背面/侧面卷度缺失（第 93 节对比图头号差距）。
+- 改动（`build/body/_patch_v95_hair_wave.py`，输入 v94）：Hair001（24870v）+ LongHairMesh2（880v）共 25750 顶点，按世界 y 在 y<1.42 用 smoothstep（1.42→1.22）渐入横波：dx=±0.018·w·sin(2πy/0.22+1.5·sgn(x))·sgn(x)·(0.7+0.3·下摆加权)，dz=0.55A·w·cos(...)，最大 |dx|=0.017、|dz|=0.010；y≥1.42 头部/刘海/发箍完全不动。仅改 POSITION（含 accessor min/max），顶点数/拓扑/UV/权重/骨骼/弹簧不变。
+- 效果：`v94_vs_v95_front.png`（左 v94 右 v95）正面两侧长发丝出现轻微波浪；`v95_four_views.png` 背面下摆波浪明显、侧面发尾起伏，发箍/耳鳍/尾巴无穿插；`v95_walk_35.png` walk 无撕裂，`v95_walk_summary.txt` fps=58.44 p50 1.58ms rss 190.6MB。
+- 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v95_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v95_hair_wave.*` 入库，manifest 总 737，asset_guard exit 0；active 升级 v95。
