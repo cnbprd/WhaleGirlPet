@@ -503,3 +503,9 @@
 - 对比：`v79_vs_v80_head.png`（左 v79 右 v80）耳鳍上层明显由板岩灰变为饱和海蓝，下缘白更净；整体发色/肤色/光照未受影响。
 - 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；正式路径壳 `win-shell-0101` 加载通过；`v80_headless_summary.txt` fps=21.29 p50=14.67ms p95=43.71ms rss=169.6MB（本机后台仍高负载，非空闲基线）；`v80_front.ppm`、`v80_head_zoom.png` 留档。
 - 入库：27 文件 `whale_girl_b1_maid_v80_earfin_color.*`，manifest +27 总 386，asset_guard 扫描 384 exit 0；active 升级为 v80。
+
+## 77. v81 头饰压薄去方盒 + v82 围裙回收试验（12-17）
+- 侧视图复盘（首次用 `--camera=3.35,1.00,0,0,0.88,0` 成功出正侧 90° 帧，`v80_side.png`）：头饰 HeaddressMesh prim0(148v)/prim1(10v) 全部顶点仅在 z=±0.034 两个平面（双层 6.8cm 厚拱形片），侧面看像立在头顶的白色方盒。
+- v81（输入 v80，采纳）：头饰两 prim 全部顶点 z×0.30（±0.034→±0.0102m），并同步 accessor min/max；正面轮廓不变（`v81_head_zoom.png` 肩饰/头饰/发色同 v80），侧面由 6.8cm 宽白盒收成薄片褶边（`v80_vs_v81_side.png`）。cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v81_headless_summary.txt` fps=38.39 p50=3.46ms p95=10.21ms rss=169.6MB（仍受后台负载影响非空闲基线）；`v81_front.ppm`、`v81_side.ppm` 留档。
+- v82（v81 基础上把围裙 prim1 下摆 y<1.03 顶点 z 回收 1.5–2.8cm，试图让围裙贴合裙面）：侧视轮廓几乎无差异，且腰侧出现一小条藏青裙面从围裙边露出的穿插（`v81_vs_v82_side.png` 右图）——**否决不入库**。
+- 入库：27 文件 `whale_girl_b1_maid_v81_headband_thin.*`，manifest +27 总 413，asset_guard 扫描 411 exit 0；active 升级为 v81。
