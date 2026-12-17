@@ -863,3 +863,11 @@
 - 静默安装到 `build\install-test-maid-v129`：exit=0、38 文件、卸载键 `WhaleGirlPet3D-Test-MaidV129_is1`（HKCU）存在、`whale_girl.wgm` 与 `whale_girl.tex24.msz` 哈希与载荷一致；安装目录无参 headless idle 35°/walk 抓帧成功，walk 2.0s 冒烟 31.56fps / p50 2.04ms / rss 171MB（冷启，仅冒烟）；安装版 UDP 48038 四情绪全收。
 - RC 档案 `build\candidates\b1-maid-v129-rc-20261217\`：assets（27 文件 33,580,480B 本地副本不入 git）、evidence（33 文件：四视图/验收板/脸特写/眼对比/walk/UDP log+抓帧/3×idle+3×walk json/安装 log/安装版抓帧与 UDP）、installer（exe 11.5MB 本地不入 git + .sha256）、RC_NOTES.md、SHA256SUMS.txt（63 条）。v126/v128 RC 保留作前代对照。
 - 遗留差距：见 RC_NOTES（高光椭圆略规整、眼尾红晕/睫毛未加、脸部其余贴图未重绘、后绺像卷筒、头饰薄、未签名、单形态）。
+
+## 135. v130 面部腮红与唇色（12-17 深夜）
+- 改法：`_patch_v130_face.py` 以 v129 为基座，只替换材质 3 Face skin 贴图 image12（1024²，原 237,093B → 137,271B，追加新 PNG bufferView 重指）：
+  - 双颊柔粉腮红：椭圆中心 (318,655)/(706,655)，半径 74×38，(1−smooth)^1.25 衰减，色 (255,126,146)、峰值 α0.40；第一版中心 y672/r84×44/α0.44 偏低偏散（落在嘴角高度像两块红斑），上移 17px 并收小半径后落在颧骨下方、正视与 35° 均自然。
+  - 唇部玫粉 (238,112,130) α0.26 椭圆晕染（中心 512,737，r86×20）+ 对原深色唇线像素加权染深 (176,78,92) α0.35。
+- 验收：vrm_lint OK（15 mesh/31 prims/97115 tris/188 joints）；cook 97,115 tri / 188 joints / 570 morph；Springs 36/36；对比 `v129_v130_face_cmp.png`（左 v129 / 中 v130 正面 / 右 v130 35°）、四视图 `v130_four_views.png`、验收板 `v130_stage_board.png`、`v130_walk_35.png`；UDP 48039 四情绪全收；干净 3 次：idle 45.55/68.13/61.69 fps（中位 61.69）、p50 2.12/1.76/1.84（中位 1.84ms）、rss 171.4–192.3；walk 66.29/44.95/48.85（中位 48.85）、p50 1.67/1.78/2.48（中位 1.78ms）、rss 167.4–192.2。
+- 入库：`_patch_v130_face.py`、`_manifest_v130.py`（manifest 1601→1628）；`asset_guard.py` 扫描 1626/manifest 1628 exit 0；`whale_girl_b1_maid_v130_face.vrm`（24,434,599B，SHA256 3594842E…AA69）/`.wgm`（3,314,745B，EA3DBB0B…C6C7）+ tex0..24。v129 RC 档案不动。
+- 遗留：眼尾红晕与睫毛细节未加（在 brow/eye 贴图侧）、眉毛仍为棕褐色；v130 未重打 RC/安装包。
