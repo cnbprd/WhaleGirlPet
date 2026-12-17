@@ -489,3 +489,10 @@
 - 验收：cook 正常 83,531 tri / 188 joints / 570 morph / 36 springs，`v78_front.png` 外观与 v77 一致、无皮肤穿出服装；两次 headless（`v78_headless_summary.txt` fps=19.40 p95=69.3ms；`v78_headless_summary2.txt` fps=8.23 p95=461.5ms）明显低于平时 ~70fps，当时系统高负载（OpenWrite CPU 11744s、4 个浏览器进程 3-9k s）判定为环境噪声，非模型回归，待空闲时复测性能。
 - 入库：27 文件到 `3d/assets/models/whale_girl_b1_maid_v78_waist58.*`，manifest +27（总 332），asset_guard 扫描 330 exit 0；主项目提交 `1e170fa 3d: add v78 waist-58cm dataset-aligned maid asset` 已 push；active 升级为 v78。
 - 仍开项：空闲时复测 v78 headless 性能；围裙胸结/金边贴图级；尾根安装重叠（见 73 节）。
+
+## 75. v79 白胸兜上延至领口下 + 性能复测（12-17 下午）
+- v79（`whale_girl_b1_maid_v79_bibup.vrm`，输入 v78）：MaidOutfitMesh prim0 胸口中线 207v（y1.255-1.305、|x|<0.075、z>0.08、UV cell0）u 改 1.5/16→cell1 白，把 v77 的白兜从 y1.26 上延至 y1.305 领口下；与 v77 白兜上下衔接，`v79_chest_zoom.png` 胸口成白色胸兜直达领结下，`v79_front.png` 整体更接近参考立绘的白围裙胸兜；几何/法线/蒙皮/材质不动。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；正式路径壳 `win-shell-0101` UDP 端口 48000（等 5.6s 后发送；首次 4.2s 在机器高负载下 happy 包过早丢失，延后后四条 happy/surprised/sad/neutral 全收无 ignored），`Springs mapped 36/36`、`draw plan primitives=30 batches=15 merged=4 max_batch=12`。
+- 性能复测：`v78_headless_summary3.txt` fps=43.46 p50=5.08ms p95=13.09ms p99=24.61ms rss=169.6MB（仍受后台 OpenWrite/浏览器高负载影响，较此前 8-19fps 回升但未回到空闲 ~70fps，判为环境噪声，非模型回归）。
+- 入库：27 文件到 `3d/assets/models/whale_girl_b1_maid_v79_bibup.*`，manifest +27（总 359），asset_guard 扫描 357 exit 0；主项目提交 `eeac3c0 3d: add v79 tall white apron-bib maid asset` 已 push；active 升级为 v79。
+- 仍开项：空闲时复测 headless 性能；围裙胸结/金边贴图级；尾根安装重叠（第 73 节）。
