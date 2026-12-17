@@ -793,3 +793,4 @@
 - 改动：按蒙皮权重沿顶点法线外推：w185×22mm、w186×19mm、w187×16mm；y>1.15 尾鳍段绕 C=(0.283,−0.325) 水平径向再 ×(1+0.14·ramp·w187) 放宽（ramp=((y−1.15)/0.14)^1.2）；重算面积加权顶点法线。bbox x0.056..0.524、y0.688..1.297、z−0.474..−0.034（原 0.056..0.502 / 0.702..1.290 / −0.456..−0.034）；面数不变 cook 92,443 tri。
 - 排错：首轮 15/13/9mm + 径向 0.10 肉眼几乎无感 → 加码到 22/19/16 + 0.14；补丁中 `print` 因管道截断报 OSError 22 但文件已先写盘，lint/cook 正常。
 - 验收：lint PASS；四视图 `v123_four_views.png`、对比 `v122_vs_v123_tailfat.png`、walk 侧视 `v123_walk_90.png`；idle 13.54fps/p50 17.13ms/rss 166.9MB（噪声重）、walk 34.46fps/p50 2.50ms；UDP 48030 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1439→1466、asset_guard 扫描 1464 exit 0。
+- 阶段验收板（v123）：`v123_stage_board.png`（四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写，标题 commit 62220cc），脚本 `build/body/_board_v123.py`。
