@@ -902,3 +902,11 @@
 - 验收：vrm_lint OK（15 mesh/31 prims/97227 tris/188 joints）；cook 97,227 tri / 188 joints / 570 morph；Springs 36/36；对照 `v131_v132_tail_close.png`（左二 v131 / 右二 v132，tail_a 与 tail_b 机位）、四视图 `v132_four_views.png`、验收板 `v132_stage_board.png`、`v132_walk_35.png`；UDP 48043 四情绪全收；干净 3 次：idle 46.89/41.84/42.63 fps（中位 42.63）、p50 2.04/2.23/2.74（中位 2.23ms）、rss 171.4–192.3；walk 51.72/55.90/42.88（中位 51.72）、p50 1.94/1.63/2.24（中位 1.94ms）、rss 171.3–192.3。
 - 入库：`_patch_v132_tailfin.py`、`_manifest_v132.py`（manifest 1655→1682）；`asset_guard.py` 扫描 1680/manifest 1682 exit 0；`whale_girl_b1_maid_v132_tailfin.vrm`（24,585,624B，SHA256 150CC6B0…D67D）/`.wgm`（3,318,228B，E8DA8368…E49B）+ tex0..24。v131 RC 档案不动。
 - 遗留：鳍片仍为单叶月牙（未做鲸尾双叶分叉）；v132 未重打 RC/安装包。
+
+## 140. v132 RC + 测试安装包（12-18）
+- RC 档案 `build\candidates\b1-maid-v132-rc-20261218\`：assets 27 文件 33,890,267B（本地不入 git）、evidence 30 文件、installer exe 11,671,922B（本地不入 git）+ `.sha256`、RC_NOTES.md、SHA256SUMS.txt（60 条）。
+- 安装包 `WhaleGirlPet-Setup-3.4.2-maid-v132-dev.exe` 11,671,922B SHA256 `2e64bf87df19f50f86fefbe6728ecc9a847c9fc009814f0fb8a08cb74f55e557`，AppId `WhaleGirlPet3D-Test-MaidV132`；载荷由 v131 zip 解到 `build\payload-staging-v132` 后删 `whale_girl.*` 再 cook v132 VRM：`whale_girl.wgm` 97,227 tris / 3,317,703B SHA `D83C2F85…FFC74`（几何首次变化，wgm 哈希不再同前），25 个 tex 侧车与模型目录逐字节一致（贴图未改）；32 文件 22,222,872B；zip `dist\3d\whale3d-maid-v132-dev.zip` 11,442,009B / 32 条目。
+- 排错：cook 输出路径传相对路径（cwd 在 `3d\engine\build` 时解析失败 `cannot open build\payload-staging-v132\...`），改绝对路径重跑成功；首次误把只含 6 文件的 staging 压成 zip，已删除重压并核对 32 条目与 wgm 条目大小。
+- 安装实测：静默安装到 `build\install-test-maid-v132` exit=0 38 文件；卸载键 HKCU `WhaleGirlPet3D-Test-MaidV132_is1` 存在；安装版 wgm 与载荷哈希一致、tex12 哈希与模型侧车一致（SHA256SUMS 口径）。
+- 安装版（无模型参数）headless：脸部特写 `v132_installed_face.png`、idle 35° `v132_installed_idle.png`（40.25fps/1.84ms/rss192）、walk 35°（68.03fps/1.52ms/rss191.9）、冒烟 idle 65.68fps/1.65ms/rss192；安装版 UDP 48044 四情绪全收（`v132_inst_udp.log`）。
+- `installer\build_3d_installers.ps1` `$packages` 新增 v132 条目置顶；`-Only '3.4.2-maid-v132-dev'` exit 0、无终端格式化报错。
