@@ -724,3 +724,9 @@
 - 改动：先测 v107 金边双细线所在裙面外接椭圆（中心 x0.0036 z0.0305、Rx0.2478、Rz0.2355，含 +4mm 外偏），取 14 枚菱形角中点（−176.6…173.1），相邻角差按每 15° 一颗均匀布点共 23 颗金珠：10 段圆片、半径 6mm、贴裙面法线朝外、y=0.7628 双线中线，UV cell2 金 0.15625，JOINTS/WEIGHTS 复制最近裙摆金边顶点（随裙摆骨链蒙皮）；253v/230tri，prim0 16452v/26122tri，cook 89,301 tri。
 - 效果：90° 侧视可见裙侧深藏青底上“金线—菱点—金珠”成一条节奏带；正面中线被白围裙遮挡属预期，裙摆两侧/背面可见。
 - 验收：四视图 `v112_four_views.png`、对比 `v111_vs_v112_hem.png`、放大 `v112_hem_zoom.png`、walk `v112_walk_35.png`；idle p50 4.54ms/rss 191.4MB、walk 44.80fps/p50 3.57ms；UDP 48020 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1169→1196、asset_guard 扫描 1194 OK exit 0。
+
+## 113. v113 鲸尾尾鳍改扇形月牙（12-17）
+- 资产：`whale_girl_b1_maid_v113_fluke.vrm/.wgm`（+tex0..24.msz）；`_patch_v113_tail_fluke.py` 在 v112 上形变 mesh4 FinTail。
+- 改动：FinTail 399v/744tri 已有 3 根尾骨链（joints 185/186/187，尾尖 100% 绑 187）。对 y>1.16 的 79 个尾端顶点按 ramp=(y−1.16)/0.198，以尾鳍分叉中心 C=(0.283,−0.325) 为原点：水平 (x,z) 径向外扩 ×(1+0.80·ramp) 至最多 1.8 倍，纵向高度 ×(1−0.40·ramp) 压缩到 0.6 倍；尾鳍 bbox 从 x0.17..0.40/y1.36 变为 x0.06..0.46/y1.279。按三角面重算全网格法线。cook 89,301 tri（面数不变）、188 joints、570 morph。
+- 效果：尾尖由原来两根细长上翘的“双爪”变成更宽、更短的横向月牙尾鳍，35°/90° 侧视明显更像鲸尾；仍随 3 根尾骨链 + SpringBone 摆动，walk 时无穿裙。
+- 验收：四视图 `v113_four_views.png`、对比 `v112_vs_v113_tail.png`、侧视 walk `v113_tail_walk_side.png`；idle p50 2.04ms/rss 191.3MB、walk 39.56fps/p50 2.32ms；UDP 48021 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1196→1223、asset_guard 扫描 1221 OK exit 0。
