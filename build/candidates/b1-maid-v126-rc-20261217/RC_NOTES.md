@@ -57,4 +57,22 @@ v66→v126 逐版精修后，v126 在硬限制内（8 材质 / 15 mesh / 31 prim
 4. 尾鳍远侧尖梢在 35° 下仍偏细；尾/裙间隙未做逐三角面穿模定量。
 5. 背面腰后白蝴蝶结 + 交叉绑带未做（会被长发完全遮住，收益低）。
 6. 四视图为 idle clip（手臂外张）抓帧，不是自然站姿。
-7. **安装包未做/未签名**：本 RC 档案不含 exe，不含安装器；若基于本 RC 打包，需在 Release 附 SHA256 与手动校验说明。
+7. **安装包已做测试构建（未签名）**：`installer\WhaleGirlPet-Setup-3.4.2-maid-v126-dev.exe`，测试 AppId，未经代码签名；公开分发时 Release 需附 SHA256 与手动校验说明。
+
+## 安装包（2026-12-17 追加）
+
+| 项 | 值 |
+| --- | --- |
+| 安装包 | `installer\WhaleGirlPet-Setup-3.4.2-maid-v126-dev.exe`，11,401,446 B，SHA256 `5296349ed19ea47ec7525c171bca3c27c5acdf8360a148f1c3b674c4aedbda40`（同名 `.sha256` 文件） |
+| AppId / 版本 | `WhaleGirlPet3D-Test-MaidV126`（不与生产 `WhaleGirlPet3D` 冲突）；`3.4.2-maid-v126-dev` |
+| 载荷 | `whale3d.exe`（win-shell-0101，3,608,207 B，SHA256 `D85C146C…8E57`）+ `wg3d.dll`（3,892,854 B，`4566B6A8…5625`）+ `SDL3.dll` + v126 资产 + README/LICENSE/第三方声明/pet.ico，共 32 文件 22,007,726 B（zip `dist\3d\whale3d-maid-v126-dev.zip` 11,278,440 B） |
+| 默认模型 | `assets\models\whale_girl.wgm` + `whale_girl.tex0..24.msz`：把 v126 VRM 用同一 cook 直接重烤成 `whale_girl.wgm`（92,443 tris / 188 joints / 570 morphs）。**不能**把 v126 wgm 简单改名：容器内写着 sidecar 文件名 `whale_girl_b1_maid_v126_haircurl.texN.msz`，改名会报 `truncated file`/缺 sidecar。重烤后 wgm SHA256 `02EE902139B69D3D895BB9D667B933FE55D97C1E9DF018E71DAE2939CBA8544B`（与原 wgm 仅差贴图文件名前缀） |
+| 构建 | `installer\build_3d_installers.ps1` 新增 `3.4.2-maid-v126-dev` 条目，`-Only` 重建与手动 ISCC 产出字节一致（同 SHA256） |
+
+安装实测（静默安装到 `build\install-test-maid-v126`，日志 `evidence\v126_installer_setup.log`）：
+
+- 安装器 exit=0，`Installation process succeeded`，写入 38 个文件（32 载荷 + unins000 + LICENSE 等 6 项）；卸载键 `WhaleGirlPet3D-Test-MaidV126_is1` 存在。
+- 安装目录内文件哈希与载荷一致（whale3d.exe / wg3d.dll / whale_girl.wgm / tex3 / tex21 / pet.ico 逐项 True）。
+- 从安装目录不带参数启动（默认模型路径）headless：`Cooked model loaded: assets\models\whale_girl.wgm (92443 triangles, 208 nodes, 15 meshes)`、`188 joints, 570 morph targets`、`Springs mapped: 36/36`、`draw plan: primitives=31 batches=15 merged=4 max_batch=13`、`gl_error=0x0 center_alpha=255`；idle 63.85 fps / p50 1.16 ms / rss 191.4 MB，walk 65.46 fps / p50 1.03 ms / rss 195.4 MB（60 帧 headless，仅作安装版冒烟）。
+- 安装版 UDP 48034（`evidence\v126_installed_udp.log`）：happy / surprised / sad / neutral 4 条全收，抓帧 `v126_installed_udp_{surprised,sad,neutral}.png`。
+- 说明：安装包为单形态（无 `whale_girl_chibi_v47.wgm` 二形态），未放 `content.json`（壳本机的哈希清单 schema 要求 2D card 三件套，本包不含 2D bridge；宿主侧哈希校验于是走“包清单无 WGM 哈希”通过）。
