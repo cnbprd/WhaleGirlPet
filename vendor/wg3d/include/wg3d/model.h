@@ -324,6 +324,20 @@ public:
     void nextClip();
     const char* clipName() const;
 
+    // v0.104.0: loop mode for normal clip playback and for each layer.
+    // Loop (the default) wraps 0 -> duration and keeps the 0.102 reverse rules.
+    // PingPong reflects at both ends: the playhead travels to duration, then
+    // back to 0, then forward again, without repeating the endpoint frames.
+    // Enabling PingPong detaches onto an owned transport clock seeded from
+    // the phase currently shown so the pose does not jump; switching back to
+    // Loop keeps that phase. setClipTime()/setClipLayerAtTime() reset the
+    // bounce to the forward leg (speed sign still picks the initial direction).
+    // One-shot playback (playClipOnce/queueClip) ignores PingPong: a one-shot
+    // still starts at 0 (or duration when clipSpeed() < 0) and hands back once.
+    enum class ClipLoopMode : int { Loop = 0, PingPong = 1 };
+    bool setClipLoopMode(ClipLoopMode mode);
+    ClipLoopMode clipLoopMode() const;
+
     // v0.78.0: clip transport. Sampling normally follows the absolute clock
     // handed to update(), so two models started at different times sit at
     // different phases. These four calls let a host own that phase:
@@ -509,6 +523,15 @@ public:
     bool setClipLayerAtAdditive(int index, bool additive);
     bool setClipLayerAtTime(int index, float seconds);
     void setClipLayerAtSpeed(int index, float rate);
+    // v0.104.0: per-layer loop mode (see ClipLoopMode above). Enabling
+    // PingPong detaches the layer onto its own clock seeded from the phase the
+    // layer is currently showing; switching back to Loop keeps that phase.
+    // Invalid indices, a non-self animator, or an out-of-range enum value
+    // return false and leave state untouched; getters return Loop when absent.
+    bool setClipLayerLoopMode(ClipLoopMode mode);
+    ClipLoopMode clipLayerLoopMode() const;
+    bool setClipLayerAtLoopMode(int index, ClipLoopMode mode);
+    ClipLoopMode clipLayerLoopModeAt(int index) const;
     const char* clipLayerNameAt(int index) const;
     float clipLayerWeightAt(int index) const;
     bool clipLayerAdditiveAt(int index) const;
