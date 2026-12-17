@@ -625,3 +625,8 @@
 - 改动（`build/body/_patch_v98_apron_narrow.py`，输入 v97）：对 prim1 围裙（y<1.095 的裙片，胸前 bib y≥1.095 不动）与 prim7 上的 v94 蕾丝+v97 金边做 x 收窄：sx(y)=0.70（裙段）→0.86（腰 y1.000→1.085 smoothstep 收拢），x'=x·sx，z'=zpoly(x')+(z−zpoly(x)) 保持贴原围裙曲面；法线 nx 按 1/sx 缩放再归一；拓扑/权重/骨骼/材质不变。裙片 x 范围 ±0.244→±0.171，蕾丝金边 ±0.251→±0.176。
 - 效果：`v97_vs_v98_front.png`（左 v97 右 v98）；`v98_waist_zoom.png` 正面白围裙居中、两侧露出藏青裙身与白褶；`v98_four_views.png` 35°/侧面为白围裙+藏青裙层叠，背面不变；`v98_walk_35.png` walk 无撕裂/穿插。
 - 验收：cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；UDP 端口 48005 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v98_release_udp_*.png`；idle fps=56.74/p50 2.35ms/rss 190.6MB，walk fps=51.38/p50 1.85ms/rss 190.5MB（后台噪声下）；27 文件 `whale_girl_b1_maid_v98_apron_narrow.*` 入库，manifest 818，asset_guard exit 0；active 升级 v98。
+
+## 98. v99 裙底白褶微调（12-17）
+- 改动（`build/body/_patch_v99_skirt_trim.py`，输入 v98）：把独立网格 ApronFrill（mesh13，87v，原 x±0.333/y0.690-0.782/z 0.058-0.353）收窄并略微下移——SX=0.90、SZ=0.95（绕 z=0.18）、DY=-0.012，法线按 (1/0.90,1,1/0.95) 缩放归一；使白色裙底荷叶边收为 x±0.30、y0.678-0.770，作为藏青裙下露出的衬裙边，减少正面对藏青裙摆的遮挡。拓扑/权重/骨骼/材质不变。
+- 排错：尝试在藏青裙摆另加整圈静态金边（prim7 追加 480v/640tri）——首次因金边压在 v94 围裙蕾丝后不可见；上移到 y0.74-0.786 后背面只露出零碎金点（金边无蒙皮或只复制下摆顶点权重，与裙摆折叠/摆动不一致，穿模呈断裂金斑），且白褶收太窄(0.78)会被藏青裙面穿出破洞；最终弃用裙摆金边，白褶系数定 0.90 保留干净轮廓。
+- 验收：四视图 `v99_four_views.png` 正面/35°/侧面白褶收在藏青裙下、层次干净，背面不变；`v99_skirt_zoom.png` 局部；`v99_walk_35.png` walk 无撕裂；cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；UDP 端口 48006 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`；walk fps=66.65/p50 1.24ms/rss 190.7MB，idle fps=59.72/rss 190.7MB；27 文件 `whale_girl_b1_maid_v99_skirt_trim.*` 入库，manifest 845，asset_guard exit 0；active 升级 v99。
