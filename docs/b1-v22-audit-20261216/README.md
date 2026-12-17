@@ -768,3 +768,9 @@
 - 工具：`3d/tools/vrm_lint.py <vrm/glb> [...]` 检查每个 accessor/bufferView 边界、各 primitive 的属性 count 与 POSITION 一致、JOINTS_0 为 VEC4 且关节索引 < skin joints、WEIGHTS 行和≈1、索引数%3=0 且 max<顶点数。
 - 回归证据：v119 PASS（15 meshes / 31 prims / 91,009 tris / 188 joints OK）；v118、v112 均 FAIL(3)（JOINTS_0 count 65049、joint index 255≥188、accessor 260196 bytes vs bv 65049）——证明工具能拦住 v112 那类坏 accessor。今后每个补丁 cook 前跑一次 lint。
 - walk 逐帧抽查：v119 在 35°/90° 各取 duration 0.40/0.70/1.00/1.30s 四帧（`v119_walk_frames.png`），裙摆骨、袖筒、发尾与鲸尾（3 尾骨链+弹簧）均无穿裙/穿腿；运动幅度正常。
+
+## 121. v120 围裙宽金带改双细金线（12-17）
+- 资产：`whale_girl_b1_maid_v120_apronband.vrm/.wgm`；`_patch_v120_apronband.py` 在 v119 上改 mesh6 prim7 围裙宽金带的 UV（基座从 v119 起）。
+- 改动：prim7 金色区（y0.800–0.836，6 环×121v=726v）原为整块 36mm 宽金带；把中间两环 y=0.808、0.817 的 242 个顶点 UV u 由金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线的双细线，与裙摆双金线呼应；不改几何/拓扑，cook 91,009 tri、188 joints、570 morph。
+- 效果：正面围裙下缘由一整条宽金块变成精致双细线，和鲸鱼标、裙摆金纹层次更协调。
+- 验收：lint PASS；四视图 `v120_four_views.png`、对比 `v119_vs_v120_apronband.png`、walk `v120_walk_35.png`；idle 34.10fps/p50 2.75ms/rss 191.4MB、walk 24.55fps/p50 2.00ms（后台噪声）；UDP 48027 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1358→1385、asset_guard 扫描 1383 OK exit 0。

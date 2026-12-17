@@ -8149,6 +8149,168 @@
       "sha256": "0dafd450e318792a8630c683d518e30707a9a52edc5043227064a14ea10cdcb9",
       "license": "self",
       "provenance": "v119 修复 prim0 JOINTS_0 坏 accessor：v112 把 JOINTS 当单列拼接导致 count 65049、每顶点关节错位；按原字节还原 0..16198 顶点 joints，253 颗金珠顶点改从最近裙摆金边顶点复制 joints+weights，重建为合法 16452×VEC4 uint8 accessor 并全网格校验（所有 primitive 顶点数/权重和/索引范围均通过）；cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex12.msz",
+      "sha256": "b80f77cf08f761eb62f3cbd4d458b5daee1d73fe1db5acc3d290af8932da7607",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex22.msz",
+      "sha256": "f2eda958e6c387fa05acf68933ffe2446e74884a1bf3e5eea1a3896fb2991479",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex23.msz",
+      "sha256": "c824b0425cced27ce33360e32c8790c32ed3f58eae9aae5e7a434d0d093fc4f1",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex24.msz",
+      "sha256": "78dcaabc9e259b71070cff1465b3baac1fd99ef2cbdeaed13afd2782e9a9dae3",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.vrm",
+      "sha256": "f1667b2abcf6873ff1ee84c85c9767a6a46b3e0f176af786ba233c74641d2bf2",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v120_apronband.wgm",
+      "sha256": "2e8f8d124113dae16a096b4b6a5411fdef3137bc2b75bfd0f8931c335410f281",
+      "license": "self",
+      "provenance": "v120 围裙宽金带改双细金线：prim7 金色带(0.800–0.836, 6 环×121v) 把中间两环 y=0.808/0.817 共 242 顶点的 UV u 从金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线，cook 91009 tri"
     }
   ]
 }
