@@ -748,3 +748,10 @@
 - 改动：对 y>1.12 的尾鳍顶点，ramp=(y−1.12)/0.15：沿顶点法线再外推 11mm（加厚两片尾鳍瓣的截面），并以分叉中心 C=(0.283,−0.325) 水平径向 ×(1+0.18·ramp)；bbox x0.056..0.502、y≤1.290、z−0.456..−0.034；重算全网格法线，cook 89,301 tri、188 joints、570 morph 不变。
 - 效果：35°/90° 侧视尾鳍两瓣明显比 v115 厚实，从“细勾角”向厚鲸尾瓣过渡；walk 下仍无穿裙。
 - 验收：四视图 `v116_four_views.png`、对比 `v115_vs_v116_fluke.png`、walk `v116_walk_35.png`；idle 55.04fps/p50 1.77ms/rss 191.2MB、walk 33.00fps/p50 2.51ms；UDP 48024 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；asset_guard OK exit 0。
+
+## 118. v118 白衬裙荷叶边提分辨率 + 裙底白荷叶重做（12-17）
+- 资产：`whale_girl_b1_maid_v118_frillfine.vrm/.wgm`（+tex0..24.msz）；脚本 `_patch_v117_hemruffle.py`（prim3 部分）与 `_patch_v118_frillfine.py`（mesh13 部分）。
+- 背景：v116 对照板发现白衬裙下摆呈锯齿尖片——根因是 v109 重建 mesh13 时 48 段配 11 瓣波，每瓣仅约 4 段，cos 被采样成三角锯齿；prim3 裙底 192v 白边同样是低模尖片。
+- 改动：① `_patch_v117_hemruffle.py` 在 prim3 中精准删掉原 192v/192tri 裙底白边（全部为白 cell3、joints 89/92/95/102/105/108 混合），原 hem 是半径 0.2368 的短圆筒(y0.698–0.737)；新建 96 段×5 环、16 瓣 cos 荷叶边：y0.741→0.687、R 0.238→0.264、径向波幅 0→50mm、纵向 0→9mm，法线径向外+微向下，weights 用最近 3 个原顶点按距离反比混合后取前 4；480v/768tri，prim3 3050v/5232tri。首版 48 段×24 瓣同样呈锯齿，改 96×16 后圆顺。② `_patch_v118_frillfine.py` 整体重建 mesh13 ApronFrillMesh prim0：原 490v/768tri → 96 段（θ∈[−84°,84°]）×6 环×2 层、12 瓣 cos，外层 y0.765→0.681 R0.256→0.320、内层 y0.764→0.670 R0.250→0.308 相位差 π，波幅 s^1.6 渐增（外层底环 13.5/9.5mm、内层 14/10.5mm），1152v/1900tri，joint0 权重 1，UV cell1 0.09375。
+- 效果：正面白衬裙下摆从尖锯齿变为连续圆润的扇贝波浪；90° 侧视裙底露出一圈平滑白荷叶。v117 中间模型未入库已删除，直接以 v118 为正式版。
+- 验收：四视图 `v118_four_views.png`、对比 `v116_vs_v118_hem.png`、侧视放大 `v118_side_hem_zoom.png`、walk `v118_walk_35.png`；cook 91,009 tri、188 joints、570 morph；idle 44.99fps/p50 2.09ms/rss 170.7MB、walk 29.17fps/p50 2.67ms；UDP 48025 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1304→1331、asset_guard 扫描 1329 OK exit 0。
