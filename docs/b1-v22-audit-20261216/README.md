@@ -814,3 +814,8 @@
 - 观察：0°/35° 侧发在胸至腰段出现明显 S 卷与错层，90° 发尾更蓬，放大看无破面/穿模。
 - 验收：lint PASS；四视图 `v126_four_views.png`、对比 `v125_vs_v126_haircurl.png` + 放大 `v125_vs_v126_haircurl_zoom.png`、walk `v126_walk_35.png`；idle 27.96fps/p50 4.45ms/rss 191.6MB、walk 47.99fps/p50 2.36ms；UDP 48033 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1520→1547、asset_guard exit 0。
 - 阶段验收板（v126）：`v126_stage_board.png`（四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写，标题 commit 75a3b65；35° 标注 v125/v126 卷发），脚本 `build/body/_board_v126.py`。
+
+## 128. v127 螺旋卷（发束绕链扭转）试验——失败，已废弃删除（12-17）
+- 做法：`_patch_v127_hairdrill.py` 在 v126 上对 4 条大弹簧链（joints 24-27 / 30-33 / 34-37 / 38-41）按逐 y 分箱质心当轴，把发片顶点绕该轴按 θ=K·(y_top−y) 扭转（K=18 rad/m，最大约 520°），试图把扁平发带扭成螺旋钻卷。
+- 结果：正/背面局部有卷感，但 90° 与 180° 明显翻车——发束被搅成乱麻状交叉带，90° 还出现拉丝三角与下探到 y0.892 的异常下垂（旋转轴为整链质心而非单绺轴，偏移大的外缘被甩出轨道）。降 K 到 5 rad/m 后依然发尾交缠、侧面杂乱，不如 v126。
+- 处置：v127 模型文件（vrm/wgm/tex）已删除，未入 manifest；当前 active 仍为 **v126** `whale_girl_b1_maid_v126_haircurl`。结论：顶点绕轴扭转做卷发不可行，真大卷只能按单绺重建发束几何（或接受 v126 页卷）。
