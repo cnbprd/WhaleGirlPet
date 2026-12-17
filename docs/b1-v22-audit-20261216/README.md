@@ -959,3 +959,9 @@
 - 验收：vrm_lint OK（15 mesh/31 prims/103739 tris/188 joints）；cook 103,739 tris / 188 joints / 570 morph / Springs 36/36；对照 `v134_v135_ear_cmp.png`（上排 v134 亮蓝鳍 / 下排 v135 深靛蓝鳍，右为后侧机位）、`v135_four_views.png`、`v135_face0.png`、`v135_walk_35.png`、`v135_stage_board.png`；UDP 48049 四情绪全收；干净 3 次 idle 66.43/72.48/71.59 fps（中位 71.59，p50 1.43/1.53/1.58 中位 1.53ms，rss 172.2–193.3）、walk 76.70/74.78/74.10（中位 74.78，p50 1.64/1.46/1.64 中位 1.64ms，rss 193.2–197.0）。
 - 入库：`_manifest_v135.py`（manifest 1736→1763）；asset_guard 扫描 1761/manifest 1763 exit 0；`whale_girl_b1_maid_v135_earpal.vrm` 24,921,568B SHA256 `5C7EE5D14E05B37AA4147077A5BA168992C61AAF8607FF11459806E54AC020E7`、`.wgm` 3,475,463B `84FBE2135861CE3915184647B49ED839CEBD936714A841CFD99644FDF7034E39`，唯一变化侧车 tex22 97B `CD0305AC170371D4FC02078928F83E22FDBBFCCDACE3A1A3139AA5B61F9DD649`（27 文件 34,383,446B）。
 - 遗留：v135 未打 RC/安装包；耳鳍下缘白腹在现光照下仍读作浅灰（色已提纯到 252,252,255，属受光着色所致）。
+
+## 147. v135 RC + 测试安装包（12-18）
+- RC 档案 `build\candidates\b1-maid-v135-rc-20261218\`：assets 27 文件 34,383,446B（不入 git）、evidence 29 文件、installer exe 11,706,381B（不入 git）+ .sha256、RC_NOTES.md、SHA256SUMS.txt（59 条）。
+- 安装包 `WhaleGirlPet-Setup-3.4.2-maid-v135-dev.exe` 11,706,381B SHA256 `4087a8ecb50fdbfc40b1f1a031d6db95d61e3bb24ae8ff19f2bdc570e065b255`，AppId `WhaleGirlPet3D-Test-MaidV135`；载荷由 v134 zip 解到 `build\payload-staging-v135` 删 `whale_girl.*` 后 cook v135 VRM：几何未变故 `whale_girl.wgm` 仍 103,739 tris / 3,474,963B SHA `6D97EC28…92E2C0`（与 v134 相同），变化落在 tex22 97B；32 文件 22,380,132B；zip `dist\3d\whale3d-maid-v135-dev.zip` 11,509,471B / 32 条目。
+- 安装实测：静默安装 `build\install-test-maid-v135` exit=0 38 文件；卸载键 HKCU `WhaleGirlPet3D-Test-MaidV135_is1` 存在；wgm 与 tex22 哈希一致。
+- 安装版（无模型参数）headless：`v135_installed_ear.png`、`v135_installed_face.png`、idle 35°（70.60fps/1.65ms/rss192.8）、walk 35°（75.62fps/1.17ms/rss192.7）、冒烟 idle 79.00fps/1.42ms；安装版 UDP 48050 四情绪全收（`v135_inst_udp.log`）。
