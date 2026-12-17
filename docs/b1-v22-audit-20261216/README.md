@@ -806,3 +806,10 @@
 - 改动：对 y<1.52 的头发顶点施加侧向 S 波位移 dx = AMP·g·sin(2π(y−1.055)/0.26)·tanh(x/0.045)，AMP=0.058，g=((1.52−y)/0.49)^1.25；约 7335 个顶点位移>1mm、最大 dx 45mm（y≈1.12 侧发外扩、y≈1.25 内收）；法线/权重/拓扑不动，bbox x±0.273、cook 92,443 tri。
 - 观察：首轮 AMP 0.032 肉眼几乎无感 → 提到 0.058；四视图下侧发与发尾出现轻度 S 形起伏（35°/90° 最明显），但远未到参考的蓬松大波浪——那需要重建发束几何而非顶点位移。未发现与手臂/袖口穿模。
 - 验收：lint PASS；四视图 `v125_four_views.png`、对比 `v124_vs_v125_hairwave.png`、walk `v125_walk_35.png`；idle 32.21fps/p50 6.82ms/rss 170.9MB、walk 34.36fps/p50 6.72ms；UDP 48032 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1493→1520、asset_guard exit 0。
+
+## 127. v126 长发逐绺卷曲：相邻发绺错相波纹（12-17）
+- 资产：`whale_girl_b1_maid_v126_haircurl.vrm/.wgm`；`_patch_v126_haircurl.py` 在 v125 上改 mesh5 Hair001。
+- 改动：保留 v125 主 S 波（AMP 0.050），新增绺间错相项 dx2=0.040·g·sin(2π(y−1.06)/0.27+6.0·x)，使不同 x 的发绺波峰错开形成层叠页卷；最大 dx 70mm、位移>1mm 顶点 7815 个；bbox x±0.284，拓扑/权重/法线不动，cook 92,443 tri。
+- 排错：从 v125 脚本复制时链式 Replace 把 SRC 也改成了 v126 导致 FileNotFoundError，改回 SRC=v125 后正常。
+- 观察：0°/35° 侧发在胸至腰段出现明显 S 卷与错层，90° 发尾更蓬，放大看无破面/穿模。
+- 验收：lint PASS；四视图 `v126_four_views.png`、对比 `v125_vs_v126_haircurl.png` + 放大 `v125_vs_v126_haircurl_zoom.png`、walk `v126_walk_35.png`；idle 27.96fps/p50 4.45ms/rss 191.6MB、walk 47.99fps/p50 2.36ms；UDP 48033 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1520→1547、asset_guard exit 0。
