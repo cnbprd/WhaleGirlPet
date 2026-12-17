@@ -147,72 +147,6 @@
       "provenance": "本项目引擎管线的自产文件"
     },
     {
-      "path": "models/whale_girl_chibi.wgm",
-      "sha256": "b6ebdbb64c9631ab4356117da6842a59e37f9380366b65d80bdb457cdc6de326",
-      "license": "self",
-      "provenance": "v3.3.1 双形态发布资产（main 1fe68cb），本项目引擎管线自产；0.79.1 宿主离屏加载通过（17844 tris / 30 nodes）"
-    },
-    {
-      "path": "models/whale_girl_chibi_v47.tex0.msz",
-      "sha256": "a369c9e77c3df38eceb565b0dafb1db86c5b705c08b89b206fcc489798f4be94",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "models/whale_girl_chibi_v47.wgm",
-      "sha256": "7049e22d16639206b85559c7ef9278c42ed0b00a7255e3f1615b9a8f780a7e40",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "models/whale_girl_v1_ozz.glb",
-      "sha256": "0da293550c961010114b620a4fe407a449fddebdf1ec4f135f6c75d8a08f2283",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "models/whale_girl_v32_backup.vrm",
-      "sha256": "bfd19124f1435e1cd2936f451ab4deeff0cabd5ca9a99b72e57e037d2bdecb87",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "models/whale_girl_v33_prev.vrm",
-      "sha256": "7d6806957122c065ba6c269079d02b7329749abfa91ffd3d270194778a033c3e",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "models/whale_girl_v33_sparse_backup.vrm",
-      "sha256": "2b7eea5641cb1b50c73647057d2a9d88c3048e2238a6785f725102100d1810ff",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "shaders/model.frag",
-      "sha256": "4268b8736eaeef317ab6f8786fc3a0e0b5bfbd0793cf68fc8c18abb6bf82dd67",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "shaders/model.frag.v23bak",
-      "sha256": "4268b8736eaeef317ab6f8786fc3a0e0b5bfbd0793cf68fc8c18abb6bf82dd67",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "shaders/model.vert",
-      "sha256": "9aca8b41399b4bbb18aefc992c2bcba2ea2980db4ca2758cde6d588ecbe9d9ab",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
-      "path": "ui/pet.ico",
-      "sha256": "9f701bf34847eb00f0d51dac01b61520ea58e3227a83d9e7a762afe31303ee80",
-      "license": "self",
-      "provenance": "本项目引擎管线的自产文件"
-    },
-    {
       "path": "models/whale_girl_b1_maid_v66_chest.tex0.msz",
       "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
       "license": "self",
@@ -2155,6 +2089,234 @@
       "sha256": "8db96cd9ab05ad895a94a86b6530888523fb7b2edb25542d2b4abc0b770fd7c3",
       "license": "self",
       "provenance": "v79 白胸兜上延：MaidOutfitMesh prim0 胸口中线 207v(y1.255-1.305,|x|<0.075,z>0.08) UV cell0→cell1白，白兜延至领口下"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex12.msz",
+      "sha256": "b80f77cf08f761eb62f3cbd4d458b5daee1d73fe1db5acc3d290af8932da7607",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex22.msz",
+      "sha256": "2c2bd0e16acccbcec6986bd3abdd252186902921ab75e5764dcd30e211fea6fc",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex23.msz",
+      "sha256": "c824b0425cced27ce33360e32c8790c32ed3f58eae9aae5e7a434d0d093fc4f1",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex24.msz",
+      "sha256": "78dcaabc9e259b71070cff1465b3baac1fd99ef2cbdeaed13afd2782e9a9dae3",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.vrm",
+      "sha256": "bbafd227ea2220294fdc8a0f24fd24d68d132db85fdfff5780a0562c0ebaa374",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v80_earfin_color.wgm",
+      "sha256": "b22834af51b0a6c5702adc33e4df57a7b30eafcc19f47a89c93e8c678d2de760",
+      "license": "self",
+      "provenance": "v80 耳鳍调色板提蓝：img22 cell10 (48,78,120)→(30,86,170)，cell11 (228,236,246)→(240,246,252)；几何/UV 不变"
+    },
+    {
+      "path": "models/whale_girl_chibi.wgm",
+      "sha256": "b6ebdbb64c9631ab4356117da6842a59e37f9380366b65d80bdb457cdc6de326",
+      "license": "self",
+      "provenance": "v3.3.1 双形态发布资产（main 1fe68cb），本项目引擎管线自产；0.79.1 宿主离屏加载通过（17844 tris / 30 nodes）"
+    },
+    {
+      "path": "models/whale_girl_chibi_v47.tex0.msz",
+      "sha256": "a369c9e77c3df38eceb565b0dafb1db86c5b705c08b89b206fcc489798f4be94",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_chibi_v47.wgm",
+      "sha256": "7049e22d16639206b85559c7ef9278c42ed0b00a7255e3f1615b9a8f780a7e40",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_v1_ozz.glb",
+      "sha256": "0da293550c961010114b620a4fe407a449fddebdf1ec4f135f6c75d8a08f2283",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_v32_backup.vrm",
+      "sha256": "bfd19124f1435e1cd2936f451ab4deeff0cabd5ca9a99b72e57e037d2bdecb87",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_v33_prev.vrm",
+      "sha256": "7d6806957122c065ba6c269079d02b7329749abfa91ffd3d270194778a033c3e",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "models/whale_girl_v33_sparse_backup.vrm",
+      "sha256": "2b7eea5641cb1b50c73647057d2a9d88c3048e2238a6785f725102100d1810ff",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "shaders/model.frag",
+      "sha256": "4268b8736eaeef317ab6f8786fc3a0e0b5bfbd0793cf68fc8c18abb6bf82dd67",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "shaders/model.frag.v23bak",
+      "sha256": "4268b8736eaeef317ab6f8786fc3a0e0b5bfbd0793cf68fc8c18abb6bf82dd67",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "shaders/model.vert",
+      "sha256": "9aca8b41399b4bbb18aefc992c2bcba2ea2980db4ca2758cde6d588ecbe9d9ab",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
+    },
+    {
+      "path": "ui/pet.ico",
+      "sha256": "9f701bf34847eb00f0d51dac01b61520ea58e3227a83d9e7a762afe31303ee80",
+      "license": "self",
+      "provenance": "本项目引擎管线的自产文件"
     }
   ]
 }

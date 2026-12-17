@@ -496,3 +496,10 @@
 - 性能复测：`v78_headless_summary3.txt` fps=43.46 p50=5.08ms p95=13.09ms p99=24.61ms rss=169.6MB（仍受后台 OpenWrite/浏览器高负载影响，较此前 8-19fps 回升但未回到空闲 ~70fps，判为环境噪声，非模型回归）。
 - 入库：27 文件到 `3d/assets/models/whale_girl_b1_maid_v79_bibup.*`，manifest +27（总 359），asset_guard 扫描 357 exit 0；主项目提交 `eeac3c0 3d: add v79 tall white apron-bib maid asset` 已 push；active 升级为 v79。
 - 仍开项：空闲时复测 headless 性能；围裙胸结/金边贴图级；尾根安装重叠（第 73 节）。
+
+## 76. v80 耳鳍调色板提蓝（12-17）
+- 现象：v79 四视图里耳鳍偏灰蓝，与参考立绘“上深蓝/下白”的鱼鳍色差一档（Toon 亮色 + faceLift 会把低饱和蓝洗灰）。
+- 改动：仅改调色板 img22 两格：cell10 (48,78,120)→(30,86,170) 深海蓝、cell11 (228,236,246)→(240,246,252) 冷羽白；EarFinL/R 的 UV/几何/法线/材质槽与其余资产不动。新 PNG 追加到 VRM buffer 尾部新 bufferView。
+- 对比：`v79_vs_v80_head.png`（左 v79 右 v80）耳鳍上层明显由板岩灰变为饱和海蓝，下缘白更净；整体发色/肤色/光照未受影响。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；正式路径壳 `win-shell-0101` 加载通过；`v80_headless_summary.txt` fps=21.29 p50=14.67ms p95=43.71ms rss=169.6MB（本机后台仍高负载，非空闲基线）；`v80_front.ppm`、`v80_head_zoom.png` 留档。
+- 入库：27 文件 `whale_girl_b1_maid_v80_earfin_color.*`，manifest +27 总 386，asset_guard 扫描 384 exit 0；active 升级为 v80。
