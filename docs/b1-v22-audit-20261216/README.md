@@ -664,3 +664,9 @@
 - 排错记录：① 首版全向外扩 FLARE=0.09（x/z 同时）→ 背面白衬裙几乎被外扩藏青裙吞没，只剩右侧一小条白边，观感退化；② 改仅 z 方向不外扩、x 0.09 → 白褶仍大面积被遮；③ 加 ApronFrill x1.08/z1.05 后白褶恢复但正面白衬裙横向 ±0.324 过宽像托盘；④ 最终 FLARE_X 0.06 + ApronFrill x1.03/z1.02，背面白褶全宽露出、正面外扩幅度适中。
 - 验收：cook 86,671 tri、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v103_four_views.png`、对比 `v102_vs_v103_back.png`、walk `v103_walk_back.png`/`v103_walk_35.png`；idle 43.69fps/p50 2.56ms/p95 6.60ms/rss 191.0MB，walk 62.94fps/p50 1.88ms/p95 3.25ms/rss 190.8MB；UDP 48011 四情绪全收、Springs 36/36、无 ignored；manifest 926→953、asset_guard 扫描 951 exit 0。
 - 备注：v103 仅改变外形参数未增面数；金边与裙面共用同一 x 缩放函数，仍精确重合无 z-fight。
+
+## 104. v104 领结放大（12-17）
+- 资产：`whale_girl_b1_maid_v104_bow.vrm/.wgm`（+tex0..24.msz）；`_patch_v104_bow.py` 在 v103 上处理 CollarBowMesh（mesh10，32v，material6，UV cell2 金色/ cell4 深灰，joint3）。
+- 改动：绕 (0,1.392,0.105) 非均匀放大 S=(1.60,1.38,1.25)，整体 z +0.004，法线按 1/S 缩放归一；结果 x±0.090、y1.327–1.449、z0.093–0.202。金边黑蝴蝶结从原先几乎被藏青胸甲吞没，变为胸前清晰可见的蝴蝶结；与参考立绘（藏青金边领结）配色结构一致。
+- 排错：首版 DZ=0.018 时正面效果好，但 35° 侧视蝴蝶结整体前飘约 2cm；改 DZ=0.004 后正面仍可见、侧面贴合胸甲不悬空。
+- 验收：cook 86,671 tri（未增面）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v104_four_views.png`、对比 `v103_vs_v104_chest.png`、35° `v104_35.png`/`v104_35_chest.png`、walk `v104_walk_35.png`/`v104_walk_back.png`；idle 62.15fps/p50 1.66ms/p95 4.37ms/rss 190.7MB，walk 65.56fps/p50 1.70ms/p95 3.55ms/rss 190.7MB；UDP 48012 四情绪全收、Springs 36/36、无 ignored；manifest 953→980、asset_guard 扫描 978 exit 0。
