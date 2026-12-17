@@ -940,3 +940,14 @@
 - 安装包 `WhaleGirlPet-Setup-3.4.2-maid-v134-dev.exe` 11,702,890B SHA256 `19f71b36f875adaf326692750b8cde342749472a4f83e2819db556b0b74d98f6`，AppId `WhaleGirlPet3D-Test-MaidV134`；载荷由 v133 zip 解到 `build\payload-staging-v134` 删 `whale_girl.*` 后 cook v134 VRM：`whale_girl.wgm` 103,739 tris / 3,474,963B SHA `6D97EC28…92E2C0`，25 tex 侧车与模型目录逐字节一致；32 文件 22,380,132B；zip `dist\3d\whale3d-maid-v134-dev.zip` 11,509,471B / 32 条目。
 - 安装实测：静默安装 `build\install-test-maid-v134` exit=0 38 文件；卸载键 HKCU `WhaleGirlPet3D-Test-MaidV134_is1` 存在；wgm 与 tex12 哈希一致。
 - 安装版（无模型参数）headless：`v134_installed_face.png`、`v134_installed_head34b.png`、idle 35°（50.68fps/1.55ms/rss171.9）、walk 35°（48.94fps/2.26ms/rss192.7）、冒烟 idle 57.41fps/1.61ms；安装版 UDP 48048 四情绪全收（`v134_inst_udp.log`）。
+
+## 145. v135 静态穿模定量诊断（12-18，不改资产）
+- 目的：技术债「尾/裙/头发穿模定量」——此前只有目视与关节幅度（9.6cm）有界，本轮补逐三角面交检测基线。
+- 方法：`_diag_v135_penetration.py` 读 v134 VRM，所有 mesh 平移 node 偏移 (0,-0.0014427,0) 到世界系，静态 rest 姿态（无动画）；对每组 A×B 用 4cm 均匀网格索引 B 的三角 AABB，逐对候选做边-三角双向 Möller 式求交（eps 1e-6），输出测试对数、相交三角对数、B 端唯一被穿三角数、A 端命中 bbox。
+- 基线结果（v134）：
+  - FinTail × MaidOutfit(all) 856×36524：tested 299，hit 57 对 / 21 个 outfit 三角，命中区 x0.068..0.166 y0.950..1.064 z−0.139..−0.046（尾干贴/切裙后右侧面）。
+  - FinTail × ApronFrill：0 对。FinTail × Hair001：10 对 / 8 三角（x0.186..0.193 y1.053..1.055 z−0.127..−0.103）；FinTail × LongHair1+2：24 对 / 18 三角（x0.068..0.128 y1.043..1.080）。
+  - LongHair1+2 × MaidOutfit：1280 对 / 933 三角（x−0.183..0.210 y1.049..1.445，垂在肩胸）+ Hair001 × MaidOutfit：1122 / 557 + Hair001 × Body：2119 / 535（头发盖肩背，属造型设计）。
+  - Headdress × Hair001：1214 / 614（y1.626..1.712，头箍压在发上，设计内）；Headdress × Body：106 / 60；EarFinL+R × Hair001：386 / 138；EarFinL+R × Body：14 / 6（耳鳍贴头）。
+- 判读：头饰/耳鳍/长卷发与发/身/衣的相交都是“贴体/压发”设计性重叠；尾干比 skirt 多穿 21 三角属于尾从裙后绕出的接触面。后视近景 `v135_tailback_zoom.png`（机位 `0.55,1.25,-1.75,0.06,0.98,-0.08` 与 `-0.45,1.15,-1.75,0.02,0.98,-0.08`）目视：尾干从裙后右侧绕出，压在裙面上，无穿到裙正面/腿部的可见破面。
+- 结论：静态基线无“明显穿模”（无破面/穿出），数值留作后续动态 walk/UDP 后复测的对照；未改任何资产，未生成新 manifest/RC。
