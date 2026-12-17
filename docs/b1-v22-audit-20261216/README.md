@@ -730,3 +730,9 @@
 - 改动：FinTail 399v/744tri 已有 3 根尾骨链（joints 185/186/187，尾尖 100% 绑 187）。对 y>1.16 的 79 个尾端顶点按 ramp=(y−1.16)/0.198，以尾鳍分叉中心 C=(0.283,−0.325) 为原点：水平 (x,z) 径向外扩 ×(1+0.80·ramp) 至最多 1.8 倍，纵向高度 ×(1−0.40·ramp) 压缩到 0.6 倍；尾鳍 bbox 从 x0.17..0.40/y1.36 变为 x0.06..0.46/y1.279。按三角面重算全网格法线。cook 89,301 tri（面数不变）、188 joints、570 morph。
 - 效果：尾尖由原来两根细长上翘的“双爪”变成更宽、更短的横向月牙尾鳍，35°/90° 侧视明显更像鲸尾；仍随 3 根尾骨链 + SpringBone 摆动，walk 时无穿裙。
 - 验收：四视图 `v113_four_views.png`、对比 `v112_vs_v113_tail.png`、侧视 walk `v113_tail_walk_side.png`；idle p50 2.04ms/rss 191.3MB、walk 39.56fps/p50 2.32ms；UDP 48021 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1196→1223、asset_guard 扫描 1221 OK exit 0。
+
+## 114. v114 鲸尾改深灰蓝配色（12-17）
+- 资产：`whale_girl_b1_maid_v114_tailtone.vrm/.wgm`（+tex0..24.msz）；`_patch_v114_tailtone.py` 在 v113 上改材质调色板 + FinTail UV。
+- 改动：MaidPalette 贴图（texture21→image22，16×1 RGBA，NEAREST）原 cell12–15 为全透明未用；给 cell12 填深灰蓝 (58,74,112,255)、cell13 填浅灰蓝腹面 (150,170,208,255)，重编码 PNG（129 字节）追加新的 bufferView 并把 image22 指过去（不动旧字节偏移）；mesh4 FinTail 399v 里 361v（cell8 0.53125）→ cell12 0.78125、38v（腹面侧，cell9 0.59375）→ cell13 0.84375。cook 89,301 tri、188 joints、570 morph。
+- 效果：鲸尾由与头发同色的浅蓝改为深灰蓝，和藏青女仆裙同色系更协调，尾鳍腹面留浅灰蓝；发色/耳鳍/裙装其它使用 cell8/9 的网格不受影响。
+- 验收：四视图 `v114_four_views.png`、对比 `v113_vs_v114_tailtone.png`、walk `v114_walk_35.png`；idle 54.59fps/p50 1.97ms/rss 195.2MB、walk 47.47fps/p50 3.32ms；UDP 48022 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1223→1250、asset_guard 扫描 1248 OK exit 0。
