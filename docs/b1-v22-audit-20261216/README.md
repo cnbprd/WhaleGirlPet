@@ -657,3 +657,10 @@
 - 排错记录：① 先试"按列角度配对上下环，插值生成平滑筒带"——出现间断竖条，原因裙身是折线百褶，平滑筒带在凹褶处沉入裙面被遮；② 改法线偏移仍为竖条；③ 改为直接裁剪原百褶三角并逐点复制蒙皮/权重后得到连续整圈金边，walk 下随裙骨变形无裂片。
 - 验收：cook 86,671 tri（+320）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v102_four_views.png`、背面局部 `v102_back_hem_zoom.png`、正面局部 `v102_front_skirt_zoom.png`、walk 局部 `v102_walk_hem_zoom.png`（背面+35°）；idle 54.63fps/p50 2.40ms/p95 6.23ms/rss 190.6MB，walk 58.43fps/p50 2.23ms/p95 5.68ms/rss 170.1MB；UDP 48009 四情绪全收、Springs 36/36、无 ignored；manifest 899→926、asset_guard 扫描 924 exit 0。
 - 备注：金边带位于 y0.742–0.788，正好在白色衬裙褶上缘之上，背面/侧面整圈连续可见；正面大部被围裙遮挡，仅两侧露棕金边角，与参考立绘中围裙两侧露出的藏青裙金纹观感一致。
+
+## 103. v103 裙摆 A 字外扩 + 白衬裙适配（12-17）
+- 资产：`whale_girl_b1_maid_v103_skirt_flare.vrm/.wgm`（+tex0..24.msz）；`_patch_v103_skirt_flare.py` 在 v102 上处理 prim0 藏青裙（800v = 160 底裙 + 640 金边）与 mesh13 ApronFrill（87v）。
+- 改动：prim0 中 y∈(0.69,0.93) 的 800 个裙顶点（含金边）按 `fx=1+0.06*t`（t=(0.906-y)/0.201，hem→1.06、顶环→1.0）对 x 等比外扩；法线 x 按 1/fx 缩放归一；z 不变，保证不遮挡前后白衬裙；ApronFrill（mesh13）绕 (0,0,0.16) 缩放 x1.03 / z1.02，DY −0.006 → x±0.309、y0.672–0.764、z 0.062–0.348，白荷叶边继续从藏青裙下沿全宽露出。
+- 排错记录：① 首版全向外扩 FLARE=0.09（x/z 同时）→ 背面白衬裙几乎被外扩藏青裙吞没，只剩右侧一小条白边，观感退化；② 改仅 z 方向不外扩、x 0.09 → 白褶仍大面积被遮；③ 加 ApronFrill x1.08/z1.05 后白褶恢复但正面白衬裙横向 ±0.324 过宽像托盘；④ 最终 FLARE_X 0.06 + ApronFrill x1.03/z1.02，背面白褶全宽露出、正面外扩幅度适中。
+- 验收：cook 86,671 tri、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v103_four_views.png`、对比 `v102_vs_v103_back.png`、walk `v103_walk_back.png`/`v103_walk_35.png`；idle 43.69fps/p50 2.56ms/p95 6.60ms/rss 191.0MB，walk 62.94fps/p50 1.88ms/p95 3.25ms/rss 190.8MB；UDP 48011 四情绪全收、Springs 36/36、无 ignored；manifest 926→953、asset_guard 扫描 951 exit 0。
+- 备注：v103 仅改变外形参数未增面数；金边与裙面共用同一 x 缩放函数，仍精确重合无 z-fight。
