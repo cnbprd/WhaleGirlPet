@@ -763,3 +763,8 @@
 - 全模型结构体检（脚本逐 mesh/primitive）：所有 primitive 的 POSITION/NORMAL/TEXCOORD/JOINTS/WEIGHTS count 一致、weight 行和=1、索引 max<顶点数，bad prims=0；cook 91,009 tri、188 joints、570 morph。
 - 效果：静止帧与 v118 观感基本一致，但蒙皮关节归位后骨架动画（idle/walk 摆腿、裙摆骨、袖筒骨）不再错位；后续所有补丁以 v119 为基座。
 - 验收：四视图 `v119_four_views.png`、对比 `v118_vs_v119_jointsfix.png`；idle 41.20fps/p50 2.87ms/rss 191.4MB、walk 29.94fps/p50 1.99ms；UDP 48026 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1331→1358、asset_guard 扫描 1356 OK exit 0。另产出 v118 对照总览 `v118_review_board.png`（六项特写）。
+
+## 120. vrm_lint 结构校验工具 + v119 walk 逐帧抽查（12-17）
+- 工具：`3d/tools/vrm_lint.py <vrm/glb> [...]` 检查每个 accessor/bufferView 边界、各 primitive 的属性 count 与 POSITION 一致、JOINTS_0 为 VEC4 且关节索引 < skin joints、WEIGHTS 行和≈1、索引数%3=0 且 max<顶点数。
+- 回归证据：v119 PASS（15 meshes / 31 prims / 91,009 tris / 188 joints OK）；v118、v112 均 FAIL(3)（JOINTS_0 count 65049、joint index 255≥188、accessor 260196 bytes vs bv 65049）——证明工具能拦住 v112 那类坏 accessor。今后每个补丁 cook 前跑一次 lint。
+- walk 逐帧抽查：v119 在 35°/90° 各取 duration 0.40/0.70/1.00/1.30s 四帧（`v119_walk_frames.png`），裙摆骨、袖筒、发尾与鲸尾（3 尾骨链+弹簧）均无穿裙/穿腿；运动幅度正常。
