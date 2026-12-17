@@ -819,3 +819,9 @@
 - 做法：`_patch_v127_hairdrill.py` 在 v126 上对 4 条大弹簧链（joints 24-27 / 30-33 / 34-37 / 38-41）按逐 y 分箱质心当轴，把发片顶点绕该轴按 θ=K·(y_top−y) 扭转（K=18 rad/m，最大约 520°），试图把扁平发带扭成螺旋钻卷。
 - 结果：正/背面局部有卷感，但 90° 与 180° 明显翻车——发束被搅成乱麻状交叉带，90° 还出现拉丝三角与下探到 y0.892 的异常下垂（旋转轴为整链质心而非单绺轴，偏移大的外缘被甩出轨道）。降 K 到 5 rad/m 后依然发尾交缠、侧面杂乱，不如 v126。
 - 处置：v127 模型文件（vrm/wgm/tex）已删除，未入 manifest；当前 active 仍为 **v126** `whale_girl_b1_maid_v126_haircurl`。结论：顶点绕轴扭转做卷发不可行，真大卷只能按单绺重建发束几何（或接受 v126 页卷）。
+
+## 129. v126 定为发布候选（RC）档案 + 干净环境三次性能复测（12-17）
+- 结论：当前女仆线以 **v126** `whale_girl_b1_maid_v126_haircurl` 为发布候选（RC），不再在发型上继续做顶点变形。
+- 干净复测（清掉 whale3d 残留、等 0.8s，3 连跑）：idle 45.57/57.41/61.69 fps、p50 2.26/1.71/1.79 ms、rss 191.7MB → 中位 57.41fps/1.79ms；walk 52.91/55.20/62.40 fps、p50 3.03/1.93/2.13 ms、rss 191.6MB → 中位 55.20fps/2.13ms。原始 json 见 `build/route_b/v126_rc_{idle,walk}_{1..3}.json`。
+- RC 档案：`build/candidates/b1-maid-v126-rc-20261217/`，含 `RC_NOTES.md`、`SHA256SUMS.txt`（39 条，覆盖 assets 副本 27 个 + evidence 13 个）、`assets/`（v126 vrm/wgm/tex0..24 共 27 文件 31,522,344B，vrm SHA256 457F1299…2DE1、wgm SHA256 D9F8E7D1…E72E）、`evidence/`（验收板、四视图、卷发对比、walk 帧、UDP 日志与抓帧、3×idle + 3×walk 原始读数）。模型副本体积大不入跟踪，git 只收 RC_NOTES/SHA256SUMS/evidence；资产本体仍以 `3d/assets/models/whale_girl_b1_maid_v126_haircurl.*` 为准（已入库）。
+- RC_NOTES 已如实列出 7 条已知差距（发型页卷非螺旋大卷、脸眼贴图未重绘、头饰侧面薄、尾鳍尖梢偏细、背面腰后蝴蝶结未做、四视图为 idle 外张手、安装包未做且未签名）。下一步：基于本 RC 出安装包时须附 SHA256 与手动校验说明。
