@@ -677,3 +677,9 @@
 - 效果：胸口从“金色梯子横条”变为一排 6 颗藏青小圆扣，与参考立绘白衬衫小圆扣观感一致，金色只保留领结+胸甲下缘两枚金饰，视觉更干净。
 - 试验记录（已弃）：另做过 `_patch_v105_shoulder_puff.py` 尝试把两个 56v 肩部白饰放大约 1.12/1.14/1.32，渲染 `v104_vs_v105_shoulder.png` 观感提升微弱且领口出小白尖，已删除脚本与试验模型文件，不入库。
 - 验收：cook 86,587 tri、188 joints、570 morph；四视图 `v105_four_views.png`、对比 `v104_vs_v105_chest.png`、walk `v105_walk_35.png`；idle 58.32fps/p50 1.56ms/p95 3.27ms/rss 190.6MB；UDP 48013 四情绪（happy/surprised/sad/neutral）全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 980→1007、asset_guard 扫描 1005 OK exit 0。
+
+## 106. v106 长发下摆 S 形波浪（12-17）
+- 资产：`whale_girl_b1_maid_v106_hairwave.vrm/.wgm`（+tex0..24.msz）；`_patch_v106_hair_curl.py` 在 v105 上处理 mesh5 Hair（24870v，418 股 VRoid 发束）与 mesh14 LongHair 浅蓝覆层（880v，12 条，uv cell8/cell9 浅蓝）。
+- 改动：y<1.44 的顶点（Hair 6327v、LongHair 608v）按 t=(1.44−y)/0.40 夹到 [0,1]，ramp=t^1.25，施加镜像对称横向 S 波 `dx=±AMPX·ramp·sin(2π·3.0·t+7.0|x|)`、前后向 `dz=AMPZ·ramp·cos(2π·3.0·t+7.0|x|)+BACK·ramp`（AMPX 0.050、AMPZ 0.030、BACK −0.022，FREQ 3.0），按三角面重算两网格全部法线；发梢横向摆幅约 ±5cm、略向后 2.2cm，下摆从直筒变成波浪卷，同时带动前侧浅蓝发绺和背面蓝发尾。
+- 排错：首版 AMPX 0.034/AMPZ 0.020/FREQ 2.6 渲染对比几乎看不出变化，加强到 0.050/0.030/3.0 后侧边轮廓出现清晰 S 弯，发束仍连续不裂不穿模。
+- 验收：cook 86,587 tri、188 joints、570 morph；四视图 `v106_four_views.png`、对比 `v105_vs_v106_full.png`、背面放大 `v105_vs_v106_back_zoom.png`、walk `v106_walk_35.png`；idle 63.80fps/p50 1.97ms/p95 4.82ms/rss 190.6MB，walk 61.05fps/p50 1.83ms/p95 3.62ms/rss 190.8MB；UDP 48014 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1007→1034、asset_guard 扫描 1032 OK exit 0。

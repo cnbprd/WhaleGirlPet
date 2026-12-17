@@ -6043,6 +6043,168 @@
       "sha256": "566a2b0d67ad21199e28f7e93f4fe2dda22fab99add4ba07501354c413d3a208",
       "license": "self",
       "provenance": "v105 围裙白胸兜扣子：prim4 原 6 条金色横杠(204v/18v×6+12 封盖) 整体替换为 6 颗圆形藏青衬衫扣(14 段圆盘+圆心，90v/84tri，uv cell0 0.03125，z +0.0035 贴胸兜)，对应参考立绘白衬衫小圆扣；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex12.msz",
+      "sha256": "b80f77cf08f761eb62f3cbd4d458b5daee1d73fe1db5acc3d290af8932da7607",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex22.msz",
+      "sha256": "2c2bd0e16acccbcec6986bd3abdd252186902921ab75e5764dcd30e211fea6fc",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex23.msz",
+      "sha256": "c824b0425cced27ce33360e32c8790c32ed3f58eae9aae5e7a434d0d093fc4f1",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex24.msz",
+      "sha256": "78dcaabc9e259b71070cff1465b3baac1fd99ef2cbdeaed13afd2782e9a9dae3",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.vrm",
+      "sha256": "049a5922b20f8fe93a8550fdc611b80d0c10000111448c411d54481f1d8d493b",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v106_hairwave.wgm",
+      "sha256": "4e4f51949fda67a2c40cce715671b6402833cc8938a2e31fd27fa28ae80e158b",
+      "license": "self",
+      "provenance": "v106 长发下摆 S 形波浪：对 mesh5 Hair(24870v) 与 mesh14 LongHair 浅蓝覆层(880v) 中 y<1.44 的顶点按 t=(1.44-y)/0.40 施加 ramp=t^1.25 的镜像对称波纹 dx=±0.050*ramp*sin(2π*3.0*t+7.0|x|)、dz=0.030*ramp*cos(...)−0.022*ramp，并重算两网格法线；cook 86587 tri"
     }
   ]
 }
