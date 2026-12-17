@@ -704,3 +704,10 @@
   每顶点按 (dt×dl) 重算法线并翻到径向外侧；UV cell1 白 u=0.09375，joint0 权重 1；490v/768tri（原 87v/112tri，+403v/+656tri），cook 88,679 tri、188 joints、570 morph。
 - 效果：裙摆下方白色荷叶边从平直锯齿片变成连续圆润的扇贝波浪且有内外两层错位，正面/侧面/背面一圈厚度和层次一致。
 - 验收：四视图 `v109_four_views.png`、对比 `v108_vs_v109_hem.png`、多角度 `v109_hem_angles.png`、walk `v109_walk_35.png`；本机后台（Emulator/浏览器等）占用高，性能噪声大：idle 22.62fps/p50 4.39ms/rss 191.1MB、walk 39.63fps/p50 3.06ms，同窗口 v107/v108 也只有 32–38fps，属环境噪声；UDP 48017 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1088→1115、asset_guard 扫描 1113 OK exit 0。
+
+## 110. v110 女仆头饰加下层白荷叶衬边（12-17）
+- 资产：`whale_girl_b1_maid_v110_headdress_tier.vrm/.wgm`（+tex0..24.msz）；`_patch_v110_headdress_tier.py` 在 v109 上给 mesh7 HeaddressMesh prim0 追加几何（原 650v/1024tri 保留）。
+- 改动：先拟合现有帽檐底部椭圆（x 半轴 0.143、z 半轴 0.047、圆心 z=−0.012），沿该椭圆追加 48 段 ×4 环、16 瓣 cos 波纹的下层白蕾丝衬边：y 1.667→1.632，scale 1.000→1.076，径向波幅 0→5.8%、轴向波幅 0→9mm，围头一整圈；法线按 (x/AX², 0, (z−CZ)/BZ²) 径向外翻；192v/288tri，UV cell1 白 u=0.09375，joint9 权重 1。**注意 mesh7 prim0 的 JOINTS_0 与 indices 为 uint16(5123)**，新 accessor 已按同 dtype 写入。
+- 排错：首版把帽檐当圆（R0.1408）导致新层在 z 方向外扩到 −0.189..0.160 像个大盘子；改按椭圆 AX/BZ 比例生成后收进帽檐轮廓，并把外扩从 1.045→1.125 收到 1.028→1.076、瓣数 12→16，避免两侧像硬纸片角。
+- 效果：头饰下缘露出第二层白荷叶衬边，正面/35° 可见主冠与衬边的双层白褶，从“单层扁片”变为有厚度的两层。
+- 验收：四视图 `v110_four_views.png`、对比 `v109_vs_v110_headdress.png`、多角度 `v110_head_angles.png`、walk `v110_walk_35.png`；idle p50 2.10ms/rss 191.3MB、walk p50 1.96ms/fps 52.78（idle 帧率读数 26.01fps 系本机后台卡顿尖峰，p50 未退化）；UDP 48018 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1115→1142、asset_guard 扫描 1140 OK exit 0。
