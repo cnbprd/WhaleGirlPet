@@ -736,3 +736,9 @@
 - 改动：MaidPalette 贴图（texture21→image22，16×1 RGBA，NEAREST）原 cell12–15 为全透明未用；给 cell12 填深灰蓝 (58,74,112,255)、cell13 填浅灰蓝腹面 (150,170,208,255)，重编码 PNG（129 字节）追加新的 bufferView 并把 image22 指过去（不动旧字节偏移）；mesh4 FinTail 399v 里 361v（cell8 0.53125）→ cell12 0.78125、38v（腹面侧，cell9 0.59375）→ cell13 0.84375。cook 89,301 tri、188 joints、570 morph。
 - 效果：鲸尾由与头发同色的浅蓝改为深灰蓝，和藏青女仆裙同色系更协调，尾鳍腹面留浅灰蓝；发色/耳鳍/裙装其它使用 cell8/9 的网格不受影响。
 - 验收：四视图 `v114_four_views.png`、对比 `v113_vs_v114_tailtone.png`、walk `v114_walk_35.png`；idle 54.59fps/p50 1.97ms/rss 195.2MB、walk 47.47fps/p50 3.32ms；UDP 48022 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1223→1250、asset_guard 扫描 1248 OK exit 0。
+
+## 115. v115 鲸尾整体加粗（12-17）
+- 资产：`whale_girl_b1_maid_v115_tailthick.vrm/.wgm`（+tex0..24.msz）；`_patch_v115_tailthick.py` 在 v114 上给 mesh4 FinTail 沿法线外推。
+- 改动：FinTail 399v 沿顶点法线外推 7mm（OFF=0.007，按 y 0.70→0.82 线性 ramp，尾根藏于裙内保持锚定，中段与尾鳍按全量加厚），bbox x0.061..0.462→0.056..0.465、z−0.435..−0.038→−0.442..−0.034，按三角面重算全网格法线，面数/骨骼/权重不变（cook 89,301 tri、188 joints、570 morph）。
+- 效果：尾巴中段和尾鳍明显变粗一圈，35°/90° 侧视不再像细带子，与深灰蓝配色配合更接近参考的厚实鲸尾；未穿裙。
+- 验收：四视图 `v115_four_views.png`、对比 `v114_vs_v115_tailthick.png`、walk `v115_walk_35.png`；idle 33.59fps/p50 3.33ms/rss 191.2MB（后台噪声）、walk 37.19fps/p50 4.85ms；UDP 48023 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；asset_guard OK exit 0。
