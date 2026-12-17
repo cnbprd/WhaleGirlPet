@@ -557,3 +557,8 @@
 - 四视图：正式路径 v88 渲染 `v88_view_{0,35,90,180}.ppm` → `v88_four_views.png`、`v88_release_sheet.png`；长腿比例在四视角一致，躯干压缩后胸兜/围裙/头饰无错位，walk 与 idle 均无蒙皮撕裂。
 - UDP 回归（`win-shell-0101` 端口 48000，WaitMs 5600）：happy→surprised→sad→neutral 四条全收无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`；抓帧 `v88_release_udp*.png`。
 - 结论：v88（腿长 101/104.8cm、裸高 171.9、腰 57.9、臀 ~75）通过发布前验收，作为最新 release candidate。
+
+## 86. v89 胸兜上角加宽覆盖藏青缺口（12-17）
+- v85 收窄失败的反向思路：v89（输入 v88）把 MaidOutfitMesh prim1 胸兜 504v（y>1.085，即 v88 重排后胸兜）顶部按 t 线性把 x 外扩最多 +10%，顶边 x±0.097→±0.107，盖住上衣藏青前襟在胸兜上角切出的楔形缺口。
+- 效果：`v88_vs_v89_chest_zoom.png`（左 v88 右 v89）胸兜顶部变方正完整、两侧藏青楔形缺口基本被覆盖，正面更像白围裙胸兜；`v89_front_35.png` 35° 无外凸穿透，金线/鲸标/围裙/胸兜法线未动。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v89_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v89_bib_wide.*` 入库，manifest +27，asset_guard 通过；active 升级为 v89（含 v88 腿长 101cm）。
