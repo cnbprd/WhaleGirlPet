@@ -848,3 +848,11 @@
 - 静默安装到 `build\install-test-maid-v128`：exit=0、38 文件、卸载键存在、whale_girl.wgm 哈希与载荷一致；安装目录无参 headless `Cooked model loaded: assets\models\whale_girl.wgm (97115 triangles)`、36/36 springs、draw plan primitives=31 batches=15 merged=4、gl_error=0x0；安装后首跑 idle 34.31fps/p50 2.73ms/rss194.1（冷启抖动 p99 49.96ms，仅冒烟）、walk 31.72fps/3.18ms/191.9；安装版 UDP 48036 四情绪全收。
 - RC 档案 `build\candidates\b1-maid-v128-rc-20261217\`：assets（v128 27 文件 33,267,183B 本地副本，不入 git）、evidence（25 文件：验收板/四视图/对比 zoom/背面 zoom/walk 帧/UDP log+抓帧/3×idle+3×walk json/安装 log/headless 摘要/安装版抓帧）、installer（exe 11.4MB 本地不入 git + .sha256）、RC_NOTES.md、SHA256SUMS.txt（55 条）。v126 RC 档案保留作前代对照。
 - 遗留差距不变（见 RC_NOTES）：后绺略像外挂卷筒、脸眼贴图未重绘、头饰侧面薄、尾鳍尖梢偏细、未签名。
+
+## 133. v129 眼虹膜重绘（12-17 深夜）
+- 起点：dump v128 贴图后确认材质 7 `EyesMerged` 用 image24 `v65_eye_atlas`（1024²，已是自定义图集），上半两枚纯色蓝圆盘（中心 (258,286)/(730,286) r=111，颜色约 (66,145,222) 带一个极小高光点）；mesh3 prim3（240v，材质 7）两眼 UV 岛 u[0.116..0.384]/[0.616..0.884]、v[0.592..0.894]，corr(u,x)=0.999 / corr(v,y)=1.000 左右同向（非镜像）。
+- 改法：`_patch_v129_eyes.py` 只改 image24——3× 超采样画新虹膜圆盘（径向渐变亮青心→中蓝→深蓝边、顶部略压暗、底部水青反光弧、柔和深蓝瞳孔+亮芯、0.90ρ 外缘深色环、左上大椭圆高光+右下小圆点高光+左侧小点），LANCZOS 降采样，仅替换圆内 alpha>0 像素；新 PNG 追加到 BIN 末尾、新增 bufferView、重指 `images[24].bufferView`（原 184,654B → 231,495B）。几何/骨骼/morph/弹簧/其余贴图不动。
+- 排错：首跑 compositing 写错（4 通道与 3 通道广播）→ 改为 disc alpha>0 处直接覆盖原像素。
+- 验收：vrm_lint OK（15 mesh/31 prims/97115 tris/188 joints）；cook 97,115 tri / 570 morph、Springs 36/36；四视图 `v129_four_views.png`、验收板 `v129_stage_board.png`、脸部特写 `v129_face0.png`/`v129_face35.png`、v128↔v129 眼对比 `v128_v129_eyes_zoom.png`；walk 35° `v129_walk_35.png`；UDP 48037 四情绪全收（`v129_udp.log` + 抓帧）；干净 3 次 headless：idle fps 47.42/59.75/43.86（中位 47.42）、p50 2.25/1.59/2.29（中位 2.25ms）、rss 192.3/171.3/171.3；walk 42.99/47.07/45.85（中位 45.85）、p50 3.51/3.20/2.03（中位 3.20ms）、rss 196.2/192.4/171.3 —— 仅换贴图、tris 与 v128 相同，fps 波动归因机器负载。
+- 入库：`_manifest_v129.py`（manifest 1574→1601，27 文件）；`asset_guard.py` 扫描 1599/manifest 1601 exit 0；`whale_girl_b1_maid_v129_eyes.vrm`（24,297,271B，SHA256 E6E18BD1…570DE）/`.wgm`（3,314,745B，00AB532D…FBA0）+ tex0..24。v128 RC 档案不动。
+- 遗留：脸部其余贴图（腮红/唇/眉）未改；立绘眼尾红晕、睫毛细节未加；v129 未重打 RC/安装包。
