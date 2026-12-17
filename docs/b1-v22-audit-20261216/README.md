@@ -593,3 +593,8 @@
 - UDP 四情绪（`win-shell-0101`，端口 48000，WaitMs 5600，`v93_release_udp.log`）：happy→surprised→sad→neutral 四条 Emotion 全部收到、无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`；抓帧 `v93_release_udp_surprised.png/surprised2/sad/neutral.png`（窗口截图透出桌面背景，模型本体完整可见）。
 - idle 性能：`v93_headless_summary.txt` fps=33.17 p50 2.59ms p95 3.42ms p99 10.0ms rss 173.6MB（后台负载下，p50 正常）。
 - 结论：v93（腿长 101/Hips 104.8、裸高 171.9、腰 57.9、臀约 75、白胸兜加宽、白丝袜提亮、双层蕾丝女仆头饰）通过正式路径回归，作为当前 release candidate。
+
+## 92. v94 围裙下摆白色扇贝蕾丝（12-17）
+- 改动（`build/body/_patch_v94_apron_lace.py`，输入 v93）：在 MaidOutfitMesh 追加 prim7（material6，LaceWhite cell1）：沿围裙下摆曲线（对 prim1 底缘 y<0.778 顶点拟合 4 次多项式 z(x)）x∈±0.238 向下垂 1.6~4.6cm，10 齿 cos 扇贝边；前移 +2cm 避免被围裙/裙面遮挡；161 段×3 行 483v/640tri；JOINTS=0 权重 1（与围裙底同髋部），法线取几何法线抬到 +z 半球保留柔和褶皱明暗。
+- 排错：首版 z 偏移 +3mm 被围裙自身外表面完全挡住（仅 16 px 变化）；改 +20mm 并 y 上到 0.790 后露出（705 px）；全白法线太平与白裙融在一起不可见；最终用几何法线得到圆润扇贝灰白层次。`v94_hem_zoom.png`/`v94_hem_35_zoom.png` 可见围裙下摆一圈扇贝蕾丝边（参考立绘围裙花边）。
+- 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v94_walk_summary.txt` walk fps=76.56 p50 1.40ms p95 2.71ms p99 4.34ms rss 194.6MB（干净空闲基线）；`v94_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v94_apron_lace.*` 入库，manifest 总 710，asset_guard exit 0；active 升级 v94。
