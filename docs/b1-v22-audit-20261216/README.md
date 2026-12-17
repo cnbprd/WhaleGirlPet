@@ -965,3 +965,12 @@
 - 安装包 `WhaleGirlPet-Setup-3.4.2-maid-v135-dev.exe` 11,706,381B SHA256 `4087a8ecb50fdbfc40b1f1a031d6db95d61e3bb24ae8ff19f2bdc570e065b255`，AppId `WhaleGirlPet3D-Test-MaidV135`；载荷由 v134 zip 解到 `build\payload-staging-v135` 删 `whale_girl.*` 后 cook v135 VRM：几何未变故 `whale_girl.wgm` 仍 103,739 tris / 3,474,963B SHA `6D97EC28…92E2C0`（与 v134 相同），变化落在 tex22 97B；32 文件 22,380,132B；zip `dist\3d\whale3d-maid-v135-dev.zip` 11,509,471B / 32 条目。
 - 安装实测：静默安装 `build\install-test-maid-v135` exit=0 38 文件；卸载键 HKCU `WhaleGirlPet3D-Test-MaidV135_is1` 存在；wgm 与 tex22 哈希一致。
 - 安装版（无模型参数）headless：`v135_installed_ear.png`、`v135_installed_face.png`、idle 35°（70.60fps/1.65ms/rss192.8）、walk 35°（75.62fps/1.17ms/rss192.7）、冒烟 idle 79.00fps/1.42ms；安装版 UDP 48050 四情绪全收（`v135_inst_udp.log`）。
+
+## 148. v136 尾鳍 V 形缺口加深（12-18）
+
+- 动机：v132 把 FinTail 鳍片从单层细条改成厚壳后，从机位里看仍像一块方头平板，缺鲸尾那种"两叶+中缝"的剪影；台账 145 的静态穿模基线显示 FinTail 只碰裙后/长发，不碰 ApronFrill，所以动鳍片形状不会新增穿模面。
+- 做法：`build\body\_patch_v136_flukenotch.py` 以 v135 为基座，只动 mesh4 prim0 里 76v/148tri 的封闭双壳鳍片（361v 尾干与 38 个历史未用点原样保留）。对鳍片自身重做 SVD 求 (u 长轴 / w 宽轴 / n 法线)，以"离尾干最近的鳍片点"定尾根侧符号，在 (u,w) 平面内做三件事：横向展开 ×1.08（|a|max 0.284→0.307）、中段按 exp(-(s/0.38)^2) 向尾根收 +0.045m（中央上缘 b 0.025→0.070，V 形缺口深度约占全高 1/4）、两叶尖按 |s|^1.8 外延 -0.030m。法线按原层面符号重写为 ±n，三角/蒙皮/UV(cell12)/材质不动；POSITION/NORMAL 以新 accessor 追加回写。
+- 数值：鳍片包围盒 x[0.036,0.541]→[0.016,0.561]、y[1.097,1.358]→[1.052,1.383]、z[-0.510,-0.192]→[-0.521,-0.183]；鳍片-尾干最近间距 0.0107→0.0099m（原本就不贴合，非本次造成）。vrm 24,921,568B、wgm 3,475,xxxB 级别不变（见下），cook 103,739 tri / 188 joints / 570 morph / 36 springs；`vrm_lint.py` meshes=15 prims=31 tris=103739 joints=188 morphs=95 OK。
+- 验收：idle 3 次 67.84 / 44.75 / 69.07 fps（中位 67.84，p50 中位 1.45ms）、walk 73.56 / 51.05（中位 62.3，p50 1.32–1.35ms）、rss ≈193MB；UDP 48051 四情绪（happy/surprised/sad/neutral）全收；四视图 v136_four_views.png 正常无裁切/无 gl 报错（headless 退出 0）。
+- 观感判定（诚实说）：`v135_v136_fluke_zoom.png` 左右对照里，v136 的鳍片比 v135 略宽、略高，中缝更深，但在这个深色低对比材质下**差异很微弱**，离立绘那种一眼可辨的鲸尾双叶还有距离；根因更像鳍片当前朝向与比例（横向 0.56m 宽、纵深浅、镜头多从侧后看），后续候选应走"整片重做主平面"而不是继续在旧网格上微调参数。
+- 入库：manifest 1763→1790、asset_guard 扫描 1788 / 黑名单 30 / 感知哈希 28 OK。
