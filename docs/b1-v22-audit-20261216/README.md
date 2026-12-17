@@ -921,7 +921,16 @@
 - 遗留：头饰仍无金边/蕾丝贴图细节（实色色块）；外翻帽檐/向后垂纱未做；v133 未打 RC/安装包。
 
 ## 142. v133 RC + 测试安装包（12-18）
-- RC 档案 `build\candidates\b1-maid-v133-rc-20261218\`：assets 27 文件 34,346,173B（不入 git）、evidence 29 文件、installer exe 11,703,516B（不入 git）+ .sha256、RC_NOTES.md、SHA256SUMS.txt（58 条）。
+- RC 档案 `build\candidates\b1-maid-v133-rc-20261218\`：assets 27 文件 34,346,173B（不入 git）、evidence 29 文件、installer exe 11,703,516B（不入 git）+ .sha256、RC_NOTES.md、SHA256SUMS.txt（59 条）。
 - 安装包 `WhaleGirlPet-Setup-3.4.2-maid-v133-dev.exe` 11,703,516B SHA256 `96bd3e0222f50b72b85a130c46e84c800fcf7399a3d54ef84b82d9d6cdcc079b`，AppId `WhaleGirlPet3D-Test-MaidV133`；载荷由 v132 zip 解到 `build\payload-staging-v133` 删 `whale_girl.*` 后 cook v133 VRM：`whale_girl.wgm` 103,739 tris / 3,460,419B SHA `C17A76AE…50072`，25 tex 侧车与模型目录逐字节一致；32 文件 22,365,588B；zip `dist\3d\whale3d-maid-v133-dev.zip` 11,506,183B / 32 条目。
 - 安装实测：静默安装 `build\install-test-maid-v133` exit=0 38 文件；卸载键 HKCU `WhaleGirlPet3D-Test-MaidV133_is1` 存在；wgm 与 tex12 哈希一致。
 - 安装版（无模型参数）headless：`v133_installed_face.png`、`v133_installed_head34b.png`、idle 35°（74.11fps/1.14ms/rss192.5）、walk 35°（75.14fps/1.22ms/rss192.8）、冒烟 idle 73.22fps/1.23ms；安装版 UDP 48046 四情绪全收（`v133_inst_udp.log`）。
+
+## 143. v134 头饰金边（12-18）
+- 源起：v133 头饰厚度/衬边收口后，头饰仍为纯白+浅灰蓝两块实色；参考立绘女仆装的领口/围裙/裙摆均有金边，给头饰加一圈金边与之呼应。
+- 改法：`_patch_v134_headdress_trim.py` 以 v132 为基座（与 v133 同源重建，非 v133 二次叠加），与 v133 唯一差异：冠褶 582v 的 202 条边界封边条带改用独立金边顶点（front/back 两层各复制一份、UV 设为 MaidPalette cell2 金 (0.15625,0.5)，UV 固定不随顶点）——其余 4 块封边与浅灰蓝衬边同 v133。
+- 结果：prim0 4594v → 4998v（多 404 个金边顶点），三角数不变 103,739（404 个 gold rim tri 替代原白 rim tri）；cook 103,739 tris / 188 joints / 570 morph / Springs 36/36；材质仍 8 个。
+- 验收：vrm_lint OK（15 mesh/31 prims/103739 tris/188 joints）；四视图 `v134_four_views.png`、特写对照 `v133_v134_head_cmp.png`（上排 v133 白边、下排 v134 金边：前/侧/后/顶）、`v134_head_strip.png`、`v134_walk_35.png`、`v134_stage_board.png`；UDP 48047 四情绪全收；干净 3 次 idle 75.36/76.21/64.72 fps（中位 75.36，p50 1.50/1.39/1.44 中位 1.44ms，rss 193.2–197.1）、walk 78.62/70.17/75.32（中位 75.32，p50 1.44/1.71/1.49 中位 1.49ms，rss 193.1）。
+- 入库：`_manifest_v134.py`（manifest 1709→1736）；asset_guard 扫描 1734/manifest 1736 exit 0；`whale_girl_b1_maid_v134_headdress_trim.vrm` 24,921,388B SHA256 `DAA7164C0E66B1892EB41615968DFD884E7BE8255C8799013CF48FAD5AF86F6B`、`.wgm` 3,475,663B `61D1C6E66E79ED50725AE48AB16B3AAAF7961EF6A914E0478C70FB4046565353` + tex0..24（27 文件 34,383,466B）。
+- 备注：顺带修正第 142 节 SHA256SUMS 条数 58→59（实际 59 条）。
+- 遗留：v134 未打 RC/安装包；头饰金边为 8mm 封边条带（非独立描边几何）；尾鳍单叶、穿模定量仍未做。
