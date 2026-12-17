@@ -581,3 +581,8 @@
 - 排错：首版误把 (i,t,k) 做成 3D 体网格导致侧视只剩梳齿状竖条；改为 (φ,k) 2D 鼓面壳后侧视变实体；再把前后宽 12.8cm→9.2cm、截面两侧收贴，消除“白帽子/药盒”感。
 - 效果：`v92_four_views.png` 正面头顶白色荷叶边拱+蓝滚边弧线（`v92_head_zoom.png`）、35° 立体褶边（`v92_35_head_zoom.png`）、90° 紧贴头顶的小荷叶团（`v92_side_head_zoom.png`）、180° 脑后蓝结；`v92_walk_35.png` walk 随头无撕裂。
 - 验收：cook 83,887 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v92_walk_summary.txt` fps=57.77 p50 2.92ms rss 194.4MB；`v92_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v92_maid_headdress.*` 入库，manifest 总 656，asset_guard exit 0；active 升级 v92（v91 保留历史，不再作 active）。
+
+## 90. v93 女仆头饰双层错位蕾丝荷叶边（12-17）
+- 改动（`build/body/_patch_v93_headdress_lace.py`，输入 v92）：prim0 由单层改为双层错位鼓面壳——外层主褶 phase0（齿瓣高 2.6cm+底 2.4cm，宽 9.2cm×0.90，z+4mm），内层蕾丝 phase π 错半齿（高度 0.74×、齿幅 0.80×、径向再鼓出 +6mm、宽 0.78×、z-4mm），共 650v/1024 tri，LaceWhite cell1；法线各自按层重算；prim1 蓝滚边+脑后蓝结不变。
+- 效果：`v93_head_zoom.png` 正面褶边更蓬松、齿瓣加密成蕾丝感；`v93_35_head_zoom.png` 侧面有双层错落；`v93_side_head_zoom.png` 侧视头顶出现双层锯齿软褶而非单层硬片；`v93_four_views.png` 四视图一致；`v93_walk_35.png` walk 随头无撕裂。
+- 验收：cook 84,399 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v93_walk_summary.txt` 与 `v93_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v93_headdress_lace.*` 入库，manifest 总 683，asset_guard exit 0；active 升级 v93。
