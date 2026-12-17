@@ -568,3 +568,9 @@
 - 改动（`build/body/_patch_v90_stockings.py`，输入 v89）：法线横向分量 nx×0.25、ny 置 0、保留 nz 半球符号后归一，让正面更朝 +z、侧向阴影变浅；几何/UV/材质/骨骼/弹簧不动。
 - 效果：`v89_vs_v90_legs.png`（左 v89 右 v90）腿部提亮、灰影变浅；亮像素均值 199.3→204.9（+5.6）；`v90_front/35/side.png` 三视角正常，侧视白丝袜仍亮、无发黑或撕裂。
 - 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；27 文件 `whale_girl_b1_maid_v90_stock_white.*` 入库，manifest 总 602，asset_guard 扫描 600 exit 0；active 升级 v90。`v90_headless_summary.txt` 已出。
+
+## 88. v91 发箍立体化：环绕式后倾褶边环冠（12-17）
+- 问题：v81 把旧 HeaddressMesh z 压薄到 ±1cm 后，侧视 90° 只剩一根竖白发条（浮在头顶的平面片），参考立绘为绕头一圈的白色褶边发箍+脑后蓝蝴蝶结。
+- 改动（`build/body/_patch_v91_headband.py`，输入 v90）：删除旧两片平面 prim，重建 HeaddressMesh--prim0 白色褶边环冠（LaceWhite cell1）：48 段×5 行共 240v/384 tri，底部椭圆 rx0.104/rz0.124、顶部 rx0.130/rz0.152，y 1.690→1.772，12 齿齿瓣顶缘锯齿高差 2.2cm、径向波褶 9mm、整环按 -0.012·cosθ 后倾（前低后高）；prim1 藏青细带(0.14 高度环带)+脑后蝴蝶结（双环/结/双飘带 116v/106 tri，cell6）。全部 JOINTS=9(Head) 权重 1，随头刚性运动；doubleSided 材质无需背面。
+- 效果：`v91_four_views.png` 正面为头顶白色褶边冠、35° 有体积感、90° 侧视呈环头一圈的后倾发箍+后脑蓝结（不再是竖条）、180° 背面蓝结居中；`v91_head_zoom.png`、`v91_walk_35.png` walk 下随头无撕裂。
+- 验收：cook 83,727 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v91_walk_summary.txt` walk fps=38.34 p50 2.09ms rss 190.3MB；`v91_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v91_headband_ring.*` 入库，manifest 总 629，asset_guard exit 0；active 升级 v91。
