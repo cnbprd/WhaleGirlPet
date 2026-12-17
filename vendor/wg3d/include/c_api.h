@@ -3,7 +3,7 @@
 
 /*
  * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
- * (0.109.0).
+ * (0.110.0).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
  * It exposes the scene description / scene.json layer, version identities,
@@ -15,6 +15,9 @@
  * .wgm models, plays named clips and renders RGBA8 frames. Since 0.108.0 the
  * runtime also renders multiple models into one frame and exposes per-model
  * animation transport/queue/events, Toon, emotion and material-unlit controls.
+ * Since 0.110.0 it exposes the ordered clip-layer stack (override/additive,
+ * weight fades, per-layer transport and loop mode) plus the base clip
+ * crossfade length/weight and continuous idle/walk blend override.
  * App and RenderDevice remain C++-only (see wg3d/app.h and
  * wg3d/render_device.h); Model is reachable through the runtime functions
  * below.
@@ -515,6 +518,132 @@ const char* wg3d_c_runtime_model_emotion_name(const wg3d_runtime* runtime,
 int32_t wg3d_c_runtime_model_emotion_intensity(const wg3d_runtime* runtime,
                                                int32_t model,
                                                float* out_intensity);
+
+/*
+ * Clip-layer stack (0.110.0), mirroring Model's v0.70/v0.88/v0.101/v0.103/
+ * v0.104 layer surface. Layers composite bottom-to-top in index order on top
+ * of the active base clip; each layer carries a clip, joint mask, weight/fade
+ * envelope, override/additive mode, transport and loop mode. Up to 8 layers
+ * may be installed per model; a weight-0 layer stays registered but skipped.
+ *
+ * add_clip_layer() appends a layer and returns its 0-based index, or -1 when
+ * the runtime/model is invalid, the clip name or mask is NULL/empty, the
+ * weight is non-finite, the clip is unknown/zero-length, the mask ("all",
+ * "upper", "lower", "none", or a comma/semicolon list of joint names)
+ * matches no joint, the model is not self-animating, or the stack is full.
+ * Fresh layers start in override mode on the shared base clock at speed 1.0
+ * and Loop mode. Weight is clamped to [0, 1].
+ *
+ * remove_clip_layer() removes the indexed layer (higher layers shift down)
+ * and returns 1, or 0 when the index is out of range. clear_clip_layers()
+ * removes the whole stack and returns 1. clip_layer_count() returns the
+ * number of installed layers, or -1 for an invalid runtime/model.
+ *
+ * Indexed accessors require 0 <= index < clip_layer_count(). On an invalid
+ * index (or unloaded model) setters return 0, numeric getters return 0 and
+ * leave the output untouched, and clip_layer_name() returns NULL; all set a
+ * last-error message. clip_layer_name() returns a borrowed string owned by
+ * the model (valid until the layer stack is mutated, or the model is
+ * unloaded/destroyed).
+ *
+ * set_clip_layer_weight() clamps weight to [0, 1]; fade_seconds must be
+ * finite, a zero or negative fade applies the weight immediately, and a
+ * positive fade advances with wg3d_c_runtime_advance(). clip_layer_weight()
+ * reports the current (possibly mid-fade) weight. set_clip_layer_additive()
+ * switches between override (0, default: lerp the masked joints from base to
+ * layer pose) and additive (1: rest-relative delta composed onto the base);
+ * clip_layer_additive() writes 0 or 1.
+ *
+ * set_clip_layer_time() requires a finite input, wraps it into the layer
+ * clip's duration and detaches the layer onto its own clock (returns 0 when
+ * the index is invalid). set_clip_layer_speed() requires a finite rate,
+ * clamps it to [-4, 4] (0 freezes, negative plays backward) and detaches the
+ * layer; 1.0 on an attached layer is a no-op. clip_layer_time() reports the
+ * effective phase in [0, duration); clip_layer_speed() reports the rate
+ * (1.0 default). Layers never fire clip events and never affect the base
+ * clip time.
+ *
+ * set_clip_layer_loop_mode() accepts 0 (Loop, default) or 1 (PingPong) and
+ * rejects any other value; clip_layer_loop_mode() writes 0 or 1. Switching
+ * to PingPong detaches the layer on the phase it is showing; switching back
+ * keeps that phase.
+ */
+int32_t wg3d_c_runtime_model_add_clip_layer(wg3d_runtime* runtime,
+                                            int32_t model,
+                                            const char* clip_name,
+                                            const char* mask, float weight);
+int32_t wg3d_c_runtime_model_remove_clip_layer(wg3d_runtime* runtime,
+                                               int32_t model, int32_t index);
+int32_t wg3d_c_runtime_model_clip_layer_count(const wg3d_runtime* runtime,
+                                              int32_t model);
+int32_t wg3d_c_runtime_model_clear_clip_layers(wg3d_runtime* runtime,
+                                               int32_t model);
+int32_t wg3d_c_runtime_model_set_clip_layer_weight(wg3d_runtime* runtime,
+                                                   int32_t model,
+                                                   int32_t index, float weight,
+                                                   float fade_seconds);
+int32_t wg3d_c_runtime_model_clip_layer_weight(const wg3d_runtime* runtime,
+                                               int32_t model, int32_t index,
+                                               float* out_weight);
+int32_t wg3d_c_runtime_model_set_clip_layer_additive(wg3d_runtime* runtime,
+                                                     int32_t model,
+                                                     int32_t index,
+                                                     int32_t additive);
+int32_t wg3d_c_runtime_model_clip_layer_additive(const wg3d_runtime* runtime,
+                                                 int32_t model, int32_t index,
+                                                 int32_t* out_additive);
+int32_t wg3d_c_runtime_model_set_clip_layer_time(wg3d_runtime* runtime,
+                                                 int32_t model, int32_t index,
+                                                 float seconds);
+int32_t wg3d_c_runtime_model_clip_layer_time(const wg3d_runtime* runtime,
+                                             int32_t model, int32_t index,
+                                             float* out_seconds);
+int32_t wg3d_c_runtime_model_set_clip_layer_speed(wg3d_runtime* runtime,
+                                                  int32_t model, int32_t index,
+                                                  float rate);
+int32_t wg3d_c_runtime_model_clip_layer_speed(const wg3d_runtime* runtime,
+                                              int32_t model, int32_t index,
+                                              float* out_speed);
+const char* wg3d_c_runtime_model_clip_layer_name(const wg3d_runtime* runtime,
+                                                 int32_t model, int32_t index);
+int32_t wg3d_c_runtime_model_set_clip_layer_loop_mode(wg3d_runtime* runtime,
+                                                      int32_t model,
+                                                      int32_t index,
+                                                      int32_t mode);
+int32_t wg3d_c_runtime_model_clip_layer_loop_mode(const wg3d_runtime* runtime,
+                                                  int32_t model, int32_t index,
+                                                  int32_t* out_mode);
+
+/*
+ * Base clip crossfade and continuous idle/walk blend (0.110.0), mirroring
+ * Model::setClipFadeSeconds()/clipFadeSeconds()/clipFadeWeight() and
+ * Model::setClipBlend()/clipBlend().
+ *
+ * set_clip_fade_seconds() requires a finite value; negative releases the
+ * override so the cooked asset's crossfade length takes effect again, values
+ * >= 0 set the length for following clip switches (clamped to 2 s by the
+ * model) and return 1. clip_fade_seconds() reports the effective crossfade
+ * length in seconds; clip_fade_weight() reports the in-flight crossfade
+ * progress in [0, 1] (0 when no fade is running).
+ *
+ * set_clip_blend() requires a finite value; negative releases the override
+ * and returns to the clip-switch driven idle/walk blend, values >= 0 are
+ * clamped to [0, 1] (0 = idle pose, 1 = walk pose) and return 1.
+ * clip_blend() reports the effective blend in [0, 1].
+ */
+int32_t wg3d_c_runtime_model_set_clip_fade_seconds(wg3d_runtime* runtime,
+                                                   int32_t model,
+                                                   float seconds);
+int32_t wg3d_c_runtime_model_clip_fade_seconds(const wg3d_runtime* runtime,
+                                               int32_t model,
+                                               float* out_seconds);
+int32_t wg3d_c_runtime_model_clip_fade_weight(const wg3d_runtime* runtime,
+                                              int32_t model,
+                                              float* out_weight);
+int32_t wg3d_c_runtime_model_set_clip_blend(wg3d_runtime* runtime,
+                                            int32_t model, float weight);
+int32_t wg3d_c_runtime_model_clip_blend(const wg3d_runtime* runtime,
+                                        int32_t model, float* out_weight);
 
 #ifdef __cplusplus
 }  /* extern "C" */
