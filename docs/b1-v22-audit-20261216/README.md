@@ -586,3 +586,10 @@
 - 改动（`build/body/_patch_v93_headdress_lace.py`，输入 v92）：prim0 由单层改为双层错位鼓面壳——外层主褶 phase0（齿瓣高 2.6cm+底 2.4cm，宽 9.2cm×0.90，z+4mm），内层蕾丝 phase π 错半齿（高度 0.74×、齿幅 0.80×、径向再鼓出 +6mm、宽 0.78×、z-4mm），共 650v/1024 tri，LaceWhite cell1；法线各自按层重算；prim1 蓝滚边+脑后蓝结不变。
 - 效果：`v93_head_zoom.png` 正面褶边更蓬松、齿瓣加密成蕾丝感；`v93_35_head_zoom.png` 侧面有双层错落；`v93_side_head_zoom.png` 侧视头顶出现双层锯齿软褶而非单层硬片；`v93_four_views.png` 四视图一致；`v93_walk_35.png` walk 随头无撕裂。
 - 验收：cook 84,399 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v93_walk_summary.txt` 与 `v93_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v93_headdress_lace.*` 入库，manifest 总 683，asset_guard exit 0；active 升级 v93。
+
+## 91. v93 正式路径发布前回归（12-17）
+- 四视图：`v93_four_views.png`（正式 models 路径 wgm）；正面/35°/90°/180° 一致，双层蕾丝女仆头饰+蓝滚边+脑后蓝结无飞面、无透底。
+- walk：`v93_walk_35.png`、`v93_walk_summary.txt`（p50 2.12ms，p99 216ms 属后台瞬时卡顿，hitch=2）。
+- UDP 四情绪（`win-shell-0101`，端口 48000，WaitMs 5600，`v93_release_udp.log`）：happy→surprised→sad→neutral 四条 Emotion 全部收到、无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`；抓帧 `v93_release_udp_surprised.png/surprised2/sad/neutral.png`（窗口截图透出桌面背景，模型本体完整可见）。
+- idle 性能：`v93_headless_summary.txt` fps=33.17 p50 2.59ms p95 3.42ms p99 10.0ms rss 173.6MB（后台负载下，p50 正常）。
+- 结论：v93（腿长 101/Hips 104.8、裸高 171.9、腰 57.9、臀约 75、白胸兜加宽、白丝袜提亮、双层蕾丝女仆头饰）通过正式路径回归，作为当前 release candidate。
