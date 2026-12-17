@@ -649,3 +649,11 @@
 - 改动：定位并删除原双白球袖口 84v（左右各 42v，joint50/69，三角 160 个丢弃）；按 prim0 袖筒腕口末环（14v，中心 C0=(0.458,1.2735,0.102)，SVD 平面法线→腕轴 d=(0.958,0.159,-0.240)）构造左右对称双层放射荷叶袖口：16 段 × 5 环 × 2 层，内层 r 0.026→0.052（l 0→0.042，radial wave 12mm / axial 8mm，8 瓣），外层 r 0.027→0.060（l 0→0.064，radial wave 17mm / axial 12mm，8 瓣相位 +60°），总 320v/512tri，UV white cell3 u=0.21875，法线按径向朝外归一，权重 joint50（+x 侧）/ joint69（−x 侧）1.0。合并进 prim3，primitive 总数保持 31。
 - 验收：cook 86,351 tri（+352）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`（壳层 UDP 日志）；四视图 `v101_four_views.png`、对比 `v100_vs_v101_cuff.png`、局部 `v101_cuff_zoom.png`、walk `v101_walk_35.png`；idle 57.77fps/p50 2.23ms/p95 4.87ms/rss 190.8MB，walk p50 1.92ms/p95 4.87ms/rss 190.6MB（p99 332ms 为后台 hitch 噪声）；UDP 端口 48008 四情绪全收（happy/surprised/sad/neutral），Springs 36/36，无 ignored；manifest 872→899、asset_guard 扫描 897 exit 0。
 - 备注：袖口由白色球形毛球变为锯齿荷叶褶，观感更接近参考图白荷叶袖口；褶瓣略呈尖星形，如需更柔和可将 radial wave 12mm 降为 8mm 并改 10 瓣。
+
+## 102. v102 藏青裙摆金边（12-17）
+- 资产：`whale_girl_b1_maid_v102_skirt_gold.vrm/.wgm`（+tex0..24.msz）；`_patch_v102_skirt_gold.py` 在 v101 上处理 MaidOutfit prim0（藏青主体，material6，JOINTS uint8，索引 uint16）。
+- 关键结构发现：prim0 的藏青裙雕形极简，只有 80 列 × 2 环（下摆 y0.705–0.707 环 80v + 上环 y0.906–0.907 环 80v），共 160 个连接三角，每个下摆顶点恰好连到相邻 2 个上环顶点，裙褶起伏由下摆环 x/z 折线形成。
+- 做法：对原 160 个百褶三角做 y∈[0.742,0.788] 裁剪（先裁 y≤0.788 再裁 y≥0.742），裁剪交点按重心参数插值位置、法线、112 关节全权重并取 top4 归一；输出顶点沿插值法线外移 6mm，UV 全部金色 cell2 u=0.15625，追加 640v/320tri 进 prim0，primitive 总数保持 31。
+- 排错记录：① 先试"按列角度配对上下环，插值生成平滑筒带"——出现间断竖条，原因裙身是折线百褶，平滑筒带在凹褶处沉入裙面被遮；② 改法线偏移仍为竖条；③ 改为直接裁剪原百褶三角并逐点复制蒙皮/权重后得到连续整圈金边，walk 下随裙骨变形无裂片。
+- 验收：cook 86,671 tri（+320）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v102_four_views.png`、背面局部 `v102_back_hem_zoom.png`、正面局部 `v102_front_skirt_zoom.png`、walk 局部 `v102_walk_hem_zoom.png`（背面+35°）；idle 54.63fps/p50 2.40ms/p95 6.23ms/rss 190.6MB，walk 58.43fps/p50 2.23ms/p95 5.68ms/rss 170.1MB；UDP 48009 四情绪全收、Springs 36/36、无 ignored；manifest 899→926、asset_guard 扫描 924 exit 0。
+- 备注：金边带位于 y0.742–0.788，正好在白色衬裙褶上缘之上，背面/侧面整圈连续可见；正面大部被围裙遮挡，仅两侧露棕金边角，与参考立绘中围裙两侧露出的藏青裙金纹观感一致。
