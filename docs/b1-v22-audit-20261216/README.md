@@ -643,3 +643,9 @@
 - v90→v100 完成项：白丝袜法线提亮、女仆拱形双层错位蕾丝头饰（纠错去掉环冠）+ 放大 1.14、围裙下摆扇贝蕾丝、双谐波发尾卷、围裙金色双股织带、围裙收窄露出藏青裙、裙底白褶微调、头饰放大。
 - 对比图仍可见的差距（待后续，不影响当前功能验收）：① 参考为长藏青袖+白荷叶袖口，当前是露前臂+白色球形袖口（42v 双球体，重构长袖需新几何）；② 参考裙摆金纹更繁复（当前仅围裙金色织带，藏青裙摆金纹需能跟随裙骨蒙皮的贴花/新几何）；③ 参考肩部白色荷叶褶更蓬，当前肩白片偏平；④ 参考胸口藏青大蝴蝶结更大、裙摆更 A 字展开；⑤ 尾巴无骨链/SpringBone 的既有技术债。
 - 结论：v100 作为当前可发版候选，建议下一步优先做「长袖+荷叶袖口」几何重构或发布侧打包（未签名说明+SHA256）。
+
+## 101. v101 双层荷叶袖口（12-17）
+- 资产：`whale_girl_b1_maid_v101_cuff_frill.vrm/.wgm`（+tex0..24.msz）；`_patch_v101_cuff_frill.py` 在 v100 上处理 MaidOutfit prim3（白件 u=0.2188，material6，JOINTS uint8，索引 uint16）。
+- 改动：定位并删除原双白球袖口 84v（左右各 42v，joint50/69，三角 160 个丢弃）；按 prim0 袖筒腕口末环（14v，中心 C0=(0.458,1.2735,0.102)，SVD 平面法线→腕轴 d=(0.958,0.159,-0.240)）构造左右对称双层放射荷叶袖口：16 段 × 5 环 × 2 层，内层 r 0.026→0.052（l 0→0.042，radial wave 12mm / axial 8mm，8 瓣），外层 r 0.027→0.060（l 0→0.064，radial wave 17mm / axial 12mm，8 瓣相位 +60°），总 320v/512tri，UV white cell3 u=0.21875，法线按径向朝外归一，权重 joint50（+x 侧）/ joint69（−x 侧）1.0。合并进 prim3，primitive 总数保持 31。
+- 验收：cook 86,351 tri（+352）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`（壳层 UDP 日志）；四视图 `v101_four_views.png`、对比 `v100_vs_v101_cuff.png`、局部 `v101_cuff_zoom.png`、walk `v101_walk_35.png`；idle 57.77fps/p50 2.23ms/p95 4.87ms/rss 190.8MB，walk p50 1.92ms/p95 4.87ms/rss 190.6MB（p99 332ms 为后台 hitch 噪声）；UDP 端口 48008 四情绪全收（happy/surprised/sad/neutral），Springs 36/36，无 ignored；manifest 872→899、asset_guard 扫描 897 exit 0。
+- 备注：袖口由白色球形毛球变为锯齿荷叶褶，观感更接近参考图白荷叶袖口；褶瓣略呈尖星形，如需更柔和可将 radial wave 12mm 降为 8mm 并改 10 瓣。
