@@ -951,3 +951,11 @@
   - Headdress × Hair001：1214 / 614（y1.626..1.712，头箍压在发上，设计内）；Headdress × Body：106 / 60；EarFinL+R × Hair001：386 / 138；EarFinL+R × Body：14 / 6（耳鳍贴头）。
 - 判读：头饰/耳鳍/长卷发与发/身/衣的相交都是“贴体/压发”设计性重叠；尾干比 skirt 多穿 21 三角属于尾从裙后绕出的接触面。后视近景 `v135_tailback_zoom.png`（机位 `0.55,1.25,-1.75,0.06,0.98,-0.08` 与 `-0.45,1.15,-1.75,0.02,0.98,-0.08`）目视：尾干从裙后右侧绕出，压在裙面上，无穿到裙正面/腿部的可见破面。
 - 结论：静态基线无“明显穿模”（无破面/穿出），数值留作后续动态 walk/UDP 后复测的对照；未改任何资产，未生成新 manifest/RC。
+
+## 146. v135 耳鳍调色（12-18）
+- 探查：MaidPalette 16×1 贴图（material 6 baseColorTexture，image22，PNG 129B）逐格统计各 UV 格使用方——cell10 仅 EarFinL/R prim0（上鳍，62v×2）、cell11 仅 EarFinL/R prim1（下缘白腹，62v×2）；其余格被多件共用。参考立绘 `ref_adult_small.png` 耳鳍上深靛蓝（裁剪区暗部均值 (58,56,90)）、下白腹（亮部均值 (251,248,249)）。
+- 改法：`_patch_v135_earpal.py` 以 v134 为基座，只改 palette 两个格：cell10 (30,86,170)→(40,56,116) 深靛蓝、cell11 (240,246,252)→(252,252,255) 冷白；PIL 重存 16×1 PNG（129→128B）追加 BIN 末尾、新增 bufferView 并重指 images[src].bufferView；其余 14 格/几何/UV/骨骼/权重/morph/弹簧不变。
+- 排错：首版 cell10 取 (56,58,108) 偏紫、站在蓝发旁像茄紫；改 (40,56,116) 后读作深靛蓝。
+- 验收：vrm_lint OK（15 mesh/31 prims/103739 tris/188 joints）；cook 103,739 tris / 188 joints / 570 morph / Springs 36/36；对照 `v134_v135_ear_cmp.png`（上排 v134 亮蓝鳍 / 下排 v135 深靛蓝鳍，右为后侧机位）、`v135_four_views.png`、`v135_face0.png`、`v135_walk_35.png`、`v135_stage_board.png`；UDP 48049 四情绪全收；干净 3 次 idle 66.43/72.48/71.59 fps（中位 71.59，p50 1.43/1.53/1.58 中位 1.53ms，rss 172.2–193.3）、walk 76.70/74.78/74.10（中位 74.78，p50 1.64/1.46/1.64 中位 1.64ms，rss 193.2–197.0）。
+- 入库：`_manifest_v135.py`（manifest 1736→1763）；asset_guard 扫描 1761/manifest 1763 exit 0；`whale_girl_b1_maid_v135_earpal.vrm` 24,921,568B SHA256 `5C7EE5D14E05B37AA4147077A5BA168992C61AAF8607FF11459806E54AC020E7`、`.wgm` 3,475,463B `84FBE2135861CE3915184647B49ED839CEBD936714A841CFD99644FDF7034E39`，唯一变化侧车 tex22 97B `CD0305AC170371D4FC02078928F83E22FDBBFCCDACE3A1A3139AA5B61F9DD649`（27 文件 34,383,446B）。
+- 遗留：v135 未打 RC/安装包；耳鳍下缘白腹在现光照下仍读作浅灰（色已提纯到 252,252,255，属受光着色所致）。
