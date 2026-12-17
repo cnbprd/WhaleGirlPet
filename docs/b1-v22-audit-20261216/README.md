@@ -567,4 +567,4 @@
 - 问题：StockingsMesh 476v 全用 img22 cell1（243,241,234 白），法线是标准圆柱横向分布（|nx|≈0.642、|nz|≈0.626），Toon 侧向阴影把白丝袜压成灰白（渲染均值 199）。
 - 改动（`build/body/_patch_v90_stockings.py`，输入 v89）：法线横向分量 nx×0.25、ny 置 0、保留 nz 半球符号后归一，让正面更朝 +z、侧向阴影变浅；几何/UV/材质/骨骼/弹簧不动。
 - 效果：`v89_vs_v90_legs.png`（左 v89 右 v90）腿部提亮、灰影变浅；亮像素均值 199.3→204.9（+5.6）；`v90_front/35/side.png` 三视角正常，侧视白丝袜仍亮、无发黑或撕裂。
-- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；27 文件 `whale_girl_b1_maid_v90_stock_white.*` 入库，manifest 总 576，asset_guard 扫描 574 exit 0；active 升级 v90。`v90_headless_summary.txt` 已出。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；27 文件 `whale_girl_b1_maid_v90_stock_white.*` 入库，manifest 总 602，asset_guard 扫描 600 exit 0；active 升级 v90。`v90_headless_summary.txt` 已出。
