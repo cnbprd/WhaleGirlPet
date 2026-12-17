@@ -3,16 +3,18 @@
 
 /*
  * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
- * (0.107.0).
+ * (0.108.0).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
  * It exposes the scene description / scene.json layer, version identities,
  * plugin host services (scene loaders/savers, custom node types, animation
  * sources and resource loaders) and, since 0.106.0, an opaque offscreen
  * runtime that owns a hidden SDL/OpenGL context, loads cooked .wgm models,
- * plays named clips and renders RGBA8 frames. App and RenderDevice remain
- * C++-only (see wg3d/app.h and wg3d/render_device.h); Model is reachable
- * through the runtime functions below.
+ * plays named clips and renders RGBA8 frames. Since 0.108.0 the runtime also
+ * renders multiple models into one frame and exposes per-model animation
+ * transport/queue/events, Toon, emotion and material-unlit controls. App and
+ * RenderDevice remain C++-only (see wg3d/app.h and wg3d/render_device.h);
+ * Model is reachable through the runtime functions below.
  *
  * The runtime section needs a working OpenGL 3.3 driver and an SDL video
  * backend on the calling thread (a desktop session on Windows/Linux). The
@@ -267,6 +269,46 @@ const char* wg3d_c_resource_loader_extension(int32_t index);
 typedef struct wg3d_runtime wg3d_runtime;
 
 /*
+ * Toon style (0.108.0). Plain C mirror of wg3d::ToonStyle in wg3d/model.h;
+ * field order and default values are identical (64 bytes, alignment 4).
+ * wg3d_c_toon_style_default() fills the defaults; the runtime style setter
+ * clamps ranges and rejects any non-finite value without changing state.
+ */
+typedef struct wg3d_toon_style {
+    int32_t bands;             /* 2..8 diffuse steps */
+    float shadow_strength;     /* 0..1 */
+    float rim_strength;        /* 0..1 */
+    float outline_width;       /* 0..0.05 object-space expansion */
+    float outline_color[4];    /* RGBA, each 0..1 */
+    float face_lift;           /* 0..1 */
+    float rim_color[3];        /* RGB, each 0..1 */
+    float shadow_tint[3];      /* RGB, each 0..1 */
+    float outline_pixels;      /* 0..16 screen pixels; >0 overrides outline_width */
+} wg3d_toon_style;
+
+/*
+ * Multi-model draw item (0.108.0) for wg3d_c_runtime_render_scene(). `model` is
+ * an id returned by wg3d_c_runtime_model_load(). When has_matrix is 0 the model
+ * is drawn with the identity matrix and model_matrix is ignored; any non-zero
+ * value uses model_matrix, 16 floats in column-major order (same as
+ * Model::draw()). All 16 floats must be finite when has_matrix != 0. Size 72 B,
+ * alignment 4.
+ */
+typedef struct wg3d_runtime_draw_item {
+    int32_t model;
+    int32_t has_matrix;
+    float model_matrix[16];
+} wg3d_runtime_draw_item;
+
+/*
+ * Fills *out with the default ToonStyle (bands=3, shadow_strength=0.65,
+ * rim_strength=0.35, outline_width=0.008, outline_color={0.07,0.08,0.14,1},
+ * face_lift=0.55, rim_color={0.62,0.80,1}, shadow_tint={1,1,1},
+ * outline_pixels=0). Returns 1, or 0 when out is NULL.
+ */
+int32_t wg3d_c_toon_style_default(wg3d_toon_style* out);
+
+/*
  * Creates a runtime with an offscreen target of width x height pixels
  * (each in 1..4096). Returns NULL on failure and sets wg3d_c_last_error()
  * (no SDL video backend, OpenGL 3.3 context creation failed, invalid size).
@@ -282,7 +324,10 @@ int32_t wg3d_c_runtime_height(const wg3d_runtime* runtime);
 
 /*
  * Advances the runtime clock by delta_seconds (>= 0, finite) and updates every
- * loaded model at the new absolute time. Returns 1, or 0 on failure.
+ * loaded model at the new absolute time. The delta is subdivided into steps of
+ * at most 0.05 s (Model::update clamps one call to 50 ms) so clip/emotion
+ * clocks follow elapsed seconds even for large steps; delta 0 is a no-op.
+ * Returns 1, or 0 on failure.
  */
 int32_t wg3d_c_runtime_advance(wg3d_runtime* runtime, float delta_seconds);
 
@@ -329,6 +374,138 @@ int32_t wg3d_c_runtime_render_frame(wg3d_runtime* runtime, int32_t model,
                                     const float* view_projection,
                                     const float* model_matrix,
                                     unsigned char* rgba, int32_t rgba_bytes);
+
+/*
+ * Runtime v2 (0.108.0): multi-model scene rendering and per-model Model
+ * controls. Every function below uses the same 1 success / 0 failure rule
+ * unless noted; failures set wg3d_c_last_error(). Getters that take a runtime
+ * and model id reject NULL runtime/model pointers, unknown model ids and NULL
+ * output pointers. None of these calls mutate a model that failed validation.
+ */
+
+/*
+ * Renders the `count` draw items in order into one rgba frame with a single
+ * transparent clear and depth buffer (later items occlude earlier ones by
+ * depth). count must be >= 0; when count == 0 `items` may be NULL and the
+ * result is an all-zero RGBA8 frame. When count > 0 every item is validated
+ * before the frame is touched: the model id must exist and, if has_matrix is
+ * non-zero, model_matrix[0..15] must all be finite. view_projection is 16
+ * column-major floats; rgba_bytes must equal width*height*4. Pixels are RGBA8
+ * with the first row at the top of the image. Returns 1, or 0 on failure
+ * leaving the caller's buffer untouched.
+ */
+int32_t wg3d_c_runtime_render_scene(wg3d_runtime* runtime,
+                                    const wg3d_runtime_draw_item* items,
+                                    int32_t count,
+                                    const float* view_projection,
+                                    unsigned char* rgba, int32_t rgba_bytes);
+
+/* Animation transport controls. set_clip_speed mirrors Model::setClipSpeed():
+ * `rate` must be finite, is clamped to [-4, 4], 0 freezes, negative rates play
+ * backward. clip_speed() reports the current rate (1.0 default). */
+int32_t wg3d_c_runtime_model_set_clip_speed(wg3d_runtime* runtime,
+                                            int32_t model, float rate);
+int32_t wg3d_c_runtime_model_clip_speed(const wg3d_runtime* runtime,
+                                        int32_t model, float* out_speed);
+
+/* Seek and query the active clip. set_clip_time() requires a finite input and
+ * an active clip, sets the phase (wrapped into [0, duration)) and returns 1;
+ * it does not fire skipped clip events and leaves pose resampling to the next
+ * advance(). clip_time() writes the current offset in seconds;
+ * clip_duration() writes the active clip length (0 when there is no clip). */
+int32_t wg3d_c_runtime_model_set_clip_time(wg3d_runtime* runtime,
+                                           int32_t model, float seconds);
+int32_t wg3d_c_runtime_model_clip_time(const wg3d_runtime* runtime,
+                                       int32_t model, float* out_seconds);
+int32_t wg3d_c_runtime_model_clip_duration(const wg3d_runtime* runtime,
+                                           int32_t model, float* out_seconds);
+
+/* Base clip loop mode: 0 = Loop (default), 1 = PingPong; any other value is
+ * rejected with an error. Getters write 0 or 1. */
+int32_t wg3d_c_runtime_model_set_clip_loop_mode(wg3d_runtime* runtime,
+                                                int32_t model, int32_t mode);
+int32_t wg3d_c_runtime_model_clip_loop_mode(const wg3d_runtime* runtime,
+                                            int32_t model, int32_t* out_mode);
+
+/* One-shot and queued clip playback, mirroring Model::playClipOnce() /
+ * queueClip(). Both validate the clip name and leave the queue/state
+ * unchanged on failure. */
+int32_t wg3d_c_runtime_model_play_clip_once(wg3d_runtime* runtime,
+                                            int32_t model, const char* name);
+int32_t wg3d_c_runtime_model_queue_clip(wg3d_runtime* runtime,
+                                        int32_t model, const char* name);
+
+/* Number of queued clips still waiting (not counting the one playing); -1 for
+ * an invalid runtime/model. */
+int32_t wg3d_c_runtime_model_clip_queue_count(const wg3d_runtime* runtime,
+                                              int32_t model);
+
+/* Drops the waiting clips and returns how many were dropped (>= 0); returns
+ * -1 for an invalid runtime/model. The playing one-shot keeps running. */
+int32_t wg3d_c_runtime_model_clear_clip_queue(wg3d_runtime* runtime,
+                                              int32_t model);
+
+/* Number of queued clip events not yet polled; -1 for an invalid
+ * runtime/model. */
+int32_t wg3d_c_runtime_model_pending_clip_events(const wg3d_runtime* runtime,
+                                                 int32_t model);
+
+/*
+ * Pops the oldest pending clip event into name_out (capacity name_cap bytes;
+ * the name is truncated and always NUL-terminated when name_cap >= 1) and
+ * out_time (marker time in seconds). Returns 1 when an event was popped, 0
+ * when the queue is empty (wg3d_c_last_error() is cleared), or -1 for invalid
+ * arguments/model (with an error set). name_out and out_time are required.
+ */
+int32_t wg3d_c_runtime_model_poll_clip_event(wg3d_runtime* runtime,
+                                             int32_t model, char* name_out,
+                                             int32_t name_cap,
+                                             float* out_time);
+
+/* Toon shading (0.97-0.99 Model surface) through the runtime. set_toon()
+ * enables/disables cel lighting plus the built-in outline pass when the style
+ * asks for one; set_toon_style() validates finite values, clamps ranges like
+ * Model::setToonStyle() and returns 0 without changing the current style on
+ * non-finite input. toon_enabled() writes 0/1; toon_style() writes the current
+ * style. */
+int32_t wg3d_c_runtime_model_set_toon(wg3d_runtime* runtime, int32_t model,
+                                      int32_t enabled);
+int32_t wg3d_c_runtime_model_toon_enabled(const wg3d_runtime* runtime,
+                                          int32_t model,
+                                          int32_t* out_enabled);
+int32_t wg3d_c_runtime_model_set_toon_style(wg3d_runtime* runtime,
+                                            int32_t model,
+                                            const wg3d_toon_style* style);
+int32_t wg3d_c_runtime_model_toon_style(const wg3d_runtime* runtime,
+                                        int32_t model,
+                                        wg3d_toon_style* out_style);
+
+/* Per-material unlit flag (0.100.0 Model surface). slot must be a valid
+ * material index; set returns 0 on an invalid slot/unloaded model, and the
+ * getter writes 0 or 1. */
+int32_t wg3d_c_runtime_model_set_material_unlit(wg3d_runtime* runtime,
+                                                int32_t model, int32_t slot,
+                                                int32_t unlit);
+int32_t wg3d_c_runtime_model_material_unlit(const wg3d_runtime* runtime,
+                                            int32_t model, int32_t slot,
+                                            int32_t* out_unlit);
+
+/* Emotion presets (0.100.0 Model surface). apply_emotion() requires finite
+ * intensity/attack_ms/release_ms and accepts the same names as
+ * Model::applyEmotion() (including surprised/surprise/shock/shocked); it
+ * updates the model at the runtime's clock. emotion_name() returns a borrowed
+ * string owned by the model (valid until the next apply_emotion()/unload/
+ * destroy) or NULL for an invalid model. emotion_intensity() writes the
+ * current smoothed 0..1 intensity. */
+int32_t wg3d_c_runtime_model_apply_emotion(wg3d_runtime* runtime,
+                                           int32_t model, const char* emotion,
+                                           float intensity, float attack_ms,
+                                           float release_ms);
+const char* wg3d_c_runtime_model_emotion_name(const wg3d_runtime* runtime,
+                                              int32_t model);
+int32_t wg3d_c_runtime_model_emotion_intensity(const wg3d_runtime* runtime,
+                                               int32_t model,
+                                               float* out_intensity);
 
 #ifdef __cplusplus
 }  /* extern "C" */
