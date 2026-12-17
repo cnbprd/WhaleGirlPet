@@ -598,3 +598,8 @@
 - 改动（`build/body/_patch_v94_apron_lace.py`，输入 v93）：在 MaidOutfitMesh 追加 prim7（material6，LaceWhite cell1）：沿围裙下摆曲线（对 prim1 底缘 y<0.778 顶点拟合 4 次多项式 z(x)）x∈±0.238 向下垂 1.6~4.6cm，10 齿 cos 扇贝边；前移 +2cm 避免被围裙/裙面遮挡；161 段×3 行 483v/640tri；JOINTS=0 权重 1（与围裙底同髋部），法线取几何法线抬到 +z 半球保留柔和褶皱明暗。
 - 排错：首版 z 偏移 +3mm 被围裙自身外表面完全挡住（仅 16 px 变化）；改 +20mm 并 y 上到 0.790 后露出（705 px）；全白法线太平与白裙融在一起不可见；最终用几何法线得到圆润扇贝灰白层次。`v94_hem_zoom.png`/`v94_hem_35_zoom.png` 可见围裙下摆一圈扇贝蕾丝边（参考立绘围裙花边）。
 - 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v94_walk_summary.txt` walk fps=76.56 p50 1.40ms p95 2.71ms p99 4.34ms rss 194.6MB（干净空闲基线）；`v94_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v94_apron_lace.*` 入库，manifest 总 710，asset_guard exit 0；active 升级 v94。
+
+## 93. v94 正式路径 UDP 回归与参考对比图（12-17）
+- UDP（`win-shell-0101`，端口 48001，WaitMs 5600，`v94_release_udp.log`）：happy→surprised→sad→neutral 四条 Emotion 全收无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=31 batches=15 merged=4 max_batch=13`（新增围裙蕾丝 prim 后 primitives 30→31、max_batch 12→13，batches 仍 15）；抓帧 `v94_release_udp_surprised.png/surprised2/sad/neutral.png`。
+- 对比图：`v94_vs_reference_sheet.png`（参考立绘 + v94 四视图 + 身体数据条）。
+- 结论：v94 通过四视图/walk/UDP/asset_guard 回归，作为当前 release candidate。
