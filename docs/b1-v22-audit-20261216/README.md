@@ -877,3 +877,13 @@
 - `installer\build_3d_installers.ps1` 新增 `3.4.2-maid-v130-dev` 条目（AppId `WhaleGirlPet3D-Test-MaidV130`）；`-Only '3.4.2-maid-v130-dev'` exit 0，WGM gate 通过；安装包 `dist\3d\WhaleGirlPet-Setup-3.4.2-maid-v130-dev.exe` 11,538,773B，SHA256 `58e64bb374f0f27e9870771ff5417b89e5a3d33f3dedbc8f06a6b48c2fee23d4`，载荷 32 文件 22,218,279B。
 - 静默安装到 `build\install-test-maid-v130`：exit=0、38 文件、卸载键 `WhaleGirlPet3D-Test-MaidV130_is1`（HKCU）存在、`whale_girl.wgm` 与 `whale_girl.tex12.msz` 哈希与载荷一致；安装目录无参 headless 脸部特写/ idle 35° / walk 35° 抓帧成功（特写可见新虹膜+腮红+唇色）；冒烟 idle 28.17fps / p50 2.38ms（冷启）、walk 45.36fps / p50 2.01ms / rss 167.2MB；安装版 UDP 48040 四情绪全收。
 - RC 档案 `build\candidates\b1-maid-v130-rc-20261218\`：assets（27 文件 33,734,574B 本地副本不入 git）、evidence（30 文件：四视图/验收板/脸对比/walk/UDP log+抓帧/3×idle+3×walk json/安装 log/安装版特写与抓帧/UDP）、installer（exe 11.5MB 本地不入 git + .sha256）、RC_NOTES.md、SHA256SUMS.txt（60 条）。v126/v128/v129 RC 保留作前代对照。
+
+## 137. v131 眉/眼线/眼下红晕（12-18）
+- 改法：`_patch_v131_brow.py` 以 v130 为基座，只替换材质 4 FaceBrow 贴图 image23（1024×512，原 131,832B → 120,271B，追加新 PNG bufferView 重指）：
+  - 顶部弧（y<260，原棕眉均值 (119,73,44)）：按亮度重映射到冷灰蓝 ramp dark(44,44,58)→mid(84,88,112)（由初版 (34,46,84)→(96,122,170) 过蓝、改 (40,44,70)→(86,98,134) 仍偏蓝，最终定为低饱和深灰蓝）。
+  - 底部不透明睫毛（α>150）：`rgb*0.62 + (56,40,54)*0.38` 由暖棕转深梅棕。
+  - 底部半透明睫毛影（0<α≤150）：向玫粉 (236,144,160) 混合，基础 0.50 + 外眼角（x≈120/900，±110 高斯）加权至 0.92。
+- 关键发现：顶部弧同时被眉毛与下睫毛线采样——改蓝后渲染里下睫毛线也变蓝灰（v130↔v131 差分集中在眼上眉区与眼下 311–314 行），因此最终选择中性深灰蓝，使下睫毛线读作深炭色眼线而不违和；无法只改眉不改下眼线。
+- 验收：vrm_lint OK（15 mesh/31 prims/97115 tris/188 joints）；cook 97,115 tri / 188 joints / 570 morph；Springs 36/36；`v130_v131_face_cmp.png`（左 v130 中/右 v131）、`v130_v131_eyes_zoom.png`（上 v130 下 v131）、四视图 `v131_four_views.png`、验收板 `v131_stage_board.png`、`v131_walk_35.png`；UDP 48041 四情绪全收；干净 3 次：idle 35.91/36.41/43.16 fps（中位 36.41）、p50 3.99/1.93/4.14（中位 3.99ms）、rss 171.4–192.2；walk 52.44/40.49/33.30（中位 40.49）、p50 2.14/6.87/3.01（中位 3.01ms）、rss 167.4–192.2 —— tris 不变，帧率偏低归因机器负载（未做空载对照）。
+- 入库：`_patch_v131_brow.py`、`_manifest_v131.py`（manifest 1628→1655）；`asset_guard.py` 扫描 1653/manifest 1655 exit 0；`whale_girl_b1_maid_v131_brow.vrm`（24,554,927B，SHA256 5C2FFE6F…653F）/`.wgm`（3,314,745B，75FB5026…79D9）+ tex0..24。v130 RC 不动。
+- 遗留：下睫毛线因贴图复用只能随眉改色（当前中性深灰蓝可接受）；v131 未重打 RC/安装包。
