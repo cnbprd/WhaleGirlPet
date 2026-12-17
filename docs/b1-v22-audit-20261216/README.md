@@ -856,3 +856,10 @@
 - 验收：vrm_lint OK（15 mesh/31 prims/97115 tris/188 joints）；cook 97,115 tri / 570 morph、Springs 36/36；四视图 `v129_four_views.png`、验收板 `v129_stage_board.png`、脸部特写 `v129_face0.png`/`v129_face35.png`、v128↔v129 眼对比 `v128_v129_eyes_zoom.png`；walk 35° `v129_walk_35.png`；UDP 48037 四情绪全收（`v129_udp.log` + 抓帧）；干净 3 次 headless：idle fps 47.42/59.75/43.86（中位 47.42）、p50 2.25/1.59/2.29（中位 2.25ms）、rss 192.3/171.3/171.3；walk 42.99/47.07/45.85（中位 45.85）、p50 3.51/3.20/2.03（中位 3.20ms）、rss 196.2/192.4/171.3 —— 仅换贴图、tris 与 v128 相同，fps 波动归因机器负载。
 - 入库：`_manifest_v129.py`（manifest 1574→1601，27 文件）；`asset_guard.py` 扫描 1599/manifest 1601 exit 0；`whale_girl_b1_maid_v129_eyes.vrm`（24,297,271B，SHA256 E6E18BD1…570DE）/`.wgm`（3,314,745B，00AB532D…FBA0）+ tex0..24。v128 RC 档案不动。
 - 遗留：脸部其余贴图（腮红/唇/眉）未改；立绘眼尾红晕、睫毛细节未加；v129 未重打 RC/安装包。
+
+## 134. v129 RC 档案 + 测试安装包（3.4.2-maid-v129-dev）（12-17 深夜）
+- 安装流程：v128 zip 解到 `build\payload-staging-v129` → 删 `assets\models\whale_girl.*` → 由 v129 VRM 直接重烤 `whale_girl.wgm`（97,115 tris / 188 joints / 570 morph；几何同 v128 故 wgm SHA 仍 BFE0ED6E…255B，新眼图集落 `whale_girl.tex24.msz` 232,829B `775314F0…6142`）→ 打包 `dist\3d\whale3d-maid-v129-dev.zip`（32 条目 11,423,040B）。
+- `installer\build_3d_installers.ps1` 新增 `3.4.2-maid-v129-dev` 条目（AppId `WhaleGirlPet3D-Test-MaidV129`）；`-Only '3.4.2-maid-v129-dev'` exit 0，WGM gate 通过；安装包 `dist\3d\WhaleGirlPet-Setup-3.4.2-maid-v129-dev.exe` 11,526,843B，SHA256 `f07d8c667fa1f219b04e8e8c2a58c76562d47463868ed20245277cf8314507eb`，载荷 32 文件 22,201,513B。
+- 静默安装到 `build\install-test-maid-v129`：exit=0、38 文件、卸载键 `WhaleGirlPet3D-Test-MaidV129_is1`（HKCU）存在、`whale_girl.wgm` 与 `whale_girl.tex24.msz` 哈希与载荷一致；安装目录无参 headless idle 35°/walk 抓帧成功，walk 2.0s 冒烟 31.56fps / p50 2.04ms / rss 171MB（冷启，仅冒烟）；安装版 UDP 48038 四情绪全收。
+- RC 档案 `build\candidates\b1-maid-v129-rc-20261217\`：assets（27 文件 33,580,480B 本地副本不入 git）、evidence（33 文件：四视图/验收板/脸特写/眼对比/walk/UDP log+抓帧/3×idle+3×walk json/安装 log/安装版抓帧与 UDP）、installer（exe 11.5MB 本地不入 git + .sha256）、RC_NOTES.md、SHA256SUMS.txt（63 条）。v126/v128 RC 保留作前代对照。
+- 遗留差距：见 RC_NOTES（高光椭圆略规整、眼尾红晕/睫毛未加、脸部其余贴图未重绘、后绺像卷筒、头饰薄、未签名、单形态）。

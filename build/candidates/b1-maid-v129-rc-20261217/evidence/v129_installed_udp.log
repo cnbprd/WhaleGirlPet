@@ -1,0 +1,42 @@
+Log: F:\WhaleGirlPet\build\route_b\v129_inst_udp.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=15 merged=4 max_batch=13
+Cooked model loaded: F:\WhaleGirlPet\build\install-test-maid-v129\assets\models\whale_girl.wgm (97115 triangles, 208 nodes, 15 meshes)
+Model loaded: F:\WhaleGirlPet\build\install-test-maid-v129\assets\models\whale_girl.wgm (97115 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:48038
+ShellUi: tray promotion set for key=7827447185307472859
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite overlay init failed: manifest missing: F:\WhaleGirlPet\build\install-test-maid-v129\assets/2d_bridge/manifest.json
+Sprite layer unavailable: manifest missing: F:\WhaleGirlPet\build\install-test-maid-v129\assets/2d_bridge/manifest.json
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=22.7 triangles=97115 update_us=162.05 animator=self clip=idle face=open passes model=0.19ms hitmask=0.44ms sprite=0.00ms region=1.03ms frame_last=51.99ms
+fps=21.7 triangles=97115 update_us=165.52 animator=self clip=idle face=open passes model=0.16ms hitmask=0.38ms sprite=0.00ms region=1.04ms frame_last=44.64ms
+fps=24.6 triangles=97115 update_us=156.98 animator=self clip=idle face=open passes model=0.15ms hitmask=0.37ms sprite=0.00ms region=0.98ms frame_last=39.05ms
+Emotion: happy intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=26.1 triangles=97115 update_us=166.88 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.35ms sprite=0.00ms region=1.00ms frame_last=40.16ms
+Emotion: surprised intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=25.2 triangles=97115 update_us=168.27 animator=self clip=idle face=smile passes model=0.16ms hitmask=0.35ms sprite=0.00ms region=1.00ms frame_last=38.94ms
+Emotion: sad intensity=0.80 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=25.5 triangles=97115 update_us=164.27 animator=self clip=idle face=sad passes model=0.17ms hitmask=0.35ms sprite=0.00ms region=1.01ms frame_last=36.44ms
+Emotion: neutral intensity=0.40 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=sad card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=27.8 triangles=97115 update_us=154.92 animator=self clip=idle face=smile passes model=0.17ms hitmask=0.34ms sprite=0.00ms region=1.00ms frame_last=32.15ms
+fps=26.6 triangles=97115 update_us=150.32 animator=self clip=idle face=smile passes model=0.17ms hitmask=0.34ms sprite=0.00ms region=1.01ms frame_last=55.43ms
+fps=24.3 triangles=97115 update_us=157.82 animator=self clip=idle face=smile passes model=0.16ms hitmask=0.34ms sprite=0.00ms region=1.03ms frame_last=29.70ms
+fps=25.4 triangles=97115 update_us=159.37 animator=self clip=idle face=smile passes model=0.16ms hitmask=0.34ms sprite=0.00ms region=1.04ms frame_last=46.45ms
+fixed-step: ticks=655 elapsed=10.4800 step=0.016000
