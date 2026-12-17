@@ -794,3 +794,8 @@
 - 排错：首轮 15/13/9mm + 径向 0.10 肉眼几乎无感 → 加码到 22/19/16 + 0.14；补丁中 `print` 因管道截断报 OSError 22 但文件已先写盘，lint/cook 正常。
 - 验收：lint PASS；四视图 `v123_four_views.png`、对比 `v122_vs_v123_tailfat.png`、walk 侧视 `v123_walk_90.png`；idle 13.54fps/p50 17.13ms/rss 166.9MB（噪声重）、walk 34.46fps/p50 2.50ms；UDP 48030 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1439→1466、asset_guard 扫描 1464 exit 0。
 - 阶段验收板（v123）：`v123_stage_board.png`（四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写，标题 commit 62220cc），脚本 `build/body/_board_v123.py`。
+
+## 125. v124 尾鳍两瓣沿薄轴充气加厚（12-17）
+- 资产：`whale_girl_b1_maid_v124_flukethick.vrm/.wgm`；`_patch_v124_flukethick.py` 在 v123 上改 mesh4 FinTail。
+- 改动：对 187 段做 PCA 得两瓣薄轴：A 瓣(x>0.40) a=(−0.20,−0.41,0.89)、B 瓣(x<0.16) b=(−0.63,−0.75,0.21)；各自取瓣内投影均值 midA=−0.8359、midB=−1.0989 为中面，对 w187 且 y>1.14 顶点按 k=w187·clip((y−1.14)/0.08) 沿薄轴把偏离量 ×(SCALE−1)=1.0 放大（x∈0.17..0.38 在两瓣轴间线性混合）；瓣厚 A 0.024→0.048m、B 0.023→0.047m；重算面积加权法线。bbox x0.056..0.538、y0.682..1.303、z−0.486..−0.034，面数不变 cook 92,443 tri。
+- 验收：lint PASS；四视图 `v124_four_views.png`、对比 `v123_vs_v124_flukethick.png`、walk `v124_walk_35.png`；idle 57.50fps/p50 2.02ms/rss 170.8MB、walk 35.12fps/p50 4.19ms（本机最干净一轮读数）；UDP 48031 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1466→1493、asset_guard exit 0。
