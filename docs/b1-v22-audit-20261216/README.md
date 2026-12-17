@@ -774,3 +774,9 @@
 - 改动：prim7 金色区（y0.800–0.836，6 环×121v=726v）原为整块 36mm 宽金带；把中间两环 y=0.808、0.817 的 242 个顶点 UV u 由金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线的双细线，与裙摆双金线呼应；不改几何/拓扑，cook 91,009 tri、188 joints、570 morph。
 - 效果：正面围裙下缘由一整条宽金块变成精致双细线，和鲸鱼标、裙摆金纹层次更协调。
 - 验收：lint PASS；四视图 `v120_four_views.png`、对比 `v119_vs_v120_apronband.png`、walk `v120_walk_35.png`；idle 34.10fps/p50 2.75ms/rss 191.4MB、walk 24.55fps/p50 2.00ms（后台噪声）；UDP 48027 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1358→1385、asset_guard 扫描 1383 OK exit 0。
+
+## 122. v121 围裙双金线白间隔加 9 颗金珠（12-17）
+- 资产：`whale_girl_b1_maid_v121_apronbeads.vrm/.wgm`；`_patch_v121_apronbeads.py` 在 v120 上改 mesh6 prim7。
+- 改动：实测 y=0.817 环 121 顶点得裙面抛物线 z=0.2981−2.262·x²；在白间隔中线 y=0.8165、x=−0.132..0.132 等距 9 点沿法线外偏 9mm 布半径 4.8mm 的 10 段圆片金珠（99v/90tri），UV 金 cell2 0.15625、JOINTS_0 uint16 全 0、WEIGHTS 1；prim7 1209v→1308v / 1690tri，cook 91,099 tri（不变，prim7 仍为关节 0 静态围裙件）。
+- 排错：首版 R3.4mm/外偏 2.2mm 被围裙褶皱吞掉只露金点；R4.8/外偏 4mm 露半被裁；最终外偏 9mm 完整呈现 9 颗椭圆金珠，嵌在上下两条金线之间。
+- 验收：lint PASS（`meshes=15 prims=31 tris=91099 joints=188`）；四视图 `v121_four_views.png`、特写对比 `v120_vs_v121_apronbeads.png`、walk `v121_walk_35.png`；idle 24.06fps/p50 6.27ms/rss 170.7MB、walk 30.01fps/p50 3.24ms（后台噪声）；UDP 48028 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1385→1412、asset_guard exit 0。
