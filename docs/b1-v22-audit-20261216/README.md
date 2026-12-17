@@ -800,3 +800,9 @@
 - 改动：对 187 段做 PCA 得两瓣薄轴：A 瓣(x>0.40) a=(−0.20,−0.41,0.89)、B 瓣(x<0.16) b=(−0.63,−0.75,0.21)；各自取瓣内投影均值 midA=−0.8359、midB=−1.0989 为中面，对 w187 且 y>1.14 顶点按 k=w187·clip((y−1.14)/0.08) 沿薄轴把偏离量 ×(SCALE−1)=1.0 放大（x∈0.17..0.38 在两瓣轴间线性混合）；瓣厚 A 0.024→0.048m、B 0.023→0.047m；重算面积加权法线。bbox x0.056..0.538、y0.682..1.303、z−0.486..−0.034，面数不变 cook 92,443 tri。
 - 验收：lint PASS；四视图 `v124_four_views.png`、对比 `v123_vs_v124_flukethick.png`、walk `v124_walk_35.png`；idle 57.50fps/p50 2.02ms/rss 170.8MB、walk 35.12fps/p50 4.19ms（本机最干净一轮读数）；UDP 48031 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1466→1493、asset_guard exit 0。
 - 阶段验收板（v124）：`v124_stage_board.png`（四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写，标题 commit e224f3a），脚本 `build/body/_board_v124.py`。
+
+## 126. v125 长发 S 波微卷首版（12-17）
+- 资产：`whale_girl_b1_maid_v125_hairwave.vrm/.wgm`；`_patch_v125_hairwave.py` 在 v124 上改 mesh5 Hair001(merged)（24870v/31384tri，11 条 J_Sec_Hair 弹簧链）。
+- 改动：对 y<1.52 的头发顶点施加侧向 S 波位移 dx = AMP·g·sin(2π(y−1.055)/0.26)·tanh(x/0.045)，AMP=0.058，g=((1.52−y)/0.49)^1.25；约 7335 个顶点位移>1mm、最大 dx 45mm（y≈1.12 侧发外扩、y≈1.25 内收）；法线/权重/拓扑不动，bbox x±0.273、cook 92,443 tri。
+- 观察：首轮 AMP 0.032 肉眼几乎无感 → 提到 0.058；四视图下侧发与发尾出现轻度 S 形起伏（35°/90° 最明显），但远未到参考的蓬松大波浪——那需要重建发束几何而非顶点位移。未发现与手臂/袖口穿模。
+- 验收：lint PASS；四视图 `v125_four_views.png`、对比 `v124_vs_v125_hairwave.png`、walk `v125_walk_35.png`；idle 32.21fps/p50 6.82ms/rss 170.9MB、walk 34.36fps/p50 6.72ms；UDP 48032 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1493→1520、asset_guard exit 0。
