@@ -813,3 +813,4 @@
 - 排错：从 v125 脚本复制时链式 Replace 把 SRC 也改成了 v126 导致 FileNotFoundError，改回 SRC=v125 后正常。
 - 观察：0°/35° 侧发在胸至腰段出现明显 S 卷与错层，90° 发尾更蓬，放大看无破面/穿模。
 - 验收：lint PASS；四视图 `v126_four_views.png`、对比 `v125_vs_v126_haircurl.png` + 放大 `v125_vs_v126_haircurl_zoom.png`、walk `v126_walk_35.png`；idle 27.96fps/p50 4.45ms/rss 191.6MB、walk 47.99fps/p50 2.36ms；UDP 48033 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1520→1547、asset_guard exit 0。
+- 阶段验收板（v126）：`v126_stage_board.png`（四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写，标题 commit 75a3b65；35° 标注 v125/v126 卷发），脚本 `build/body/_board_v126.py`。
