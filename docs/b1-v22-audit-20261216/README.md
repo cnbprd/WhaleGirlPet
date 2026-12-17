@@ -910,3 +910,12 @@
 - 安装实测：静默安装到 `build\install-test-maid-v132` exit=0 38 文件；卸载键 HKCU `WhaleGirlPet3D-Test-MaidV132_is1` 存在；安装版 wgm 与载荷哈希一致、tex12 哈希与模型侧车一致（SHA256SUMS 口径）。
 - 安装版（无模型参数）headless：脸部特写 `v132_installed_face.png`、idle 35° `v132_installed_idle.png`（40.25fps/1.84ms/rss192）、walk 35°（68.03fps/1.52ms/rss191.9）、冒烟 idle 65.68fps/1.65ms/rss192；安装版 UDP 48044 四情绪全收（`v132_inst_udp.log`）。
 - `installer\build_3d_installers.ps1` `$packages` 新增 v132 条目置顶；`-Only '3.4.2-maid-v132-dev'` exit 0、无终端格式化报错。
+
+## 141. v133 女仆头饰厚度与层次（12-18）
+- 探查：mesh7 HeaddressMesh prim0（1715v/2656tri，材质 6 MaidPalette 实色、doubleSided）为 5 个单层开壳连通块（全边界无双面厚度）：冠褶 582v/960tri（x±0.190 y1.553..1.857 z0.016..0.088，202 边界边）、内层蕾丝 325v×2/512tri（z−0.059..0.035）、前额带 291v/384tri（z0.016..0.042）、头箍环 192v/288tri（y1.626..1.666 z−0.065..0.041）；prim1（蓝色 119v）未动。节点 198 Headdress 基本单位变换。
+- 改法：`_patch_v133_headdress.py` 以 v132 为基座，仅重建 mesh7 prim0（append-only 新 accessor，原顶点与其它 mesh 不动）：对 5 个连通块逐个沿 -N 挤出背层（厚度：冠褶 0.008 / 内层蕾丝 0.006 / 前额带 0.010 / 头箍环 0.008 m）+ 边界边封边（四边形按 (u,u',v',v) 定向）；再复制冠褶做第二层衬边：绕锚点 (0,1.70,0.05) 放大 1.055、位移 (0,-0.010,-0.014)、厚 0.006m，UV 改 MaidPalette cell13 浅灰蓝 (0.84,0.5)（首版 1.09/(0,-0.016,-0.020) 衬边露出过宽像灰盘，收窄后只露约一圈细边）。
+- 结果：prim0 1715v/2656tri → 4594v/9168tri（rim 共 404+272+272+392+192=1532 tri，衬边 512+512+404=1428 tri）；cook 97,227 → 103,739 tri / 188 joints / 570 morph / Springs 36/36。world bbox 扩至 x±0.208 y1.543..1.875 z−0.063..0.091。
+- 排错：`b` 变量在三角循环中被覆盖导致写回 IndexError（改名 FB）；组分长度表漏 192 导致 KeyError（补 TH[192]）。
+- 验收：vrm_lint OK（15 mesh/31 prims/103739 tris/188 joints）；cook 103,739/570/36；四视图 `v133_four_views.png`、头饰特写对照 `v132_v133_head_cmp.png`（上排 v132、下排 v133：前/侧/后/顶四机位）、`v133_head_strip.png`、`v133_walk_35.png`、`v133_stage_board.png`；UDP 48045 四情绪全收；3 次 idle 59.77/25.17/31.07 fps（中位 31.07，p50 1.80/2.77/2.97 中位 2.77ms，波动归因机器负载）、walk 29.06/56.23/59.67（中位 56.23，p50 2.25/1.76/1.53 中位 1.76ms）；rss 171.9–192.9。
+- 入库：`_manifest_v133.py`（manifest 1682→1709）；asset_guard 扫描 1707/manifest 1709 exit 0；`whale_girl_b1_maid_v133_headdress.vrm` 24,898,764B SHA256 `0BDC56D79C99CE7FFC89417166C462AC7C21F7E3E0D82F9BA022A3C98B373723`、`.wgm` 3,460,994B `02386A0ED8BCAED6E32A0EC75EBF36396F64EC417E1F792D9DD58522DBCC492E` + tex0..24。
+- 遗留：头饰仍无金边/蕾丝贴图细节（实色色块）；外翻帽檐/向后垂纱未做；v133 未打 RC/安装包。
