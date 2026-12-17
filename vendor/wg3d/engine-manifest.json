@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "7e8b18bfde5f0103950d106d54bbfc6b385310ff",
-  "source_commit_subject": "release: v0.108.0 C ABI runtime v2 multi-model scenes, clip transport and Toon/emotion/unlit",
-  "source_tag": "v0.108.0",
+  "source_commit": "a0d1552336af47796e603c9aa5f0bb39394bafe9",
+  "source_commit_subject": "release: v0.109.0 OpenHarmony EGL runtime backend and 88-check device gate",
+  "source_tag": "v0.109.0",
   "source_branch": "main",
-  "api_version": "0.108.0",
-  "api_version_int": 10800,
+  "api_version": "0.109.0",
+  "api_version_int": 10900,
   "c_abi_version": 1,
-  "built_at": "2026-12-17T17:06:49+08:00",
+  "built_at": "2026-12-17T18:11:21+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 3983798,
-    "sha256": "DAB43C4177932713571491BD433135C8325FC10D8E53925324C6215C32D58257"
+    "sha256": "07671D8C323832966C076BE710A7119E9FEE4B9660CFC2E8D5AAE58D46133E28"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 555820,
-    "sha256": "935188866DD8409BA34E9A817E5F9F6C4D5702E7423EFB650301C4303E510897"
+    "sha256": "1B8198A5F206F38AD54FFCF7943567DEC4B4A13E129D2CF2C5ADD3683EB0CAF4"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

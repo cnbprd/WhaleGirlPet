@@ -3,22 +3,26 @@
 
 /*
  * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
- * (0.108.0).
+ * (0.109.0).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
  * It exposes the scene description / scene.json layer, version identities,
  * plugin host services (scene loaders/savers, custom node types, animation
  * sources and resource loaders) and, since 0.106.0, an opaque offscreen
- * runtime that owns a hidden SDL/OpenGL context, loads cooked .wgm models,
- * plays named clips and renders RGBA8 frames. Since 0.108.0 the runtime also
- * renders multiple models into one frame and exposes per-model animation
- * transport/queue/events, Toon, emotion and material-unlit controls. App and
- * RenderDevice remain C++-only (see wg3d/app.h and wg3d/render_device.h);
- * Model is reachable through the runtime functions below.
+ * runtime that owns a hidden GL context (a hidden SDL window + OpenGL 3.3
+ * context on desktop; since 0.109.0 a private EGL pbuffer + GLES 3 context on
+ * OpenHarmony, where SDL allows only the app's single window), loads cooked
+ * .wgm models, plays named clips and renders RGBA8 frames. Since 0.108.0 the
+ * runtime also renders multiple models into one frame and exposes per-model
+ * animation transport/queue/events, Toon, emotion and material-unlit controls.
+ * App and RenderDevice remain C++-only (see wg3d/app.h and
+ * wg3d/render_device.h); Model is reachable through the runtime functions
+ * below.
  *
- * The runtime section needs a working OpenGL 3.3 driver and an SDL video
- * backend on the calling thread (a desktop session on Windows/Linux). The
- * C ABI data layer alone has no GL or SDL dependency.
+ * On desktop the runtime section needs a working OpenGL 3.3 driver and an SDL
+ * video backend on the calling thread; on OpenHarmony it needs only a current
+ * EGL default display (the app's SDL GL context is restored after each call).
+ * The C ABI data layer alone has no GL or SDL dependency.
  *
  * Conventions:
  *   - Functions return 1 on success and 0 on failure unless the docs say
@@ -311,11 +315,16 @@ int32_t wg3d_c_toon_style_default(wg3d_toon_style* out);
 /*
  * Creates a runtime with an offscreen target of width x height pixels
  * (each in 1..4096). Returns NULL on failure and sets wg3d_c_last_error()
- * (no SDL video backend, OpenGL 3.3 context creation failed, invalid size).
+ * (no SDL video backend / OpenGL 3.3 context creation failed on desktop;
+ * EGL display/config/pbuffer/GLES 3 context failure on OpenHarmony; invalid
+ * size).
  */
 wg3d_runtime* wg3d_c_runtime_create(int32_t width, int32_t height);
 
-/* Destroys the runtime, its models and its hidden window/context. NULL is ok. */
+/*
+ * Destroys the runtime, its models and its hidden target (SDL window/context
+ * on desktop; EGL pbuffer/context on OpenHarmony). NULL is ok.
+ */
 void wg3d_c_runtime_destroy(wg3d_runtime* runtime);
 
 /* Target size; 0 for NULL. */
