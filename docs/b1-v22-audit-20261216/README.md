@@ -718,3 +718,9 @@
 - 说明：腕端袖筒低模稀疏（腕部 3cm 内仅 38 个 joint50 顶点，且截面不是规整圆），尝试解析椭圆环难贴合，改用“选中现有面片叠加”的方式保证金边完全贴合袖面并随蒙皮变形。
 - 效果：两侧手腕上方藏青袖筒出现一圈金边，与裙摆双金线、领结金边呼应；正面/35° 可见，边缘略随低模折线呈小锯齿。
 - 验收：四视图 `v111_four_views.png`、对比 `v110_vs_v111_sleeve.png`、walk `v111_walk_35.png`；idle p50 5.49ms/rss 191.2MB、walk 53.64fps/p50 2.15ms；UDP 48019 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1142→1169、asset_guard 扫描 1167 OK exit 0。
+
+## 112. v112 裙摆金边中线加金珠（12-17）
+- 资产：`whale_girl_b1_maid_v112_hem_beads.vrm/.wgm`（+tex0..24.msz）；`_patch_v112_hem_beads.py` 在 v111 上给 mesh6 prim0 追加金珠。
+- 改动：先测 v107 金边双细线所在裙面外接椭圆（中心 x0.0036 z0.0305、Rx0.2478、Rz0.2355，含 +4mm 外偏），取 14 枚菱形角中点（−176.6…173.1），相邻角差按每 15° 一颗均匀布点共 23 颗金珠：10 段圆片、半径 6mm、贴裙面法线朝外、y=0.7628 双线中线，UV cell2 金 0.15625，JOINTS/WEIGHTS 复制最近裙摆金边顶点（随裙摆骨链蒙皮）；253v/230tri，prim0 16452v/26122tri，cook 89,301 tri。
+- 效果：90° 侧视可见裙侧深藏青底上“金线—菱点—金珠”成一条节奏带；正面中线被白围裙遮挡属预期，裙摆两侧/背面可见。
+- 验收：四视图 `v112_four_views.png`、对比 `v111_vs_v112_hem.png`、放大 `v112_hem_zoom.png`、walk `v112_walk_35.png`；idle p50 4.54ms/rss 191.4MB、walk 44.80fps/p50 3.57ms；UDP 48020 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1169→1196、asset_guard 扫描 1194 OK exit 0。
