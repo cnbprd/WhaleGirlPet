@@ -526,3 +526,10 @@
 - v84（输入 v83，采纳）：胸兜 504v 整体 z-0.015，并同步 accessor min；间隙收至 +0.6~+1.4cm，不再外翘且仍不穿入上衣。`v83_vs_v84_torso_zoom.png` 侧面胸兜贴回胸廓、`v83_vs_v84_front.png` 正面胸兜/金线/鲸标完全一致无穿模掉面（胸兜 r>0 法线近似不变，未改法线/UV/几何拓扑）。
 - 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v84_headless_summary.txt` 已出；`v84_front.ppm`、`v84_side.ppm`、`v84_35.ppm` 留档。
 - 入库：27 文件 `whale_girl_b1_maid_v84_bib_snug.*`，manifest +27；asset_guard 通过；active 升级为 v84。
+
+## 81. v86 胸口上延白区法线修正（v85 否决）（12-17）
+- 胸兜放大特写（`v84_vs_v85_chest_zoom.png`）发现：v79 上延到领口下的 207v（MaidOutfitMesh prim0、UV cell1、y1.255-1.292）渲染成灰色带，与下方白胸兜（#d2cdc9）断色。量测该 207v 法线 Nmean=(-0.01,0.38,0.31)：原属藏青上衣顶胸面法线，强上仰、弱前向，转白后在亮 Toon 下偏暗。
+- v85（胸兜上窄下宽 16% 收角，输入 v84）：否决——收窄后上衣藏青前襟在胸兜上角侵入更多，白色顶部反而被切出更大缺口（左图 v84 vs 右图 v85）。
+- v86（输入 v84，采纳）：仅把 prim0 中 UV cell1 的 207v 法线按躯干中轴 (0,1.16,0.02) 径向重写（dy×0.7），与 v77 胸兜法线同一口径。效果：`v84_vs_v86_chest_zoom.png` 胸口上延区由灰带变为与胸兜一致的白，颈部以下白色连贯直达领结下；35° 同验 `v86_front_35.png`。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v86_headless_summary.txt` 已出；`v86_front.ppm/.png`、`v86_35.ppm` 留档。
+- 入库：27 文件 `whale_girl_b1_maid_v86_chest_normals.*`，manifest +27；asset_guard 通过；active 升级为 v86。
