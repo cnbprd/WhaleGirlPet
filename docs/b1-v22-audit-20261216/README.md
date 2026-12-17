@@ -609,3 +609,8 @@
 - 改动（`build/body/_patch_v95_hair_wave.py`，输入 v94）：Hair001（24870v）+ LongHairMesh2（880v）共 25750 顶点，按世界 y 在 y<1.42 用 smoothstep（1.42→1.22）渐入横波：dx=±0.018·w·sin(2πy/0.22+1.5·sgn(x))·sgn(x)·(0.7+0.3·下摆加权)，dz=0.55A·w·cos(...)，最大 |dx|=0.017、|dz|=0.010；y≥1.42 头部/刘海/发箍完全不动。仅改 POSITION（含 accessor min/max），顶点数/拓扑/UV/权重/骨骼/弹簧不变。
 - 效果：`v94_vs_v95_front.png`（左 v94 右 v95）正面两侧长发丝出现轻微波浪；`v95_four_views.png` 背面下摆波浪明显、侧面发尾起伏，发箍/耳鳍/尾巴无穿插；`v95_walk_35.png` walk 无撕裂，`v95_walk_summary.txt` fps=58.44 p50 1.58ms rss 190.6MB。
 - 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v95_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v95_hair_wave.*` 入库，manifest 总 737，asset_guard exit 0；active 升级 v95。
+
+## 95. v96 发尾卷度加强（双谐波）（12-17）
+- 改动（`build/body/_patch_v96_hair_curl.py`，输入 v95）：在 v95 基础上再叠一层卷曲位移——A=0.024、波长 0.18m，dx=A·w·[sin(ph)+0.32·sin(2ph+0.7)]·sgn(x)·下摆加权 + 0.014·w·sgn(x) 发尾外扩，dz=0.55A·w·cos(ph)+0.30A·w·cos(2ph+0.7)；y≥1.42 仍完全不动。本次增量 max|dx|=0.037、max|dz|=0.020（含 v95 累计约 3.7cm/2.0cm）。仅改 POSITION。
+- 效果：`v96_four_views.png` 背面长发下摆卷曲明显、侧面发尾成束翘起、35° 两侧卷发不穿耳鳍/尾巴；`v94_vs_v96_front.png` 对比；`v96_walk_35.png` walk 无撕裂。
+- 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v96_walk_summary.txt`、`v96_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v96_hair_curl.*` 入库，manifest 总 764，asset_guard exit 0；active 升级 v96。
