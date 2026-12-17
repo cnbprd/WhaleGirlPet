@@ -533,3 +533,5 @@
 - v86（输入 v84，采纳）：仅把 prim0 中 UV cell1 的 207v 法线按躯干中轴 (0,1.16,0.02) 径向重写（dy×0.7），与 v77 胸兜法线同一口径。效果：`v84_vs_v86_chest_zoom.png` 胸口上延区由灰带变为与胸兜一致的白，颈部以下白色连贯直达领结下；35° 同验 `v86_front_35.png`。
 - 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v86_headless_summary.txt` 已出；`v86_front.ppm/.png`、`v86_35.ppm` 留档。
 - 入库：27 文件 `whale_girl_b1_maid_v86_chest_normals.*`，manifest +27；asset_guard 通过；active 升级为 v86。
+
+- 补充：v86 复测时后台负载消退，拿到干净空闲基线：`v86_headless_summary.txt` fps=72.73、p50=1.41ms、p95=3.29ms、p99=4.91ms、rss=190.3MB（此前 v78/v79/v80/v81 的 21-48fps 确系环境噪声）。
