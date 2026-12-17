@@ -742,3 +742,9 @@
 - 改动：FinTail 399v 沿顶点法线外推 7mm（OFF=0.007，按 y 0.70→0.82 线性 ramp，尾根藏于裙内保持锚定，中段与尾鳍按全量加厚），bbox x0.061..0.462→0.056..0.465、z−0.435..−0.038→−0.442..−0.034，按三角面重算全网格法线，面数/骨骼/权重不变（cook 89,301 tri、188 joints、570 morph）。
 - 效果：尾巴中段和尾鳍明显变粗一圈，35°/90° 侧视不再像细带子，与深灰蓝配色配合更接近参考的厚实鲸尾；未穿裙。
 - 验收：四视图 `v115_four_views.png`、对比 `v114_vs_v115_tailthick.png`、walk `v115_walk_35.png`；idle 33.59fps/p50 3.33ms/rss 191.2MB（后台噪声）、walk 37.19fps/p50 4.85ms；UDP 48023 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；asset_guard OK exit 0。
+
+## 116. v116 鲸尾尾鳍加厚（12-17）
+- 资产：`whale_girl_b1_maid_v116_flukefat.vrm/.wgm`（+tex0..24.msz）；`_patch_v116_flukefat.py` 在 v115 上再形变 mesh4 FinTail 尾鳍段。
+- 改动：对 y>1.12 的尾鳍顶点，ramp=(y−1.12)/0.15：沿顶点法线再外推 11mm（加厚两片尾鳍瓣的截面），并以分叉中心 C=(0.283,−0.325) 水平径向 ×(1+0.18·ramp)；bbox x0.056..0.502、y≤1.290、z−0.456..−0.034；重算全网格法线，cook 89,301 tri、188 joints、570 morph 不变。
+- 效果：35°/90° 侧视尾鳍两瓣明显比 v115 厚实，从“细勾角”向厚鲸尾瓣过渡；walk 下仍无穿裙。
+- 验收：四视图 `v116_four_views.png`、对比 `v115_vs_v116_fluke.png`、walk `v116_walk_35.png`；idle 55.04fps/p50 1.77ms/rss 191.2MB、walk 33.00fps/p50 2.51ms；UDP 48024 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；asset_guard OK exit 0。
