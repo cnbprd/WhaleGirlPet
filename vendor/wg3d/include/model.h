@@ -329,8 +329,11 @@ public:
     // different phases. These four calls let a host own that phase:
     //   setClipSpeed(rate) - 0 freezes the clip and the procedural idle offsets
     //       (breath/sway); spring chains keep integrating on dt, and face /
-    //       blink / emotion still run. Clamped to [0, 4]; 1.0f before any other
-    //       transport call is a no-op, so untouched models stay bit-identical.
+    //       blink / emotion still run. Clamped to [-4, 4] (v0.102.0: a
+    //       negative rate plays backward and a looping clip wraps 0 ->
+    //       duration); 1.0f before any other transport call is a no-op, so
+    //       untouched models stay bit-identical. Non-finite input leaves the
+    //       current rate unchanged.
     //   setClipTime(sec)   - seeks inside the active clip, wrapped into
     //       [0, duration). Returns false when no clip is loaded.
     //   clipTime()         - current offset inside the active clip, seconds.
@@ -373,6 +376,9 @@ public:
     // one-shot is in flight cancel the hand-back. Returns false for an unknown
     // name, a non-self animator, or a clip with zero duration. clipTime()
     // reports the one-shot's own elapsed time while it is active.
+    // v0.102.0: when clipSpeed() is negative at playClipOnce(), the playhead
+    // starts at the clip's duration and counts down, handing back when it
+    // reaches 0 instead of when it reaches duration.
     bool playClipOnce(const std::string& name);
     // True from playClipOnce() until the hand-back fires.
     bool clipOnceActive() const;
@@ -386,7 +392,9 @@ public:
     // for an unknown name, a non-self animator, or a clip with zero duration
     // (the queue is left unchanged). setClip()/nextClip()/playClipOnce() drop
     // the waiting clips; clearClipQueue() drops only the waiting clips and
-    // lets the current one-shot finish and hand back.
+    // lets the current one-shot finish and hand back. v0.102.0: every queued
+    // clip starts at the end when clipSpeed() is negative at the moment it
+    // starts, and counts down to 0 before chaining/handing back.
     //   clipQueueCount()  - clips still waiting (not counting the one playing).
     //   clearClipQueue()  - drops the waiting clips, returns how many.
     bool queueClip(const std::string& name);
@@ -402,7 +410,9 @@ public:
     // tail of the clip before its head). The additive layer never posts
     // markers. Seeking with setClipTime() does not fire the markers skipped
     // over, and a one-shot clip flushes the markers up to its last frame when
-    // it hands back.
+    // it hands back. v0.102.0: backward playback (negative clipSpeed()) posts
+    // crossed markers in reverse time order; a reverse loop wrap posts the
+    // head markers before the tail, and a reverse one-shot flushes down to 0.
     //   clipEventCount(name) - markers on the named clip; 0 for idle/walk, an
     //       unknown name, or a model without the self animator.
     //   clipEventAt(name, index, ...) - time-sorted marker access, false when
@@ -449,7 +459,8 @@ public:
     // setClipLayerSpeed(1.0f) on an attached layer is a no-op (stays shared);
     // use setClipLayerTime() to detach at speed 1. setClipLayerTime returns
     // false when no layer is active (or the input is not finite); speeds are
-    // clamped to [0, 4]. The layer clock keeps running while the layer weight
+    // clamped to [-4, 4] (v0.102.0: a negative rate runs the layer backward;
+    // non-finite input leaves the current rate unchanged). The layer clock keeps running while the layer weight
     // is 0 and never fires clip events or affects clipTime(). Installing the
     // next layer (setClipLayer) or clearClipLayer() resets the transport.
     bool setClipLayerTime(float seconds);
