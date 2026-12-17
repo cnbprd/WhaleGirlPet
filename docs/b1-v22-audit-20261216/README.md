@@ -535,3 +535,8 @@
 - 入库：27 文件 `whale_girl_b1_maid_v86_chest_normals.*`，manifest +27；asset_guard 通过；active 升级为 v86。
 
 - 补充：v86 复测时后台负载消退，拿到干净空闲基线：`v86_headless_summary.txt` fps=72.73、p50=1.41ms、p95=3.29ms、p99=4.91ms、rss=190.3MB（此前 v78/v79/v80/v81 的 21-48fps 确系环境噪声）。
+
+## 82. v87 围裙下摆径向内收贴合裙面（12-17）
+- 思路：v82 的 z 平移回收曾让腰侧藏青裙面露边穿插；改为径向缩放——MaidOutfitMesh prim1 y<1.03 的 640v 以中轴为心按 s=1-0.055·t（t=(1.02-y)/0.30 截断 0..1）同时缩 x/z，保持围裙全程在裙面之外（下摆角间隙 1.8cm、腰段 >3cm）。
+- 量测：下摆前向 zmax .306→.289、xmax .255→.241；`v83_vs_v87_side.png` 侧面围裙前倾收窄、轮廓更贴裙且无藏青露边；`v86_vs_v87_front.png` 正面围裙/鲸标/胸兜一致无穿模；`v87_35.png` 留档。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v87_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v87_apron_radial.*` 入库，manifest +27，asset_guard 通过；active 升级为 v87。
