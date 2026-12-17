@@ -780,3 +780,4 @@
 - 改动：实测 y=0.817 环 121 顶点得裙面抛物线 z=0.2981−2.262·x²；在白间隔中线 y=0.8165、x=−0.132..0.132 等距 9 点沿法线外偏 9mm 布半径 4.8mm 的 10 段圆片金珠（99v/90tri），UV 金 cell2 0.15625、JOINTS_0 uint16 全 0、WEIGHTS 1；prim7 1209v→1308v / 1690tri，cook 91,099 tri（不变，prim7 仍为关节 0 静态围裙件）。
 - 排错：首版 R3.4mm/外偏 2.2mm 被围裙褶皱吞掉只露金点；R4.8/外偏 4mm 露半被裁；最终外偏 9mm 完整呈现 9 颗椭圆金珠，嵌在上下两条金线之间。
 - 验收：lint PASS（`meshes=15 prims=31 tris=91099 joints=188`）；四视图 `v121_four_views.png`、特写对比 `v120_vs_v121_apronbeads.png`、walk `v121_walk_35.png`；idle 24.06fps/p50 6.27ms/rss 170.7MB、walk 30.01fps/p50 3.24ms（后台噪声）；UDP 48028 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1385→1412、asset_guard exit 0。
+- 阶段验收板：`v121_stage_board.png`（1800×1350，四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写），脚本 `build/body/_board_v121.py`。
