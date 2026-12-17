@@ -787,3 +787,9 @@
 - 改动：实测头饰拱为椭圆 YC=1.635、Rx0.160、Ry0.194（覆盖 α±102°，y1.625–1.829）。追加外层前檐：96 段×6 环、12 瓣 cos 波（|sin|^0.55），scale=1.00+(0.060+0.090w+0.055·side)·r^1.3、z=0.016+g(0.052+0.020w)−0.012·side·g、侧翼 y 再 −0.038·side·g·t²；bbox x±0.19、y1.552–1.856、z0.016–0.088。再加 3 环内领（scale 0.86/0.93/1.0、z0.042→0.016）填掉旧带与外檐之间的径向缝。合计 873v/1344tri，白 cell1 0.09375、joint9 权重1；prim0 842v→1715v，cook 92,443 tri（+1344）。
 - 排错：① 初版外檐过薄（ext 0.03+0.032）像细线圈 → 放到 0.06+0.09；② 外檐与旧带之间前视透出黑缝 → 加 3 环内领填缝；首轮补丁锚点插错位置 NameError 已修。
 - 验收：lint PASS（15 mesh/31 prims/92443 tris/188 joints）；四视图 `v122_four_views.png`、对比 `v121_vs_v122_headdress.png`、walk `v122_walk_35.png`；idle 14.90fps/p50 9.65ms/rss 171.0MB、walk 16.29fps/p50 3.69ms（本机后台噪声重）；UDP 48029 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1412→1439、asset_guard 扫描 1437 exit 0。
+
+## 124. v123 鲸尾尾柄再粗一档 + 尾鳍加厚放宽（12-17）
+- 资产：`whale_girl_b1_maid_v123_tailfat.vrm/.wgm`；`_patch_v123_tailfat.py` 在 v122 上改 mesh4 FinTail（399v/744tri，joints 185/186/187）。
+- 改动：按蒙皮权重沿顶点法线外推：w185×22mm、w186×19mm、w187×16mm；y>1.15 尾鳍段绕 C=(0.283,−0.325) 水平径向再 ×(1+0.14·ramp·w187) 放宽（ramp=((y−1.15)/0.14)^1.2）；重算面积加权顶点法线。bbox x0.056..0.524、y0.688..1.297、z−0.474..−0.034（原 0.056..0.502 / 0.702..1.290 / −0.456..−0.034）；面数不变 cook 92,443 tri。
+- 排错：首轮 15/13/9mm + 径向 0.10 肉眼几乎无感 → 加码到 22/19/16 + 0.14；补丁中 `print` 因管道截断报 OSError 22 但文件已先写盘，lint/cook 正常。
+- 验收：lint PASS；四视图 `v123_four_views.png`、对比 `v122_vs_v123_tailfat.png`、walk 侧视 `v123_walk_90.png`；idle 13.54fps/p50 17.13ms/rss 166.9MB（噪声重）、walk 34.46fps/p50 2.50ms；UDP 48030 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1439→1466、asset_guard 扫描 1464 exit 0。
