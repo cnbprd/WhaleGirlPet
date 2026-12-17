@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "app"))
 
 import maker  # noqa: E402
+import model_dl  # noqa: E402
 import paths  # noqa: E402
 import updater  # noqa: E402
 
@@ -37,6 +38,14 @@ def main():
     ck("file: 拒绝", not updater.url_is_safe("file:///C:/Windows/system32/cmd.exe"))
     ck("javascript: 拒绝", not updater.url_is_safe("javascript:alert(1)"))
     ck("空地址拒绝", not updater.url_is_safe(""))
+
+    print("[1b] 模型下载地址同一标准（model_dl）")
+    ck("model https 放行", model_dl.url_is_safe("https://hf-mirror.com/x/y.gguf"))
+    ck("model http 内网拒绝", not model_dl.url_is_safe("http://169.254.169.254/latest/x.gguf"))
+    ck("model 本机回环放行", model_dl.url_is_safe("http://127.0.0.1:8000/x.gguf"))
+    ck("model file 拒绝", not model_dl.url_is_safe("file:///C:/models/x.gguf"))
+    ck("model localhost 后缀域名拒绝", not model_dl.url_is_safe("http://localhost.evil.com/x.gguf"))
+    ck("model 空地址拒绝", not model_dl.url_is_safe(""))
 
     print("[2] .sha256 解析")
     h = "a" * 64

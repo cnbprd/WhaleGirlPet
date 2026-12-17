@@ -2,9 +2,9 @@
 
 > 住在 Windows 桌面上的 3D 鲸鱼娘。透明、置顶、可点击穿透；会走、会打工、会聊天。
 
-> **项目状态（2026-11-28）**：3D 主线已公开 `v3.2.0-sprite`；2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
+> **项目状态（2026-11-30）**：公开版仍是 **`v3.2.0-sprite`**；3D 身体正在本机分支 `feat/v3.3-observe` 上重做（humanforge 真人比例资产 + 表情线 + 后脑发壳 + 球壳眼睑 + 胸衣重做），版本号 `v3.3.0-observe`；仓库已于 2026-11-30 转为 public，分支 `feat/v3.3-observe` 可直接阅读，但**未打 tag、未发 Release**，改动与实测见 [`CHANGELOG.md`](CHANGELOG.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
 
-> **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
+> **分支与许可（2026-12-15）**：`main` 是 **MIT 历史归档分支**（停在 `v3.3.1-toon-dual`，代码按 MIT）；新版本在 `feat/v3.3-observe` 及后续 Release，代码按 PolyForm Noncommercial 1.0.0。旧 MIT 副本无法收回，版本分界与允许/禁止用途见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)，MIT 原文保留在 [`LICENSE-MIT`](LICENSE-MIT)。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/cnbprd/WhaleGirlPet/releases/latest"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?style=flat&logo=github&color=6e40c9" alt="Latest Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-8957e5?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
@@ -39,7 +39,7 @@
 
 一个**本地优先**的 Windows 桌面搭子：不是只会漂浮的动图，而是把 3D 角色、桌面任务、语音、记忆和提醒缝在一起的小应用。
 
-- **透明 3D 壳**：C++/SDL3/OpenGL，窗口透明、置顶、拖拽，卡面区域外的点击可穿透。
+- **透明 3D 壳**：C++/SDL3/OpenGL，窗口透明、置顶、拖拽，卡面区域外的点击可穿透；角色会跟着鼠标转头、抬眼。
 - **不是云服务**：账号、聊天、记忆、TTS 缓存默认跟安装文件放在一起；安装目录不可写才回退 `%APPDATA%`，可离线。
 - **早期但可跑**：3D 渲染、VRM、SpringBone、17 张卡面、情绪 UDP 总线、无头回归都已落地；认知层还在从 2D 迁移。
 
@@ -60,6 +60,8 @@
 
 ## 当前 3D 主线
 
+3D 引擎叫 **鲸鱼娘**；为兼容已有安装包、快捷方式和脚本，可执行文件仍保留历史文件名 `whale3d.exe`，窗口标题和文档用“鲸鱼娘”。
+
 `v3.2.0-sprite` 是当前公开版。它把“身体”先接上了，认知层还没有完全搬进来：
 
 | 能力 | 状态 |
@@ -71,8 +73,9 @@
 | 头发/尾巴二次动力学 | 已通；窗口位移惯性输入，`WHALE3D_SPRING=0` 可关闭 |
 | 情绪参数总线 | v3.2 step 1/1b/4/5 已通；本机 UDP `127.0.0.1:47832`；`happy 0.8` 是 80% 的笑，`curve.attack_ms/release_ms` 控制进出包络；可选 `gaze/lean` 转 head/neck、倾 spine/chest，见 `docs/3d-emotion-bus.md` |
 | 姿态层 | v3.2 step 5 已通；可选 `gaze` / `lean` 小角度骨旋转，180/420 ms 平滑/回正；只是“转头”不是眼骨/BlendShape，见 `docs/3d-emotion-bus.md` |
-| 认知层 | Python 侧已接情绪桥：`P_USER / P_LLM / P_AUTO` 仲裁后发本机 UDP；ASR 单句输入已接 Python 输入层，不直接进 3D 渲染；TTS 仍只延长 `P_LLM` |
-| 情绪桥 | v3.2 step 3 已通；聊天发送/回复/情绪衰减三路接入，TTS 实际播放期间延长 P_LLM，3D 端日志可看到 `source=P_USER/P_LLM`，见 `docs/3d-emotion-bus.md` |
+| 认知层 | Python 侧已接情绪桥：内部 `P_USER / P_LLM / P_AUTO` 仲裁，线上 `source=user/llm/agent` 发本机 UDP；ASR 已接 `faster-whisper`（SAPI 兜底），支持单句和热键连续按轮听，不直接进 3D 渲染；TTS 播放期延长 `llm` TTL，并驱动 3D `speaking`/`level` |
+| 情绪桥 | v3.2 step 3 已通；聊天发送/回复/情绪衰减三路接入，TTS 实际播放期间延长 `llm`，3D 端日志可看到 `source=user/llm`，见 `docs/3d-emotion-bus.md` |
+| 说话粗口型 | v3.3 已通；TTS 播放时 `speaking=true` 驱动 face 帧 0↔专用嘴部帧 3；`level` 为 RMS 包络主驱动（attack/release 平滑），眼睛不再跟嘴动；运行时优先读取外部 `_whale_girl_atlas.png`，并检测第 4 格是否空白，老包缺帧时自动禁嘴部而不是白脸；仍不是 BlendShape/音素口型，见 `docs/3d-emotion-bus.md` |
 | 2D 卡面层 | v3.2 sprite 已接 3D 主循环；17 张 `expression/*` / `action/*` 卡通过 UDP `card` + `card_ttl_ms` 触发，TTL 淡入淡出，右下角绘制；设计上只扩窗口 region、不进入 `hitTest`，真实点击穿透仍待采样；见 `docs/sprite-layer.md` |
 
 细节：[`3d/README.md`](3d/README.md)、[`docs/3d-transition.md`](docs/3d-transition.md)。下面的“功能概览”是 2D 历史归档能力，不代表当前 3D 核心包已全部迁移。
@@ -88,7 +91,7 @@
 | 打工任务 | 写工作总结、学习知识点、清理临时目录 | 完成结算金币与经验，清理只动临时目录 |
 | 时间管理 | 定时任务、喝水 / 久坐提醒、22 点休息 | 夜间自动切换成低活动量 |
 | 聊天 | 流式对话、气泡模式、聊天面板 | 支持 OpenAI 兼容 / 智谱 / Ollama / dafeiyu.cpp 本地模型 |
-| 语音 | Edge TTS + 8 种方言人格 + 真人音色提炼 + 唤醒词 | 唤醒词：`大肥鱼`、`你好，大肥鱼`、`你好，<当前角色名>` |
+| 语音 | Edge TTS + 本地 SAPI 回退 + 8 种方言人格 + 真人音色提炼 + 唤醒词 | 唤醒词：`大肥鱼`、`你好，大肥鱼`、`你好，<当前角色名>`；`tts_online=false` 时文本不出本机 |
 | 记忆与知识 | 长期记忆、知识库、联网搜索 | 对话里自动召回 |
 | 环境播报 | 天气、科技新闻、全屏自动躲避、拔电省电 | 全屏应用时自动隐藏，退出全屏回来 |
 | 桌面维护 | 满屏跑撞图标掉落与复位、桌面擦除、垃圾清理 | 图标掉落后会自己慌张地摆回去 |
@@ -127,16 +130,20 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 | `WhaleGirlPet-x.y.z-source.zip` | 源码快照（历史） |
 | `*.sha256` | 校验值，`certutil -hashfile <文件> SHA256` 对比 |
 
-### 方式二：3D 运行（预编译）
-
-3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases/latest) 下载安装包/便携包，直接运行其中的 `whale3d.exe`。
+### 方式二：3D 应用层构建（引擎为预编译依赖）
 
 ```powershell
-# 解压便携包后
-.\whale3d.exe
+git clone https://github.com/cnbprd/WhaleGirlPet.git
+cd WhaleGirlPet
+powershell -ExecutionPolicy Bypass -File 3d\build.ps1
+.\3d\whale3d.exe
 ```
 
-`whale3d.exe`、`wg3d.dll`、`SDL3.dll` 必须在同一目录；安装器会处理。想复现旧版源码，请 checkout `v3.2.0-sprite` tag（当时仍是 MIT）；新版本的应用层与预编译 DLL 构建见 `feat/v3.3-observe` 分支的 `vendor/wg3d/`。
+`3d\build.ps1` 编译应用层 `main.cpp` / `shell_ui.cpp` / `sprite.cpp` 等，并链接
+`vendor/wg3d/lib/libwg3d.dll.a` 导入库，运行时加载 `vendor/wg3d/bin/wg3d.dll`；引擎实现源码
+在私有仓 `WhaleGirl3DEngine`，不在公开仓，也不需要 `git submodule update`。工具链、SDL3、
+预编译 DLL 版本和边界说明见 [`vendor/wg3d/README.md`](vendor/wg3d/README.md) 与
+[`docs/engine-boundary.md`](docs/engine-boundary.md)。
 
 ### 方式三：2D 源码运行（历史归档）
 
@@ -169,7 +176,10 @@ WhaleGirlPet/
 │   ├── pet_window.py    # 桌宠窗口：绘制、动作、拖拽、右键菜单
 │   ├── panel.py         # 控制面板：10 个页面 + 侧边栏
 │   ├── panel_v2.py      # 音频库 / 自定义模型 / 安全 / 账号 / 定时任务（记忆页已不挂载）
-│   ├── tts.py           # Edge TTS 封装 + 音色档位
+│   ├── asr_service.py   # 语音输入服务：默认关闭，热键单句/连续按轮听
+│   ├── asr_whisper.py   # 麦克风录音 + faster-whisper；SAPI 兜底
+│   ├── tts.py           # Edge TTS 封装 + 本地 SAPI 回退 + 音色档位
+│   ├── local_tts.py     # Windows SAPI -> 22.05 kHz/16-bit/mono WAV
 │   ├── voice_profile.py  # 真人音色提炼映射（基频 → pitch 反查）
 │   ├── updater.py       # GitHub Releases 检查与下载校验
 │   ├── theme.py         # auto / light / dark 解析
@@ -215,6 +225,7 @@ WhaleGirlPet/
 |---|---|
 | `Alt+Shift+F` | 显示 / 隐藏桌宠 |
 | `Ctrl+Alt+V` | 语音说一句（先说唤醒词再说话可连续对话） |
+| `Ctrl+Alt+C` | 开/关连续听（VAD 一句接一句；说一句停一下，再按一次停止） |
 
 托盘图标：左键单击切换显示，右键出菜单（面板 / 显示隐藏 / 自主行动 / 静音 / 主题 / 退出）。
 
@@ -225,7 +236,7 @@ WhaleGirlPet/
 - 立绘放大到 0.7 倍时素材 alpha 边缘会有台阶（非蒙版造成），需要 2 倍超采样才能彻底平掉。
 - 摔跤类 60°+ 翻转贴到屏幕最边缘时，仍可能轻微出界。
 - 不同皮肤立绘来自不同批次的生成，脸与服装细节不完全一致（正在统一重绘）。
-- 语音唤醒需要先按 `Ctrl+Alt+V`，不是常驻离线监听。
+- 语音不是常驻离线监听：单句要先按 `Ctrl+Alt+V`；连续听要先按 `Ctrl+Alt+C`，再按一次停止。连续听仍是“一句一录一识别”的按轮模式，不是流式逐字 ASR；TTS 开始后不仅暂停下一轮，还会中止当前正在采集的录音，结束后留 600 ms 静默尾巴再恢复，避免把鲸鱼娘自己的声音或尾音转成文字（`build/test_asr_continuous_pause.py` 验证暂停期 0 文本、恢复后 2 文本）。
 - 仅支持 Windows（依赖 `winreg`、DWM、`GetSystemPowerStatus`）。
 
 ---
@@ -248,8 +259,9 @@ WhaleGirlPet/
 
 ## 许可与声明
 
-本分支（`main`）是 MIT 历史归档：当前内容和 `v3.2.0-sprite` 及更早版本按 [MIT](LICENSE) 授权；已发布的 MIT 副本无法收回。新版本（`feat/v3.3-observe` 及后续 Release）改为 PolyForm Noncommercial 1.0.0，允许学习/修改/非商业内部部署/非营利生态扩展，禁止收费 SaaS、售卖源码、收费产品与增值服务。分界见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
+从本文件首次提交所在的 commit 起，新版本代码按 [PolyForm Noncommercial 1.0.0](LICENSE) 授权：允许学习、修改、非商业内部部署和非营利生态扩展；禁止收费 SaaS、售卖源码、收费产品/增值服务。此前已发布的版本仍按 [MIT](LICENSE-MIT) 授权，旧副本无法收回。完整边界见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
+- `vendor/wg3d/` 下的 `wg3d.dll`、导入库和公共头**不在 PolyForm 范围内**，按引擎专有许可与项目级 SDK 授权使用；见 [`THIRD_PARTY_WHALEGIRL3DENGINE.md`](THIRD_PARTY_WHALEGIRL3DENGINE.md)。
 - 角色形象为 DeepSeek 鲸鱼娘（社区昵称「大肥鱼」）的同人二创，**角色相关权利归原权利方**，本仓库不主张任何角色版权。
 - 立绘与音效由生成/公开素材整理而来，仅供个人非商业使用；商业用途请自行确认授权。
 - 本项目与 DeepSeek 官方无隶属关系。

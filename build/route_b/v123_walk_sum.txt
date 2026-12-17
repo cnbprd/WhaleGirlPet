@@ -1,0 +1,1 @@
+{"mode":"headless","frames":60,"fps":34.46,"p50_ms":2.50,"p95_ms":8.93,"p99_ms":78.44,"work_ms":4.38,"hitch":2,"update_ms":0.22,"render_ms":0.71,"readback_ms":0.92,"region_ms":0.00,"overlay_ms":0.00,"swap_ms":0.00,"rss_mb":167.0,"private_mb":288.0,"clip":"walk","face":"open","card":""}

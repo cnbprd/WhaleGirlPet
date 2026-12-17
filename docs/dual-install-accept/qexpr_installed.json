@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-03",
+  "status": "isolated-test-candidate",
+  "installer": {
+    "path": "dist/3d/WhaleGirlPet-Setup-3.3.0-dual-expr-dev.exe",
+    "bytes": 8032808,
+    "sha256": "15D1B4480DAFE3AD77C9C3BD732F6051EC3368EF77D54B1E39254608C8B9809D",
+    "app_id": "WhaleGirlPet3D-Test-Dual-Expr"
+  },
+  "payload_zip": {
+    "path": "3d/whale3d-whale-girl-v3.3-dual-expr-dev.zip",
+    "bytes": 8300688,
+    "sha256": "3FBD2DB57885EB92A2C4C357D228B45DC96757882A15818E333E24F094B162A0"
+  },
+  "q_assets": {
+    "wgm": {
+      "bytes": 2063641,
+      "sha256": "B6EBDBB64C9631AB4356117DA6842A59E37F9380366B65D80BDB457CDC6DE326",
+      "triangles": 17844,
+      "joints": 28,
+      "morph_targets": 165
+    },
+    "glb": {
+      "bytes": 4014784,
+      "sha256": "9F81BFA8D86E67D80541F6D674F1E4B910662736A7346CC10B59248FBDFD8D1A",
+      "note": "current Blender re-export; byte hash can vary across export runs and is not used by the installer"
+    },
+    "vrm": {
+      "bytes": 4016092,
+      "sha256": "C1DFB433CE95734563C726BEF6DC31A526EEDF043303A5E53D9FA7C0B9701398",
+      "nodes": 30,
+      "note": "current Blender re-export; byte hash can vary across export runs and is not used by the installer"
+    }
+  },
+  "shape_keys": [
+    "EyeBlinkLeft", "EyeBlinkRight", "EyeSquintLeft", "EyeSquintRight",
+    "CheekSquintLeft", "CheekSquintRight",
+    "MouthSmileLeft", "MouthSmileRight", "MouthFrownLeft", "MouthFrownRight",
+    "MouthClose"
+  ],
+  "morph_target_layout": "15 primitives x 11 ARKit keys = 165 targets",
+  "checks": {
+    "install_exit": 0,
+    "content_manifest_verified": true,
+    "installed_q_wgm_sha256_matches_payload": true,
+    "installed_q_single_load": "17844 triangles, 28 joints, 165 morph targets",
+    "dual_switch": true,
+    "q_neutral_capture": true,
+    "q_blink_hold_capture": true,
+    "q_natural_blink_scheduler": true,
+    "glb_morph_check_ok": true,
+    "glb_max_delta": 0.07568,
+    "q_happy_udp_capture": true,
+    "q_sad_udp_capture": true,
+    "adult_still_65_joints_114_morphs": true
+  },
+  "perf_ab": {
+    "method": "single Q form, 3 capture runs each, WHALE3D_FACE=open, same payload and window size",
+    "q0_update_us_avg": 60.55,
+    "q165_update_us_avg": 103.64,
+    "delta_us": 43.09,
+    "samples": {"q0": 4, "q165": 6},
+    "note": "preliminary A/B, not a soak; GPU memory not measured"
+  },
+  "outline_combo": {
+    "method": "temporary passes.json in build/dual-dev/expr-payload, removed after capture; happy/no-outline vs happy/outline at same 420x620 framing",
+    "expressions": ["happy", "sad", "blink"],
+    "image": "docs/qform-accept/q_expr_outline_compare.png",
+    "image_size": [1740, 742],
+    "nonblack_px_no_outline": 51044,
+    "nonblack_px_outline": 51579,
+    "nonblack_delta_pct": 1.05,
+    "mean_luminance_no_outline": 116.5,
+    "mean_luminance_outline": 112.4,
+    "mean_luminance_delta_pct": -3.52,
+    "blue_dominant_px_no_outline": 27075,
+    "blue_dominant_px_outline": 26387,
+    "blue_retention_pct": 97.46,
+    "verdict": "Q blink/happy/sad survive outline-on with color; not rebuilt into an outline-on installer"
+  },
+  "evidence": [
+    "docs/dual-install-accept/installed_qexpr_compare.png",
+    "docs/qform-accept/q_expr_compare.png",
+    "docs/qform-accept/q_natural_blink.png",
+    "docs/qform-accept/q_expr_outline_compare.png",
+    "docs/qform-accept/chibi_expr_check.json",
+    "docs/dual-install-accept/qexpr_natural_blink.json",
+    "docs/dual-install-accept/qexpr_natural_blink.log",
+    "docs/dual-install-accept/qexpr_installed_neutral.log",
+    "docs/dual-install-accept/qexpr_installed_happy.log",
+    "docs/dual-install-accept/qexpr_installed_sad.log",
+    "docs/dual-install-accept/qexpr_installed_single.log",
+    "docs/dual-install-accept/qexpr_installed_blink.log"
+  ],
+  "boundaries": [
+    "Q expression installer is isolated test only; production 3d/whale3d.exe is unchanged.",
+    "No passes.json in this package; outline is off.",
+    "Outline combo was tested with a temporary passes.json in the payload and removed afterward; no outline-on installer was built.",
+    "Blink validation covers both WHALE3D_BLINK_HOLD=1 and the real 3.2 s scheduler with WHALE3D_FACE=auto; production cadence still needs a longer soak.",
+    "Happy/sad validation uses UDP EmotionBridge; Q eye squint is subtle because the 11-key set only approximates ARKit.",
+    "165 morph targets are 15 primitives x 11 keys; size/performance trade-off is not finalized.",
+    "GLB/VRM hashes are for the current Blender re-export only; byte hashes vary across export runs and the installer validates only the WGM.",
+    "content.json still does not hash WGM files; installer is unsigned."
+  ]
+}

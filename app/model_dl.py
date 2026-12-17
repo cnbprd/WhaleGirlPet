@@ -5,12 +5,30 @@
 """
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from PySide6.QtCore import QThread, Signal
 
 CHUNK = 1 << 20
 UA = "WhaleGirlPet/2.0 (+local)"
+
+
+def url_is_safe(url: str) -> bool:
+    """只允许 https 下载；http 仅放行本机回环（自建模型源本地调试）。
+
+    与 updater.url_is_safe 同一标准（v3.0.21 审计）：模型包不执行但可能被换包
+    投毒（假 .gguf），明文传输把下载交给中间人；file:// / ftp:// 这类非 http(s)
+    scheme 一律拒绝，避免用户粘贴的地址读本地文件。"""
+    try:
+        p = urllib.parse.urlsplit(str(url or "").strip())
+    except ValueError:
+        return False
+    if p.scheme == "https" and p.hostname:
+        return True
+    if p.scheme == "http" and p.hostname in ("127.0.0.1", "localhost"):
+        return True
+    return False
 
 
 class ModelDownloader(QThread):
@@ -30,6 +48,9 @@ class ModelDownloader(QThread):
         self._stop = True
 
     def run(self):  # noqa: D102
+        if not url_is_safe(self.url):
+            self.failed.emit(self.item_id, "下载地址不是 https（或 http 回环），已拒绝")
+            return
         tmp = self.dest + ".part"
         os.makedirs(os.path.dirname(self.dest), exist_ok=True)
         pos = 0
@@ -92,6 +113,8 @@ def resolve_gguf_url(url: str):
     u = (url or "").strip()
     if not u:
         return "", ""
+    if not url_is_safe(u):
+        return "", ""    # 非 https（或 http 回环）地址一律不解析不下载
     if u.split("?")[0].lower().endswith(".gguf"):
         return u, u.split("?")[0].rsplit("/", 1)[-1]
 
@@ -119,7 +142,7 @@ def resolve_gguf_url(url: str):
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             html = r.read().decode("utf-8", "ignore")
-        hits = re.findall(r'https?://[^\s"\'<>]+\.gguf', html)
+        hits = [h for h in re.findall(r'https?://[^\s"\'<>]+\.gguf', html) if url_is_safe(h)]
         if hits:
             return hits[0], hits[0].rsplit("/", 1)[-1]
     except Exception:  # noqa: BLE001

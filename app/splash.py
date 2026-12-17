@@ -29,7 +29,7 @@ FADE_IN = 0.55              # 淡入时长
 MAX_LIFE_MS = 15000         # v3.0.6：兜底存活上限，超过就无条件收掉
 
 # 只用同一套立绘：三帧轮播里另外两帧是不同服装，切换像换装，反而跳。
-FRAMES = ["skins/default.png"]
+FRAMES = ["skins/tomie.png"]
 
 
 class LoadingSplash(QWidget):

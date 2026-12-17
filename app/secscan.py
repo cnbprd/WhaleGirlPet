@@ -16,8 +16,6 @@ import winreg
 
 import security_rules
 
-from PySide6.QtCore import QThread, Signal
-
 PS_TIMEOUT = 25
 
 # PowerShell 7 无法导入 Defender 的 Windows 模块，必须用 Windows PowerShell 5.1。
@@ -630,42 +628,13 @@ def openscan_hint() -> str:
     return "建议操作：Windows 安全中心 → 病毒和威胁防护 → 快速扫描"
 
 
-class ScanWorker(QThread):
-    done = Signal(dict)
-
-    def run(self):
-        self.done.emit(build_report())
+_WORKER_NAMES = {"ScanWorker", "SummaryWorker", "FirewallWorker", "UpdateWorker"}
 
 
-class SummaryWorker(QThread):
-    """只取一句安全摘要，开机早报用（比全量体检快）。"""
-    done = Signal(str)
+def __getattr__(name: str):
+    """Qt 线程包装延迟导入，保证 secscan 本体不依赖 PySide6。"""
+    if name in _WORKER_NAMES:
+        import secscan_workers
 
-    def run(self):
-        try:
-            self.done.emit(defense_summary())
-        except Exception:  # noqa: BLE001
-            self.done.emit("")
-
-
-class FirewallWorker(QThread):
-    """每周体检用：只读三档开关。"""
-    done = Signal(list)
-
-    def run(self):
-        try:
-            self.done.emit(firewall_status())
-        except Exception:  # noqa: BLE001
-            self.done.emit([])
-
-
-class UpdateWorker(QThread):
-    """后台更新病毒库，不阻塞界面。"""
-    done = Signal(bool, str)
-
-    def run(self):
-        try:
-            r = update_signatures()
-            self.done.emit(bool(r.get("ok")), str(r.get("msg", "")))
-        except Exception as e:  # noqa: BLE001
-            self.done.emit(False, str(e)[:100])
+        return getattr(secscan_workers, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

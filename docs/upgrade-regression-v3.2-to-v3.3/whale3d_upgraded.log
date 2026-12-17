@@ -1,0 +1,36 @@
+
+=== 鲸鱼娘 session 2026-11-30 17:11:40 pid=8672 ===
+Log: F:\WhaleGirlPetInstallTest\upgrade\whale3d.log (append=1)
+Content manifest: verified package hashes
+summary mode=headless-cpu frames=60 fps=0.0 interval_p50=0.00ms p95=0.00ms p99=0.00ms work=0.00ms hitch=0 update=0.00ms render=0.00ms readback=0.00ms region=0.00ms overlay=0.00ms swap=0.00ms rss=10.4MB private=2.2MB clip= face=
+headless done frames=60 gl_error=0x0 center_alpha=0 render=0 summary=-
+
+=== 鲸鱼娘 session 2026-11-30 17:11:40 pid=29424 ===
+Log: F:\WhaleGirlPetInstallTest\upgrade\whale3d.log (append=1)
+Content manifest: verified package hashes
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 65 joints, clips=idle/walk (cooked)
+Springs mapped: 4/4 chains (noRoot=0, noSelf=0)
+Cooked model loaded: assets/models/whale_girl.wgm (55126 triangles, 85 joints, 19 meshes)
+Model loaded: assets/models/whale_girl.wgm (55126 triangles, 65 joints, 114 morph targets, 0 animations)
+Spring bones: 4 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:47832
+ShellUi: tray promotion set for key=9693262477513354713
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite layer: ready (overlay F:\WhaleGirlPetInstallTest\upgrade\assets/2d_bridge)
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=29.8 triangles=55126 update_us=102.47 animator=self clip=idle face=open passes model=0.09ms hitmask=0.60ms sprite=0.00ms region=0.39ms frame_last=0.65ms
+fps=28.2 triangles=55126 update_us=138.87 animator=self clip=idle face=blink passes model=0.07ms hitmask=0.77ms sprite=0.00ms region=0.42ms frame_last=0.93ms
+fps=28.9 triangles=55126 update_us=93.86 animator=self clip=idle face=open passes model=0.07ms hitmask=0.70ms sprite=0.00ms region=0.43ms frame_last=0.63ms
+fps=28.5 triangles=55126 update_us=140.19 animator=self clip=idle face=open passes model=0.06ms hitmask=0.70ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=28.8 triangles=55126 update_us=98.29 animator=self clip=idle face=open passes model=0.06ms hitmask=0.68ms sprite=0.00ms region=0.48ms frame_last=0.74ms
+fps=26.2 triangles=55126 update_us=140.89 animator=self clip=idle face=open passes model=0.08ms hitmask=0.69ms sprite=0.00ms region=0.49ms frame_last=0.81ms
+fps=28.9 triangles=55126 update_us=103.03 animator=self clip=idle face=open passes model=0.07ms hitmask=0.66ms sprite=0.00ms region=0.49ms frame_last=0.73ms

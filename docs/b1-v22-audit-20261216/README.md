@@ -1,0 +1,850 @@
+# b1 v22 VRM 审计与四视图（2026-12-16）
+
+## 1. 无头导入验证
+- Blender 4.5.10 启用插件 `VRM_Addon_for_Blender-release`（默认未启用）→ `import_scene.vrm` 导入 `build/route_b/whale_girl_b1_maid_v22_spring.vrm` 成功。
+- 存档：`build/route_b/whale_girl_b1_maid_v22_imported.blend`。
+- 网格（导入后）：Body 5876 v / Face 4109 v / Hair 24870 v / MaidOutfit 17207 v / FinTail 885 v / EarFinL 266 v / EarFinR 266 v。
+- 材质槽（Blender）：Body 3、Face 6、Hair 1、MaidOutfit 7（MaidNavy/…/MaidWhaleBlue）、EarFin 1、FinTail 1 = 19 槽；另 Blender 内 MToon Outline 材质 3 个。
+
+## 2. 四视图渲染
+- 脚本 `build/body/_render_v22_import.py`，EEVEE Next + Standard 视图变换 + 亮色世界光（0.9,0.92,0.95,0.9）+ Sun 2.2，正交机位，bbox z 0–1.612 m。
+- 图：`v22_import_front/side/back/34.png`。
+- 观察：正面腿几乎不可见（仅见细线到鞋），疑为 Body 腿部材质/alpha 或权重问题，待查；鲸尾从正向看贴右侧、尾叶像心形贴片，无弯曲；耳鳍像两片尖三角；女仆裙/围裙是纯白壳、无荷叶边细节。
+
+## 3. VRM 1.0 侧核对（`_probe_v22b.py`）
+- `VRMC_springBone`：35 springs（Bust 2 / TopsUpperArm 12 / Skirt 6 / Hair 15）+ 28 colliders；**无 Tail / EarFin 链**。
+- `VRMC_vrm.meta`：authors WhaleGirl Project；commercialUsage corporation；modification allowModification；**avatarPermission onlyAuthor；allowRedistribution false**（对外发布需改导出设置或只发 cooked）。
+- 脸 UV：Face (merged)(Clone) TEXCOORD_0 u∈[0.014,0.990]，**不满足 uv.x<0.5**。
+- morph：Face 网格 57 targets，VRoid 命名 `Fcl_ALL/BROW/EYE/MTH/HA_*`（含 A/I/U/E/O）；VRM1 预设表达式 18 个。
+- 材质 19（VRM）/ 贴图 21 / 图像 22 / skin joints 185（走 palette，上限 1024，合法）。
+
+## 4. “腿消失”排查结论（`_probe_v22_legs.py` / `_probe_v22_legs2.py`）
+- Body 网格 z<0.55 有 1724 顶点（z 范围 −0.000..1.598），腿部几何完整，无 shape key 把腿缩回。
+- Body 材质槽：slot0 `N00_000_00_Body_00_SKIN (Instance)` blend=HASHED、bf_cull=True；slot1 HairBack、slot2 Shoes。
+- 把 Body 三槽临时替换为不透明纯色 Principled（Alpha=1）后重渲：**双腿完整出现**（`v22_legtest_body_opaque.png`，EEVEE Next + Standard + 亮色世界光 1.0 + Sun 2.5）。
+- 结论：**腿不是几何/权重丢失，是 EEVEE 下 MToon 皮肤材质的 HASHED 透明/贴图 alpha 导致不可见**（Blender 预览问题）；引擎侧是否同样受 alpha 影响需 cook 后在引擎里确认。
+
+## 5. 鞋脚错位修复（v23，`_probe_v22_shoes.py` / `sculpt_b1_v23_footfix.py`）
+- 实测：`MaidOutfit` 的 `MaidShoeBlack` 槽（392 面 / 248 顶点）原 bbox y[−0.211, 0.004] z[0.042,0.101]，而脚部皮肤 y[−0.126, 0.078] z[0.015,0.119] —— **鞋面网格整体前移了 80 mm**（超出脚尖骨 J_Bip_L_ToeBase tail y=−0.134 一大截），Body 自带 `N00_001_01_Shoes` 槽（540 面 z 0..0.090）才是贴脚鞋底。
+- 修复：`MaidShoeBlack` 248 顶点整体 y +0.080，修后 bbox y[−0.131, 0.084] z[0.042, 0.101]，与脚吻合；存 `build/route_b/whale_girl_b1_maid_v23_footfix.blend`（仍为导入档格式，未回写 VRM）。
+- 足部特写渲染（审查用不透明皮肤）：`v23_footfix_front.png`，鞋面/鞋底完整包住脚，不再露粉色脚块。
+
+## 6. v23 回写 VRM（直接二进制补丁，非重导出）
+- 方式：Python 解析 GLB（`_patch_v23_step1.py` 定位 → `_patch_v23_apply.py` 打补丁）——`MaidShoeBlack`（材质 idx 17）只对应 `MaidOutfitMesh` 一个 prim，accessor 793，248 顶点 VEC3 float；原地 z −0.080（glTF Y 朝上，Blender +y = glTF −z），同步更新 accessor min/max；重建 JSON 块（仅该 accessor 的 min/max 变化），BIN 块其余字节原样保留。
+- 输出：`build/route_b/whale_girl_b1_maid_v23_footfix.vrm`（15,845,332 B；v22 为 15,845,336 B）；扩展对象 `extensions` 深比较 `True`。
+- 校验（`_verify_v23_roundtrip.py`，Blender 重新导入）：`MaidShoeBlack` 392 面 bbox x[−0.126,0.126] y[−0.131,0.084] z[0.042,0.101]；Face morph targets 57；骨骼 185；网格 Body/EarFinL/EarFinR/Face/FinTail/Hair/MaidOutfit 7 个；`VRMC_springBone` 35 springs、材质 19、图像 22、节点 198 全部不变。
+- 往返足部渲染：`v23_vrm_roundtrip_feet.png`；存档 `build/route_b/whale_girl_b1_maid_v23_footfix.blend`（由 v23 VRM 重导入生成）。
+- 未做：meta 权限、脸 UV、Fcl 映射、材质合并、双鞋（`N00_001_01_Shoes` 槽 vs `MaidShoeBlack`）主次未定；尚未 cook 进引擎。
+
+## 7. v24 单鞋 + cook + 引擎冒烟（`_patch_v24_single_shoe.py`）
+- 从 v23 删除 `Body (merged)` 里使用 `N00_001_01_Shoes` 的 prim（550 顶点），并移除该材质、重映射材质索引；输出 `build/route_b/whale_girl_b1_maid_v24_single_shoe.vrm`（15,843,920 B）。extensions 深比较仍相等；185 joints / 35 springs / 198 nodes 不变；材质 19→18。
+- Cook：`whale3d-cook.exe v24.vrm v24.wgm` → exit 0；日志 `build/route_b/cook_b1_maid_v24.log`：82,136 triangles（v22 为 82,676）、185 joints、342 morph targets、35/35 springs mapped、primitives=19、batches=19。生成 `.tex*.msz` 侧车，v24 文件合计 24 个 / 23,998,035 B。
+- 引擎冒烟：`3d/engine/build/test_wgm_only.exe v24.wgm` exit 0，`drawplan: primitives=19 batches=18 merged=1 max_batch=2`、`draw_calls=18 triangles=82136`、`wgm-only: 82136 triangles, 185 joints, clip=idle time=2.00`、`Cooked model loaded ... (7 meshes)`；无 GL 错误输出。
+- 未做：引擎内视觉截图验收（腿是否可见 / palette 渲染），未测 UDP 情绪与口型；材质 18 仍 >8；meta/UV/Fcl 映射未改。
+
+## 8. 引擎 palette 路径实测（`test_skin_palette.exe`，12-16 编）
+- `test_skin_palette.exe v24_single_shoe.wgm`：`joints=185 jointCount=185`；`frame=320x320 covered_pixels=5301 differing_pixels=0 max_diff=0`（uniform 与 palette 两条路径逐像素一致）；`batches=18 uploads_uniform=1 uploads_palette=1`；`dedupe_off batches=18 uploads=18 passes=1`。
+- 程序整体打印 **FAIL**：源码判定是“dedupe-off uploads 必须比 dedupe-on 多”，本模型两边都是 18（每批各自上传），属去重断言未满足，**非渲染/加载失败**（像素差 0，加载成功）。
+- `pose_render_test.exe` / `morph_render_test.exe` 为 12-11 旧二进制，加载 v24 wgm 失败（load failed），未能落盘截图；引擎内“腿是否可见”仍未肉眼验收。
+## 9. 表情映射审计 + v25 meta 放开（12-16）
+- 资产端：Face 57 个 target 全是 `Fcl_*`，无任何 ARKit 名（JawOpen/MouthSmileLeft…）、无 `aa/ih/ou/ee/oh` 命名。VRM1 预设 18 个已映射到 Fcl：happy→Fcl_ALL_Joy、sad→Fcl_ALL_Sorrow、angry→Fcl_ALL_Angry、surprised→Fcl_ALL_Surprised、aa/ih/ou/ee/oh→Fcl_MTH_A/I/U/E/O、blink→Fcl_EYE_Close。
+- 引擎端（`src/model.cpp` 333–560）：13 个 Fcl 语义槽存在，资产 13 个名字全部命中，但**预设 `setExpression(happy/sad/angry/surprised/relaxed/blink…)` 只 set ARKit 名**，5 个 viseme 槽只认字面名 `aa/ih/ou/ee/oh`，且白名单没有 Surprised 语义槽 → 在 v24 上走预设/UDP/口型路径实际命中 0 个 morph，必须补引擎别名或加资产别名 target。
+- 旁证：Body 皮肤 `baseColorTexture`（2048² RGBA PNG，`_10`）alpha 通道 1,002,470 像素 <128（约 24%），材质 `alphaMode=MASK cutoff=0.5` → 掉腿很可能源于此贴图 alpha，而非 `_BlendMode`，待查 UV 区段。
+- v25：`_patch_v25_meta.py` 仅改 `VRMC_vrm.meta`（avatarPermission=everyone、allowRedistribution=true），BIN 原样、extensions/joints 185/materials 18/nodes 198/meshes 7 不变；`build/route_b/whale_girl_b1_maid_v25_meta.vrm` 15,843,916 B sha 98d98c0fe568a1ba。
+
+## 10. 掉腿根因确诊 + v26（12-16）
+- `_probe_v25_leg_alpha.py`：Body 皮肤 prim 按顶点 Z 分段采样 baseColorTexture alpha：腿 z<0.45 共 976 顶点，**634 个 alpha<128（65%）**，均值 88；躯干 258/863；头臂 487/2787。→ 材质 `alphaMode=MASK cutoff=0.5` 下腿被遮罩裁掉，Blender HASHED 掉腿与 VRM 语义一致；非权重/几何问题。
+- 其余材质 alphaMode：HairBack/FaceMouth/Face/EyeWhite/Hair 为 MASK；EyeIris/Brow/Eyeline 为 BLEND。
+- v26：`_patch_v26_skin_opaque.py` 仅把 `N00_000_00_Body_00_SKIN (Instance)` 改 `alphaMode=OPAQUE` 并删 alphaCutoff，其余原样；`build/route_b/whale_girl_b1_maid_v26_skin_opaque.vrm` 15,843,900 B sha b2f2cd87590a82d4（含 v25 meta 权限），18 材质 / 185 joints。
+- cook v26 exit 0：82,136 tri / 185 joints / 342 morph / 35/35 springs / primitives=19 batches=19；`test_wgm_only.exe` exit 0：batches=18 merged=1 max_batch=2、draw_calls=18、morph_src=6、无错。引擎内视觉截图仍未拿到。
+
+## 11. v26 真材质复渲验证（12-16）
+- `_render_v26_import.py`（Blender 无头 + VRM 插件导入 v26，无审查材质替换，EEVEE Next + Standard）→ `docs/b1-v22-audit-20261216/v26_front.png`、`v26_34.png`。
+- 结果：**双腿完整可见**，鞋与脚对齐、无粉色脚块外露；皮肤材质 alpha 修复生效（纯资产修复，无需引擎/渲染门禁放宽）。
+- 同图仍可见的待办：头发仍是短发、裙为白色硬壳、尾巴在体侧悬空且与裙摆分离（尾柄朝向/挂点需在造型阶段重做）、耳鳍仍是三角片。
+
+## 12. 表情映射资产侧补齐 v27（12-16）
+- 方案：不改引擎、不动 BIN——在 Face 网格 `extras.targetNames` 与 6 个 primitive 的 `targets` 末尾追加 38 个别名 target，**复用原 delta accessor 索引**（`_patch_v27_morph_alias.py`）。
+  - 口型 5：`aa/ih/ou/ee/oh` ← `Fcl_MTH_A/I/U/E/O`（引擎 5 个 viseme 槽只认这 5 个字面名）。
+  - ARKit 33：覆盖引擎 `applyExpression` 预设与 `speaking` 用到的名字（JawOpen/MouthFunnel、MouthSmile*/MouthDimple*/CheekSquint*/EyeSquint*/EyeBlink*、BrowInnerUp、MouthFrown*/MouthShrugLower/MouthLowerDown*/MouthClose、BrowDown*/MouthPress*/NoseSneer*/JawForward/MouthUpperUp*/MouthLeft、BrowOuterUp*/EyeWide* 等），按语义映射到最接近的 Fcl_*（surprised 用 Fcl_BRW/Eye_Surprised，angry 用 Fcl_BRW/Eye/MTH_Angry，joy 用 Fcl_MTH/Eye_Joy，sad 用 Fcl_MTH_Sorrow 等）。
+- 结果：`whale_girl_b1_maid_v27_morph_alias.vrm` 15,848,480 B sha 7579feb77dc2f444；targets 57→95（每 primitive 95），18 材质 / 185 joints / 198 nodes / meta everyone+allowRedistribution 保持。
+- cook v27 exit 0：570 morph targets（95×6）；`test_wgm_only` exit 0：batches=18、morph_src=6、morph_bytes=49308（与 v26 相同，疑为仅统计已映射语义槽或旧字段口径），**别名是否真正驱动渲染未验证**（缺可加载 v27 的渲染测试二进制）。
+
+## 13. 引擎内首张截图（12-16）
+- 旧 `pose_render_test.exe` 为 12-11 产物加载 v27 失败；用本机 w64devkit g++ 针对当前 `libwg3d.a` 重编（旧文件备份 `pose_render_test.old.exe`），`pose_render_test.exe v27.wgm` exit 0：`nodes=198 joints=185 tris=82136`。
+- 输出 5 张 PPM（`build/v47/pose_*.ppm`，420×620），转 PNG `docs/b1-v22-audit-20261216/v27_engine_neutral.png`（51,774 非黑像素）。
+- **引擎内肉眼确认：双腿完整渲染可见**（皮肤 OPAQUE 修复在 whale3d 生效），女仆装/耳鳍/鲸尾/头发均出图；截帧只到鞋口（视野裁切），`Neck=-1 Head=-1` 因 VRoid 骨名与旧测试 `Neck/Head` 不匹配，5 张帧实为同一 rest 姿态（表情/骨头驱动未在此测试验证）。
+- 未验：UDP happy/sad/surprised、口型、弹簧动态、gl_error 日志未显式打印。
+
+## 14. 引擎内表情/口型实测（v27，12-16）
+- 自写 `build/body/expr_shot_routeb.cpp` 编为 `build/tests/expr_shot_routeb.exe`（w64devkit g++ + libwg3d.a），在 v27 wgm 上运行 exit 0，全程 `glerror=0`。
+- `morphs=70`（13 Fcl + 52 ARKit + 5 viseme 槽全部映射），探针 `hasMorph(Fcl_ALL_Joy/aa/JawOpen/MouthSmileLeft/EyeWideLeft/BrowOuterUpLeft/MouthFrownLeft/Fcl_MTH_A/oh)` 全为 1。
+- 像素差 vs neutral（阈值>8）：full happy 1602 / sad 961 / surprised 984 / angry 997 / speaking 1011；face happy 7238 / sad 1931 / surprised 1362 / aa 500 / Fcl_MTH_A 500 —— **aa 与 Fcl_MTH_A 差异完全相同=500，证明别名 target 在引擎内真实生效**；speaking 有 1011 像素变化（口型/张嘴生效）。
+- 观感问题：happy 因 MouthSmile*/MouthDimple*/CheekSquint* 全部映射到 Fcl_MTH_Joy/Fcl_EYE_Joy，张嘴夸张偏大（像大笑/嚎叫），后续需调别名映射权重或改映射到 Fcl_ALL_Joy/Fcl_MTH_Fun。
+- 产物：`docs/b1-v22-audit-20261216/v27_face_expr_montage.png`（neutral/happy/sad/surprised/aa/Fcl_MTH_A）、`v27_full_montage.png`（neutral/speaking/happy/surprised）、`v27expr_*.ppm` 在 `build/v47/`。
+
+## 15. v28 笑容收敛（12-16）
+- `_patch_v28_smile_soft.py`（从 v27）：把 `MouthSmileLeft/Right`、`MouthDimpleLeft/Right` 的 delta 改指向 `Fcl_MTH_Fun`，`CheekSquintLeft/Right` 改指 `Fcl_EYE_Fun`（不再用 Fcl_MTH_Joy/Fcl_EYE_Joy）。
+- `whale_girl_b1_maid_v28_smile_soft.vrm` 15,848,480 B sha f1c2830d01a3b1fe；cook exit 0（570 targets）；`expr_shot_routeb` exit 0，全帧 glerror=0。
+- face 像素差 vs neutral：happy 7238→3238（闭嘴微笑），sad 1931、surprised 1362、aa 500 不变；对照图 `docs/b1-v22-audit-20261216/v28_vs_v27_happy.png`（neutral / v27 happy / v28 happy）。
+- 遗留：v28 happy 眼部偏闭（EyeBlink+Fcl_EYE_Fun 叠加），可再调权重。
+
+## 16. 材质 18→12：Maid 调色板图集合批 v29（12-16）
+- `_patch_v29_maid_atlas.py`（从 v28）：7 个纯色 Maid* 材质（Navy/LaceWhite/Gold/LaceTrim/Lacing/ShoeBlack/WhaleBlue）拟合成 1 张 8×1 sRGB 调色板 PNG（线性 baseColorFactor 转 sRGB），写成单材质 `MaidPalette`（baseColorTexture，sampler NEAREST+CLAMP）；7 个 primitive 的 TEXCOORD_0 改为常量取各自色格中心（新增 accessor/bufferView），材质索引统一为 11，删除原 12–17 六个材质。
+- `whale_girl_b1_maid_v29_maid_atlas.vrm` 15,985,272 B sha 889e6d7c1668602d；材质 18→**12**（仍 >8：11 个 VRoid/耳鳍/尾 + MaidPalette）。
+- cook exit 0（82,136 tri / 185 joints / 570 morph / 35/35 springs）；`test_wgm_only` exit 0：**draw_calls 18→12、batches 12、merged=2、max_batch=7**，无 GL 错误。
+- `expr_shot_routeb` exit 0 全程 glerror=0；`docs/b1-v22-audit-20261216/v29_engine_full.png` 可见：藏青裙身/白裙/金色颈环/蓝尾/黑色金扣鞋颜色正确，鞋完整入画，双腿可见。
+
+## 17. 用户确认身体锁定 + v30 尾巴 S 弯（12-16）
+- 用户指令：照着《大肥鱼成人形态》做造型，**身高、腿长、三围不变**（沿用 v29 身体，不改骨架/比例）；造型规格见 `docs/b1-v22-audit-20261216/STYLE_SPEC_20261216.md`。
+- v30：`_patch_v30_tail_s.py` 对 FinTail（mesh `stem`，accessor 751，885 顶点）做圆弧上翘弯曲（R=0.30，末端抬到 y≈0.97）+ 沿长厚度收细 30% + z 向 S 摆动；只改 POSITION 与 accessor min/max，BIN 其余原样。
+- `whale_girl_b1_maid_v30_tail_s.vrm` 15,985,272 B sha bf953f680e08be19；bbox x[0.033,0.289] y[0.601,0.967] z[-0.250,-0.071]；cook exit 0（570 targets/185 joints/35 springs）。
+- 引擎帧 `docs/b1-v22-audit-20261216/v30_engine_full.png`：正面不再横伸尾棍，尾收在裙后上翘（仍是原心形尾鳍未换月牙，3 骨链+spring 未加）；待做：月牙尾鳍、尾部骨链与 spring。
+
+## 18. v31 女仆荷叶发带 + 蓝蝴蝶结（12-16）
+- `_patch_v31_headdress.py`（从 v30）：纯程序化新增网格 `HeaddressMesh`（node 198，场景根），挂 `J_Bip_C_Head`（skin joints 索引 9，权重 1.0）；共 148+10 顶点 / 294 tri；复用 `MaidPalette` 材质（发带取白色格 u=0.1875、蝴蝶结取蓝格 u=0.8125，材质设 doubleSided），无新增材质。
+- 几何：头顶弧带 θ∈[-78°,78°]，环心 (0,1.492,0)，内半径 0.104、外缘 0.136 ± 锯齿褶皱；两侧 θ≈±62° 各一片蓝色小蝴蝶结。
+- `whale_girl_b1_maid_v31_headdress.vrm` 15,997,220 B sha 791dee9c1e5f34c3；cook exit 0：82,430 tri（+294）、185 joints、570 morph、35 springs、primitives 21。
+- 引擎帧 `docs/b1-v22-audit-20261216/v31_engine_face.png` / `v31_engine_full.png`：头顶白色荷叶发带 + 两侧蓝蝴蝶结已可见；现为硬锯齿边（非柔纱褶），后续可细分/加噪。
+
+## 19. 耳鳍重做 v33（12-16）
+- v32（废弃）：`_patch_v32_earfin.py` 重建 EarFin 网格时按 mesh 名含 "L" 判定左右，两片网格名都含 `L`（`EarFinL` / `EarFinL.001`）→ 两只耳朵同侧。
+- v33（`_patch_v33_earfin.py`，从 v31）：改为按引用该 mesh 的节点名 `EarFinL/EarFinR` 判左右。
+  - 新耳鳍：每侧 25 段条带（外蓝+腹白两 primitive），从 |x|≈0.085 根部向外伸到 |x|≈0.30、上缘弧形、下缘 5 个锯齿缺刻、白腹面略内缩并向下拖出白色缘饰；权重 100% `J_Bip_C_Head`。
+  - 材质：耳鳍改用 `MaidPalette` 蓝格(0.8125)/白格(0.1875)，删除 `EarFinMat` 并重映射材质索引 → **材质 12→11**。
+- `whale_girl_b1_maid_v33_earfin.vrm` 16,012,040 B sha 57db29a77be790ab；cook exit 0：81,566 tri（较 v31 减 864）、185 joints、570 morph、35 springs、primitives 23。
+- 引擎帧 `v33_engine_face.png`：左右对称长鳍耳 + 白缘缺刻可见；腹面在引擎光照下偏灰，属光照/材质未区分，不是几何缺失。
+
+## 20. 耳鳍按参考图特写纠正为下垂绒耳 v35（12-16）
+- 用户指出参考图能看清耳形：重新裁切特写/侧视（`build/body/_ref_ear_closeup.png`、`_ref_ear_side.png`）确认：耳根在头侧偏后（太阳穴后方、蝴蝶结下方），**向外+向后+向下**垂伸，深蓝毛面、腹侧白色绒毛，尖端收细指外下方，不是 v33 那种上扬翼状鳍。
+- v33 作废。v34（`_patch_v34_ear_droop.py`：长 0.215、方向 (0.72,-0.30,-0.62)、半宽 0.058）→ 过宽像圆手套。
+- v35（`_patch_v35_ear_slim.py`：长 0.235、方向 (0.66,-0.42,-0.60)、半宽 0.040、sin^1.1 叶形收尖、下缘 6 褶毛边）：`whale_girl_b1_maid_v35_ear_slim.vrm` 16,029,744 B sha 340524d46347c88d；cook exit 0；引擎帧 `docs/b1-v22-audit-20261216/v35_engine_face.png`：两侧下垂蓝绒耳+白毛边出图，仍偏宽偏短未完全像参考，继续可再收窄拉尖。
+- 材质仍 11（耳用 MaidPalette 蓝/白格）。
+
+## 21. 眼睛放大 + 蓝瞳 v37（12-16）
+- 用户反馈“眼睛小了点”。v36（仅放大 1.22/1.24）为中间版。
+- v37（`_patch_v37_blue_eyes.py`，从 v35）：
+  - EyeIris/EyeWhite/FaceEyeline 三个 primitive 的 POSITION 各自按左右眼质心放大 SX=1.32、SY=1.34（不改 Z，不含 Face 皮肤）；更新 min/max。
+  - EyeIris 的 baseColorTexture（1024×512 RGBA）逐像素 HSV 重着色：高饱和像素色相拉到蓝（≈0.60）、饱和度 0.45–0.85、明度×1.15，写回新 bufferView（36,204→17,419 B）。
+- `whale_girl_b1_maid_v37_blue_eyes.vrm` 16,047,276 B sha 20974fc626b704ea；cook exit 0；引擎帧 `docs/b1-v22-audit-20261216/v37_engine_face.png`：眼睛明显变大、虹膜转蓝；眼睑/睫毛仍略压眼，未改脸皮肤与眼睑开口。
+
+## 22. 高漫眼 v38（12-16）
+- 用户反馈要漫画特征。v38（`_patch_v38_anime_eyes.py`，从 v35）：眼睛放大量提高到 SX=1.46、SY=1.52，虹膜重着色为高饱和亮蓝（hue 0.58、s 0.62–0.95、v×1.45 下限 0.82）。
+- `whale_girl_b1_maid_v38_anime_eyes.vrm` 16,038,168 B sha d87eba00259eadcf；cook exit 0；`v38_engine_face.png` 眼睛更大更蓝。
+- 仍非漫画感：引擎 fallback 着色器无 Toon 明暗/描边（cook 日志 `model.frag missing → built-in fallback`），脸/皮肤偏灰、眼睑压眼、无大高光与发色渐变，这些属引擎 shader 与贴图层级待补。
+
+## 23. 呆毛 v39（12-16；Toon 着色器暂缓，用户指示先做其他）
+- `_patch_v39_ahoge.py`（从 v38）：程序化新增 `AhogeMesh`（23 段贝塞尔弧带，约 92 tri，权重 100% `J_Bip_C_Head`，材质 MaidPalette 藏青格 u=0.0625），节点 `Ahoge` 挂场景根。
+- `whale_girl_b1_maid_v39_ahoge.vrm` 16,041,808 B sha ad48da2b93e88d7f；cook exit 0：81,658 tri / 185 joints / 570 morph / 35 springs。
+- 引擎帧 `docs/b1-v22-audit-20261216/v39_face.png`：头顶中央可见一根小呆毛，但黑底+深藏青几乎与背景融在一起，脸框还裁掉上半段，观感偏弱。
+
+## 24. 长卷发 v40（12-16）
+- `_patch_v40_longhair.py`（从 v39）：
+  - MaidPalette 调色板 8×1→16×1，新增格 8 发中蓝 (116,148,206)、格 9 发梢浅蓝 (168,206,244)；全部 MaidPalette 图元 UV 的 u 乘 0.5 对齐新格心（原 8 格颜色不变）。
+  - 新增 `LongHairMesh`（节点 `LongHair`，挂场景根，权重 100% `J_Bip_C_Head`）：后发 8 缕 + 前侧 2 缕，共 500 顶点/480 tri；每缕 24 段正弦波摆动（振幅随长度增大、宽度渐收），t<0.68 用发中蓝、t≥0.68 用发梢浅蓝。
+- `whale_girl_b1_maid_v40_longhair.vrm` 16,071,884 B sha fded5417d1dda479；cook exit 0：82,138 tri（+480）、185 joints、570 morph、35 springs。
+- 引擎帧 `v40_engine_full.png`：两侧和背后出现蓝→浅蓝渐变的长发缕垂到腰下；问题：发片是薄片无厚度、无 spring（跟头刚性）、形状仍偏直板不像卷曲发束。
+
+## 25. 领口蝴蝶结 v41（12-16）
+- `_patch_v41_collarbow.py`（从 v40）：新增 `CollarBowMesh`（10 tri：左右翼+结+两条飘带），挂在 `J_Bip_C_UpperChest`（skin joints 索引 3），材质 MaidPalette 深黑格（u=4.5/16）。
+- `whale_girl_b1_maid_v41_collarbow.vrm` 16,073,964 B sha 735e655b43345ac4；cook exit 0：82,148 tri / 185 joints / 570 morph / 35 springs。
+- 引擎帧 `v41_engine_full.png`：领口黑蝴蝶结过小、与藏青上衣同色系对比低，几乎看不出，需放大并加深对比或外描边。
+
+## 26. 领口蝴蝶结放大版 v42（12-16）
+- `_patch_v42_collarbow2.py`（从 v40 重来）：`CollarBowMesh` 6 quads=12 tri（金底板+双翼+结+飘带+金飘带尖），前移到 z=0.190、中心 y=1.265，翼展 0.105，挂 `J_Bip_C_UpperChest`。
+- `whale_girl_b1_maid_v42_collarbow2.vrm` 16,074,636 B sha d16cb070ff8d3918；cook exit 0；引擎帧 `v42_engine_full.png`、特写 `v42_bow_closeup.png`：黑蝴蝶结+金底板清晰可读；缺点：金底板是矩形方框不像沿翼形描边，略生硬；v41 已被 v42 取代。
+
+## 27. 围裙蓝鲸鱼标 v45（12-16，v43/v44 定位失败作废）
+- `_patch_v43_whalebadge.py`（参数改为 v45_whalebadge3、cy=0.875, cz=0.192）：新增 `WhaleBadgeMesh`（123 顶点/41 tri：椭圆体 16 段+双尾鳍+背鳍+白腹+白眼+水珠），挂 `J_Bip_C_Spine`（joint 1），材质 MaidPalette 蓝格 u=6.5/16 与白格 u=1.5/16。
+- 定位教训：y=1.005/0.945 时压在深色腰带与白围裙交界上不居中，最终 y=0.875 落在白色围裙裙身中央。
+- `whale_girl_b1_maid_v45_whalebadge3.vrm` 16,082,256 B sha ef9f1231bc406bbc；cook exit 0；引擎特写 `v45_badge_closeup.png` 蓝鲸轮廓清晰（尾鳍/背鳍/白腹/眼/水珠可辨）。
+
+## 28. 白色及膝袜 v48（12-16，v46/v47 绕序错误作废）
+- `_patch_v48_whitesocks3.py`（从 v45 鲸鱼标版）：新增 `SocksMesh`（216 顶点/384 tri），左右各 12 段×9 环管状截面，按 Body SKIN 小腿实测截面（cx≈±0.081、rx 0.031→0.048、rz 0.041→0.056、cz −0.004→−0.045）外扩约 6 mm；y 0.070→0.360（及膝上方），顶部两环用金色格做金边；权重 100% 挂 `J_Bip_L_LowerLeg`(96) / `J_Bip_R_LowerLeg`(109)。
+- 绕序教训：两条腿参数化同手性，必须同一绕序 `[a,c,b_,a,d,c]`；左右反写会导致一侧内翻、引擎里呈暗蓝黑洞。
+- `whale_girl_b1_maid_v48_whitesocks3.vrm` 16,096,760 B sha d2cb54380792a30f；cook exit 0；引擎帧 `v48_engine_full.png`、特写 `v48_legs_closeup.png`：白袜+金边可读；仍有内侧细黑条（疑似袜筒与腿内侧间隙/阴影）待查。
+
+## 29. 全长白丝袜 v49/v50（12-16）
+- 用户要求“腿上是白丝袜”：改为全长款。`_patch_v49_whitestocks.py`（从 v45）：`StockingsMesh` 476 顶点/896 tri，y 0.078→0.840 覆盖脚踝到大腿（裙内）：17 环×14 段，截面按 Body SKIN 实测逐环外扩 ~6 mm；大腿各高度：y0.50 rx0.044 / y0.60 rx0.057 / y0.70 rx0.072 / y0.80 rx0.083。
+- 骨骼权重：膝下（y≤0.40）`J_Bip_*_LowerLeg`；膝部 y0.45 环 `LowerLeg+UpperLeg` 0.5/0.5 混合；y≥0.50 `J_Bip_*_UpperLeg`。
+- v49 袜底沿用大喇叭环（rz 0.072），v50 改为 y=0.078 收口环（rz 0.042）→ `whale_girl_b1_maid_v50_whitestocks2.vrm` 16,113,376 B sha d2ecc978918d4f71，cook exit 0（83,091 tri）。
+- 引擎帧 `v50_engine_full.png`：双腿自踝至裙下全白；踝内侧暗色刀形块经比对 v40 原图已存在，是原鞋口/间隙而非袜子破洞，不再追。
+
+## 30. 围裙下摆荷叶边 v51（12-16）
+- `_patch_v51_apronfrill.py`（从 v50）：新增 `ApronFrillMesh`（87 顶点/112 tri），沿身体轴 θ∈[−78°,78°] 28 段、3 排（y=0.674/0.650/0.624，r 在 0.196 基础上随 y 递减线性外扩 0.42/m，最外排叠加 sin(14θ) 波浪），白格 u=1.5/16，权重 100% 挂 `J_Bip_C_Hips`。
+- `whale_girl_b1_maid_v51_apronfrill.vrm` 16,119,588 B sha 792a48d2612eefcb；cook exit 0；特写 `v51_apron_closeup.png` 白围裙下缘出现波浪状延伸荷叶边（与原有衬裙白边叠加，略显平直折角）。
+
+## 31. 呆毛提亮 v52（12-16）
+- `_patch_v52_ahogeblue.py`（从 v51）：原地重写 AhogeMesh 的 TEXCOORD_0（accessor 874，46 顶点）u 由藏青格 0.031 改为发中蓝格 8.5/16=0.53125，v 不变（文件同大小）。
+- `whale_girl_b1_maid_v52_ahogeblue.vrm` 16,119,588 B sha f8733212568fa24f；cook exit 0；头部特写 `v52_head_closeup.png` 呆毛变为亮蓝弧形，在黑底清晰可见。
+- 特写新暴露问题：长发侧片是平整矩形板、右侧挡住耳鳍；嘴部深色污点待查。
+
+## 32. 长发重做 v53（12-16）
+- `_patch_v53_hair2.py`（从 v52）：新增 `LongHairMesh2`（880 顶点/1248 tri）并让 `LongHair` 节点改指新网格（旧 LongHairMesh 留作未引用数据）。结构：后发帘 7 缕（根 y1.505，长 0.56–0.605 到 y≈0.90，4 列弧面 buldge 0.010，收尖 W(t)：t>0.72 二次收束到 8%）+ 后层补缝 3 缕（长 0.54–0.57，z 更靠后 −0.092）+ 肩前侧发 2 缕（根 y1.415 在耳根以下，x 外让 ±0.108→±0.16，z 0.03→0.06，长 0.40，收尖）；颜色 t<0.66 发中蓝、后段发梢浅蓝；仍 100% 挂 `J_Bip_C_Head`(joint 9)。
+- `whale_girl_b1_maid_v53_hair2.vrm` 16,173,840 B sha 8ae742d7666e6c5f；cook exit 0（84,451 tri / 185 joints / 570 morph）。
+- 头部特写 `v53_head_closeup.png` 与全身 `v53_engine_full.png`：矩形板消失，左右耳鳍均露出；发缕有收尖和波浪，但仍是片状无厚度、无 spring。
+
+## 33. 长发接 spring 权重 v54（12-16）
+- `_patch_v54_hairspring.py`（从 v53）：不改骨骼/弹簧定义，把 `LongHairMesh2` 的 880 顶点重新蒙皮到既有 VRMC_springBone 头发链骨骼（skin joint 内已存在）：后发帘 7 缕分别挂 chain 10/11/09/07，补缝 3 缕挂 11/09/07，前侧发 -x 挂 chain06、+x 挂 chain08；权重按顶点高度在链上相邻两关节线性过渡（到末端关节 1.0），根部 y 高于链根 0.10 m 内 head（joint 9）与链混合，最多 3 骨影响。
+- `whale_girl_b1_maid_v54_hairspring.vrm` 16,191,680 B sha 5d68669fff41db8a；cook exit 0（84,451 tri / 185 joints / 570 morph / 35 springs）。
+- 静止帧与 v53 像素差最大 1（仅权重浮点舍入），证明新蒙皮在 rest pose 不拉变形；运行时弹簧摆动是否生效需引擎动态/弹簧测试验证，未做。
+
+## 34. 身体数据口径核对（12-16，v54 实测）
+- 实测 v54（Body SKIN 网格）：脚底 y=0.015、头顶 y=1.593 → 裸高约 **157.8 cm**；含呆毛/发顶全模型 bbox 1.715。
+- 圆周长按椭圆近似（2%–98% 分位宽度 + 全深度）：腰最细 y≈1.04 → 宽 17.7 / 深 14.0 / 围 **约 50 cm**；y1.00 约 54 cm；臀/胯 y0.86–0.94 → **约 68–73 cm**；胸段 y1.12–1.24 皮肤网格几乎无顶点（被上衣/胸甲遮住或无皮肤几何），无法实测胸围。
+- 与用户提供数据（身高 166.5、胸 83–85、腰 58–63、臀 80–86、腿长约 101–105）对比：身高差 +8.7 cm（×1.055）；腰细约 5–10 cm、臀细约 8–13 cm。若要贴合数据需等比放大 + 局部加围，与“身高腿长三围不变”冲突，待用户拍板。来源为用户贴的自媒体链接，未独立核实。
+
+## 35. 身体数据保持不变 + 描写特征融入 v55（12-16）
+- 口径：用户明确“按照数据库的不变，描写特征融入进去”——身高/腿长/三围沿用 v54 身体数值不动（裸高约 157.8 cm），把用户贴的描写特征只落在外观/服装轮廓层面。
+- `_patch_v55_hourglass.py`（从 v54）：服装轮廓 A 字外扩强化“腰细胯宽沙漏”：只对 `MaidOutfitMesh` prim0（藏青裙）prim1（白围裙）与 `ApronFrillMesh` 里 y<0.95、|x|<0.30、|z|<0.30 的顶点做 x/z 同步放大 f=1+0.10·min((0.95−y)/0.30, 1.2)（裙摆最大 +12%，向上收到腰线 1.0），并重算受影响 POSITION accessor 的 min/max；身体 Body 网格与骨架零改动。
+- 踩坑：首版误把原始字节 `b` 写回导致 sha 不变（输出 5d6866…），修正为用修改后的 `binb` 重建容器后 sha 变 34b625ca7c0dbd3d，176? → 16,191,704 B。
+- cook exit 0；`v55_engine_full.png` 裙摆/围裙下缘略展宽，腰线更收，整体更接近“细腰—展摆”沙漏剪影。
+
+## 36. 身体数据口径修正（12-16）
+- 用户给定权威数值：**裸高约 172 cm、腰围约 58 cm、臀围约 75 cm**，作为资料库口径锁定（替代上节按 v54 实测的 157.8/50/68–73 描述）。
+- 当前 v55 实测 vs 数据库：身高 157.8 → 172（×1.090，差 +14.2 cm）；腰 50 → 58（×1.16）；臀 ~71 → 75（×1.056）。比例差说明不是等比缩放能同时命中三项：等比 1.090 后腰仅 ~54.5、臀 ~77.4；精确贴合需 Y 轴 1.090 拉伸 + 躯干按高度分段径向加围（腰 +16%、胯 +5.6%），属骨架/IB 级改造，未擅自动手。
+
+## 37. 身体对齐资料库 172/58/75 v56（12-16）
+- `_patch_v56_body172.py`（从 v55）：定义世界变形 D(x,y,z)=(x·f(y), 0.015+(y−0.015)·SY, z·f(y))，SY=1.720/1.578≈1.090；f(y)：y≤0.90→1.056、0.90–1.04 线性升至 1.16、1.04–1.15 线性回落 1.0、y≥1.15→1.0。作用到所有网格 POSITION/NORMAL（法线按 1/f,1/SY 反缩放并归一）与 morph POSITION delta（y×SY）；重算全部 205 节点 local translation（保持旋转，按 D(世界位置) 反推）；重算 185 个 inverseBindMatrix = inverse([R|p'])（列主序 R^T、平移 −R^T p'）。
+- 踩坑：① 法线分支表达式写错（nz 变 tuple）→ 已修；② IBM 平移项误用 R 的行而非 R^T 的行，导致首版渲染头发/骨架炸裂（`_chk_v56_ibm.py` 检测 worst error 3.04），改为 −(r00, r10, r20)·p 后 worst error 0.0。
+- `whale_girl_b1_maid_v56_body172.vrm` 16,195,080 B sha b6d133bd125a628a；cook exit 0（84,451 tri / 185 joints / 570 morph）。
+- 实测：Body SKIN 0.015–1.735 → **裸高 172.0 cm**；腰段最细 y≈1.13 围 **56.5 cm**（目标 58，偏差 −1.5）；臀段 y0.95–1.0 围 **76–78.5 cm**（目标 75，偏差 +1~3.5）。`v56_engine_full.png` 渲染正常、比例拉高收腰，无骨架炸裂；固定相机下头顶略出画属取景，不是模型问题。
+
+## 38. v56 面部/表情缩后复验（12-16）
+- 转换 `build\v47\v56expr_face_neutral.ppm`→`v56_face_neutral.png`、`face_happy`→`v56_face_happy.png`：脸部贴图、蓝瞳、刘海、耳鳍、发带显示正常，无拉伸错位；默认中性嘴微张（原资产默认 morph）；表情帧照常生成 12 张。
+- 新身高（+9%）下固定脸部相机（(0,1.44,1.15)→(0,1.44,0) fov22）仍框住脸，头顶刘海略顶边；四视图门禁时需把相机拉远并按 172cm 重设目标点。
+
+## 39. 材质合并 11→9 v57（12-16，未达 ≤8）
+- `_patch_v57_mat9.py`（从 v56）：① `FaceBrow`+`FaceEyeline`（同 1024×256 RGBA、同为 BLEND doubleSided）上下拼成 1024×512 图集（新 image/texture，brow v×0.5、eyeline v×0.5+0.5），两 primitive 共用 brow 材质，删 `FaceEyeline` 材质；② `TailMat` 删：`stem` 尾网格 UV 全写调色板藏青格 (0.5/16, 0.5)、材质改挂 `MaidPalette`（尾巴原先的 512 渐变贴图旁路）。材质 11→9。
+- `whale_girl_b1_maid_v57_mat9.vrm` 16,325,732 B sha f144619760045bdb；cook exit 0：84,451 tri / 185 joints / 570 morph；日志 `primitives=30 batches=29 merged=0`（批次≈图元数，材质数下降未带来批次下降，说明引擎按 primitive 出批而非按材质合批）。
+- 脸部帧 `v57_face_neutral.png` 眉毛/眼线正常无错位；全身帧 `v57_engine_full.png` 尾巴由深蓝渐变变纯藏青（可接受）。
+- 距 ≤8 还差 1：候选为 EyeWhite+EyeIris 同 1024×512（但 alphaMode MASK vs BLEND 需统一）、FaceMouth 512 拼入面部图集、或把程序化配饰（CollarBow/WhaleBadge/Socks/ApronFrill/Stockings 各自独立 primitive）合进同一 mesh 减少 primitive 数——后者才能真正降 batches。
+
+## 40. 程序化小网格合并尝试 v58（12-16，失败，active 仍是 v57）
+- `_patch_v58_mergepal.py`（从 v57）：把 11 个全 MaidPalette 节点（EarFinL/R、FinTail、MaidOutfit 7 prim、Headdress 2、Ahoge、LongHair、CollarBow、WhaleBadge、Stockings、ApronFrill，共 20 prim/20142 顶点/36455 tri）拼成单 primitive `MergedPaletteMesh`（uint16 索引），删除旧 mesh 并重映射剩余节点 mesh 索引。
+- 踩坑与结果：① 首次只摘节点不删旧 mesh → cook 报 primitives=31/tri 120906（旧 mesh 仍被遍历）；② 删 mesh 后 merged 节点 mesh 索引没跟着重映射 → 该网格不渲染（衣服全黑空洞）；③ 修正后 cook 正常：primitives=11 batches=10、84451 tri；但渲染中 MaidOutfit 袖子蒙皮变形（上臂/袖筒扭曲，手和袖口分离），其余部件颜色正常。推测合并后 sleeve 顶点蒙皮/属性在引擎端处理有差异，未定位。
+- 结论：v58 不可用；active 回退为 `whale_girl_b1_maid_v57_mat9.vrm`（材质 9，cook primitives=30 batches=29）。下一步若要降 batches，需先搞清袖子变形原因（建议先在 Blender 导入 v58 对比袖子权重）。
+
+## 41. 鲸尾重做 v59（S 弯月牙，替代心形贴片+直棍）
+- `_patch_v59_tail.py`（从 v57）：FinTail 网格（原 `stem` 885 v/1664 tri，心形尾鳍+直柄）整体替换为 `TailSCrescent`：399 v/744 tri，单 primitive，MaidPalette 纯藏青格（0.03125,0.5），全部权重绑 `J_Bip_C_Hips`（joint 0），节点/骨架/材质/其余网格不动。
+- 造型：9 点 Catmull-Rom 中心线（根 (0.105,0.995,-0.075) 经臀后下垂至 y≈0.70 再上卷到 (0.150,1.185,-0.335)），半径 0.054→0.020 渐细，30 环×12 段封口；尾端上方月牙尾鳍（外圆 R0.118/内圆 r0.100 偏心 0.03 双弧拼成，18 段，绕 y 倾斜 8°），中心 (0.150,1.255,-0.325)，高度 y≈1.14–1.34，位于身后 z≈-0.33，避开裙摆（裙后 z 约 -0.2）。
+- 验收：cook exit 0：`primitives=30 batches=29`、83,531 tri（=84,451-1,664+744）、185 joints、570 morph、35/35 springs；引擎 12 帧 exit 0，正面帧 `v59_engine_full.png` 与 v57 外观一致（尾在身后被身体/长发遮挡，属正常），面部帧正常。**侧面/背面视角尚未渲染验证**（expr_shot 只有正/脸机位），尾骨 3 链+spring 未做。
+
+## 42. v60 尾巴外移/浅蓝尾鳍 + 白丝袜外扩 + Blender 四视图复核（12-16）
+- 用 Blender + VRM 插件（`_render_v59_views.py`/`_render_v60_views.py`）给 v59 渲染正/侧/背/3/4/尾特写六视图，补上了 expr_shot 只有正面机位的缺口。**重要更正**：Blender 里 v59 的袖子本身就是拧麻花的扭曲带状（白袖口、手与袖分离），说明这是 v57 起就存在的底模缺陷，**不是 v58 合并造成的**；v58 降批次方案可以日后再评估。
+- 侧视图确认 v59 尾巴 S 弯已出来（臀后下垂→上卷收细），但月牙尾鳍为平面且正背朝后，侧面看是一条细线、背面与深蓝长发同色被吞掉。
+- `_patch_v60_tailstock.py`（从 v59）：
+  1) 尾巴整条沿 z 向 +x 外移（dx=0.155·clamp((-0.075-z)/0.29)），尾鳍顶点绕中心放大 1.15× 并整体外移 0.1336；尾鳍 UV 全部改 HairTip 浅蓝格 (0.59375,0.5) 与深蓝发色区分。新 bbox x 0.061–0.418、y 0.658–1.347、z -0.435–-0.038。
+  2) StockingsMesh 按 34 个 y 环（每腿每环取质心）径向外扩 10mm（0.003→0.0055→0.006→0.010 逐步试；3–6mm 时小腿后侧仍露皮肤斑块，10mm 后只剩膝窝两小块）。
+- 验收：cook exit 0：primitives=30 batches=29、83,531 tri、185 joints、570 morph；引擎 12 帧 exit 0，正面帧可见浅蓝月牙尾鳍从右肩后探出（`v60_engine_full.png`）；Blender 四视图 `v60_front/side/back/34.png`、`v60_tail_back/tail_side.png`：背面尾巴 S 弯+浅蓝月牙清晰，膝盖仍有小面积皮肤穿出丝袜未完全消除。
+- 已见未修问题（留给下一轮）：袖子拧麻花（v57 遗留）、围裙/胸口白色梯形硬边、头侧白色胶囊状漂浮块、膝窝丝袜穿出、尾 spring 链未做、材质 9>8、脸 UV、Toon 暂缓。
+
+### 42.1 v60 二次微调（同日）
+- 尾鳍绕 y 倾斜 8°→32°：侧面视图现在能看清浅蓝月牙尾鳍（此前侧面只看到一条细线），背面仍可见。
+- 丝袜膝段（y 0.40–0.58）在 10mm 基础上额外外扩 6mm：侧面看膝部皮肤露出只剩一小块，明显改善。
+- 重建后 sha 7973b8eb09393476，cook exit 0（83,531 tri / 185 joints / 570 morph），Blender 六视图 `v60_*.png` 已刷新。
+- 仍待查：头侧/头顶白色竖块（疑似 HeaddressMesh 148 顶点里的多余片）、袖子拧麻花（源几何即如此，_probe_v60_helix 显示抽检顶点方位角无规律）。
+
+### 42.2 头饰白块定位 + 最终 v60 引擎复验
+- `_probe_v60_headdress.py`：HeaddressMesh（148 顶点单连通 + 10 顶点双蝶结翼）几何本身无游离块；会出现在侧视图头顶的白色竖向块正是头饰发带本体——它是一个 0.29×0.136×0.068 的扁环形片，侧面投影就是一块竖白板，属造型简陋而非 bug。发带要像荷叶边需重做贴头曲面，留待后续。
+- 最终 v60（sha 7973b8eb09393476）重跑引擎 12 帧：exit 0、shader 正常加载 `model.frag/model.vert`，`v60_engine_full.png` 正面双腿白色干净、右肩后可见浅蓝月牙尾鳍。
+
+## 43. Toon 着色器（wg3d 0.97.0）接入验证
+- 仓库已同步 wg3d 0.97.0（commit 5d1c025，vendor DLL 3,874,650 B / sha 252C0D7F…A975，新增 `ToonStyle` + `Model::setToon/toonEnabled/setToonStyle/toonStyle`，`WHALE3D_TOON=1` 可启用；内置 inverted-hull 描边）。
+- 旧的自建 `expr_shot_routeb.exe` 链的是 0.97 之前的静态库，设 `WHALE3D_TOON=1` 无效（与平滑帧差异仅 351 像素、max diff 3，属噪声）；`3d/engine/assets/shaders/model.frag/model.vert` 仍是 0.96 旧版（无 toon 分支），已从 `F:\whale3d\WhaleGirl3DEngine\assets\shaders\` 覆盖同步为 0.97 版。
+- 新编译 `build\body\toonbin\expr_shot_toon.exe`（源 `build\body\expr_shot_toon.cpp`，链接 `vendor/wg3d/lib/libwg3d.dll.a` + 0.97 `wg3d.dll`，支持环境变量 T_BANDS/T_SHADOW/T_RIM/T_OUTLINE 调参）：实测 `toonEnabled=1`，12 帧 exit 0、185 joints palette 路径正常。
+- 渲染观感（v60 wgm）：
+  - 默认样式 A（bands3 / shadow0.65 / rim0.35 / outline0.008）：明暗分阶与全周描边可见，但整体压暗，肤色偏灰；与平滑帧差 87,338 像素。
+  - 调参 B（shadow0.25, rim0.5, outline0.006）、C（bands4, shadow0=最亮, rim0.7, outline0.005）：白围裙/丝袜亮度恢复，脸特写下颌线/发际出现 cel 硬边阴影，眼下与鼻周阴影形状略生硬，整体仍偏灰蓝。
+  - 结论：Toon 管线可用、参数可调，但当前 0.97 ToonStyle 只有全局 bands/shadow/rim/outline 四旋钮，无法修正脸部硬阴影形状；默认发布仍建议平滑或仅开轻微描边。帧存 `docs\b1-v22-audit-20261216\v60_toon_full.png / v60_toonB_full.png / v60_toonC_full.png / v60_toonC_face.png`。
+- 注意：本次覆盖了 `3d/engine/assets/shaders/model.frag|vert`（工作区改动，未提交）。
+
+## 44. 鲸尾加 3 骨弹簧链 v61（12-17）
+- `_patch_v61_tailspring.py`（从 v60）：
+  1) 新增 3 个节点 `Tail01/Tail02/Tail03`（205–207，挂 `J_Bip_C_Hips` node183 链下），world 位置取尾网格第 8/17/26 环质心（0.293,0.767,-0.267）/（0.370,0.825,-0.374）/（0.321,1.113,-0.375），局部平移按父世界旋转反算；追加进 `skin.joints`（185→188）并新增对应 `inverseBindMatrices`（=inverse(TRS world)，列主序）。
+  2) VRMC_springBone 追加第 36 条链：`{"center":184,"colliderGroups":[0],"joints":[205,206,207],"name":"Tail","stiffness":0.35,"dragForce":0.35,"gravityPower":0.15}`。
+  3) TailSCrescent 网格重写 JOINTS_0/WEIGHTS_0：管身按环 t 在 Hips→Tail01→Tail02→Tail03 间分段线性混合（根 t≤0.25 纯 Hips，尾端 t≥0.92 纯 Tail03），月牙尾鳍全部绑 Tail03。
+- 验收：cook exit 0：`188 joints`、`Springs mapped: 36/36 chains (noRoot=0, noSelf=0)`、primitives=30 batches=29、83,531 tri、570 morph；引擎 12 帧 exit 0、glerror=0；静止帧与 v60 差异 1704 像素/max 273，尾巴形态完好无炸裂，差异来自新弹簧已开始受力。
+- 注：源 VRoid 女仆装袖子（maid_v1 起）顶点方位角就无规律，确认是原资产造型（螺旋缎带式袖），不是我们改坏的。
+
+## 45. v62/v63 膝部丝袜外扩与尾巴碰撞组（12-17）
+- v62（`_patch_v62_knee.py` 从 v61）：StockingsMesh y∈[0.40,0.58] 的 84 个顶点再按环质心外扩 6mm；Tail spring `colliderGroups` [0]→[0,10,11]（脊柱+左右上腿）。
+- v63（`_patch_v63_knee2.py` 从 v62）：膝段再外扩 12mm。cook exit 0（188 joints / 36 springs / 83,531 tri），Blender 四视图显示 3/4 视角膝部基本白色；侧视仍有小块肤色斑。
+- 截面实测（`_probe_v63_gap.py`）：y 0.44–0.52 丝袜 front z 0.054–0.082 远在身体 0.013–0.031 之外 4cm，说明侧视那块肤色**不是身体穿透丝袜**（身体被完全包住），更可能是丝袜网格/蒙皮或渲染侧异常，暂挂起。
+- 当前 active：`build/route_b/whale_girl_b1_maid_v63_knee2.vrm`（sha md5 d415eebbb9c14a7b）。
+- 另：旧文档里的“脸 UV uv.x<0.5”是 v47 四帧脸图集 shader 的遗留门禁，对当前 VRM 独立贴图脸部材质不适用，记为 N/A。
+
+## 46. 膝部丝袜斑块根因定位并修复 v64（12-17）
+- 诊断：`_render_stockonly.py` 单渲 Stockings 确认丝袜网格无破洞；`_probe_v63_gap2.py` 逐 0.02m 扫截面发现 y≈0.38–0.40 一圈（环 y=0.391）丝袜比 Body 窄：zmax +0.014→+0.016 余量偏小，**xmax 0.145 反而小于 Body 0.146–0.148**（−1~−3mm），身体沿侧面穿出——此前只给 y 0.40–0.58 环外扩漏了 0.391 这一环。
+- `_patch_v64_calf.py`（从 v63）：Stockings y∈[0.36,0.42] 两环 28 个顶点按环质心再外扩 9mm。
+- 验收：v64 `build/route_b/whale_girl_b1_maid_v64_calf.vrm/.wgm`（md5 82439e4d808a0182）cook exit 0（188 joints / 36 springs / 83,531 tri）；Blender 侧视 `v64_side.png` 膝部肤色斑完全消失、双腿全白；引擎 12 帧 exit 0 全 glerror=0，`v64_engine_full.png` 正常，与 v61 差 8,886 像素（丝袜/膝盖变化）。
+- 当前 active = v64。
+
+## 47. v64 弹簧静置稳态验证（12-17）
+- `expr_shot_toon.cpp` 加环境变量：`T_NO_TOON=1` 关闭 toon、`SETTLE=N` 加载后先空跑 N 帧物理（0.016s/帧），重编 `build\body\toonbin\expr_shot_toon.exe`。
+- 用 v64 wgm 跑 `T_NO_TOON=1 SETTLE=360`（≈5.76s）后渲染 neutral 帧：exit 0、无 glerror；与未静置帧差 2,798 像素（阈值>2/通道和），差异分布在 x154–371、y45–418（头发/裙摆/尾巴区域）；目视 `docs\...\v64_settle_full.png` 造型完整、尾巴月牙仍贴合尾端、无拉丝/炸裂，说明 36 条 spring（含 Tail 3 骨链，188 joints palette 路径）在持续重力下稳定收敛。
+- 未做：动态甩动幅度的定量（需要施加根节点运动/命中冲量），UDP 三情绪/口型 speaking level 实收仍未重跑。
+
+## 47.1 更正：上节“静置稳态”证据不成立；改用 setMotionInput 实测 spring 动态（12-17）
+- 复核发现：上节 2,798 px 差异按行分布集中在 y45–479（含脸部 593 px＝眨眼/时间相位差、头发/袖），与 SETTLE 是否跑物理无关；且尝试 `setNodeRotation("Root")` 返回 false（矩阵烘焙节点），改 `setNodeRotation("J_Bip_C_Hips")` 虽返回 1 但渲染帧与静置帧差仍仅 2,798 px（仅多 1 px），nodeLocalTransform(207)/jointPosition("Tail03") 全程恒为静止值 → **该测试不构成 spring 生效证据，第 47 节结论作废**。
+- 查引擎源码：`model.h` 提供 `springCount()/springState(i,ax,az,vx,vz)` 与 `setMotionInput(dx,dy)`（窗口/身体位移惯性输入）；`model.cpp` 日志 `Springs mapped`。
+- `expr_shot_toon.cpp` 摇摆分支改为每帧 `setMotionInput(18*sin(2π*1.4*t), 4.0f)`（SWING/SWINGF/SWINGN 控制），每 15 帧打印 `springState(35)`（第 36 条 Tail 链，index 35）。
+- 实测（v64，SETTLE=60 + SWINGN=120，exit 0、glerror=0）：`springCount=36`；chain35 `az` 在 −0.22…+0.22 rad 摆动、`ax` 饱和到 −0.053 rad、角速度峰值 1.67；`jointPosition("Tail03")` x 0.2873–0.3629（约 7.6cm 摆幅）、y 1.1068–1.1376、z −0.3859…−0.3700，nonfinite=0；渲染色块与静止帧差 16,467 px，`v64_swing_full.png` 造型连续无拉丝/炸裂。结论：Tail 链在引擎 0.97 惯性输入下真实响应且有界；这是单频正弦输入下的幅度，撞裙/大幅位移仍未测。
+
+## 48. 弹簧强弱输入压力 + 开关对照（12-17）
+- `expr_shot_toon.cpp` 加 `SWINGA`（惯性输入振幅 px，横轴 sin 并按 0.22 比例带 y 分量）与 `NOSPRING=1`（`setSpringEnabled(false)` 对照）。
+- 关弹簧对照（SWINGA=18）：chain35 角度恒定在 ax=0.0005/az=-0.0010（|v|=0.068 初始值），确认此前开弹簧时 az±0.22 来自求解器。
+- 视觉影响定位（18px 输入，开 vs 关）：差 4,433 px，按 80 行分带 [286,747,1111,1122,198,965,2,2]——集中在头发/头饰/袖/裙摆/尾（y400–480 裙摆 965 px），双腿/鞋带（y480–639）仅 2 px 边界噪声；说明弹簧驱动的是头发+裙摆+尾，不影响腿/鞋本体。
+- 强输入压力（SWINGA=60，1.4Hz，120 帧，v64）：`ax` 饱和 −0.2187 rad（约 12.5°）、`az` ±0.25 rad、角速度峰值 2.19；Tail03 x 0.2696–0.3660（摆幅约 9.6cm）、y 1.0885–1.1599、z −0.4207…−0.3704，nonfinite=0；12 帧全 glerror=0，exit 0；`v64_str60_full.png` 目视造型完整、尾巴右弯有界无炸裂。与关弹簧差 24,832 px。
+- 仍未做：逐三角面求交的“尾穿裙/裙穿腿”定量检测（目前只有目视+关节幅度有界）；UDP 实收。
+
+## 49. v64 表情与口型 level 引擎侧量化（12-17）
+- 引擎日志（v64 wgm）：`self animator ready: 188 joints, clips=idle/walk`；`Spring colliders: 3 spheres`（VRM collider 配置仅 3 个球）；`Springs mapped: 36/36 chains (noRoot=0, noSelf=0)`；`draw plan: primitives=30 batches=16 merged=3 max_batch=12`；`83531 triangles, 208 nodes, 15 meshes`。
+- 表情未较未改前做全量像素级比对；本轮对 v64 表情特写（v64expr）相对 neutral（阈值>6/通道和）：happy 7,227 px、sad 4,804、surprised 2,566、`aa` 944、`Fcl_MTH_A` 944（两者完全同区域同像素数，疑同一变形）；全部 12 帧 glerror=0。
+- 口型：`expr_shot_toon.cpp` 加 `face_spk035/spk100/spk000` 三帧；实测 `setSpeaking(true,0.35)`→aa/Fcl_MTH_A=0.318；`setSpeaking(true,1.0)`→0.857；`setSpeaking(false,0)`后 1 帧→0.126（衰减中）。渲染差：spk035 相对 off 1,045 px（bbox 179,124–275,197），spk100 2,714 px（bbox 163,71–225,194），level 单调、15 帧全 glerror=0；`v64_face_spk035/100.png` 已存。
+- 说明：这里走的是引擎 Model::setSpeaking API（未经 UDP 网络栈）；UDP 三情绪/口型实收仍需桌宠壳运行验证；尾/裙逐面碰撞未做。
+
+## 50. 材质 9→8 合并实验 v65（失败，弃用；active 仍为 v64）
+- 目标：把 EyeWhite(material5, MASK, tex15 1024×512 全不透明) + EyeIris(material3, BLEND, tex11 1024×512，85% alpha=0、仅有 1,416 个半透明像素) 合并为一个材质，使材质 9→8。
+- 脚本 `_patch_v65_mat8.py`（从 v64 读、写 `whale_girl_b1_maid_v65_mat8.vrm/.wgm`）：生成 1024×1024 RGBA 图集（两图各 512 高）、追加 bufferView/image/texture、改鸢尾/眼白两 primitive 的 TEXCOORD_0 accessor 到图集上下半区、复制眼白材质改名 `EyesMerged` 并同步 `pbrMetallicRoughness.baseColorTexture` 与 `VRMC_materials_mtoon.shadeMultiplyTexture` 到新图集、删除旧材质 3/5 并重映射全部引用。
+- 结果：VRM 材质数 8、cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs 36/36）、引擎 15 帧 exit 0 全 glerror=0、`draw plan: primitives=30 batches=15 merged=4 max_batch=12`（比 v64 的 batches=16 还少 1）——但**脸部特写眼睛变成纯白，蓝虹膜消失**（与 v64 特写差 1,123 px，bbox 134,69–256,89）。
+- 已排除并尝试：图集上下顺序/UV 两次翻转（ir 面 v0.09–0.39 在鸢尾半区、白面 v0.55–0.92 在眼白半区，数据核对无误）、alphaMode MASK↔BLEND、同步 mtoon shadeMultiplyTexture、把 Face primitive 顺序改白先瞳后，四组渲染结果像素级完全一致（diff 恒 1,123 px），判断为引擎侧同材质下被眼白覆盖/深度或批处理次序问题，未继续深挖（避免改引擎）。
+- 结论：v65 为失败实验，不采用；active 仍为 v64（材质 9>8 门禁仍未达）。排查证据保留供后续：`cook_b1_maid_v65.log`、`engine_v65_expr.out/.err`、`v65_face_neutral.png`、`_probe_v65_*.py`。
+
+## 51. v65 材质 9→8 成功（找到根因：引擎图集 V 采样翻转）
+- 复盘第 50 节失败根因：引擎对图集按 `1-v` 采样（与我们假设相反）。正确组合=图集**虹膜贴上半区(0..0.5)、眼白贴下半区(0.5..1)**；虹膜 UV `v*0.5+0.5`、眼白 UV `v*0.5`，alphaMode=MASK，两边 pbr baseColorTexture + mtoon shadeMultiplyTexture 均指向新图集 tex23（源 image24）。此前“图集/UV 同向翻转”导致虹膜恒采到眼白半区→纯白。
+- `_patch_v65_mat8.py` 更新后重建 `build/route_b/whale_girl_b1_maid_v65_mat8.vrm/.wgm`：材质 8 个（含 EyesMerged），cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs mapped 36/36），引擎 15 帧 exit 0 全 glerror=0；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`（v64 为 batches=16）。
+- 与 v64 像素对比：full_neutral 差 0 px、face_happy 差 0 px、face_neutral 差 2 px（145,76–241,78，抗锯齿级别）——蓝虹膜/眼白外观与 v64 一致，材质门禁 9→8 达成且无画面回归。
+- 注意：`cook_b1_maid_v65.log` 中 cook 阶段打印 `batches=29` 是 cook 自身 planner 视图，引擎加载侧实际 draw plan 为 batches=15；以引擎加载日志为准。
+- 当前 active 升级为 **v65**（md5 见交付说明）。
+
+## 52. v65 回归验收 + 验收汇总表（12-17）
+- v65 强输入弹簧回归（SWINGA=60/1.4Hz/120 帧）：Tail03 x 0.2696–0.3660、y 1.0885–1.1599、z −0.4207…−0.3704，nonfinite=0，chain35 ax 饱和 −0.2186、|v|≤2.19，与 v64 同值；exit 0、GLERR after=0。
+- v65 表情特写 vs neutral：happy 7,230 / sad 4,801 / surprised 2,567 / aa 945 / Fcl_MTH_A 946 / spk035 1,014 / spk100 2,721 px（与 v64 基本一致，差 ±2 px 为抗锯齿）。
+- 新增文档 `docs\b1-v22-audit-20261216\V65_FINAL_ACCEPTANCE.md`：把材质/三角/joints/morph/springs/draw plan/像素回归/情绪/口型/弹簧/GL/身体数值汇成一张表，并显式列出未完成项（UDP 实收、尾裙逐面碰撞、Toon 接入壳、造型精修、git 未提交/未回写 assets）。
+
+## 53. v66 胸口配色精修（12-17）
+- 定位：胸口白色梯形硬边来自 MaidOutfit prim1（cell1 LaceWhite，1272 v=胸口衣片 504 v + 白围裙主体 768 v）与 prim4（cell4 Lacing 204 v 横条）；两条布料共用同一调色板格。
+- `_patch_v66_chest.py`（从 v65，仅改 bin 内 UV u 的 FLOAT）：按 POSITION y≥1.05 只把 prim1 胸口段 504 v 改 cell0 Navy；prim4 204 v 改 cell2 Gold（金色细抽带）；白围裙主体保持 LaceWhite 不变。
+- 结果 `whale_girl_b1_maid_v66_chest.vrm/.wgm`：cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs）；引擎 15 帧 exit 0 全 glerror=0、GLERR after=0、draw plan 仍 primitives=30 batches=15 merged=4 max_batch=12；`v66_engine_full.png`/`v66_chest_crop.png` 目视：白围裙完整保留，胸口由“白板+黑条”变为深蓝胸衣+金色细抽带与金饰，和深蓝裙身协调。
+- 当前 active 升级为 **v66**（md5 见交付说明）。注意 v66 首次试验（整段 prim1 全改 Navy）会把白围裙也染蓝，已改为 y≥1.05 分段并恢复。
+
+## 54. v66 强输入弹簧回归（12-17）
+- 同一 60px/1.4Hz/120 帧惯性输入跑 v66：`Tail03` x[0.2696,0.3660] y[1.0885,1.1599] z[-0.4207,-0.3704]，nonfinite=0；chain35 ax 饱和 −0.2186、|v|≤2.19；15 帧 exit 0 全 glerror=0、GLERR after=0，与 v65 同值，确认 UV 改动未影响骨骼/弹簧/蒙皮。
+
+## 55. UDP 实收验收（壳层）与发现 surprised 被忽略（12-17）
+- 使用既有 0.97 桌宠壳 `F:\whale3d\WhaleGirl3DEngine\build\win-shell-097\whale3d.exe` 直接加载 v66 wgm：
+  - headless（`--headless --frames=800 --fixed-dt=0.016`）日志：`draw plan primitives=30 batches=15 merged=4 max_batch=12`、188 joints、36/36 springs；`summary: fps=169.0 p50=2.54ms p95=8.47ms p99=17.11ms rss=190.2MB private=310.2MB`、`headless done gl_error=0x0`、shot 420×620。**headless 分支不启动 EmotionBus**（代码在 headless 返回之后才创建），所以 headless 无法测 UDP。
+  - windowed（`--duration=3 --fixed-dt=0.016`，env `WHALE3D_EMOTION_PORT=47992 WHALE3D_MULTI_INSTANCE=1`）实际发送 6 个 UDP JSON 包：壳日志 `Emotion bus: udp://127.0.0.1:47992`、`Emotion batch: 6 frames`；逐条处理：
+    - happy 0.90 → `Emotion: happy ... face=smile`（接受）
+    - sad 0.80 → `Emotion: sad ... face=open`（接受，负向走 sad morph 通道）
+    - **surprised 0.90 → `Emotion ignored: surprised ...`（被拒绝）**
+    - happy+speaking level=0.35 → 接受 `face=smile speaking=1 level=0.35 mouth=0.00`
+    - happy+speaking level=1.00 → 接受 `face=smile speaking=1 level=1.00 mouth=0.00`
+    - neutral → 接受 `face=open speaking=0`
+  - 运行帧率：fps=30.8/29.6、83531 triangles、update_us≈164、frame_last 8.6–21.9ms、fixed-step ticks=187 elapsed=2.992s。
+- 根因：引擎 `F:\whale3d\WhaleGirl3DEngine\src\model.cpp` 的 `Model::applyEmotion()` 白名单 `positive/neutral/negative` 三组均不含 `surprised`/`surprise`，直接 `return false`；`cognitive_loop.py` 会把 `surprise` 归一成 `surprised` 发来，因此“惊讶”UDP 实收必被丢弃。`applyExpression("surprised")` 在离屏渲染里是有效的（2,567 px 差），说明只是 applyEmotion 入口缺映射。修复需改引擎 `model.cpp` 并重编 0.97 DLL/壳，属引擎仓改动，本轮未动。
+- 另注：`mouth=0.00` 是回声字段（写入 setSpeaking 后同帧读取的旧值/mouthOpen 在更新前），不是口型未生效；离屏 `setSpeaking` 权重实测 0.318→0.857。窗体运行后已退出无残留进程。
+- 日志：`build/route_b/shell_v66.log`、`shell_v66_summary.txt`、`shell_v66.ppm`、`shell_v66_win.log`；脚本 `build/body/_udp_send.py`、`_udp_burst.py`。
+
+## 56. 修复 applyEmotion 拒绝 surprised + 壳层 UDP 实收抓帧（12-17）
+- 改动（引擎仓工作区，当前版本头 0.99.0 WIP）：`src/model.cpp` `Model::applyEmotion()` 新增 `surprised/surprise/shock/shocked` 分组；新增 `Impl::morphSurpriseTarget/Current`（`src/model_impl.h` + `loader_gltf.cpp` 初始化 + `setFace/toggleSmile` 复位）。`buildMorphWeights()` 按 `applyExpressionPreset("surprised")` 同一组 ARKit 权重驱动：BrowOuterUp L/R 0.90、BrowInnerUp 0.75、EyeWide L/R 0.80、JawOpen max(speakingBlend, 0.35×s)、MouthFunnel max(speaking×0.15, 0.10×s)，不覆盖 TTS 口型。
+- 重编：`cmake --build build\cmake-win --target wg3d_shared` → `build\wg3d.dll`（3,884,626 B，01:15:34）；复制到 `build\win-shell-097\wg3d.dll`，壳 exe 未重链（ABI 兼容，加载成功）。
+- 壳层 UDP 回归（窗口 `--duration=6 --fixed-dt=0.016`，每 250ms 一条，端口 47992）：happy 0.90 / sad 0.80 / **surprised 0.90 接受（日志 `Emotion: surprised ... face=open`，不再 `Emotion ignored`）** / happy+speaking 0.35 / happy+speaking 1.00（`mouth=0.36`）/ neutral 0.40（`mouth=0.92` 回落中）；fixed-step ticks=374 elapsed=5.984s。
+- 直观抓帧（窗口 420×620，`--duration=5`，3.1s 抓 neutral，3.3s 发 surprised 0.9，3.75s 抓 surprised）：`build/route_b/shell_v67_face_ab.png`（左 neutral 右 surprised；眼部睁大、眉抬头、张口可见），脸部裁剪差 3,725 px；脚本同轮用 Win32 GetWindowRect + CopyFromScreen 截取（窗口透明，背景为桌面）。日志 `shell_v67_udp.log`、`shell_v67_surprised.log`、`shell_v67_ab.log`。
+- 仍未做：该修复未提交引擎仓（工作区已有 0.99 WIP 改动）；版本头/API 未升；`surprised` 与 `applyExpression` 的叠加优先级未专门回归；v66 正式入库/Toon 入壳/碰撞定量仍待后续。
+
+## 57. v66 正式入库 + 172cm 相机重设 + 提交（12-17）
+- 复制 27 个文件（vrm 16,560,736 B、wgm 2,846,148 B、tex0..24.msz）到 `3d/assets/models/whale_girl_b1_maid_v66_chest.*`；`3d/assets_manifest.json` 新增 27 条（license=self），`asset_guard.py` 扫描 60 文件 / manifest 62 条，exit 0。
+- 正式路径壳加载（headless 15 帧）：188 joints、570 morph、36/36 springs、draw plan primitives=30 batches=15 merged=4 max_batch=12、`gl_error=0x0`、exit 0。
+- 壳相机重设（`hosts/win-shell/main.cpp`）：可见模式 center y 1.0→0.88、camRadius 4.533→3.35、camEyeY 1.15→1.00；headless 默认 eye(0.45,1.00,3.35) center(0,0.88,0)。四视图抓帧 `build/route_b/shell_v66_cam_views.png`（0/35/90/180）：全身完整、上呆毛到脚底均留边、无裁切，角色占窗口高度约 80%。
+- 主项目提交 `c15d1ed 3d: add v66 maid asset to release models and manifest`（wgm 被 .gitignore 忽略，用 `git add -f` 强制入库并 amend；未 push）。引擎仓改动（applyEmotion surprised + 相机）未提交。
+
+## 58. Toon 接入桌宠壳并定发布默认风格（12-17）
+- 验证：`WHALE3D_TOON=1` 原默认（bands=3/shadow .65/rim .35/outline .008/faceLift .55）脸出现硬阴影与眼口暗斑；对比试验：outline 0.006→暗斑仍在、outline=0 才干净，确认暗斑来自脸部叠加网格（FaceMouth/Face/FaceBrow/Eyes）的描边背面覆盖，不是阴影强度。
+- 参数扫描（`model.h` ToonStyle 默认）：final = bands **2**、shadowStrength **0.10**、rimStrength **0.20**、outlineWidth **0.0**、outlinePixels **0.0**、faceLift **0.95**；暗斑消失，脸亮、眼可见。outline 需等脸部网格从描边 pass 排除后再开。
+- 壳层默认：`main.cpp` 启动模型加载前若未设 `WHALE3D_TOON` 则 `_putenv_s("WHALE3D_TOON","1")`，发布默认启用亮色 Toon；`WHALE3D_TOON=0` 可回退平滑 Standard（A/B 验证：与旧平滑帧差 101,876 px）。
+- 新 DLL 已复制 win-shell-097；四视图（0/35/90/180）`build/route_b/shell_v66_toon_release_views.png`，构图完整；默认亮色 Toon 下重跑 UDP surprised：`Emotion: surprised ... face=open` 接受，neutral vs surprised 脸部对照 `shell_v66_toon_face_ab.png`（睁眼+张口）。
+- 注：引擎仓 `include/wg3d/model.h` 的 ToonStyle 默认值修改尚未提交；壳仍用 0.97 头编译，未调用 0.98/0.99 新字段避免 ABI 风险。
+
+## 59. v67 尾部配色修订（12-17）
+- 问题：v66 尾部（TailSCrescent 399v，361v 用调色板 cell0 Navy 11,18,36）在壳里接近黑色，参考立绘为中等蓝紫灰。
+- 修订：`_patch` 二进制改 TailSCrescent prim0 TEXCOORD_0 的 361v，u<0.0625（cell0）的 u+0.5 重指向 cell8 HairMid (116,148,206)，尾鳍 38v 仍用 cell9 HairTip (168,206,244)。未改几何/骨骼/材质/贴图。
+- 产物：`whale_girl_b1_maid_v67_tail.vrm/.wgm` + tex0..24.msz，cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs）；壳默认 Toon 加载 draw plan primitives=30 batches=15 merged=4 max_batch=12、36/36 springs、退出 0。`build/route_b/shell_v67_tail.png` 目视尾身由黑蓝变中等蓝紫、尾鳍浅蓝，与参考更接近。
+- 已复制到 `3d/assets/models/`，manifest +27（总 89），asset_guard 扫描 87 文件 exit 0；主项目提交 `a2c87b4 3d: add v67 tail-tinted maid asset`。active 升级为 v67。
+
+## 60. v68 发色统一（12-17）
+- 问题：正面主发/后发（mesh5 Hair、mesh0 HairBack，材质 1/5 baseColorFactor 0.4,0.48,0.72 × 深蓝贴图）在壳里呈近黑藏青，与侧后长卷发（LongHair 用调色板 cell8/9 中蓝 116,148,206 / 168,206,244）割裂；参考立绘整头为统一中蓝。
+- 修订：`build/body/_patch_v68_hair.py` 只改 GLB JSON：materials 1/5 baseColorFactor → [3.2, 2.15, 1.65, 1]（乘后均值约 58,101,177），网格/骨骼/贴图 buffer 原样重建 GLB；贴图暗部/高光细节保留。
+- 验收：cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs）；壳默认 Toon 正面与 35° 抓帧 `build/route_b/shell_v68_front.png`、`shell_v68_35.png`，主发由近黑变中蓝、与长卷发连贯，draw plan `primitives=30 batches=15 merged=4 max_batch=12`，日志无 gl_error 报错（fps≈30、clip=idle）。
+- 入库：27 文件复制到 `3d/assets/models/`，manifest +27（总 116），asset_guard 扫描 114 文件 exit 0；主项目提交 `98ea97b 3d: add v68 brightened-hair maid asset`。active 升级为 v68。
+
+## 61. v69 身体数据精修（12-17）
+- 口径：数据库权威值 裸高约 172cm、腰围约 58cm、臀围约 75cm。
+- v68 实测（VRM rest 顶点，截面凸包周长，皮肤 Body mesh0 prim0，排除 |x|≥0.148 手臂手）：裸高 172.0cm（1.7346-0.0146m）；腰最细 56.8cm（y≈1.12）；髋 y0.90 79.8 / y0.92 82.2cm（偏大）；女仆装腰线最细 79.8cm（y≈1.09，裙装把腰线遮成直筒）。
+- 修订 `build/body/_patch_v69_bodymetrics.py`（只改 POSITION 与 accessor min/max）：
+  - 皮肤 Body：髋带 y0.84-1.02（峰 0.93）x/z ×(1−0.105w)，|x|<0.152 避开手臂；腰带 y1.10-1.20（峰 1.15）x/z ×(1+0.011w)。
+  - 女仆装 MaidOutfitMesh prim0/prim3：y1.03-1.17（峰 1.085）x×(1−0.15w)、z 绕 z=0.03 ×(1−0.08w)，|x|<0.165 避开袖子；prim1 白围裙同步收 x 15%、z 不动防前穿。
+- v69 复测：裸高 172.0cm；腰最细 57.2cm（y≈1.12，y1.15 58.0+）；髋 y0.90 75.9 / y0.92 74.2cm（≈75）；女仆装腰线最细 71.9cm（80→72，收腰剪影显形）。测量为低模截面凸包估算，误差约 ±1–2cm。
+- 验收：cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs）；壳默认 Toon 正面/侧面/35° 抓帧 `build/route_b/shell_v69_front.png`、`shell_v69_side.png`、`shell_v69_35.png`，侧面无皮肤穿出、腰线内收自然；draw plan `primitives=30 batches=15 merged=4 max_batch=12`，日志无 gl_error。
+- 入库：27 文件到 `3d/assets/models/`，manifest +27（总 143），asset_guard 扫描 141 exit 0；主项目提交 `813ce12 3d: add v69 body-metrics refined maid asset`。active 升级为 v69。
+
+## 62. v70 剪影精修（12-17）
+- 用户反馈：“按照身体数据进行精修没看出身材”。定位：v69 的收腰被三件东西盖住——① CollarBowMesh 实际是 22.6cm 宽 × 26.9cm 高的巨型金边黑框（y1.165-1.434, z0.188-0.223），把整个胸腰挡成矩形；② 白围裙 prim1 在 y1.03-1.05 仍 ±0.17 宽，盖过已收至 ±0.12 的腰；③ 裙子下摆无对比。
+- 尝试与回退：先对肩袖（prim0 |x|>0.165, y1.16-1.42）做超出段 ×0.68 缩袖，阈值截断导致袖面撕裂、袖口与手之间出现缺口（`_v70_top_zoom.png` 第一版），当轮回退，不缩袖。
+- v70 修订 `build/body/_patch_v70_silhouette.py`（输入 v69）：
+  - CollarBowMesh：x×0.50、y 以顶 1.434 为锚 ×0.38（新 y1.332-1.434），z 按胸口表面斜率重贴：surf(y)=0.150-(y-1.33)×(0.150-0.097)/0.104，后表面压入衣面 5mm，保留 3.5cm 厚度；缩后为领口小领结，露出胸线与腰线。
+  - 白围裙 prim1：y0.98-1.12（峰 1.045）x×(1−0.40w)，腰处 ±0.17→±0.10，随腰线收拢。
+- 验收：cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs）；壳默认 Toon 正面/35°/侧面 `build/route_b/shell_v70_front.png`、`shell_v70_35.png`、`shell_v70_side.png`：领结贴合胸口不再悬浮（侧面确认）、胸-腰-裙摆三段剪影可见；`shell_v69_vs_v70_front.png` 为前后对比；draw plan `primitives=30 batches=15 merged=4 max_batch=12`，日志无 gl_error。
+- 入库：27 文件到 `3d/assets/models/`，manifest +27（总 170），asset_guard 扫描 168 exit 0；主项目提交 `ad965c0 3d: add v70 silhouette-refined maid asset`。active 升级为 v70。
+- 遗留：袖子仍为原版大泡袖，是当前最挡身形的部件；进一步缩袖需按袖管连通域/顶点权重做平滑变形，不能再用 |x| 阈值。
+
+## 63. v71 蒙皮权重收袖（12-17）
+- 问题：v70 遗留的大泡袖是最后挡住 172/58/75 剪影的部件。v70 曾用 |x|>0.165 阈值缩袖导致撕裂回退。
+- 根因定位：MaidOutfitMesh prim0 共 12951v，其中 1150v 的 LeftArm/RightArm/LeftForeArm/RightForeArm 权重和 >0（全部 >0.5），为袖管；VRM rest 为水平 T 臂，LeftArm 肩轴 (0.201,1.227,0.082) → LeftForeArm (0.421,1.227,0.082)；袖管 y 最高到 1.45（高出臂轴 22cm 的气球肩）。
+- 修订 `build/body/_patch_v71_sleeves.py`（输入 v70）：按 armw（四根手臂骨权重和 0..1）平滑加权，y'=1.227+(y-1.227)*(1-armw*0.45)，z'=0.082+(z-0.082)*(1-armw*0.28)，x 不变；armw=0 的衣身完全不动，接缝无撕裂。命中 1150v。
+- 验收：cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs）；壳默认 Toon 正面/35°/侧面 `build/route_b/shell_v71_front.png`、`shell_v71_35.png`、`shell_v71_90`（side）；对比图 `shell_v70_vs_v71_zoom.png`：袖管由气球肩收为贴臂短泡袖，躯干胸-腰-裙摆三段剪影与肩线清晰；draw plan `primitives=30 batches=15 merged=4 max_batch=12`，日志无 gl_error。
+- 入库：27 文件到 `3d/assets/models/`，manifest +27（总 197），asset_guard 扫描 195 exit 0；主项目提交 `5055503 3d: add v71 slim-sleeves maid asset`。active 升级为 v71。
+- 未做：未在强动作/走路下复验袖子拉伸（蒙皮权重未改，仅 rest 形变，理论无新风险；如需可跑一次摇摆抓帧）。
+
+## 64. v72 耳鳍精修（12-17）
+- 问题：EarFinL/R 原 bbox x ±0.082..0.24、y 1.442–1.62、z -0.154..-0.01，相对脸宽 ±0.103 是 16cm 宽、17.8cm 高的大团，且用 cell6 亮天蓝 (39,124,196)，壳里像两团蓝色云翅；参考立绘是耳位水平探出的扁长鱼鳍，上深蓝、下白羽缘。
+- 首版试错：x/y/z 全部收紧到 0.58/0.60/0.80 后，外伸只剩 0.175，被头发（±0.19）盖住只露小尖，弃用。
+- v72 修订 `build/body/_patch_v72_earfin.py`（输入 v71）：
+  - 几何：以耳根 (±0.085,1.575,-0.02) 为轴，x×0.95、y×0.55、z×0.80（EarFinL/R 各 prim0/prim1 62v）；新 bbox x ±0.081..0.175→±0.081..0.232、y 1.495–1.602、z -0.127..-0.012，扁长贴耳、探出头发 ±0.19 之外。
+  - 配色：调色板 img22 空闲格 cell10=深海板岩蓝 (48,78,120)、cell11=冷羽白 (228,236,246)；新调色板 PNG 追加到 buffer 尾部新 bufferView，旧数据/其余 accessor 偏移不动；EarFin prim0 UV u→cell10 中心 0.65625（上深蓝），prim1 u→cell11 中心 0.71875（下白）；WhaleBadge/头饰继续用 cell6 不受影响。
+- 验收：cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs）；壳默认 Toon 正面/35°/侧面 `shell_v72_front.png`、`shell_v72_35.png`、`shell_v72_side.png`；对比 `shell_v71_vs_v72_head.png`：亮蓝天蓝云翅 → 深板岩蓝+白下缘的水平小鱼鳍，比例贴近参考；draw plan `primitives=30 batches=15 merged=4 max_batch=12`，日志无 gl_error。
+- 入库：27 文件到 `3d/assets/models/`，manifest +27（总 224），asset_guard 扫描 222 exit 0；主项目提交 `40c0715 3d: add v72 refined ear-fin maid asset`。active 升级为 v72。
+- 遗留：耳鳍外轮廓仍是原扇贝/羽状边缘（仅缩形改色，未重画几何）；如需更接近参考的尖鱼鳍还需顶点级重形。
+
+## 65. v73 裙摆白荷叶边（12-17）
+- 问题：ApronFrillMesh(mesh13 prim0, 87v) 原 y0.679-0.733，只在围裙底边露出一条平直白檐，像盒盖而不是荷叶边。
+- 修订 `build/body/_patch_v73_frill.py`（输入 v72）：y''=0.733-(0.733-y)*1.30（下缘 0.679→0.663，最低扇贝 0.647）；下缘按 x 做 4 周期扇贝垂坠 y'-=0.016*(0.5-0.5cos(2πx/0.16))*w（w=(0.725-y)/0.045）；x×1.04、z 绕 0.03 ×1.06 略外撑。
+- 验收：cook exit 0；壳默认 Toon 正面/35° `shell_v73_front.png`、`shell_v73_35.png`，对比 `shell_v72_vs_v73_hem.png`：围裙下露出带波浪下缘的白荷叶边、下探约 1.6cm；draw plan `primitives=30 batches=15 merged=4 max_batch=12`。
+- 入库：27 文件到 `3d/assets/models/`，manifest +27（总 251），asset_guard 扫描 249 exit 0；主项目提交 `4a8b52c 3d: add v73 scalloped apron frill maid asset`。active 升级为 v73。
+- 说明：受原 87v 低模限制，波浪幅度与层次仍有限（只能算 2.5D 折边）；明显差距仍在头饰发灰、围裙胸结/金边贴图、尾/裙穿模定量。
+
+## 66. v73 发版验收（12-17）
+- 正式路径：`3d/assets/models/whale_girl_b1_maid_v73_frill.wgm`
+  - headless 60 帧（--duration=0.5 --fixed-dt=0.016）：`v73_headless_summary.txt` frames=60 fps=23.64 p50=3.98ms p95=92.2ms work=14.0ms update=0.90ms render=0.08ms readback=12.38ms rss=248.7MB private=361.8MB clip=idle；draw plan `primitives=30 batches=15 merged=4 max_batch=12`。
+  - UDP 情绪回归（端口 47994，壳就绪 3.6s 后 0.5s 间隔）：happy 0.9 / sad 0.8 / surprised 0.9 / neutral 0.4 四条全部被接受（日志 `Emotion: ...`），无 `Emotion ignored`；`v73_udp2.log`。注：早先 2.8s 发送前三条未进 listener，属发送时机早于壳就绪，非回归失败。
+  - Toon 默认四视图（0/35/90/180）`v73_release_views.png`：正面/35°腰线与荷叶边、90°侧面尾与裙分离可见、180°背面长卷发/领结背带/尾巴；窗口透明区会透出桌面文字，仅取证用。
+- 状态：v66→v73 资产线已全部入库并提交（last `4a8b52c`）。
+- 仍开项：头饰发灰（引擎无 unlit，白材质受光后偏灰，未处理）；围裙胸结/金边为贴图级；尾/裙逐三角穿模定量未做；走路状态取景未复验；引擎仓 0.99 WIP 仍未提交。
+
+## 67. v74 头饰法线修正（12-17）
+- 问题：头饰在壳里一直发灰。实测 HeaddressMesh(mesh7) 148v 的 NORMAL 内外各 74v（均值 [0,0,0]，outward dot=0.0），可见壳层吃到朝内法线 → 受光成灰色；并非引擎缺 unlit。
+- 修订 `build/body/_patch_v74_normals.py`（输入 v73）：mesh7 prim0/prim1 共 158v 的 NORMAL 全部重写为从头心 (0,1.60,0.02) 指向顶点的径向单位向量；几何/UV/蒙皮/材质不动。
+- 验收：cook exit 0（83,531 tri / 188 joints / 570 morph / 36 springs）；壳默认 Toon 正面/35° `shell_v74_front.png`、`shell_v74_35.png`；对比 `shell_v73_vs_v74_head.png`：灰色齿冠 → 白色荷叶边头饰，层次与亮度明显改善；draw plan `primitives=30 batches=15 merged=4 max_batch=12`。
+- 入库：27 文件到 `3d/assets/models/`，manifest +27（总 278），asset_guard 扫描 276 exit 0；主项目提交 `5412936 3d: add v74 white-headdress maid asset`。active 升级为 v74。
+- 备注：袜子（StockingsMesh 476v，outward 464/inward 12）基本正常，灰是受光方向所致，未动。
+
+## 68. v74 走路态复验 + headless 收尾（12-17）
+- walk 取景：壳 `--clip=walk --duration=5.2`，172cm 相机 yaw 0/55°，约 4.1s 中步态抓帧 `shell_v74_walk_front.png`、`shell_v74_walk_55.png`：头顶呆毛到鞋底完整不裁切；55° 可见尾摆向侧方、与裙摆分离无穿模；袖管在走路态无撕裂/脱节。
+- v74 正式路径 headless：`v74_headless_summary.txt` frames=60 fps=72.01 p50=1.14ms p95=1.93ms p99=5.30ms rss=169.3MB private=286.1MB clip=idle；`Model loaded ... 188 joints, 570 morph targets`、`Springs mapped 36/36`、draw plan `primitives=30 batches=15 merged=4 max_batch=12`。
+- 关闭项：走路状态取景复验、袖管行走拉伸风险（目视无异常）。
+- 仍开项：尾/裙逐三角穿模定量（walk 55° 目视无穿，仍无逐三角统计）；围裙胸结/金边仍贴图级；引擎仓 0.99 WIP 未提交；主项目未 push。
+
+## 69. 引擎源码还原事件处置 + surprised 壳层实收（12-17）
+- 事件：01:46 前后引擎仓工作区被并行 0.99 发布流程还原为基线并把混合改动备份到 `build/foreign-wip-backup-20261217/`；02:01 该流程提交 `ebc8fff v0.99.0: Toon rim/shadow color and screen-space outline`。经 diff 确认 4 个备份 = 0.99 基线 + 本任务改动（model.cpp 19+/1-，loader_gltf.cpp 2+，model_impl.h 2+，main.cpp 10+/5-）。
+- 恢复：用备份覆盖 4 个源文件并 touch；为不破坏 0.99 文档承诺的“默认样式逐字节零回归”，**不改 `include/wg3d/model.h` 默认值**，改在壳 `hosts/win-shell/main.cpp` 新增 `applyReleaseToon()`：加载后显式 `ToonStyle{bands=2, shadowStrength=0.10, rimStrength=0.20, outlineWidth=0, outlinePixels=0, faceLift=0.95}` + `setToon(true)`；移除 `_putenv_s("WHALE3D_TOON","1")`（避免加载瞬间按默认样式注册 0.008 描边 pass）；`WHALE3D_TOON=0` 仍切 Standard。新编 `wg3d.dll` sha256 `1589CEB74B7B02B66AEBF49A63CBF9C100A124718E43533B954E88E0E0CDB143`（3,884,626 B，02:18:23），壳 `whale3d.exe` 3,608,395 B（02:18:56），已同步到 `win-shell-099`/`win-shell-097`。
+- 验收 1：`win-shell-099/whale3d.exe` headless 60 帧（v74 wgm）`v74_postrestore_headless.json`：frames=60 fps=66.83 p50=3.03ms p95=5.04ms p99=5.54ms rss=200.4MB private=320.1MB clip=idle face=open。
+- 验收 2：窗口态 UDP 端口 47996，wait 4.2s 后按 happy0.9 → surprised0.9 → sad0.8 → neutral0.4 发送，日志 `v74_postrestore_udp2.log` 四条全部 `Emotion: ...` 被接受无 ignored；`passes: registered model_dup`（无内置 outline，符合 outlineWidth=0）。抓帧 `v74_postrestore_udp2_surprised.png` 可见睁大眼+张口“o”+抬眉，`_neutral.png` 对照为窄眼闭嘴；两者均为亮色 2-band Toon + 172cm 满身取景、白色头饰。
+- 引擎仓提交：`shell: default bright toon look, 172cm camera, surprised emotion morphs`（基于 `ebc8fff`）。
+- 仍开项：引擎仓未 push；主项目未 push；尾/裙逐三角穿模定量未做；围裙胸结/金边贴图级。
+
+## 70. 恢复后发布视图复验 + 引擎仓推送（12-17）
+- 亮色 Toon 默认值（宿主 applyReleaseToon）下 v74 四视图重抓 yaw 0/35/90/180：`v74_restored_view_*.png`，合图 `v74_restored_release_views.png`（1680×620）；172cm 取景满身不裁切，头饰纯白，正面围裙鲸鱼标、侧面尾与裙分离、背面长卷发层次与 v73 发版一致。
+- 走路态重抓 yaw 0/55°：`v74_restored_walk_front.png`、`v74_restored_walk_55.png`，步态完整、袖管无撕裂、尾与裙摆分离。
+- 引擎仓已 push：`ebc8fff..8a8d395 main -> main`（含 0.99 提交与本轮 `8a8d395 shell: default bright toon look, 172cm camera, surprised emotion morphs`）；主项目 `feat/v3.3-observe` 与 origin 同步（HEAD `72a9619 3d: sync wg3d 0.99.0 vendor`）。
+- 并行事件备注：推送时引擎仓工作区已有另一条 0.99→0.100 流程在进行（per-material unlit：`include/wg3d/model.h`、`src/model.cpp`、`tests/test_toon.cpp` 等；并在 `build/body/_patch_v75_unlit.py` 准备 v75 头饰 unlit），故本轮未创建 v75 资产、未重编测试，避免版本号与工作区冲突。
+- 仍开项：尾/裙逐三角穿模定量未做；围裙胸结/金边贴图级；测试套件（test_toon 135 条）未在本轮恢复后的源码上重跑。
+
+## 71. v76 白胸兜试验（否决）+ 0.101 壳回归（12-17 上午）
+- 并行 0.99→0.101 流程已收口：引擎 `57017ac v0.100.0`（per-material unlit/wgm v9）、`83403b6 v0.101.0`（rest-relative additive clip layer），本任务壳提交被整理为 `ef5535f`；主项目 vendor 同步至 `a2e68fa`（0.101.0），`build/route_b` 留有并行流程的 `v75_unlit` 测试产物（9 材质、batches=16、headless gl_error=0x0），因超出 8 材质硬门禁且未入 manifest，本轮不采用，active 仍为 v74。
+- v76 试验（`build/body/_patch_v76_apronbib.py`，输入 v74）：MaidOutfitMesh prim1 内 504v 胸口前片 y1.072-1.260 / x±0.101 / z0.13-0.222 原 UV cell0 Navy，尝试改指 cell1 白做女仆白胸兜。cook 正常（83,531 tri/188 joints/570 morph/36 springs），但 `v76_front.png` 实测白片出现大片灰斑（内层深色胸片与其 z 重叠闪面）且只覆盖下胸、上胸仍为深色方框，观感反而变差 → **否决，不入库**，v74 保持 active。
+- 0.101 壳回归（`win-shell-0101/whale3d.exe` + v74）：UDP 端口 47997 发 happy0.9 → surprised0.9 → sad0.8 → neutral0.4，四条全部 `Emotion:` 接受无 ignored；`passes: registered model_dup` 无内置描边；抓帧 `v74_on_0101_surprised.png` 可见亮色 2-band Toon + 172cm 满身取景 + 白色头饰 + 惊讶睁眼张口，`_neutral.png` 窄眼闭嘴对照正常。
+- asset_guard 复跑 exit 0。
+- 仍开项：围裙白胸兜若要做得先解决与内层胸片的重叠（需外推 z 或删内层被遮面）再谈；尾/裙逐三角穿模定量未做；围裙胸结/金边贴图级。
+
+## 72. v77 白胸兜落地（z 外推 + 法线径向重写）入库（12-17）
+- 根因定位：v76 灰斑并非单纯 z-fight；外推前片 z +8mm 后灰斑仍在（`v77_chest_zoom.png` 首版），实为该 504v 前片 NORMAL 杂乱，白料受光出灰斑。遂在 `_patch_v77_bibz.py` 加第三遍：按躯干中轴 (0,1.16,0.02) 重写这 504v 法线为径向朝外（dy×0.7），重烤后白胸兜纯白无斑（`v77_chest_zoom.png` 终版）。
+- 内容：MaidOutfitMesh prim1 内 504v 胸口前片 y1.072-1.260 / x±0.101 / z0.13-0.222，UV cell0 Navy→cell1 LaceWhite（u 0.0312→0.0938），z +0.008，法线径向；共 3 处改动，其余几何/蒙皮/材质/索引不动。新增 `build/body/_patch_v77_bibz.py`（由 v76 脚本派生）。cook 正常：83,531 tri / 188 joints / 570 morph / 36 springs。
+- 验收：壳 `win-shell-0101` headless 60 帧 `v77_headless_summary.txt` fps=70.43 p50=1.57ms p95=2.71ms p99=4.83ms rss=190.2MB private=307.4MB；窗口态 UDP 端口 47998（正式路径）happy→surprised→sad→neutral 四条全收无 ignored，draw plan `primitives=30 batches=15 merged=4 max_batch=12`（仍 15 batches / 8 材质门禁内）；三视图 `v77_views.png`（0/35/90°），正面/35° 白胸兜清晰、侧面仅薄边不穿。
+- 入库：27 文件到 `3d/assets/models/whale_girl_b1_maid_v77_bibz.*`，manifest +27（总 305），asset_guard 扫描 303 exit 0（OK 全部白名单内）；主项目提交 `9f573b5 3d: add v77 white-apron-bib maid asset` 已 push 到 `feat/v3.3-observe`。active 资产升级为 v77。
+- 仍开项：v75_unlit（9 材质）仍不采用；尾/裙逐三角穿模定量未做；围裙胸结/金边仍贴图级。
+
+## 73. v77 尾-裙穿模定量（技术债收口）（12-17）
+- 工具：`build/body/_check_v77_tail_skirt.py`（无物理引擎，边-三角 Möller–Trumbore 双向相交 + 包围球预筛）；报告 `docs/b1-v22-audit-20261216/v77_tail_skirt_report.txt`。
+- 网格：TailSCrescent 744 tri vs 裙区 2110 tri（深蓝裙身/金边 y<1.00 + 白围裙 y<1.05 + 荷叶边 112）。
+- 实测：rest 相交 52 对（尾 19 tri / 裙 17 tri），区域仅限右后髋尾根 x[0.086,0.165] y[0.896,1.006] z[-0.136,-0.050] 的深蓝裙身 p0；白围裙/金边/荷叶边 0 相交。刚性摆尾 yaw -40..+40° 保持 46-58 对，无新增区域。
+- 消除成本：网格搜索刚性平移需 dz≤-0.10m 或 (dx+0.03,dz-0.08) 或 dx≥+0.06m 才归零，必然拉脱尾根与腰背连接；外观 0/35/55/90/180° 未见破面。判定：尾根安装重叠属可接受低风险技术债，彻底修需重做尾根从裙摆下沿穿出的曲线，不做整体平移。
+- 仍开项：围裙胸结/金边贴图级；v75_unlit 9 材质不采用。
+
+## 74. v78 腰围数据对齐（57.9cm）+ 三围复测入库（12-17）
+- 复测方法：`build/body/_measure_v78_metrics.py`，Body 皮肤网格 prim0（4626v）三角-平面精确截面 + 2D 凸包周长，排除 |x|≥0.148 手臂；裸高=皮肤 y 跨度；腰= y1.10-1.21 最小周长；臀按数据库口径取 y=0.90/0.92 层。
+- v77 实测：裸高 172.0cm，腰 56.8cm@y1.175（目标 58，-1.2cm），臀 75.9@0.90 / 75.1@0.92 / 75.9@0.94（目标 75，±1cm 内）。
+- v78 修订（`whale_girl_b1_maid_v78_waist58.vrm`，输入 v77）：Body prim0 腰段 y1.175±0.05 高斯权重（半宽 5cm）120v 的 x/z 以 s=1+0.022w 外扩（躯干轴 x0,z0），法线 xz 分量按 1/s 反向缩放。皮肤几何微调，服装/骨骼/表情/弹簧不动。
+- v78 复测：裸高 172.0cm；腰 57.9cm@y1.175（与 58 差 0.1cm）；臀 75.9@0.90 / 75.1@0.92 / 75.9@0.94。三项均在数据库口径 ±1cm 内。
+- 验收：cook 正常 83,531 tri / 188 joints / 570 morph / 36 springs，`v78_front.png` 外观与 v77 一致、无皮肤穿出服装；两次 headless（`v78_headless_summary.txt` fps=19.40 p95=69.3ms；`v78_headless_summary2.txt` fps=8.23 p95=461.5ms）明显低于平时 ~70fps，当时系统高负载（OpenWrite CPU 11744s、4 个浏览器进程 3-9k s）判定为环境噪声，非模型回归，待空闲时复测性能。
+- 入库：27 文件到 `3d/assets/models/whale_girl_b1_maid_v78_waist58.*`，manifest +27（总 332），asset_guard 扫描 330 exit 0；主项目提交 `1e170fa 3d: add v78 waist-58cm dataset-aligned maid asset` 已 push；active 升级为 v78。
+- 仍开项：空闲时复测 v78 headless 性能；围裙胸结/金边贴图级；尾根安装重叠（见 73 节）。
+
+## 75. v79 白胸兜上延至领口下 + 性能复测（12-17 下午）
+- v79（`whale_girl_b1_maid_v79_bibup.vrm`，输入 v78）：MaidOutfitMesh prim0 胸口中线 207v（y1.255-1.305、|x|<0.075、z>0.08、UV cell0）u 改 1.5/16→cell1 白，把 v77 的白兜从 y1.26 上延至 y1.305 领口下；与 v77 白兜上下衔接，`v79_chest_zoom.png` 胸口成白色胸兜直达领结下，`v79_front.png` 整体更接近参考立绘的白围裙胸兜；几何/法线/蒙皮/材质不动。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；正式路径壳 `win-shell-0101` UDP 端口 48000（等 5.6s 后发送；首次 4.2s 在机器高负载下 happy 包过早丢失，延后后四条 happy/surprised/sad/neutral 全收无 ignored），`Springs mapped 36/36`、`draw plan primitives=30 batches=15 merged=4 max_batch=12`。
+- 性能复测：`v78_headless_summary3.txt` fps=43.46 p50=5.08ms p95=13.09ms p99=24.61ms rss=169.6MB（仍受后台 OpenWrite/浏览器高负载影响，较此前 8-19fps 回升但未回到空闲 ~70fps，判为环境噪声，非模型回归）。
+- 入库：27 文件到 `3d/assets/models/whale_girl_b1_maid_v79_bibup.*`，manifest +27（总 359），asset_guard 扫描 357 exit 0；主项目提交 `eeac3c0 3d: add v79 tall white apron-bib maid asset` 已 push；active 升级为 v79。
+- 仍开项：空闲时复测 headless 性能；围裙胸结/金边贴图级；尾根安装重叠（第 73 节）。
+
+## 76. v80 耳鳍调色板提蓝（12-17）
+- 现象：v79 四视图里耳鳍偏灰蓝，与参考立绘“上深蓝/下白”的鱼鳍色差一档（Toon 亮色 + faceLift 会把低饱和蓝洗灰）。
+- 改动：仅改调色板 img22 两格：cell10 (48,78,120)→(30,86,170) 深海蓝、cell11 (228,236,246)→(240,246,252) 冷羽白；EarFinL/R 的 UV/几何/法线/材质槽与其余资产不动。新 PNG 追加到 VRM buffer 尾部新 bufferView。
+- 对比：`v79_vs_v80_head.png`（左 v79 右 v80）耳鳍上层明显由板岩灰变为饱和海蓝，下缘白更净；整体发色/肤色/光照未受影响。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；正式路径壳 `win-shell-0101` 加载通过；`v80_headless_summary.txt` fps=21.29 p50=14.67ms p95=43.71ms rss=169.6MB（本机后台仍高负载，非空闲基线）；`v80_front.ppm`、`v80_head_zoom.png` 留档。
+- 入库：27 文件 `whale_girl_b1_maid_v80_earfin_color.*`，manifest +27 总 386，asset_guard 扫描 384 exit 0；active 升级为 v80。
+
+## 77. v81 头饰压薄去方盒 + v82 围裙回收试验（12-17）
+- 侧视图复盘（首次用 `--camera=3.35,1.00,0,0,0.88,0` 成功出正侧 90° 帧，`v80_side.png`）：头饰 HeaddressMesh prim0(148v)/prim1(10v) 全部顶点仅在 z=±0.034 两个平面（双层 6.8cm 厚拱形片），侧面看像立在头顶的白色方盒。
+- v81（输入 v80，采纳）：头饰两 prim 全部顶点 z×0.30（±0.034→±0.0102m），并同步 accessor min/max；正面轮廓不变（`v81_head_zoom.png` 肩饰/头饰/发色同 v80），侧面由 6.8cm 宽白盒收成薄片褶边（`v80_vs_v81_side.png`）。cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v81_headless_summary.txt` fps=38.39 p50=3.46ms p95=10.21ms rss=169.6MB（仍受后台负载影响非空闲基线）；`v81_front.ppm`、`v81_side.ppm` 留档。
+- v82（v81 基础上把围裙 prim1 下摆 y<1.03 顶点 z 回收 1.5–2.8cm，试图让围裙贴合裙面）：侧视轮廓几乎无差异，且腰侧出现一小条藏青裙面从围裙边露出的穿插（`v81_vs_v82_side.png` 右图）——**否决不入库**。
+- 入库：27 文件 `whale_girl_b1_maid_v81_headband_thin.*`，manifest +27 总 413，asset_guard 扫描 411 exit 0；active 升级为 v81。
+
+## 78. v81 四视图发布前目检（12-17）
+- 用 `--camera=eyeX,eyeY,eyeZ,0,0.88,0` 在正式路径 `whale_girl_b1_maid_v81_headband_thin.wgm` 上渲染 0°/35°/90°/180° 四视图 `v81_view_{0,35,90,180}.ppm`，合成 `v81_four_views.png`（1680×620）与参考对照 `v81_vs_reference_sheet.png`。
+- 目检结论：正面/35°/侧面造型一致，头饰压薄后 90° 不再方盒；180° 背面见深蓝裙身+白裙摆露边（原 VRoid 女仆裙底层白衬正常保留）、长发覆盖背部、鲸尾从右后腰穿出；未见新穿插/破面/掉件。
+- 遗留观感项（不阻塞）：白胸兜为原装矩形面板边角偏硬；白围裙下摆略前倾（v82 回收试验因腰侧露出藏青否决）；白丝袜在亮 Toon 下色偏灰白；头饰侧后固定带（outfit prim3 cell3）在肩后露少许白边。
+
+## 79. v83 围裙下摆法线修正——消除灰渐变（12-17）
+- 根因：v81 四视图里白围裙上半大片灰渐变，量测 MaidOutfitMesh prim1 下摆（y<1.03，640v）顶点法线 ny=-0.54~-0.75（整体朝下），而藏青裙身 prim0 前片 ny=+0.12~+0.25、白褶边 prim3 ny≈0；亮色 Toon 下朝下法线落入暗带才发灰，并非材质/贴图问题。
+- v83（输入 v81，采纳）：仅重写 prim1 y<1.03 的 640 顶点法线为水平径向外+微上仰 (nx,0.10,nz)/‖·‖（围绕 x=z=0 轴），几何/UV/蒙皮/调色板/胸兜法线不动。效果：`v81_vs_v83_front.png` 围裙由灰渐变→纯净白，与白胸兜/头饰/荷叶边同色，褶皱层次保留；`v81_vs_v83_side.png` 侧面围裙亦转白无新破面。1.05 行（含胸兜下缘）与原 y>=1.03 顶点未动。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v83_headless_summary.txt` fps=48.01 p50=3.90ms p95=8.90ms p99=11.16ms rss=194.2MB（仍受后台负载影响，非空闲 ~70fps）；正式路径四视图重渲 `v83_view_{0,35,90,180}.ppm` → `v83_four_views.png`。
+- 入库：27 文件 `whale_girl_b1_maid_v83_apron_normals.*`，manifest +27 总 440，asset_guard 扫描 438 exit 0；active 升级为 v83。
+
+## 80. v84 胸兜后收贴合上衣（12-17）
+- 根因量测：v83 侧视胸兜白色前缘像“C 形挂钩”悬在胸前。按高度同位对比：MaidOutfitMesh prim1 胸兜（y>1.05，504v）外表面 zmax 在 y1.07-1.25 区域为 0.166-0.230，而上衣 prim0 同高度前表面 zmax 0.137-0.208，胸兜整体悬浮间隙 +2.1~+2.9cm。
+- v84（输入 v83，采纳）：胸兜 504v 整体 z-0.015，并同步 accessor min；间隙收至 +0.6~+1.4cm，不再外翘且仍不穿入上衣。`v83_vs_v84_torso_zoom.png` 侧面胸兜贴回胸廓、`v83_vs_v84_front.png` 正面胸兜/金线/鲸标完全一致无穿模掉面（胸兜 r>0 法线近似不变，未改法线/UV/几何拓扑）。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v84_headless_summary.txt` 已出；`v84_front.ppm`、`v84_side.ppm`、`v84_35.ppm` 留档。
+- 入库：27 文件 `whale_girl_b1_maid_v84_bib_snug.*`，manifest +27；asset_guard 通过；active 升级为 v84。
+
+## 81. v86 胸口上延白区法线修正（v85 否决）（12-17）
+- 胸兜放大特写（`v84_vs_v85_chest_zoom.png`）发现：v79 上延到领口下的 207v（MaidOutfitMesh prim0、UV cell1、y1.255-1.292）渲染成灰色带，与下方白胸兜（#d2cdc9）断色。量测该 207v 法线 Nmean=(-0.01,0.38,0.31)：原属藏青上衣顶胸面法线，强上仰、弱前向，转白后在亮 Toon 下偏暗。
+- v85（胸兜上窄下宽 16% 收角，输入 v84）：否决——收窄后上衣藏青前襟在胸兜上角侵入更多，白色顶部反而被切出更大缺口（左图 v84 vs 右图 v85）。
+- v86（输入 v84，采纳）：仅把 prim0 中 UV cell1 的 207v 法线按躯干中轴 (0,1.16,0.02) 径向重写（dy×0.7），与 v77 胸兜法线同一口径。效果：`v84_vs_v86_chest_zoom.png` 胸口上延区由灰带变为与胸兜一致的白，颈部以下白色连贯直达领结下；35° 同验 `v86_front_35.png`。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v86_headless_summary.txt` 已出；`v86_front.ppm/.png`、`v86_35.ppm` 留档。
+- 入库：27 文件 `whale_girl_b1_maid_v86_chest_normals.*`，manifest +27；asset_guard 通过；active 升级为 v86。
+
+- 补充：v86 复测时后台负载消退，拿到干净空闲基线：`v86_headless_summary.txt` fps=72.73、p50=1.41ms、p95=3.29ms、p99=4.91ms、rss=190.3MB（此前 v78/v79/v80/v81 的 21-48fps 确系环境噪声）。
+
+## 82. v87 围裙下摆径向内收贴合裙面（12-17）
+- 思路：v82 的 z 平移回收曾让腰侧藏青裙面露边穿插；改为径向缩放——MaidOutfitMesh prim1 y<1.03 的 640v 以中轴为心按 s=1-0.055·t（t=(1.02-y)/0.30 截断 0..1）同时缩 x/z，保持围裙全程在裙面之外（下摆角间隙 1.8cm、腰段 >3cm）。
+- 量测：下摆前向 zmax .306→.289、xmax .255→.241；`v83_vs_v87_side.png` 侧面围裙前倾收窄、轮廓更贴裙且无藏青露边；`v86_vs_v87_front.png` 正面围裙/鲸标/胸兜一致无穿模；`v87_35.png` 留档。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v87_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v87_apron_radial.*` 入库，manifest +27，asset_guard 通过；active 升级为 v87。
+
+## 83. v87 发布前验收（12-17）
+- 四视图：正式路径 `whale_girl_b1_maid_v87_apron_radial.wgm` 渲染 `v87_view_{0,35,90,180}.ppm` → `v87_four_views.png`、`v87_release_sheet.png`（含参考对照）；白胸兜/围裙/头饰/耳鳍/鲸尾/背面均无新破面或穿插。
+- walk 步态：`--clip=walk --camera=1.921,1.00,2.744,0,0.88,0` 出 `v87_walk_35.png`；`v87_walk_summary.txt` fps=70.05 p50=1.64ms p95=3.16ms p99=5.99ms rss=194.4MB（空闲基线）。
+- UDP 正式路径回归（`win-shell-0101` 端口 48000，等 5.6s 发）：happy→surprised→sad→neutral 四条全收无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`；抓帧 `v87_release_udp*.png`。
+- 结论：v87 可作为当前 release candidate；剩余仅为观感级小项（肩后头饰白边、袖子螺旋布褶、胸兜上角原装版型缺口）。
+
+## 84. v88 腿长对齐数据库 101–105cm（12-17）
+- 口径：腿长 = UpperLeg 髋关节到脚底(mm)。量测 v87：UpperLeg y=0.945（94.5cm）、LowerLeg 0.56、Foot 0.108；Hips 0.988；裆部内缘最低 ~0.889；身高 172.0。低于数据库区间，取区间下界 101.0cm（躯干压缩最小）。
+- v88（输入 v87，采纳）：全局分段 y 重排——(1) 0≤y≤0.945 腿段拉伸 s=1.010/0.945=1.0688（UpperLeg→1.010=101.0cm，LowerLeg→0.599，Foot→0.116）；(2) 0.945<y≤1.44 躯干段压缩 s=(1.44-1.010)/(1.44-0.945)=0.8687（Hips→1.048，Spine→1.097，Head 1.51 不动，保证总高不变）；(3) y>1.44 头颈不动。同步处理 30 个 prim POSITION、法线 ny/s、Face 570 morph 的 delta y、208 个节点世界平移反解局部 translation（校验最大误差 2e-16）、188 joints inverseBind（静态单位矩阵误差 7e-8）。
+- 复测：裸高 171.9cm；UpperLeg 101.0cm（区间内）；腰围 57.9cm@y1.205；新臀位 y0.97-1.00 周长 75.2/76.2/74.9/76.1cm（≈75）；`v87_vs_v88_front.png` 腿明显拉长、头身不变；`v87_vs_v88_side.png`、`v88_35.png` 比例正常无拉伸撕裂；`v88_walk_35.png` walk 步态无骨骼炸裂，`v88_walk_summary.txt` fps=54.59 p50=3.28ms rss=190.2MB；`v88_headless_summary.txt` 已出。
+- 入库：cook 83,531 tri / 188 joints / 570 morph / 36 springs；27 文件 `whale_girl_b1_maid_v88_leg101.*`，manifest +27，asset_guard 通过；active 升级为 v88。
+
+## 85. v88 正式路径四视图 + UDP 验收（12-17）
+- 四视图：正式路径 v88 渲染 `v88_view_{0,35,90,180}.ppm` → `v88_four_views.png`、`v88_release_sheet.png`；长腿比例在四视角一致，躯干压缩后胸兜/围裙/头饰无错位，walk 与 idle 均无蒙皮撕裂。
+- UDP 回归（`win-shell-0101` 端口 48000，WaitMs 5600）：happy→surprised→sad→neutral 四条全收无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`；抓帧 `v88_release_udp*.png`。
+- 结论：v88（腿长 101/104.8cm、裸高 171.9、腰 57.9、臀 ~75）通过发布前验收，作为最新 release candidate。
+
+## 86. v89 胸兜上角加宽覆盖藏青缺口（12-17）
+- v85 收窄失败的反向思路：v89（输入 v88）把 MaidOutfitMesh prim1 胸兜 504v（y>1.085，即 v88 重排后胸兜）顶部按 t 线性把 x 外扩最多 +10%，顶边 x±0.097→±0.107，盖住上衣藏青前襟在胸兜上角切出的楔形缺口。
+- 效果：`v88_vs_v89_chest_zoom.png`（左 v88 右 v89）胸兜顶部变方正完整、两侧藏青楔形缺口基本被覆盖，正面更像白围裙胸兜；`v89_front_35.png` 35° 无外凸穿透，金线/鲸标/围裙/胸兜法线未动。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v89_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v89_bib_wide.*` 入库，manifest +27，asset_guard 通过；active 升级为 v89（含 v88 腿长 101cm）。
+
+## 87. v90 白丝袜法线提亮（12-17）
+- 问题：StockingsMesh 476v 全用 img22 cell1（243,241,234 白），法线是标准圆柱横向分布（|nx|≈0.642、|nz|≈0.626），Toon 侧向阴影把白丝袜压成灰白（渲染均值 199）。
+- 改动（`build/body/_patch_v90_stockings.py`，输入 v89）：法线横向分量 nx×0.25、ny 置 0、保留 nz 半球符号后归一，让正面更朝 +z、侧向阴影变浅；几何/UV/材质/骨骼/弹簧不动。
+- 效果：`v89_vs_v90_legs.png`（左 v89 右 v90）腿部提亮、灰影变浅；亮像素均值 199.3→204.9（+5.6）；`v90_front/35/side.png` 三视角正常，侧视白丝袜仍亮、无发黑或撕裂。
+- 验收：cook 83,531 tri / 188 joints / 570 morph / 36 springs；27 文件 `whale_girl_b1_maid_v90_stock_white.*` 入库，manifest 总 602，asset_guard 扫描 600 exit 0；active 升级 v90。`v90_headless_summary.txt` 已出。
+
+## 88. v91 发箍立体化：环绕式后倾褶边环冠（12-17）
+- 问题：v81 把旧 HeaddressMesh z 压薄到 ±1cm 后，侧视 90° 只剩一根竖白发条（浮在头顶的平面片），参考立绘为绕头一圈的白色褶边发箍+脑后蓝蝴蝶结。
+- 改动（`build/body/_patch_v91_headband.py`，输入 v90）：删除旧两片平面 prim，重建 HeaddressMesh--prim0 白色褶边环冠（LaceWhite cell1）：48 段×5 行共 240v/384 tri，底部椭圆 rx0.104/rz0.124、顶部 rx0.130/rz0.152，y 1.690→1.772，12 齿齿瓣顶缘锯齿高差 2.2cm、径向波褶 9mm、整环按 -0.012·cosθ 后倾（前低后高）；prim1 藏青细带(0.14 高度环带)+脑后蝴蝶结（双环/结/双飘带 116v/106 tri，cell6）。全部 JOINTS=9(Head) 权重 1，随头刚性运动；doubleSided 材质无需背面。
+- 效果：`v91_four_views.png` 正面为头顶白色褶边冠、35° 有体积感、90° 侧视呈环头一圈的后倾发箍+后脑蓝结（不再是竖条）、180° 背面蓝结居中；`v91_head_zoom.png`、`v91_walk_35.png` walk 下随头无撕裂。
+- 验收：cook 83,727 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v91_walk_summary.txt` walk fps=38.34 p50 2.09ms rss 190.3MB；`v91_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v91_headband_ring.*` 入库，manifest 总 629，asset_guard exit 0；active 升级 v91。
+
+## 89. v92 女仆头饰（纠正 v91 环冠误做）（12-17）
+- 纠错：v91 把发箍做成了绕头一圈的立体“小礼帽/环冠”，与用户要的**女仆头饰**（耳到耳架在头顶的白色荷叶边拱形发箍，配蓝滚边/脑后蓝结）不符；v92 回退输入到 v90 另起炉灶。
+- 改动（`build/body/_patch_v92_maid_headdress.py`，输入 v90）：HeaddressMesh prim0 白色荷叶边拱形发箍（cell1）：65 段（φ∈±1.36rad=±78°）×5 列（前后宽 9.2cm，偏后 ZW=-0.060..+0.032）单层鼓面壳 325v/512 tri，拱椭圆 ax0.120/ay0.128 圆心(0,1.632)，7 齿齿瓣（顶缘高差 2.6cm + 底 2.4cm，两端渐收贴耳），截面 WZ=[0.20,0.72,1.0,0.72,0.20] 两侧贴头、中间径向隆起成荷叶褶团；法线按拱切向×宽度切向朝外；prim1 藏青细滚边沿拱底（cell6）+ 脑后蓝蝴蝶结（双环/结/双飘带，z=-0.088,y=1.700）。全部 JOINTS=9(Head) 权重 1。
+- 排错：首版误把 (i,t,k) 做成 3D 体网格导致侧视只剩梳齿状竖条；改为 (φ,k) 2D 鼓面壳后侧视变实体；再把前后宽 12.8cm→9.2cm、截面两侧收贴，消除“白帽子/药盒”感。
+- 效果：`v92_four_views.png` 正面头顶白色荷叶边拱+蓝滚边弧线（`v92_head_zoom.png`）、35° 立体褶边（`v92_35_head_zoom.png`）、90° 紧贴头顶的小荷叶团（`v92_side_head_zoom.png`）、180° 脑后蓝结；`v92_walk_35.png` walk 随头无撕裂。
+- 验收：cook 83,887 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v92_walk_summary.txt` fps=57.77 p50 2.92ms rss 194.4MB；`v92_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v92_maid_headdress.*` 入库，manifest 总 656，asset_guard exit 0；active 升级 v92（v91 保留历史，不再作 active）。
+
+## 90. v93 女仆头饰双层错位蕾丝荷叶边（12-17）
+- 改动（`build/body/_patch_v93_headdress_lace.py`，输入 v92）：prim0 由单层改为双层错位鼓面壳——外层主褶 phase0（齿瓣高 2.6cm+底 2.4cm，宽 9.2cm×0.90，z+4mm），内层蕾丝 phase π 错半齿（高度 0.74×、齿幅 0.80×、径向再鼓出 +6mm、宽 0.78×、z-4mm），共 650v/1024 tri，LaceWhite cell1；法线各自按层重算；prim1 蓝滚边+脑后蓝结不变。
+- 效果：`v93_head_zoom.png` 正面褶边更蓬松、齿瓣加密成蕾丝感；`v93_35_head_zoom.png` 侧面有双层错落；`v93_side_head_zoom.png` 侧视头顶出现双层锯齿软褶而非单层硬片；`v93_four_views.png` 四视图一致；`v93_walk_35.png` walk 随头无撕裂。
+- 验收：cook 84,399 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v93_walk_summary.txt` 与 `v93_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v93_headdress_lace.*` 入库，manifest 总 683，asset_guard exit 0；active 升级 v93。
+
+## 91. v93 正式路径发布前回归（12-17）
+- 四视图：`v93_four_views.png`（正式 models 路径 wgm）；正面/35°/90°/180° 一致，双层蕾丝女仆头饰+蓝滚边+脑后蓝结无飞面、无透底。
+- walk：`v93_walk_35.png`、`v93_walk_summary.txt`（p50 2.12ms，p99 216ms 属后台瞬时卡顿，hitch=2）。
+- UDP 四情绪（`win-shell-0101`，端口 48000，WaitMs 5600，`v93_release_udp.log`）：happy→surprised→sad→neutral 四条 Emotion 全部收到、无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`；抓帧 `v93_release_udp_surprised.png/surprised2/sad/neutral.png`（窗口截图透出桌面背景，模型本体完整可见）。
+- idle 性能：`v93_headless_summary.txt` fps=33.17 p50 2.59ms p95 3.42ms p99 10.0ms rss 173.6MB（后台负载下，p50 正常）。
+- 结论：v93（腿长 101/Hips 104.8、裸高 171.9、腰 57.9、臀约 75、白胸兜加宽、白丝袜提亮、双层蕾丝女仆头饰）通过正式路径回归，作为当前 release candidate。
+
+## 92. v94 围裙下摆白色扇贝蕾丝（12-17）
+- 改动（`build/body/_patch_v94_apron_lace.py`，输入 v93）：在 MaidOutfitMesh 追加 prim7（material6，LaceWhite cell1）：沿围裙下摆曲线（对 prim1 底缘 y<0.778 顶点拟合 4 次多项式 z(x)）x∈±0.238 向下垂 1.6~4.6cm，10 齿 cos 扇贝边；前移 +2cm 避免被围裙/裙面遮挡；161 段×3 行 483v/640tri；JOINTS=0 权重 1（与围裙底同髋部），法线取几何法线抬到 +z 半球保留柔和褶皱明暗。
+- 排错：首版 z 偏移 +3mm 被围裙自身外表面完全挡住（仅 16 px 变化）；改 +20mm 并 y 上到 0.790 后露出（705 px）；全白法线太平与白裙融在一起不可见；最终用几何法线得到圆润扇贝灰白层次。`v94_hem_zoom.png`/`v94_hem_35_zoom.png` 可见围裙下摆一圈扇贝蕾丝边（参考立绘围裙花边）。
+- 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v94_walk_summary.txt` walk fps=76.56 p50 1.40ms p95 2.71ms p99 4.34ms rss 194.6MB（干净空闲基线）；`v94_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v94_apron_lace.*` 入库，manifest 总 710，asset_guard exit 0；active 升级 v94。
+
+## 93. v94 正式路径 UDP 回归与参考对比图（12-17）
+- UDP（`win-shell-0101`，端口 48001，WaitMs 5600，`v94_release_udp.log`）：happy→surprised→sad→neutral 四条 Emotion 全收无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=31 batches=15 merged=4 max_batch=13`（新增围裙蕾丝 prim 后 primitives 30→31、max_batch 12→13，batches 仍 15）；抓帧 `v94_release_udp_surprised.png/surprised2/sad/neutral.png`。
+- 对比图：`v94_vs_reference_sheet.png`（参考立绘 + v94 四视图 + 身体数据条）。
+- 结论：v94 通过四视图/walk/UDP/asset_guard 回归，作为当前 release candidate。
+
+## 94. v95 长发尾部波浪卷度（12-17）
+- 问题：参考立绘是蓬松大波浪长卷发，v94 发尾仍是直筒，四视图背面/侧面卷度缺失（第 93 节对比图头号差距）。
+- 改动（`build/body/_patch_v95_hair_wave.py`，输入 v94）：Hair001（24870v）+ LongHairMesh2（880v）共 25750 顶点，按世界 y 在 y<1.42 用 smoothstep（1.42→1.22）渐入横波：dx=±0.018·w·sin(2πy/0.22+1.5·sgn(x))·sgn(x)·(0.7+0.3·下摆加权)，dz=0.55A·w·cos(...)，最大 |dx|=0.017、|dz|=0.010；y≥1.42 头部/刘海/发箍完全不动。仅改 POSITION（含 accessor min/max），顶点数/拓扑/UV/权重/骨骼/弹簧不变。
+- 效果：`v94_vs_v95_front.png`（左 v94 右 v95）正面两侧长发丝出现轻微波浪；`v95_four_views.png` 背面下摆波浪明显、侧面发尾起伏，发箍/耳鳍/尾巴无穿插；`v95_walk_35.png` walk 无撕裂，`v95_walk_summary.txt` fps=58.44 p50 1.58ms rss 190.6MB。
+- 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v95_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v95_hair_wave.*` 入库，manifest 总 737，asset_guard exit 0；active 升级 v95。
+
+## 95. v96 发尾卷度加强（双谐波）（12-17）
+- 改动（`build/body/_patch_v96_hair_curl.py`，输入 v95）：在 v95 基础上再叠一层卷曲位移——A=0.024、波长 0.18m，dx=A·w·[sin(ph)+0.32·sin(2ph+0.7)]·sgn(x)·下摆加权 + 0.014·w·sgn(x) 发尾外扩，dz=0.55A·w·cos(ph)+0.30A·w·cos(2ph+0.7)；y≥1.42 仍完全不动。本次增量 max|dx|=0.037、max|dz|=0.020（含 v95 累计约 3.7cm/2.0cm）。仅改 POSITION。
+- 效果：`v96_four_views.png` 背面长发下摆卷曲明显、侧面发尾成束翘起、35° 两侧卷发不穿耳鳍/尾巴；`v94_vs_v96_front.png` 对比；`v96_walk_35.png` walk 无撕裂。
+- 验收：cook 85,039 tri / 188 joints / 570 morph / 36 springs / 8 材质；`v96_walk_summary.txt`、`v96_headless_summary.txt` 已出；27 文件 `whale_girl_b1_maid_v96_hair_curl.*` 入库，manifest 总 764，asset_guard exit 0；active 升级 v96。
+
+## 96. v97 围裙金边双股织带（12-17）
+- 改动（`build/body/_patch_v97_skirt_gold.py`，输入 v96）：在白色围裙下摆、扇贝蕾丝上缘（y0.80-0.836）贴面加金色双股织带——主带 4 行（y 0.800/0.808/0.817/0.825，z 偏离围裙面 +8~12mm，中间微鼓成绳纹高光）+ 细伴线 2 行（y0.831/0.836，+8mm），x∈±0.236 共 121 列；用围裙下摆 4 次多项式 z(x) 贴面，UV 取 material6 cell2 金（0.15625,0.5），法线朝 +z。原语合并进 prim7（围裙蕾丝，同 material6/joint0 权重1），不新增 primitive，保持总数 31。
+- 排错：① 先做整圈裙摆金边——cook 后四视图毫无金色，先误判为新增 primitive 超 31 上限被截断，后定位真实原因是金边 y0.712-0.755 正好被 v94 围裙扇贝蕾丝（y0.75-0.79 下垂）整段挡在身后；② 改贴到围裙蕾丝上缘以上后立刻可见；cook 85,999 tri（+960 tri），仍 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs。
+- 验收：四视图 `v97_four_views.png` 正面/35° 金带清晰，侧面收在围裙侧缘，背面无围裙故无金带（正常）；`v97_gold_zoom.png`（4 倍局部）；`v97_walk_35.png` walk 金带随围裙无撕裂/不穿模；UDP 端口 48003：四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v97_release_udp_*.png`；idle fps=58.12/p50 1.34ms/rss 170.1MB，walk fps=48.31/p50 1.67ms/rss 190.7MB；27 文件 `whale_girl_b1_maid_v97_apron_gold.*` 入库，manifest 总 791，asset_guard 扫描 789 exit 0；active 升级 v97。
+
+## 97. v98 围裙收窄露出藏青裙身（12-17）
+- 问题：参考立绘是「藏青裙 + 白色围裙盖在正中」，两侧露出藏青裙面与金纹；我们的 prim1 围裙裙片横向 ±0.24 把整个正面盖严，v97 正面读成“白裙”，看不到藏青裙。
+- 改动（`build/body/_patch_v98_apron_narrow.py`，输入 v97）：对 prim1 围裙（y<1.095 的裙片，胸前 bib y≥1.095 不动）与 prim7 上的 v94 蕾丝+v97 金边做 x 收窄：sx(y)=0.70（裙段）→0.86（腰 y1.000→1.085 smoothstep 收拢），x'=x·sx，z'=zpoly(x')+(z−zpoly(x)) 保持贴原围裙曲面；法线 nx 按 1/sx 缩放再归一；拓扑/权重/骨骼/材质不变。裙片 x 范围 ±0.244→±0.171，蕾丝金边 ±0.251→±0.176。
+- 效果：`v97_vs_v98_front.png`（左 v97 右 v98）；`v98_waist_zoom.png` 正面白围裙居中、两侧露出藏青裙身与白褶；`v98_four_views.png` 35°/侧面为白围裙+藏青裙层叠，背面不变；`v98_walk_35.png` walk 无撕裂/穿插。
+- 验收：cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；UDP 端口 48005 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v98_release_udp_*.png`；idle fps=56.74/p50 2.35ms/rss 190.6MB，walk fps=51.38/p50 1.85ms/rss 190.5MB（后台噪声下）；27 文件 `whale_girl_b1_maid_v98_apron_narrow.*` 入库，manifest 818，asset_guard exit 0；active 升级 v98。
+
+## 98. v99 裙底白褶微调（12-17）
+- 改动（`build/body/_patch_v99_skirt_trim.py`，输入 v98）：把独立网格 ApronFrill（mesh13，87v，原 x±0.333/y0.690-0.782/z 0.058-0.353）收窄并略微下移——SX=0.90、SZ=0.95（绕 z=0.18）、DY=-0.012，法线按 (1/0.90,1,1/0.95) 缩放归一；使白色裙底荷叶边收为 x±0.30、y0.678-0.770，作为藏青裙下露出的衬裙边，减少正面对藏青裙摆的遮挡。拓扑/权重/骨骼/材质不变。
+- 排错：尝试在藏青裙摆另加整圈静态金边（prim7 追加 480v/640tri）——首次因金边压在 v94 围裙蕾丝后不可见；上移到 y0.74-0.786 后背面只露出零碎金点（金边无蒙皮或只复制下摆顶点权重，与裙摆折叠/摆动不一致，穿模呈断裂金斑），且白褶收太窄(0.78)会被藏青裙面穿出破洞；最终弃用裙摆金边，白褶系数定 0.90 保留干净轮廓。
+- 验收：四视图 `v99_four_views.png` 正面/35°/侧面白褶收在藏青裙下、层次干净，背面不变；`v99_skirt_zoom.png` 局部；`v99_walk_35.png` walk 无撕裂；cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；UDP 端口 48006 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`；walk fps=66.65/p50 1.24ms/rss 190.7MB，idle fps=59.72/rss 190.7MB；27 文件 `whale_girl_b1_maid_v99_skirt_trim.*` 入库，manifest 845，asset_guard exit 0；active 升级 v99。
+
+## 99. v100 女仆头饰放大（12-17）
+- 改动（`build/body/_patch_v100_headdress_full.py`，输入 v99）：HeaddressMesh 两个 primitive（prim0 双层白色荷叶边 650v、prim1 藏青滚边+脑后蝴蝶结 119v）绕支点 (0,1.66,0) 非均匀放大 S=(1.14,1.12,1.10)，法线按 1/S 缩放归一；白边 x±0.125→±0.143、y1.658-1.812→1.659-1.832、z -0.054..0.031→-0.059..0.035；蓝边同步。拓扑/权重/骨骼/材质不变。
+- 效果：`v99_vs_v100_head.png`（左 v99 右 v100，头部 4 倍）白色荷叶边更高更宽、正面/35° 头部轮廓更接近参考的大女仆头饰，蓝色滚边仍贴合无分离；`v100_35_head_zoom.png` 3/4 侧面无穿发/悬空；`v100_four_views.png` 四视图；`v100_walk_35.png` walk 无撕裂。
+- 验收：cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；UDP 端口 48007 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v100_release_udp_*.png`；idle fps=71.99/p50 1.58ms/p95 2.45ms/rss 190.5MB，walk p50 1.59ms/p95 2.39ms/rss 194.6MB；27 文件 `whale_girl_b1_maid_v100_headdress_full.*` 入库，manifest 872，asset_guard exit 0；active 升级 v100。
+
+## 100. v100 发版候选收口与参考对比总图（12-17）
+- 资产：active 仍为 `whale_girl_b1_maid_v100_headdress_full.vrm/.wgm`（+tex0..24.msz，27 文件已入库 push `da79652`）；cook 85,999 tri / 31 primitives / 8 材质 / 188 joints / 570 morph / 36 springs；manifest 872 条、asset_guard 扫描 870 exit 0。
+- 回归状态（v100）：四视图 `v100_four_views.png`、walk `v100_walk_35.png`（p50 1.59ms/p95 2.39ms/rss 194.6MB）、idle fps 71.99/p50 1.58ms/rss 190.5MB；UDP 端口 48007 四情绪全收无 ignored，`Springs mapped: 36/36`，`draw plan: primitives=31 batches=15 merged=4 max_batch=13`，抓帧 `v100_release_udp_*.png`。
+- 对比总图：`v100_vs_reference_sheet.png`（2821×670，左参考立绘 FRONT/SIDE/BACK/CLOSE-UP，右 v100 四视图，标注 172cm/腰58/臀75/腿101）。
+- v90→v100 完成项：白丝袜法线提亮、女仆拱形双层错位蕾丝头饰（纠错去掉环冠）+ 放大 1.14、围裙下摆扇贝蕾丝、双谐波发尾卷、围裙金色双股织带、围裙收窄露出藏青裙、裙底白褶微调、头饰放大。
+- 对比图仍可见的差距（待后续，不影响当前功能验收）：① 参考为长藏青袖+白荷叶袖口，当前是露前臂+白色球形袖口（42v 双球体，重构长袖需新几何）；② 参考裙摆金纹更繁复（当前仅围裙金色织带，藏青裙摆金纹需能跟随裙骨蒙皮的贴花/新几何）；③ 参考肩部白色荷叶褶更蓬，当前肩白片偏平；④ 参考胸口藏青大蝴蝶结更大、裙摆更 A 字展开；⑤ 尾巴无骨链/SpringBone 的既有技术债。
+- 结论：v100 作为当前可发版候选，建议下一步优先做「长袖+荷叶袖口」几何重构或发布侧打包（未签名说明+SHA256）。
+
+## 101. v101 双层荷叶袖口（12-17）
+- 资产：`whale_girl_b1_maid_v101_cuff_frill.vrm/.wgm`（+tex0..24.msz）；`_patch_v101_cuff_frill.py` 在 v100 上处理 MaidOutfit prim3（白件 u=0.2188，material6，JOINTS uint8，索引 uint16）。
+- 改动：定位并删除原双白球袖口 84v（左右各 42v，joint50/69，三角 160 个丢弃）；按 prim0 袖筒腕口末环（14v，中心 C0=(0.458,1.2735,0.102)，SVD 平面法线→腕轴 d=(0.958,0.159,-0.240)）构造左右对称双层放射荷叶袖口：16 段 × 5 环 × 2 层，内层 r 0.026→0.052（l 0→0.042，radial wave 12mm / axial 8mm，8 瓣），外层 r 0.027→0.060（l 0→0.064，radial wave 17mm / axial 12mm，8 瓣相位 +60°），总 320v/512tri，UV white cell3 u=0.21875，法线按径向朝外归一，权重 joint50（+x 侧）/ joint69（−x 侧）1.0。合并进 prim3，primitive 总数保持 31。
+- 验收：cook 86,351 tri（+352）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`（壳层 UDP 日志）；四视图 `v101_four_views.png`、对比 `v100_vs_v101_cuff.png`、局部 `v101_cuff_zoom.png`、walk `v101_walk_35.png`；idle 57.77fps/p50 2.23ms/p95 4.87ms/rss 190.8MB，walk p50 1.92ms/p95 4.87ms/rss 190.6MB（p99 332ms 为后台 hitch 噪声）；UDP 端口 48008 四情绪全收（happy/surprised/sad/neutral），Springs 36/36，无 ignored；manifest 872→899、asset_guard 扫描 897 exit 0。
+- 备注：袖口由白色球形毛球变为锯齿荷叶褶，观感更接近参考图白荷叶袖口；褶瓣略呈尖星形，如需更柔和可将 radial wave 12mm 降为 8mm 并改 10 瓣。
+
+## 102. v102 藏青裙摆金边（12-17）
+- 资产：`whale_girl_b1_maid_v102_skirt_gold.vrm/.wgm`（+tex0..24.msz）；`_patch_v102_skirt_gold.py` 在 v101 上处理 MaidOutfit prim0（藏青主体，material6，JOINTS uint8，索引 uint16）。
+- 关键结构发现：prim0 的藏青裙雕形极简，只有 80 列 × 2 环（下摆 y0.705–0.707 环 80v + 上环 y0.906–0.907 环 80v），共 160 个连接三角，每个下摆顶点恰好连到相邻 2 个上环顶点，裙褶起伏由下摆环 x/z 折线形成。
+- 做法：对原 160 个百褶三角做 y∈[0.742,0.788] 裁剪（先裁 y≤0.788 再裁 y≥0.742），裁剪交点按重心参数插值位置、法线、112 关节全权重并取 top4 归一；输出顶点沿插值法线外移 6mm，UV 全部金色 cell2 u=0.15625，追加 640v/320tri 进 prim0，primitive 总数保持 31。
+- 排错记录：① 先试"按列角度配对上下环，插值生成平滑筒带"——出现间断竖条，原因裙身是折线百褶，平滑筒带在凹褶处沉入裙面被遮；② 改法线偏移仍为竖条；③ 改为直接裁剪原百褶三角并逐点复制蒙皮/权重后得到连续整圈金边，walk 下随裙骨变形无裂片。
+- 验收：cook 86,671 tri（+320）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v102_four_views.png`、背面局部 `v102_back_hem_zoom.png`、正面局部 `v102_front_skirt_zoom.png`、walk 局部 `v102_walk_hem_zoom.png`（背面+35°）；idle 54.63fps/p50 2.40ms/p95 6.23ms/rss 190.6MB，walk 58.43fps/p50 2.23ms/p95 5.68ms/rss 170.1MB；UDP 48009 四情绪全收、Springs 36/36、无 ignored；manifest 899→926、asset_guard 扫描 924 exit 0。
+- 备注：金边带位于 y0.742–0.788，正好在白色衬裙褶上缘之上，背面/侧面整圈连续可见；正面大部被围裙遮挡，仅两侧露棕金边角，与参考立绘中围裙两侧露出的藏青裙金纹观感一致。
+
+## 103. v103 裙摆 A 字外扩 + 白衬裙适配（12-17）
+- 资产：`whale_girl_b1_maid_v103_skirt_flare.vrm/.wgm`（+tex0..24.msz）；`_patch_v103_skirt_flare.py` 在 v102 上处理 prim0 藏青裙（800v = 160 底裙 + 640 金边）与 mesh13 ApronFrill（87v）。
+- 改动：prim0 中 y∈(0.69,0.93) 的 800 个裙顶点（含金边）按 `fx=1+0.06*t`（t=(0.906-y)/0.201，hem→1.06、顶环→1.0）对 x 等比外扩；法线 x 按 1/fx 缩放归一；z 不变，保证不遮挡前后白衬裙；ApronFrill（mesh13）绕 (0,0,0.16) 缩放 x1.03 / z1.02，DY −0.006 → x±0.309、y0.672–0.764、z 0.062–0.348，白荷叶边继续从藏青裙下沿全宽露出。
+- 排错记录：① 首版全向外扩 FLARE=0.09（x/z 同时）→ 背面白衬裙几乎被外扩藏青裙吞没，只剩右侧一小条白边，观感退化；② 改仅 z 方向不外扩、x 0.09 → 白褶仍大面积被遮；③ 加 ApronFrill x1.08/z1.05 后白褶恢复但正面白衬裙横向 ±0.324 过宽像托盘；④ 最终 FLARE_X 0.06 + ApronFrill x1.03/z1.02，背面白褶全宽露出、正面外扩幅度适中。
+- 验收：cook 86,671 tri、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v103_four_views.png`、对比 `v102_vs_v103_back.png`、walk `v103_walk_back.png`/`v103_walk_35.png`；idle 43.69fps/p50 2.56ms/p95 6.60ms/rss 191.0MB，walk 62.94fps/p50 1.88ms/p95 3.25ms/rss 190.8MB；UDP 48011 四情绪全收、Springs 36/36、无 ignored；manifest 926→953、asset_guard 扫描 951 exit 0。
+- 备注：v103 仅改变外形参数未增面数；金边与裙面共用同一 x 缩放函数，仍精确重合无 z-fight。
+
+## 104. v104 领结放大（12-17）
+- 资产：`whale_girl_b1_maid_v104_bow.vrm/.wgm`（+tex0..24.msz）；`_patch_v104_bow.py` 在 v103 上处理 CollarBowMesh（mesh10，32v，material6，UV cell2 金色/ cell4 深灰，joint3）。
+- 改动：绕 (0,1.392,0.105) 非均匀放大 S=(1.60,1.38,1.25)，整体 z +0.004，法线按 1/S 缩放归一；结果 x±0.090、y1.327–1.449、z0.093–0.202。金边黑蝴蝶结从原先几乎被藏青胸甲吞没，变为胸前清晰可见的蝴蝶结；与参考立绘（藏青金边领结）配色结构一致。
+- 排错：首版 DZ=0.018 时正面效果好，但 35° 侧视蝴蝶结整体前飘约 2cm；改 DZ=0.004 后正面仍可见、侧面贴合胸甲不悬空。
+- 验收：cook 86,671 tri（未增面）、188 joints、570 morph、36 springs、draw plan `primitives=31 batches=15 merged=4 max_batch=13`；四视图 `v104_four_views.png`、对比 `v103_vs_v104_chest.png`、35° `v104_35.png`/`v104_35_chest.png`、walk `v104_walk_35.png`/`v104_walk_back.png`；idle 62.15fps/p50 1.66ms/p95 4.37ms/rss 190.7MB，walk 65.56fps/p50 1.70ms/p95 3.55ms/rss 190.7MB；UDP 48012 四情绪全收、Springs 36/36、无 ignored；manifest 953→980、asset_guard 扫描 978 exit 0。
+
+## 105. v105 围裙胸兜换藏青小圆扣（12-17）
+- 资产：`whale_girl_b1_maid_v105_buttons.vrm/.wgm`（+tex0..24.msz）；`_patch_v105_buttons.py` 在 v104 上处理 mesh6 MaidOutfit prim4（204v，UV cell2 金）。
+- 改动：prim4 原为 6 条金横杠（18v×6 + 12 封盖，x±0.033、y1.143–1.272、z0.174–0.194，位于围裙白胸兜正中），被替换为 6 颗圆形藏青衬衫扣：每颗 14 段圆盘+圆心（15v，14 tri），半径 0.0085，z=横杠中点+0.0035 贴住胸兜，UV cell0 0.03125（藏青），法线 +z，蒙皮权重取原横杠最近顶点。合计 90v/84tri，primitive 仍 31。
+- 效果：胸口从“金色梯子横条”变为一排 6 颗藏青小圆扣，与参考立绘白衬衫小圆扣观感一致，金色只保留领结+胸甲下缘两枚金饰，视觉更干净。
+- 试验记录（已弃）：另做过 `_patch_v105_shoulder_puff.py` 尝试把两个 56v 肩部白饰放大约 1.12/1.14/1.32，渲染 `v104_vs_v105_shoulder.png` 观感提升微弱且领口出小白尖，已删除脚本与试验模型文件，不入库。
+- 验收：cook 86,587 tri、188 joints、570 morph；四视图 `v105_four_views.png`、对比 `v104_vs_v105_chest.png`、walk `v105_walk_35.png`；idle 58.32fps/p50 1.56ms/p95 3.27ms/rss 190.6MB；UDP 48013 四情绪（happy/surprised/sad/neutral）全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 980→1007、asset_guard 扫描 1005 OK exit 0。
+
+## 106. v106 长发下摆 S 形波浪（12-17）
+- 资产：`whale_girl_b1_maid_v106_hairwave.vrm/.wgm`（+tex0..24.msz）；`_patch_v106_hair_curl.py` 在 v105 上处理 mesh5 Hair（24870v，418 股 VRoid 发束）与 mesh14 LongHair 浅蓝覆层（880v，12 条，uv cell8/cell9 浅蓝）。
+- 改动：y<1.44 的顶点（Hair 6327v、LongHair 608v）按 t=(1.44−y)/0.40 夹到 [0,1]，ramp=t^1.25，施加镜像对称横向 S 波 `dx=±AMPX·ramp·sin(2π·3.0·t+7.0|x|)`、前后向 `dz=AMPZ·ramp·cos(2π·3.0·t+7.0|x|)+BACK·ramp`（AMPX 0.050、AMPZ 0.030、BACK −0.022，FREQ 3.0），按三角面重算两网格全部法线；发梢横向摆幅约 ±5cm、略向后 2.2cm，下摆从直筒变成波浪卷，同时带动前侧浅蓝发绺和背面蓝发尾。
+- 排错：首版 AMPX 0.034/AMPZ 0.020/FREQ 2.6 渲染对比几乎看不出变化，加强到 0.050/0.030/3.0 后侧边轮廓出现清晰 S 弯，发束仍连续不裂不穿模。
+- 验收：cook 86,587 tri、188 joints、570 morph；四视图 `v106_four_views.png`、对比 `v105_vs_v106_full.png`、背面放大 `v105_vs_v106_back_zoom.png`、walk `v106_walk_35.png`；idle 63.80fps/p50 1.97ms/p95 4.82ms/rss 190.6MB，walk 61.05fps/p50 1.83ms/p95 3.62ms/rss 190.8MB；UDP 48014 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1007→1034、asset_guard 扫描 1032 OK exit 0。
+
+## 107. v107 裙摆金边改双细线 + 菱形金点（12-17）
+- 资产：`whale_girl_b1_maid_v107_goldtrim.vrm/.wgm`（+tex0..24.msz）；`_patch_v107_gold_double.py` 在 v106 上改写 mesh6 prim0。
+- 改动：prim0 中原 v102 追加的 640v/320tri 宽金边（y0.735–0.791）按 y 做两段裁剪：上细边 y∈[0.7765,0.791]、下细边 y∈[0.735,0.7495]（各 14.5mm，中间 27mm 露出后方藏青裙面），裁剪沿用 Sutherland-Hodgman 并对 位置/法线/UV/JOINTS/WEIGHTS 线性插值（W 归一、J 取近端）；再沿 y=0.7628 求每块原金带三角的中线交点，按角度聚 28 簇取偶数簇 14 处，各放一枚菱形金点（4v/2tri，DX±10mm、DY±14mm，法线外移 3mm）；新网格 2296v/988tri 追加进 prim0（旧金带顶点留作未引用点），prim0 15887v/25788tri，cook 87,255 tri、188 joints、570 morph。
+- 排错（重要）：首版渲染 prim0 整体爆裂径向尖刺——根因是 `W` 读入后 `.astype(float)` 成 float64，与 float32 的 Wn 拼接后 dtype 仍是 float64，`add_acc(W_all, 5126,"VEC4")` 写出双倍字节导致引擎按 VEC4 读权重错位；改为 `W_all.astype("<f4")` 后立即恢复。另修正新顶点 world→local 重复减 tr 的 1.4mm 偏移。教训：新增 5126 accessor 必须显式指定 float32 dtype。
+- 验收：四视图 `v107_four_views.png`、侧面对比 `v107_side_hem_cmp.png`、正面对比 `v107_hem_zoom2.png`、背面/侧面 `v107_side_back_hem.png`、walk `v107_walk_35.png`；idle 53.16fps/p50 2.56ms/p95 7.75ms/rss 190.9MB，walk 57.95fps/p50 2.40ms/p95 5.48ms/rss 191.1MB；UDP 48015 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1034→1061、asset_guard 扫描 1059 OK exit 0。
+
+## 108. v108 白袖口改圆扇贝荷叶边（12-17）
+- 资产：`whale_girl_b1_maid_v108_cuffscallop.vrm/.wgm`（+tex0..24.msz）；`_patch_v108_cuff_scallop.py` 在 v107 上改写 mesh6 prim3。
+- 改动：prim3 中 joint50(+x)/joint69(−x) 各 160v（2 层×80v、共 320v/512tri）的 v101 尖星袖口整体移除（按 joint 选点，不误伤 joint49/68 肩饰与 joint3 件）；沿用腕帧 C0=(0.458,1.2735,0.102)、d=(0.958,0.159,−0.240) 重建：32 段（原 16）、6 瓣 cos（原 8 瓣）、6 环×2 层；内层 l −0.014→0.046、r 0.026→0.050、径向波幅 0→10.5mm、轴向 0→7mm，外层 l −0.004→0.063、r 0.027→0.056、径向波幅 0→13mm、轴向 0→8.5mm，相位 0/π/3；左右镜像合计 768v/1280tri，UV cell3 白 u=0.21875，权重 joint50/69=1.0；prim3 1994+768=2762v、3376+1280=4656tri，primitive 仍 31，cook 88,023 tri。
+- 效果：袖口轮廓由 4 尖角星形锯齿变为 6 瓣圆润扇贝波浪，左右手一致，侧视层次比 v107 更接近参考立绘的白荷叶袖口。
+- 验收：四视图 `v108_four_views.png`、对比 `v107_vs_v108_cuffs.png`、walk `v108_walk_35.png`；本机后台占用较高，性能读数有噪声：idle 38.32fps/p50 4.74ms/rss 178.5MB、walk 37.38fps/p50 3.90ms，同窗口复测 v107 亦只有 32.82fps/p50 3.96ms，属环境噪声而非 v108 退化；UDP 48016 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1061→1088、asset_guard 扫描 1086 OK exit 0。
+
+## 109. v109 白衬裙下摆重做双层扇贝荷叶（12-17）
+- 资产：`whale_girl_b1_maid_v109_underscallop.vrm/.wgm`（+tex0..24.msz）；`_patch_v109_underscallop.py` 在 v108 上整体替换 mesh13 ApronFrill 的几何（accessor 重写，node 名不变，translation −0.00144）。
+- 改动：原 87v/112tri 的不规则低模白边（底缘只有 10–19 个散点、呈撕裂折角）重建为规整双层荷叶：以 (x0, z0.030) 为心、θ∈[−84°,+84°]、48 段 5 环 ×2 层（外层相位 0、内层相位 π 并下移/内收），波纹 cos(24θ) 约 11 瓣：
+  - 外层 y 0.766→0.681、R 0.257→0.320，波幅环 3 径向 6.5mm/轴向 5mm、底环 13.5mm/11.5mm；
+  - 内层 y 0.764→0.671、R 0.251→0.310，底环波幅 14mm/12.5mm，从外层下缘露出；
+  每顶点按 (dt×dl) 重算法线并翻到径向外侧；UV cell1 白 u=0.09375，joint0 权重 1；490v/768tri（原 87v/112tri，+403v/+656tri），cook 88,679 tri、188 joints、570 morph。
+- 效果：裙摆下方白色荷叶边从平直锯齿片变成连续圆润的扇贝波浪且有内外两层错位，正面/侧面/背面一圈厚度和层次一致。
+- 验收：四视图 `v109_four_views.png`、对比 `v108_vs_v109_hem.png`、多角度 `v109_hem_angles.png`、walk `v109_walk_35.png`；本机后台（Emulator/浏览器等）占用高，性能噪声大：idle 22.62fps/p50 4.39ms/rss 191.1MB、walk 39.63fps/p50 3.06ms，同窗口 v107/v108 也只有 32–38fps，属环境噪声；UDP 48017 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1088→1115、asset_guard 扫描 1113 OK exit 0。
+
+## 110. v110 女仆头饰加下层白荷叶衬边（12-17）
+- 资产：`whale_girl_b1_maid_v110_headdress_tier.vrm/.wgm`（+tex0..24.msz）；`_patch_v110_headdress_tier.py` 在 v109 上给 mesh7 HeaddressMesh prim0 追加几何（原 650v/1024tri 保留）。
+- 改动：先拟合现有帽檐底部椭圆（x 半轴 0.143、z 半轴 0.047、圆心 z=−0.012），沿该椭圆追加 48 段 ×4 环、16 瓣 cos 波纹的下层白蕾丝衬边：y 1.667→1.632，scale 1.000→1.076，径向波幅 0→5.8%、轴向波幅 0→9mm，围头一整圈；法线按 (x/AX², 0, (z−CZ)/BZ²) 径向外翻；192v/288tri，UV cell1 白 u=0.09375，joint9 权重 1。**注意 mesh7 prim0 的 JOINTS_0 与 indices 为 uint16(5123)**，新 accessor 已按同 dtype 写入。
+- 排错：首版把帽檐当圆（R0.1408）导致新层在 z 方向外扩到 −0.189..0.160 像个大盘子；改按椭圆 AX/BZ 比例生成后收进帽檐轮廓，并把外扩从 1.045→1.125 收到 1.028→1.076、瓣数 12→16，避免两侧像硬纸片角。
+- 效果：头饰下缘露出第二层白荷叶衬边，正面/35° 可见主冠与衬边的双层白褶，从“单层扁片”变为有厚度的两层。
+- 验收：四视图 `v110_four_views.png`、对比 `v109_vs_v110_headdress.png`、多角度 `v110_head_angles.png`、walk `v110_walk_35.png`；idle p50 2.10ms/rss 191.3MB、walk p50 1.96ms/fps 52.78（idle 帧率读数 26.01fps 系本机后台卡顿尖峰，p50 未退化）；UDP 48018 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1115→1142、asset_guard 扫描 1140 OK exit 0。
+
+## 111. v111 袖筒腕口加金边（12-17）
+- 资产：`whale_girl_b1_maid_v111_sleeve_gold.vrm/.wgm`（+tex0..24.msz）；`_patch_v111_sleeve_gold.py` 在 v110 上给 mesh6 prim0 追加金边覆盖层。
+- 改动：prim0 藏青袖筒（joint50/69，UV cell0 0.03125）L 轴 l∈[-0.050,-0.014] 区间共选 104 个三角面（+x 54、−x 50，腕帧 C0=(0.458,1.2735,0.102)、d=(0.958,0.159,−0.240)，−x 镜像），每个三角复制 3 个顶点沿顶点法线外移 2.8mm，UV 改金 cell2 0.15625，JOINTS/WEIGHTS 原样复制；新增 312v/104tri，prim0 16199v/25892tri，cook 89,071 tri。基座沿用上一版，未动其它网格；J dtype 仍 uint8(5121)、索引 uint16(5123)。
+- 说明：腕端袖筒低模稀疏（腕部 3cm 内仅 38 个 joint50 顶点，且截面不是规整圆），尝试解析椭圆环难贴合，改用“选中现有面片叠加”的方式保证金边完全贴合袖面并随蒙皮变形。
+- 效果：两侧手腕上方藏青袖筒出现一圈金边，与裙摆双金线、领结金边呼应；正面/35° 可见，边缘略随低模折线呈小锯齿。
+- 验收：四视图 `v111_four_views.png`、对比 `v110_vs_v111_sleeve.png`、walk `v111_walk_35.png`；idle p50 5.49ms/rss 191.2MB、walk 53.64fps/p50 2.15ms；UDP 48019 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1142→1169、asset_guard 扫描 1167 OK exit 0。
+
+## 112. v112 裙摆金边中线加金珠（12-17）
+- 资产：`whale_girl_b1_maid_v112_hem_beads.vrm/.wgm`（+tex0..24.msz）；`_patch_v112_hem_beads.py` 在 v111 上给 mesh6 prim0 追加金珠。
+- 改动：先测 v107 金边双细线所在裙面外接椭圆（中心 x0.0036 z0.0305、Rx0.2478、Rz0.2355，含 +4mm 外偏），取 14 枚菱形角中点（−176.6…173.1），相邻角差按每 15° 一颗均匀布点共 23 颗金珠：10 段圆片、半径 6mm、贴裙面法线朝外、y=0.7628 双线中线，UV cell2 金 0.15625，JOINTS/WEIGHTS 复制最近裙摆金边顶点（随裙摆骨链蒙皮）；253v/230tri，prim0 16452v/26122tri，cook 89,301 tri。
+- 效果：90° 侧视可见裙侧深藏青底上“金线—菱点—金珠”成一条节奏带；正面中线被白围裙遮挡属预期，裙摆两侧/背面可见。
+- 验收：四视图 `v112_four_views.png`、对比 `v111_vs_v112_hem.png`、放大 `v112_hem_zoom.png`、walk `v112_walk_35.png`；idle p50 4.54ms/rss 191.4MB、walk 44.80fps/p50 3.57ms；UDP 48020 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1169→1196、asset_guard 扫描 1194 OK exit 0。
+
+## 113. v113 鲸尾尾鳍改扇形月牙（12-17）
+- 资产：`whale_girl_b1_maid_v113_fluke.vrm/.wgm`（+tex0..24.msz）；`_patch_v113_tail_fluke.py` 在 v112 上形变 mesh4 FinTail。
+- 改动：FinTail 399v/744tri 已有 3 根尾骨链（joints 185/186/187，尾尖 100% 绑 187）。对 y>1.16 的 79 个尾端顶点按 ramp=(y−1.16)/0.198，以尾鳍分叉中心 C=(0.283,−0.325) 为原点：水平 (x,z) 径向外扩 ×(1+0.80·ramp) 至最多 1.8 倍，纵向高度 ×(1−0.40·ramp) 压缩到 0.6 倍；尾鳍 bbox 从 x0.17..0.40/y1.36 变为 x0.06..0.46/y1.279。按三角面重算全网格法线。cook 89,301 tri（面数不变）、188 joints、570 morph。
+- 效果：尾尖由原来两根细长上翘的“双爪”变成更宽、更短的横向月牙尾鳍，35°/90° 侧视明显更像鲸尾；仍随 3 根尾骨链 + SpringBone 摆动，walk 时无穿裙。
+- 验收：四视图 `v113_four_views.png`、对比 `v112_vs_v113_tail.png`、侧视 walk `v113_tail_walk_side.png`；idle p50 2.04ms/rss 191.3MB、walk 39.56fps/p50 2.32ms；UDP 48021 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1196→1223、asset_guard 扫描 1221 OK exit 0。
+
+## 114. v114 鲸尾改深灰蓝配色（12-17）
+- 资产：`whale_girl_b1_maid_v114_tailtone.vrm/.wgm`（+tex0..24.msz）；`_patch_v114_tailtone.py` 在 v113 上改材质调色板 + FinTail UV。
+- 改动：MaidPalette 贴图（texture21→image22，16×1 RGBA，NEAREST）原 cell12–15 为全透明未用；给 cell12 填深灰蓝 (58,74,112,255)、cell13 填浅灰蓝腹面 (150,170,208,255)，重编码 PNG（129 字节）追加新的 bufferView 并把 image22 指过去（不动旧字节偏移）；mesh4 FinTail 399v 里 361v（cell8 0.53125）→ cell12 0.78125、38v（腹面侧，cell9 0.59375）→ cell13 0.84375。cook 89,301 tri、188 joints、570 morph。
+- 效果：鲸尾由与头发同色的浅蓝改为深灰蓝，和藏青女仆裙同色系更协调，尾鳍腹面留浅灰蓝；发色/耳鳍/裙装其它使用 cell8/9 的网格不受影响。
+- 验收：四视图 `v114_four_views.png`、对比 `v113_vs_v114_tailtone.png`、walk `v114_walk_35.png`；idle 54.59fps/p50 1.97ms/rss 195.2MB、walk 47.47fps/p50 3.32ms；UDP 48022 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1223→1250、asset_guard 扫描 1248 OK exit 0。
+
+## 115. v115 鲸尾整体加粗（12-17）
+- 资产：`whale_girl_b1_maid_v115_tailthick.vrm/.wgm`（+tex0..24.msz）；`_patch_v115_tailthick.py` 在 v114 上给 mesh4 FinTail 沿法线外推。
+- 改动：FinTail 399v 沿顶点法线外推 7mm（OFF=0.007，按 y 0.70→0.82 线性 ramp，尾根藏于裙内保持锚定，中段与尾鳍按全量加厚），bbox x0.061..0.462→0.056..0.465、z−0.435..−0.038→−0.442..−0.034，按三角面重算全网格法线，面数/骨骼/权重不变（cook 89,301 tri、188 joints、570 morph）。
+- 效果：尾巴中段和尾鳍明显变粗一圈，35°/90° 侧视不再像细带子，与深灰蓝配色配合更接近参考的厚实鲸尾；未穿裙。
+- 验收：四视图 `v115_four_views.png`、对比 `v114_vs_v115_tailthick.png`、walk `v115_walk_35.png`；idle 33.59fps/p50 3.33ms/rss 191.2MB（后台噪声）、walk 37.19fps/p50 4.85ms；UDP 48023 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；asset_guard OK exit 0。
+
+## 116. v116 鲸尾尾鳍加厚（12-17）
+- 资产：`whale_girl_b1_maid_v116_flukefat.vrm/.wgm`（+tex0..24.msz）；`_patch_v116_flukefat.py` 在 v115 上再形变 mesh4 FinTail 尾鳍段。
+- 改动：对 y>1.12 的尾鳍顶点，ramp=(y−1.12)/0.15：沿顶点法线再外推 11mm（加厚两片尾鳍瓣的截面），并以分叉中心 C=(0.283,−0.325) 水平径向 ×(1+0.18·ramp)；bbox x0.056..0.502、y≤1.290、z−0.456..−0.034；重算全网格法线，cook 89,301 tri、188 joints、570 morph 不变。
+- 效果：35°/90° 侧视尾鳍两瓣明显比 v115 厚实，从“细勾角”向厚鲸尾瓣过渡；walk 下仍无穿裙。
+- 验收：四视图 `v116_four_views.png`、对比 `v115_vs_v116_fluke.png`、walk `v116_walk_35.png`；idle 55.04fps/p50 1.77ms/rss 191.2MB、walk 33.00fps/p50 2.51ms；UDP 48024 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；asset_guard OK exit 0。
+
+## 118. v118 白衬裙荷叶边提分辨率 + 裙底白荷叶重做（12-17）
+- 资产：`whale_girl_b1_maid_v118_frillfine.vrm/.wgm`（+tex0..24.msz）；脚本 `_patch_v117_hemruffle.py`（prim3 部分）与 `_patch_v118_frillfine.py`（mesh13 部分）。
+- 背景：v116 对照板发现白衬裙下摆呈锯齿尖片——根因是 v109 重建 mesh13 时 48 段配 11 瓣波，每瓣仅约 4 段，cos 被采样成三角锯齿；prim3 裙底 192v 白边同样是低模尖片。
+- 改动：① `_patch_v117_hemruffle.py` 在 prim3 中精准删掉原 192v/192tri 裙底白边（全部为白 cell3、joints 89/92/95/102/105/108 混合），原 hem 是半径 0.2368 的短圆筒(y0.698–0.737)；新建 96 段×5 环、16 瓣 cos 荷叶边：y0.741→0.687、R 0.238→0.264、径向波幅 0→50mm、纵向 0→9mm，法线径向外+微向下，weights 用最近 3 个原顶点按距离反比混合后取前 4；480v/768tri，prim3 3050v/5232tri。首版 48 段×24 瓣同样呈锯齿，改 96×16 后圆顺。② `_patch_v118_frillfine.py` 整体重建 mesh13 ApronFrillMesh prim0：原 490v/768tri → 96 段（θ∈[−84°,84°]）×6 环×2 层、12 瓣 cos，外层 y0.765→0.681 R0.256→0.320、内层 y0.764→0.670 R0.250→0.308 相位差 π，波幅 s^1.6 渐增（外层底环 13.5/9.5mm、内层 14/10.5mm），1152v/1900tri，joint0 权重 1，UV cell1 0.09375。
+- 效果：正面白衬裙下摆从尖锯齿变为连续圆润的扇贝波浪；90° 侧视裙底露出一圈平滑白荷叶。v117 中间模型未入库已删除，直接以 v118 为正式版。
+- 验收：四视图 `v118_four_views.png`、对比 `v116_vs_v118_hem.png`、侧视放大 `v118_side_hem_zoom.png`、walk `v118_walk_35.png`；cook 91,009 tri、188 joints、570 morph；idle 44.99fps/p50 2.09ms/rss 170.7MB、walk 29.17fps/p50 2.67ms；UDP 48025 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1304→1331、asset_guard 扫描 1329 OK exit 0。
+
+## 119. v119 修复 prim0 JOINTS_0 坏 accessor（12-17）
+- 资产：`whale_girl_b1_maid_v119_jointsfix.vrm/.wgm`（+tex0..24.msz）；`_patch_v119_jointsfix.py` 在 v118 上修复 mesh6 prim0 的 JOINTS_0。
+- 严重问题：v112 加金珠时把 JOINTS_0 读成扁平数组再按单列拼接（`Jt.reshape(-1,1)` + 新顶点 1 列），写出一个 count=65049、byteLength=65049 的“VEC4 uint8” accessor（应为 16452 行×4 字节=65808）。引擎按 VEC4 读时顶点 i 实际取到 4i..4i+3 字节，即顶点 0..16198 的关节全部错位（只有权重还对）；v112–v118 的动画变形实际建立在错误关节上，这次全面整形也顺带暴露（用脚本核对时 IndexError 才发现）。金珠 253 个顶点的第 4 选项还只写了最近顶点 joint0 一个字节。
+- 修复：原 64796 字节 reshape(16199,4) 还原顶点 0..16198 的合法 joints；253 颗金珠顶点按位置找最近裙摆金边顶点（2936 个候选）复制其整行 joints+weights；另写新的 `JOINTS_0` accessor：count 16452、VEC4、uint8、byteLength 65808；`WEIGHTS_0` 重写为 float32 并校验每行和=1。
+- 全模型结构体检（脚本逐 mesh/primitive）：所有 primitive 的 POSITION/NORMAL/TEXCOORD/JOINTS/WEIGHTS count 一致、weight 行和=1、索引 max<顶点数，bad prims=0；cook 91,009 tri、188 joints、570 morph。
+- 效果：静止帧与 v118 观感基本一致，但蒙皮关节归位后骨架动画（idle/walk 摆腿、裙摆骨、袖筒骨）不再错位；后续所有补丁以 v119 为基座。
+- 验收：四视图 `v119_four_views.png`、对比 `v118_vs_v119_jointsfix.png`；idle 41.20fps/p50 2.87ms/rss 191.4MB、walk 29.94fps/p50 1.99ms；UDP 48026 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1331→1358、asset_guard 扫描 1356 OK exit 0。另产出 v118 对照总览 `v118_review_board.png`（六项特写）。
+
+## 120. vrm_lint 结构校验工具 + v119 walk 逐帧抽查（12-17）
+- 工具：`3d/tools/vrm_lint.py <vrm/glb> [...]` 检查每个 accessor/bufferView 边界、各 primitive 的属性 count 与 POSITION 一致、JOINTS_0 为 VEC4 且关节索引 < skin joints、WEIGHTS 行和≈1、索引数%3=0 且 max<顶点数。
+- 回归证据：v119 PASS（15 meshes / 31 prims / 91,009 tris / 188 joints OK）；v118、v112 均 FAIL(3)（JOINTS_0 count 65049、joint index 255≥188、accessor 260196 bytes vs bv 65049）——证明工具能拦住 v112 那类坏 accessor。今后每个补丁 cook 前跑一次 lint。
+- walk 逐帧抽查：v119 在 35°/90° 各取 duration 0.40/0.70/1.00/1.30s 四帧（`v119_walk_frames.png`），裙摆骨、袖筒、发尾与鲸尾（3 尾骨链+弹簧）均无穿裙/穿腿；运动幅度正常。
+
+## 121. v120 围裙宽金带改双细金线（12-17）
+- 资产：`whale_girl_b1_maid_v120_apronband.vrm/.wgm`；`_patch_v120_apronband.py` 在 v119 上改 mesh6 prim7 围裙宽金带的 UV（基座从 v119 起）。
+- 改动：prim7 金色区（y0.800–0.836，6 环×121v=726v）原为整块 36mm 宽金带；把中间两环 y=0.808、0.817 的 242 个顶点 UV u 由金 cell2 0.15625 改为白 cell1 0.09375，形成下 8mm 金线 + 17mm 白间隔 + 上 11mm 金线的双细线，与裙摆双金线呼应；不改几何/拓扑，cook 91,009 tri、188 joints、570 morph。
+- 效果：正面围裙下缘由一整条宽金块变成精致双细线，和鲸鱼标、裙摆金纹层次更协调。
+- 验收：lint PASS；四视图 `v120_four_views.png`、对比 `v119_vs_v120_apronband.png`、walk `v120_walk_35.png`；idle 34.10fps/p50 2.75ms/rss 191.4MB、walk 24.55fps/p50 2.00ms（后台噪声）；UDP 48027 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1358→1385、asset_guard 扫描 1383 OK exit 0。
+
+## 122. v121 围裙双金线白间隔加 9 颗金珠（12-17）
+- 资产：`whale_girl_b1_maid_v121_apronbeads.vrm/.wgm`；`_patch_v121_apronbeads.py` 在 v120 上改 mesh6 prim7。
+- 改动：实测 y=0.817 环 121 顶点得裙面抛物线 z=0.2981−2.262·x²；在白间隔中线 y=0.8165、x=−0.132..0.132 等距 9 点沿法线外偏 9mm 布半径 4.8mm 的 10 段圆片金珠（99v/90tri），UV 金 cell2 0.15625、JOINTS_0 uint16 全 0、WEIGHTS 1；prim7 1209v→1308v / 1690tri，cook 91,099 tri（不变，prim7 仍为关节 0 静态围裙件）。
+- 排错：首版 R3.4mm/外偏 2.2mm 被围裙褶皱吞掉只露金点；R4.8/外偏 4mm 露半被裁；最终外偏 9mm 完整呈现 9 颗椭圆金珠，嵌在上下两条金线之间。
+- 验收：lint PASS（`meshes=15 prims=31 tris=91099 joints=188`）；四视图 `v121_four_views.png`、特写对比 `v120_vs_v121_apronbeads.png`、walk `v121_walk_35.png`；idle 24.06fps/p50 6.27ms/rss 170.7MB、walk 30.01fps/p50 3.24ms（后台噪声）；UDP 48028 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1385→1412、asset_guard exit 0。
+- 阶段验收板：`v121_stage_board.png`（1800×1350，四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写），脚本 `build/body/_board_v121.py`。
+
+## 123. v122 女仆头饰加宽：外层荷叶前檐 + 内领填缝（12-17）
+- 资产：`whale_girl_b1_maid_v122_headdress.vrm/.wgm`；`_patch_v122_headdress.py` 在 v121 上改 mesh7 prim0。
+- 改动：实测头饰拱为椭圆 YC=1.635、Rx0.160、Ry0.194（覆盖 α±102°，y1.625–1.829）。追加外层前檐：96 段×6 环、12 瓣 cos 波（|sin|^0.55），scale=1.00+(0.060+0.090w+0.055·side)·r^1.3、z=0.016+g(0.052+0.020w)−0.012·side·g、侧翼 y 再 −0.038·side·g·t²；bbox x±0.19、y1.552–1.856、z0.016–0.088。再加 3 环内领（scale 0.86/0.93/1.0、z0.042→0.016）填掉旧带与外檐之间的径向缝。合计 873v/1344tri，白 cell1 0.09375、joint9 权重1；prim0 842v→1715v，cook 92,443 tri（+1344）。
+- 排错：① 初版外檐过薄（ext 0.03+0.032）像细线圈 → 放到 0.06+0.09；② 外檐与旧带之间前视透出黑缝 → 加 3 环内领填缝；首轮补丁锚点插错位置 NameError 已修。
+- 验收：lint PASS（15 mesh/31 prims/92443 tris/188 joints）；四视图 `v122_four_views.png`、对比 `v121_vs_v122_headdress.png`、walk `v122_walk_35.png`；idle 14.90fps/p50 9.65ms/rss 171.0MB、walk 16.29fps/p50 3.69ms（本机后台噪声重）；UDP 48029 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1412→1439、asset_guard 扫描 1437 exit 0。
+
+## 124. v123 鲸尾尾柄再粗一档 + 尾鳍加厚放宽（12-17）
+- 资产：`whale_girl_b1_maid_v123_tailfat.vrm/.wgm`；`_patch_v123_tailfat.py` 在 v122 上改 mesh4 FinTail（399v/744tri，joints 185/186/187）。
+- 改动：按蒙皮权重沿顶点法线外推：w185×22mm、w186×19mm、w187×16mm；y>1.15 尾鳍段绕 C=(0.283,−0.325) 水平径向再 ×(1+0.14·ramp·w187) 放宽（ramp=((y−1.15)/0.14)^1.2）；重算面积加权顶点法线。bbox x0.056..0.524、y0.688..1.297、z−0.474..−0.034（原 0.056..0.502 / 0.702..1.290 / −0.456..−0.034）；面数不变 cook 92,443 tri。
+- 排错：首轮 15/13/9mm + 径向 0.10 肉眼几乎无感 → 加码到 22/19/16 + 0.14；补丁中 `print` 因管道截断报 OSError 22 但文件已先写盘，lint/cook 正常。
+- 验收：lint PASS；四视图 `v123_four_views.png`、对比 `v122_vs_v123_tailfat.png`、walk 侧视 `v123_walk_90.png`；idle 13.54fps/p50 17.13ms/rss 166.9MB（噪声重）、walk 34.46fps/p50 2.50ms；UDP 48030 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1439→1466、asset_guard 扫描 1464 exit 0。
+- 阶段验收板（v123）：`v123_stage_board.png`（四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写，标题 commit 62220cc），脚本 `build/body/_board_v123.py`。
+
+## 125. v124 尾鳍两瓣沿薄轴充气加厚（12-17）
+- 资产：`whale_girl_b1_maid_v124_flukethick.vrm/.wgm`；`_patch_v124_flukethick.py` 在 v123 上改 mesh4 FinTail。
+- 改动：对 187 段做 PCA 得两瓣薄轴：A 瓣(x>0.40) a=(−0.20,−0.41,0.89)、B 瓣(x<0.16) b=(−0.63,−0.75,0.21)；各自取瓣内投影均值 midA=−0.8359、midB=−1.0989 为中面，对 w187 且 y>1.14 顶点按 k=w187·clip((y−1.14)/0.08) 沿薄轴把偏离量 ×(SCALE−1)=1.0 放大（x∈0.17..0.38 在两瓣轴间线性混合）；瓣厚 A 0.024→0.048m、B 0.023→0.047m；重算面积加权法线。bbox x0.056..0.538、y0.682..1.303、z−0.486..−0.034，面数不变 cook 92,443 tri。
+- 验收：lint PASS；四视图 `v124_four_views.png`、对比 `v123_vs_v124_flukethick.png`、walk `v124_walk_35.png`；idle 57.50fps/p50 2.02ms/rss 170.8MB、walk 35.12fps/p50 4.19ms（本机最干净一轮读数）；UDP 48031 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1466→1493、asset_guard exit 0。
+- 阶段验收板（v124）：`v124_stage_board.png`（四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写，标题 commit e224f3a），脚本 `build/body/_board_v124.py`。
+
+## 126. v125 长发 S 波微卷首版（12-17）
+- 资产：`whale_girl_b1_maid_v125_hairwave.vrm/.wgm`；`_patch_v125_hairwave.py` 在 v124 上改 mesh5 Hair001(merged)（24870v/31384tri，11 条 J_Sec_Hair 弹簧链）。
+- 改动：对 y<1.52 的头发顶点施加侧向 S 波位移 dx = AMP·g·sin(2π(y−1.055)/0.26)·tanh(x/0.045)，AMP=0.058，g=((1.52−y)/0.49)^1.25；约 7335 个顶点位移>1mm、最大 dx 45mm（y≈1.12 侧发外扩、y≈1.25 内收）；法线/权重/拓扑不动，bbox x±0.273、cook 92,443 tri。
+- 观察：首轮 AMP 0.032 肉眼几乎无感 → 提到 0.058；四视图下侧发与发尾出现轻度 S 形起伏（35°/90° 最明显），但远未到参考的蓬松大波浪——那需要重建发束几何而非顶点位移。未发现与手臂/袖口穿模。
+- 验收：lint PASS；四视图 `v125_four_views.png`、对比 `v124_vs_v125_hairwave.png`、walk `v125_walk_35.png`；idle 32.21fps/p50 6.82ms/rss 170.9MB、walk 34.36fps/p50 6.72ms；UDP 48032 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1493→1520、asset_guard exit 0。
+
+## 127. v126 长发逐绺卷曲：相邻发绺错相波纹（12-17）
+- 资产：`whale_girl_b1_maid_v126_haircurl.vrm/.wgm`；`_patch_v126_haircurl.py` 在 v125 上改 mesh5 Hair001。
+- 改动：保留 v125 主 S 波（AMP 0.050），新增绺间错相项 dx2=0.040·g·sin(2π(y−1.06)/0.27+6.0·x)，使不同 x 的发绺波峰错开形成层叠页卷；最大 dx 70mm、位移>1mm 顶点 7815 个；bbox x±0.284，拓扑/权重/法线不动，cook 92,443 tri。
+- 排错：从 v125 脚本复制时链式 Replace 把 SRC 也改成了 v126 导致 FileNotFoundError，改回 SRC=v125 后正常。
+- 观察：0°/35° 侧发在胸至腰段出现明显 S 卷与错层，90° 发尾更蓬，放大看无破面/穿模。
+- 验收：lint PASS；四视图 `v126_four_views.png`、对比 `v125_vs_v126_haircurl.png` + 放大 `v125_vs_v126_haircurl_zoom.png`、walk `v126_walk_35.png`；idle 27.96fps/p50 4.45ms/rss 191.6MB、walk 47.99fps/p50 2.36ms；UDP 48033 四情绪全收、Springs 36/36、draw plan `primitives=31 batches=15 merged=4 max_batch=13`、无 ignored；manifest 1520→1547、asset_guard exit 0。
+- 阶段验收板（v126）：`v126_stage_board.png`（四视图 + 参考立绘 + 头饰/围裙金珠/鲸尾/裙摆荷叶四特写，标题 commit 75a3b65；35° 标注 v125/v126 卷发），脚本 `build/body/_board_v126.py`。
+
+## 128. v127 螺旋卷（发束绕链扭转）试验——失败，已废弃删除（12-17）
+- 做法：`_patch_v127_hairdrill.py` 在 v126 上对 4 条大弹簧链（joints 24-27 / 30-33 / 34-37 / 38-41）按逐 y 分箱质心当轴，把发片顶点绕该轴按 θ=K·(y_top−y) 扭转（K=18 rad/m，最大约 520°），试图把扁平发带扭成螺旋钻卷。
+- 结果：正/背面局部有卷感，但 90° 与 180° 明显翻车——发束被搅成乱麻状交叉带，90° 还出现拉丝三角与下探到 y0.892 的异常下垂（旋转轴为整链质心而非单绺轴，偏移大的外缘被甩出轨道）。降 K 到 5 rad/m 后依然发尾交缠、侧面杂乱，不如 v126。
+- 处置：v127 模型文件（vrm/wgm/tex）已删除，未入 manifest；当前 active 仍为 **v126** `whale_girl_b1_maid_v126_haircurl`。结论：顶点绕轴扭转做卷发不可行，真大卷只能按单绺重建发束几何（或接受 v126 页卷）。
+
+## 129. v126 定为发布候选（RC）档案 + 干净环境三次性能复测（12-17）
+- 结论：当前女仆线以 **v126** `whale_girl_b1_maid_v126_haircurl` 为发布候选（RC），不再在发型上继续做顶点变形。
+- 干净复测（清掉 whale3d 残留、等 0.8s，3 连跑）：idle 45.57/57.41/61.69 fps、p50 2.26/1.71/1.79 ms、rss 191.7MB → 中位 57.41fps/1.79ms；walk 52.91/55.20/62.40 fps、p50 3.03/1.93/2.13 ms、rss 191.6MB → 中位 55.20fps/2.13ms。原始 json 见 `build/route_b/v126_rc_{idle,walk}_{1..3}.json`。
+- RC 档案：`build/candidates/b1-maid-v126-rc-20261217/`，含 `RC_NOTES.md`、`SHA256SUMS.txt`（43 条，覆盖 assets 副本 27 个 + evidence 15 个 + RC_NOTES.md 自身）、`assets/`（v126 vrm/wgm/tex0..24 共 27 文件 31,522,344B，vrm SHA256 457F1299…2DE1、wgm SHA256 D9F8E7D1…E72E）、`evidence/`（验收板、四视图、卷发对比、walk 帧、UDP 日志与抓帧、3×idle + 3×walk 原始读数）。模型副本体积大不入跟踪，git 只收 RC_NOTES/SHA256SUMS/evidence；资产本体仍以 `3d/assets/models/whale_girl_b1_maid_v126_haircurl.*` 为准（已入库）。
+- RC_NOTES 已如实列出 7 条已知差距（发型页卷非螺旋大卷、脸眼贴图未重绘、头饰侧面薄、尾鳍尖梢偏细、背面腰后蝴蝶结未做、四视图为 idle 外张手、安装包未做且未签名）。下一步：基于本 RC 出安装包时须附 SHA256 与手动校验说明。
+
+## 130. v126 RC 出测试安装包（3.4.2-maid-v126-dev）+ 安装版冒烟（12-17）
+- 载荷 `build\3d-installer-payload\3.4.2-maid-v126-dev\`：win-shell-0101（whale3d.exe 3,608,207B + wg3d.dll 3,892,854B + SDL3.dll）+ v126 资产 + README/LICENSE/第三方声明/pet.ico，共 32 文件 22,007,726B；打包成 `dist\3d\whale3d-maid-v126-dev.zip`（11,278,440B）。
+- 坑：默认模型必须叫 `assets\models\whale_girl.wgm`（pet3d_host 写死 + 壳无参默认），但 wgm 容器内部记录的是 cook 时的 sidecar 文件名 `whale_girl_b1_maid_v126_haircurl.texN.msz`，简单改名后启动报 `Cooked load failed: cooked: truncated file`。解法：用同一 cook 把 v126 VRM 直接重烤成 `whale_girl.wgm`（92,443 tris/188 joints/570 morphs/36 springs），新 wgm SHA256 02EE9021…544B（仅贴图名前缀变化），sidecar 25 个同名齐备。
+- 安装包 `dist\3d\WhaleGirlPet-Setup-3.4.2-maid-v126-dev.exe` 11,401,446B，SHA256 5296349ed19ea47ec7525c171bca3c27c5acdf8360a148f1c3b674c4aedbda40，AppId WhaleGirlPet3D-Test-MaidV126（测试，不碰生产 WhaleGirlPet3D）。`installer\build_3d_installers.ps1` 新增该包条目，`-Only '3.4.2-maid-v126-dev'` 重建与手动 ISCC 字节一致（复现性 OK）。
+- 静默安装到 `build\install-test-maid-v126`：exit=0，`Installation process succeeded`，38 文件；安装目录 whale3d.exe/wg3d.dll/whale_girl.wgm/tex3/tex21/pet.ico 哈希与载荷全 True；卸载键存在。安装版无参 headless：`Cooked model loaded: assets\models\whale_girl.wgm (92443 triangles)`、188 joints/570 morphs、36/36 springs、`draw plan: primitives=31 batches=15 merged=4 max_batch=13`、gl_error=0x0；idle 63.85fps/p50 1.16ms/rss191.4、walk 65.46fps/p50 1.03ms/rss195.4（60 帧冒烟）。安装版 UDP 48034 四情绪全收。
+- RC 目录追加 `installer\`（exe+sha256，exe 11MB 本地不入 git，只入 .sha256 文本）与 9 个 evidence（setup.log、installed headless idle/walk json、installed idle/walk35/surprised/sad/neutral png、udp.log）；SHA256SUMS.txt 重算为 54 条；RC_NOTES 补安装包章节。已知边界：单形态（无 chibi v47 二形态）、无 content.json（壳要求 2D card 三件套 schema，缺省走“包清单无 WGM 哈希”通过）、未代码签名（未签名需在 Release 附 SHA256 与手动校验说明）。
+
+## 131. v128 长发四绺螺旋卷（程序化卷发筒，补 v127 失败方向）+ 验收（12-18）
+- 背景：v127 用"顶点绕弹簧链质心扭转"做螺旋卷翻车（侧面/背面乱麻）；v128 改为不改原发片、在 Hair001(mesh5) prim0 追加程序化螺旋卷发筒：每绺沿中心线走锥形螺旋（R 正弦包络：两端 0.35R、中点 R），圆截面 8 边、72 段+两端锥形封帽，共 586 顶点/1168 三角。4 绺：
+  - frontR/frontL（chain 24/34，正负 x 镜像）：R_MAX 0.030，管径 0.0175，3.25 圈，y 1.470→1.030，中心线由 (0.150,z0.004) 外扩到 (0.182,z0.030) 再收到 (0.136,z0.044)，挂在肩前/脸侧；左绺 phase+π。
+  - backR/backL（chain 30/38）：R 0.024，管径 0.016，3.0 圈，y 1.455→1.015，x 0.188→0.228→0.205、z −0.082→−0.112。第一版后绺 R0.030 偏外偏大（腕侧像独立弹簧），收紧到 0.024/内收 2cm 后自然。
+- 蒙皮：按世界 y 在链 4 关节 y 间线性混合（关节 y 取 v126 实测：24[1.5408,1.4515,1.3742,1.2963]、30[1.5533,1.4513,1.3657,1.2813]、34/38 镜像）；JOINTS_0 保持 uint8、WEIGHTS_0 行和 min/max=1.0000。UV (0.20..0.30, 0.28..0.58) 取发色贴图（512×1024，image _18）蓝区，u 随截面、v 随长度，颜色与发片一致；法线环向朝外（脚本首三角叉积与法线点乘判向，必要时翻转 winding）。
+- 排错：① 首跑 orientation check 用全局索引去索引局部 nP 越界（24871>2344），改为 nI[0]-base；② PowerShell 里嵌套引号改写脚本失败两次，改 Read+Edit/Write 直写脚本。
+- 结果：mesh5 prim0 24870v/31384tri → 27214v/36056tri（+2344v/+4672tri），cook 97115 tri / 188 joints / 570 morph；hair bbox x±0.284 y1.012..1.755 z−0.315..0.100；vrm_lint OK（15 mesh/31 prims/97115 tris/188 joints）；Springs mapped 36/36；draw plan `primitives=31 batches=15 merged=4 max_batch=13`。
+- 验收：四视图 0/35/90/180 与 `v128_four_views.png`、`v128_stage_board.png`（含立绘对照+四特写）；walk 35° `v128_walk_35.png`；UDP 48035 四情绪全收（`v128_udp.log`，抓帧 `v128_udp_{surprised,surprised2,sad,neutral}.png`，卷发随头/身运动保持贴附）；干净 3 次 headless：idle fps 59.15/48.47/74.73（中位 59.15）、p50 2.03/1.69/1.26（中位 1.69ms）、rss 192.2MB；walk fps 67.65/66.48/78.53（中位 67.65）、p50 1.22/1.28/1.13（中位 1.22ms）、rss 192.1MB —— 与 v126 RC（idle 57.41fps/1.79ms、walk 55.20/2.13）同档略好。
+- 入库：`_patch_v128_hairringlet.py`、`_manifest_v128.py`（manifest 1547→1574）、`_board_v128.py`；`asset_guard.py` 扫描 1572/manifest 1574 exit 0；文件 `whale_girl_b1_maid_v128_hairringlet.vrm`（SHA256 6CF30531…9053）/`.wgm`（65AD1C85…21CC）+ tex0..24。v126 RC 档案保持不动，作为已封档对照。
+
+## 132. v128 RC 档案 + 测试安装包（3.4.2-maid-v128-dev）（12-17 深夜）
+- 安装包 `dist\3d\WhaleGirlPet-Setup-3.4.2-maid-v128-dev.exe` 11,437,880B，SHA256 a48c273e5f4a3650071465a1e7350eeb36ecd9bf367db12e6438e2915d0b7bd0，AppId WhaleGirlPet3D-Test-MaidV128；载荷 32 文件 22,119,592B，来自 `dist\3d\whale3d-maid-v128-dev.zip`（11,342,045B）；`build_3d_installers.ps1` 新增 v128 条目，`-Only '3.4.2-maid-v128-dev'` exit 0。默认模型由 v128 VRM 直接重烤成 `whale_girl.wgm`（97,115 tris，SHA256 BFE0ED6E…255B）。
+- 静默安装到 `build\install-test-maid-v128`：exit=0、38 文件、卸载键存在、whale_girl.wgm 哈希与载荷一致；安装目录无参 headless `Cooked model loaded: assets\models\whale_girl.wgm (97115 triangles)`、36/36 springs、draw plan primitives=31 batches=15 merged=4、gl_error=0x0；安装后首跑 idle 34.31fps/p50 2.73ms/rss194.1（冷启抖动 p99 49.96ms，仅冒烟）、walk 31.72fps/3.18ms/191.9；安装版 UDP 48036 四情绪全收。
+- RC 档案 `build\candidates\b1-maid-v128-rc-20261217\`：assets（v128 27 文件 33,267,183B 本地副本，不入 git）、evidence（25 文件：验收板/四视图/对比 zoom/背面 zoom/walk 帧/UDP log+抓帧/3×idle+3×walk json/安装 log/headless 摘要/安装版抓帧）、installer（exe 11.4MB 本地不入 git + .sha256）、RC_NOTES.md、SHA256SUMS.txt（55 条）。v126 RC 档案保留作前代对照。
+- 遗留差距不变（见 RC_NOTES）：后绺略像外挂卷筒、脸眼贴图未重绘、头饰侧面薄、尾鳍尖梢偏细、未签名。

@@ -4,6 +4,11 @@ This package includes the following third-party components. Their licenses are
 reproduced below. The application source also uses stb_image (public domain)
 and nlohmann/json (MIT).
 
+The WhaleGirl 3D engine itself (wg3d.dll and its private source) is proprietary
+and is not licensed under any of the third-party licenses below. Third-party
+components remain under their own licenses; nothing in the WhaleGirl license
+restricts rights granted to you by those third-party licenses.
+
 ================================================================================
 SDL3
 ================================================================================

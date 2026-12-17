@@ -1,0 +1,1161 @@
+Log: F:\WhaleGirlPet\3d\longrun_soak_24h_observe3_task.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag from ../assets/shaders/model.frag
+shader: model.vert from ../assets/shaders/model.vert
+shader: model.vert from ../assets/shaders/model.vert
+shader: model.frag from ../assets/shaders/model.frag
+passes: registered model_dup
+self animator ready: 65 joints, clips=idle/walk (cooked)
+Springs mapped: 4/4 chains (noRoot=0, noSelf=0)
+Cooked model loaded: assets/models/whale_girl.wgm (55126 triangles, 85 joints, 19 meshes)
+Model loaded: assets/models/whale_girl.wgm (55126 triangles, 65 joints, 114 morph targets, 0 animations)
+Spring bones: 4 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:47832
+ShellUi: tray promotion set for key=674768749172540869
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite layer: ready (overlay F:\WhaleGirlPet\3d\../assets/2d_bridge)
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=28.1 triangles=55126 update_us=107.32 animator=self clip=idle face=open passes model=0.26ms hitmask=2.09ms sprite=0.00ms region=0.66ms frame_last=0.78ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=84.58 animator=self clip=idle face=blink passes model=0.17ms hitmask=1.34ms sprite=0.00ms region=0.52ms frame_last=1.35ms
+fps=26.8 triangles=55126 update_us=779.84 animator=self clip=idle face=smile passes model=0.17ms hitmask=1.53ms sprite=0.00ms region=0.46ms frame_last=2.67ms
+fps=29.0 triangles=55126 update_us=79.35 animator=self clip=idle face=smile passes model=0.14ms hitmask=1.28ms sprite=0.00ms region=0.44ms frame_last=2.84ms
+fps=22.1 triangles=55126 update_us=359.40 animator=self clip=idle face=blink passes model=0.12ms hitmask=1.25ms sprite=0.00ms region=0.44ms frame_last=3.18ms
+fps=6.8 triangles=55126 update_us=70.29 animator=self clip=idle face=smile passes model=0.12ms hitmask=1.21ms sprite=0.00ms region=0.43ms frame_last=0.73ms
+fps=28.5 triangles=55126 update_us=122.84 animator=self clip=idle face=smile passes model=0.11ms hitmask=1.13ms sprite=0.00ms region=0.44ms frame_last=0.76ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=90.54 animator=self clip=idle face=smile passes model=0.12ms hitmask=1.10ms sprite=0.00ms region=0.45ms frame_last=3.00ms
+fps=27.3 triangles=55126 update_us=133.05 animator=self clip=idle face=open passes model=0.11ms hitmask=1.17ms sprite=0.00ms region=0.44ms frame_last=0.69ms
+fps=28.5 triangles=55126 update_us=138.93 animator=self clip=idle face=open passes model=0.11ms hitmask=1.14ms sprite=0.00ms region=0.43ms frame_last=0.69ms
+fps=27.9 triangles=55126 update_us=124.65 animator=self clip=idle face=open passes model=0.17ms hitmask=1.11ms sprite=0.00ms region=0.45ms frame_last=0.73ms
+fps=28.3 triangles=55126 update_us=89.98 animator=self clip=idle face=open passes model=0.16ms hitmask=1.08ms sprite=0.00ms region=0.44ms frame_last=3.24ms
+fps=27.9 triangles=55126 update_us=107.39 animator=self clip=idle face=open passes model=0.16ms hitmask=1.12ms sprite=0.00ms region=0.42ms frame_last=23.90ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.4 triangles=55126 update_us=89.86 animator=self clip=idle face=open passes model=0.15ms hitmask=1.08ms sprite=0.00ms region=0.42ms frame_last=1.40ms
+fps=28.9 triangles=55126 update_us=85.05 animator=self clip=idle face=open passes model=0.14ms hitmask=1.05ms sprite=0.00ms region=0.42ms frame_last=0.68ms
+fps=25.6 triangles=55126 update_us=280.53 animator=self clip=idle face=open passes model=0.14ms hitmask=1.06ms sprite=0.00ms region=0.42ms frame_last=0.77ms
+fps=28.7 triangles=55126 update_us=86.93 animator=self clip=idle face=open passes model=0.13ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.68ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.8 triangles=55126 update_us=168.87 animator=self clip=idle face=open passes model=0.13ms hitmask=1.07ms sprite=0.00ms region=0.42ms frame_last=0.69ms
+fps=29.0 triangles=55126 update_us=87.21 animator=self clip=idle face=open passes model=0.13ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=2.69ms
+fps=26.5 triangles=55126 update_us=119.39 animator=self clip=idle face=open passes model=0.14ms hitmask=1.02ms sprite=0.00ms region=0.41ms frame_last=0.68ms
+fps=29.0 triangles=55126 update_us=83.53 animator=self clip=idle face=blink passes model=0.13ms hitmask=1.00ms sprite=0.00ms region=0.41ms frame_last=0.88ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.0 triangles=55126 update_us=367.79 animator=self clip=idle face=smile passes model=0.14ms hitmask=1.01ms sprite=0.00ms region=0.41ms frame_last=3.02ms
+fps=28.5 triangles=55126 update_us=128.30 animator=self clip=idle face=smile passes model=0.14ms hitmask=1.00ms sprite=0.00ms region=0.41ms frame_last=2.15ms
+fps=25.6 triangles=55126 update_us=344.40 animator=self clip=idle face=smile passes model=0.14ms hitmask=1.07ms sprite=0.00ms region=0.41ms frame_last=58.78ms
+fps=28.7 triangles=55126 update_us=121.88 animator=self clip=idle face=smile passes model=0.15ms hitmask=1.06ms sprite=0.00ms region=0.41ms frame_last=0.77ms
+fps=28.5 triangles=55126 update_us=108.17 animator=self clip=idle face=smile passes model=0.14ms hitmask=1.05ms sprite=0.00ms region=0.41ms frame_last=2.88ms
+fps=28.6 triangles=55126 update_us=215.54 animator=self clip=idle face=smile passes model=0.14ms hitmask=1.04ms sprite=0.00ms region=0.40ms frame_last=0.78ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=23.6 triangles=55126 update_us=2707.30 animator=self clip=idle face=open passes model=0.18ms hitmask=1.03ms sprite=0.00ms region=0.40ms frame_last=68.43ms
+fps=28.1 triangles=55126 update_us=570.80 animator=self clip=idle face=open passes model=0.17ms hitmask=1.02ms sprite=0.00ms region=0.40ms frame_last=2.74ms
+fps=28.7 triangles=55126 update_us=86.49 animator=self clip=idle face=open passes model=0.17ms hitmask=1.01ms sprite=0.00ms region=0.40ms frame_last=0.80ms
+fps=28.1 triangles=55126 update_us=120.18 animator=self clip=idle face=open passes model=0.17ms hitmask=1.00ms sprite=0.00ms region=0.40ms frame_last=0.70ms
+fps=27.6 triangles=55126 update_us=98.69 animator=self clip=idle face=open passes model=0.16ms hitmask=1.04ms sprite=0.00ms region=0.40ms frame_last=0.63ms
+fps=28.4 triangles=55126 update_us=97.89 animator=self clip=idle face=open passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.41ms frame_last=0.69ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=339.64 animator=self clip=idle face=open passes model=0.16ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=18.22ms
+fps=28.4 triangles=55126 update_us=91.34 animator=self clip=idle face=open passes model=0.16ms hitmask=1.01ms sprite=0.00ms region=0.43ms frame_last=0.75ms
+fps=29.0 triangles=55126 update_us=76.26 animator=self clip=idle face=open passes model=0.16ms hitmask=1.00ms sprite=0.00ms region=0.43ms frame_last=0.74ms
+fps=26.8 triangles=55126 update_us=980.74 animator=self clip=idle face=open passes model=0.19ms hitmask=1.00ms sprite=0.00ms region=0.43ms frame_last=0.72ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=98.39 animator=self clip=idle face=open passes model=0.18ms hitmask=0.99ms sprite=0.00ms region=0.42ms frame_last=2.37ms
+fps=23.5 triangles=55126 update_us=90.30 animator=self clip=idle face=open passes model=0.18ms hitmask=1.05ms sprite=0.00ms region=0.42ms frame_last=3.48ms
+fps=28.9 triangles=55126 update_us=79.56 animator=self clip=idle face=open passes model=0.18ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.60ms
+fps=26.3 triangles=55126 update_us=1582.04 animator=self clip=idle face=open passes model=0.18ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.69ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=84.29 animator=self clip=idle face=smile passes model=0.17ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=1.00ms
+fps=28.2 triangles=55126 update_us=132.49 animator=self clip=idle face=blink passes model=0.17ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=2.84ms
+fps=28.9 triangles=55126 update_us=82.03 animator=self clip=idle face=smile passes model=0.17ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=0.74ms
+fps=28.0 triangles=55126 update_us=149.50 animator=self clip=idle face=smile passes model=0.17ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=8.29ms
+fps=28.6 triangles=55126 update_us=83.94 animator=self clip=idle face=smile passes model=0.17ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=0.65ms
+fps=28.0 triangles=55126 update_us=147.84 animator=self clip=idle face=smile passes model=0.17ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=3.36ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.1 triangles=55126 update_us=103.20 animator=self clip=idle face=open passes model=0.17ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.94ms
+fps=25.9 triangles=55126 update_us=188.38 animator=self clip=idle face=open passes model=0.17ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.67ms
+fps=28.8 triangles=55126 update_us=91.19 animator=self clip=idle face=open passes model=0.17ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=2.70ms
+fps=28.7 triangles=55126 update_us=90.76 animator=self clip=idle face=open passes model=0.17ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=0.62ms
+fps=28.5 triangles=55126 update_us=133.86 animator=self clip=idle face=open passes model=0.16ms hitmask=1.01ms sprite=0.00ms region=0.42ms frame_last=0.90ms
+fps=26.6 triangles=55126 update_us=139.17 animator=self clip=idle face=open passes model=0.17ms hitmask=1.05ms sprite=0.00ms region=0.42ms frame_last=76.28ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=79.42 animator=self clip=idle face=open passes model=0.16ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.87ms
+fps=29.1 triangles=55126 update_us=77.76 animator=self clip=idle face=open passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.93ms
+fps=27.7 triangles=55126 update_us=124.27 animator=self clip=idle face=open passes model=0.16ms hitmask=1.05ms sprite=0.00ms region=0.42ms frame_last=0.81ms
+fps=27.9 triangles=55126 update_us=98.28 animator=self clip=idle face=open passes model=0.16ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=1.01ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.4 triangles=55126 update_us=103.01 animator=self clip=idle face=open passes model=0.16ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.62ms
+fps=28.9 triangles=55126 update_us=87.09 animator=self clip=idle face=open passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.93ms
+fps=26.6 triangles=55126 update_us=931.83 animator=self clip=idle face=open passes model=0.18ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=78.58ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=111.35 animator=self clip=idle face=smile passes model=0.18ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=1.07ms
+fps=25.8 triangles=55126 update_us=277.20 animator=self clip=idle face=blink passes model=0.18ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=1.03ms
+fps=28.6 triangles=55126 update_us=99.92 animator=self clip=idle face=smile passes model=0.18ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=2.58ms
+fps=26.5 triangles=55126 update_us=91.85 animator=self clip=idle face=smile passes model=0.18ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.65ms
+fps=28.5 triangles=55126 update_us=139.01 animator=self clip=idle face=smile passes model=0.18ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.61ms
+fps=28.6 triangles=55126 update_us=113.43 animator=self clip=idle face=smile passes model=0.18ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=84.15 animator=self clip=idle face=smile passes model=0.18ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=4.06ms
+fps=27.0 triangles=55126 update_us=137.95 animator=self clip=idle face=open passes model=0.18ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=0.66ms
+fps=28.8 triangles=55126 update_us=83.16 animator=self clip=idle face=open passes model=0.18ms hitmask=1.01ms sprite=0.00ms region=0.42ms frame_last=1.23ms
+fps=26.7 triangles=55126 update_us=141.53 animator=self clip=idle face=open passes model=0.17ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.74ms
+fps=28.7 triangles=55126 update_us=88.01 animator=self clip=idle face=open passes model=0.17ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.67ms
+fps=24.3 triangles=55126 update_us=936.42 animator=self clip=idle face=open passes model=0.17ms hitmask=1.06ms sprite=0.00ms region=0.42ms frame_last=1.29ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=80.96 animator=self clip=idle face=open passes model=0.17ms hitmask=1.05ms sprite=0.00ms region=0.42ms frame_last=0.80ms
+fps=29.1 triangles=55126 update_us=74.48 animator=self clip=idle face=open passes model=0.17ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=2.25ms
+fps=28.8 triangles=55126 update_us=86.34 animator=self clip=idle face=open passes model=0.17ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.62ms
+fps=29.0 triangles=55126 update_us=84.14 animator=self clip=idle face=open passes model=0.17ms hitmask=1.03ms sprite=0.00ms region=0.41ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=24.9 triangles=55126 update_us=87.59 animator=self clip=idle face=open passes model=0.16ms hitmask=1.05ms sprite=0.00ms region=0.42ms frame_last=0.90ms
+fps=29.0 triangles=55126 update_us=74.22 animator=self clip=idle face=open passes model=0.16ms hitmask=1.05ms sprite=0.00ms region=0.42ms frame_last=0.79ms
+fps=28.5 triangles=55126 update_us=138.65 animator=self clip=idle face=open passes model=0.16ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.63ms
+fps=29.1 triangles=55126 update_us=80.27 animator=self clip=idle face=open passes model=0.16ms hitmask=1.04ms sprite=0.00ms region=0.42ms frame_last=0.98ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.4 triangles=55126 update_us=134.52 animator=self clip=idle face=blink passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=1.02ms
+fps=28.8 triangles=55126 update_us=94.72 animator=self clip=idle face=smile passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=3.15ms
+fps=27.9 triangles=55126 update_us=206.33 animator=self clip=idle face=smile passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=96.02 animator=self clip=idle face=smile passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.66ms
+fps=28.1 triangles=55126 update_us=130.59 animator=self clip=idle face=smile passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=0.60ms
+fps=28.7 triangles=55126 update_us=121.60 animator=self clip=idle face=smile passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=1.29ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.7 triangles=55126 update_us=145.39 animator=self clip=idle face=open passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=21.63ms
+fps=29.0 triangles=55126 update_us=76.72 animator=self clip=idle face=open passes model=0.16ms hitmask=1.03ms sprite=0.00ms region=0.42ms frame_last=2.89ms
+fps=28.2 triangles=55126 update_us=93.82 animator=self clip=idle face=open passes model=0.16ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=1.38ms
+fps=28.1 triangles=55126 update_us=139.98 animator=self clip=idle face=open passes model=0.16ms hitmask=1.02ms sprite=0.00ms region=0.42ms frame_last=1.92ms
+fps=28.2 triangles=55126 update_us=144.43 animator=self clip=idle face=open passes model=0.16ms hitmask=1.02ms sprite=0.00ms region=0.43ms frame_last=0.66ms
+fps=28.8 triangles=55126 update_us=96.03 animator=self clip=idle face=open passes model=0.15ms hitmask=1.01ms sprite=0.00ms region=0.43ms frame_last=0.69ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.1 triangles=55126 update_us=131.53 animator=self clip=idle face=open passes model=0.15ms hitmask=1.01ms sprite=0.00ms region=0.43ms frame_last=1.14ms
+fps=27.3 triangles=55126 update_us=132.49 animator=self clip=idle face=open passes model=0.15ms hitmask=1.01ms sprite=0.00ms region=0.43ms frame_last=1.19ms
+fps=28.2 triangles=55126 update_us=136.26 animator=self clip=idle face=open passes model=0.15ms hitmask=1.01ms sprite=0.00ms region=0.43ms frame_last=7.06ms
+fps=28.9 triangles=55126 update_us=75.47 animator=self clip=idle face=open passes model=0.15ms hitmask=1.01ms sprite=0.00ms region=0.43ms frame_last=1.05ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=94.22 animator=self clip=idle face=open passes model=0.15ms hitmask=1.00ms sprite=0.00ms region=0.43ms frame_last=1.13ms
+fps=28.5 triangles=55126 update_us=102.48 animator=self clip=idle face=open passes model=0.15ms hitmask=1.00ms sprite=0.00ms region=0.43ms frame_last=0.65ms
+fps=28.7 triangles=55126 update_us=111.96 animator=self clip=idle face=open passes model=0.15ms hitmask=1.00ms sprite=0.00ms region=0.43ms frame_last=2.72ms
+fps=28.7 triangles=55126 update_us=116.34 animator=self clip=idle face=blink passes model=0.15ms hitmask=1.00ms sprite=0.00ms region=0.43ms frame_last=0.92ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=84.13 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.43ms frame_last=0.89ms
+fps=27.7 triangles=55126 update_us=127.91 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.43ms frame_last=0.63ms
+fps=28.6 triangles=55126 update_us=130.93 animator=self clip=idle face=blink passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.43ms frame_last=0.90ms
+fps=28.4 triangles=55126 update_us=123.13 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.43ms frame_last=2.33ms
+fps=28.8 triangles=55126 update_us=90.94 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.43ms frame_last=8.25ms
+fps=27.8 triangles=55126 update_us=121.29 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.67ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=136.33 animator=self clip=idle face=open passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=1.20ms
+fps=28.0 triangles=55126 update_us=124.02 animator=self clip=idle face=open passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.66ms
+fps=28.9 triangles=55126 update_us=78.62 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.44ms frame_last=5.66ms
+fps=28.3 triangles=55126 update_us=144.54 animator=self clip=idle face=open passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=3.75ms
+fps=29.0 triangles=55126 update_us=75.32 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.44ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.8 triangles=55126 update_us=91.03 animator=self clip=idle face=open passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.67ms
+fps=28.5 triangles=55126 update_us=150.76 animator=self clip=idle face=open passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.43ms frame_last=0.65ms
+fps=28.4 triangles=55126 update_us=133.37 animator=self clip=idle face=open passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.43ms frame_last=2.58ms
+fps=28.9 triangles=55126 update_us=90.47 animator=self clip=idle face=open passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.43ms frame_last=0.66ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=17.0 triangles=55126 update_us=88.91 animator=self clip=idle face=open passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.43ms frame_last=1.55ms
+fps=28.6 triangles=55126 update_us=109.06 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.44ms frame_last=1.08ms
+fps=28.6 triangles=55126 update_us=121.52 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.44ms frame_last=1.10ms
+fps=24.9 triangles=55126 update_us=120.46 animator=self clip=idle face=blink passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=1.06ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=123.25 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=2.16ms
+fps=26.5 triangles=55126 update_us=229.62 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=1.16ms
+fps=28.8 triangles=55126 update_us=110.34 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.67ms
+fps=28.7 triangles=55126 update_us=106.08 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.63ms
+fps=29.0 triangles=55126 update_us=77.25 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.66ms
+fps=27.0 triangles=55126 update_us=825.32 animator=self clip=idle face=smile passes model=0.14ms hitmask=1.00ms sprite=0.00ms region=0.44ms frame_last=0.62ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=98.58 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=2.39ms
+fps=26.3 triangles=55126 update_us=155.20 animator=self clip=idle face=open passes model=0.15ms hitmask=1.01ms sprite=0.00ms region=0.44ms frame_last=0.84ms
+fps=29.0 triangles=55126 update_us=79.01 animator=self clip=idle face=open passes model=0.14ms hitmask=1.01ms sprite=0.00ms region=0.44ms frame_last=0.77ms
+fps=28.8 triangles=55126 update_us=111.65 animator=self clip=idle face=open passes model=0.14ms hitmask=1.01ms sprite=0.00ms region=0.44ms frame_last=2.50ms
+fps=28.8 triangles=55126 update_us=106.22 animator=self clip=idle face=open passes model=0.14ms hitmask=1.00ms sprite=0.00ms region=0.44ms frame_last=1.11ms
+fps=27.5 triangles=55126 update_us=256.68 animator=self clip=idle face=open passes model=0.14ms hitmask=1.00ms sprite=0.00ms region=0.44ms frame_last=1.10ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=92.19 animator=self clip=idle face=open passes model=0.14ms hitmask=1.00ms sprite=0.00ms region=0.44ms frame_last=0.89ms
+fps=28.8 triangles=55126 update_us=83.92 animator=self clip=idle face=open passes model=0.14ms hitmask=1.00ms sprite=0.00ms region=0.44ms frame_last=0.62ms
+fps=28.7 triangles=55126 update_us=127.39 animator=self clip=idle face=open passes model=0.14ms hitmask=1.00ms sprite=0.00ms region=0.44ms frame_last=3.15ms
+fps=28.6 triangles=55126 update_us=85.95 animator=self clip=idle face=open passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=2.60ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=86.31 animator=self clip=idle face=open passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.69ms
+fps=28.9 triangles=55126 update_us=96.75 animator=self clip=idle face=open passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.77ms
+fps=28.1 triangles=55126 update_us=201.34 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=0.82ms
+fps=28.7 triangles=55126 update_us=111.04 animator=self clip=idle face=open passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=1.24ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=128.78 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=3.70ms
+fps=28.9 triangles=55126 update_us=101.00 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.98ms sprite=0.00ms region=0.44ms frame_last=1.04ms
+fps=27.6 triangles=55126 update_us=129.22 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.44ms frame_last=1.63ms
+fps=28.4 triangles=55126 update_us=139.78 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.98ms sprite=0.00ms region=0.44ms frame_last=1.86ms
+fps=27.2 triangles=55126 update_us=162.98 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.45ms frame_last=2.84ms
+fps=28.6 triangles=55126 update_us=117.33 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.99ms sprite=0.00ms region=0.45ms frame_last=0.79ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=24.8 triangles=55126 update_us=142.16 animator=self clip=idle face=smile passes model=0.16ms hitmask=0.99ms sprite=0.00ms region=0.45ms frame_last=2.51ms
+fps=28.8 triangles=55126 update_us=99.92 animator=self clip=idle face=open passes model=0.16ms hitmask=0.99ms sprite=0.00ms region=0.45ms frame_last=0.84ms
+fps=27.9 triangles=55126 update_us=141.05 animator=self clip=idle face=open passes model=0.16ms hitmask=0.99ms sprite=0.00ms region=0.45ms frame_last=0.89ms
+fps=28.9 triangles=55126 update_us=93.41 animator=self clip=idle face=open passes model=0.16ms hitmask=0.99ms sprite=0.00ms region=0.45ms frame_last=1.29ms
+fps=28.5 triangles=55126 update_us=145.05 animator=self clip=idle face=open passes model=0.16ms hitmask=0.99ms sprite=0.00ms region=0.45ms frame_last=0.85ms
+fps=29.1 triangles=55126 update_us=77.60 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.45ms frame_last=0.72ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=85.00 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.46ms frame_last=24.67ms
+fps=28.9 triangles=55126 update_us=98.11 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.45ms frame_last=1.11ms
+fps=28.3 triangles=55126 update_us=117.28 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.46ms frame_last=0.66ms
+fps=28.3 triangles=55126 update_us=151.58 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.46ms frame_last=1.16ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=112.98 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.46ms frame_last=0.61ms
+fps=28.6 triangles=55126 update_us=95.20 animator=self clip=idle face=blink passes model=0.15ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=1.51ms
+fps=27.6 triangles=55126 update_us=195.68 animator=self clip=idle face=open passes model=0.15ms hitmask=0.98ms sprite=0.00ms region=0.47ms frame_last=31.94ms
+fps=28.5 triangles=55126 update_us=140.39 animator=self clip=idle face=open passes model=0.15ms hitmask=0.97ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=84.33 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.97ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.7 triangles=55126 update_us=108.31 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.97ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=96.78 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.97ms sprite=0.00ms region=0.47ms frame_last=1.40ms
+fps=27.8 triangles=55126 update_us=159.41 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=2.35ms
+fps=28.7 triangles=55126 update_us=105.79 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=0.82ms
+fps=26.2 triangles=55126 update_us=106.25 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.93ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=75.39 animator=self clip=idle face=open passes model=0.15ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.9 triangles=55126 update_us=87.42 animator=self clip=idle face=open passes model=0.15ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=3.51ms
+fps=28.9 triangles=55126 update_us=88.44 animator=self clip=idle face=open passes model=0.15ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=6.26ms
+fps=28.9 triangles=55126 update_us=94.53 animator=self clip=idle face=open passes model=0.15ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=0.80ms
+fps=28.7 triangles=55126 update_us=76.16 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.84ms
+fps=22.0 triangles=55126 update_us=293.09 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.90ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=79.78 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=28.1 triangles=55126 update_us=118.38 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=4.58ms
+fps=28.6 triangles=55126 update_us=76.03 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.90ms
+fps=26.8 triangles=55126 update_us=1213.21 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.97ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.9 triangles=55126 update_us=91.87 animator=self clip=idle face=blink passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=1.10ms
+fps=28.7 triangles=55126 update_us=103.72 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=1.29ms
+fps=25.4 triangles=55126 update_us=79.52 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.76ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=75.42 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=1.32ms
+fps=27.4 triangles=55126 update_us=188.58 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.81ms
+fps=28.8 triangles=55126 update_us=124.48 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=3.99ms
+fps=28.8 triangles=55126 update_us=99.28 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.70ms
+fps=28.8 triangles=55126 update_us=80.20 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.74ms
+fps=26.0 triangles=55126 update_us=672.02 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=2.67ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=76.40 animator=self clip=idle face=smile passes model=0.15ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=3.81ms
+fps=27.3 triangles=55126 update_us=90.42 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=1.48ms
+fps=29.1 triangles=55126 update_us=77.69 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.66ms
+fps=28.4 triangles=55126 update_us=113.33 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.58ms
+fps=28.8 triangles=55126 update_us=97.89 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=1.02ms
+fps=27.1 triangles=55126 update_us=117.45 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=3.88ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=106.74 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+fps=28.7 triangles=55126 update_us=87.13 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=5.72ms
+fps=28.7 triangles=55126 update_us=98.02 animator=self clip=idle face=open passes model=0.15ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.82ms
+fps=28.3 triangles=55126 update_us=124.58 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=121.08 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.81ms
+fps=25.8 triangles=55126 update_us=1274.80 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=1.20ms
+fps=27.8 triangles=55126 update_us=91.05 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.70ms
+fps=26.4 triangles=55126 update_us=179.33 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=0.72ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.0 triangles=55126 update_us=77.73 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=1.13ms
+fps=28.3 triangles=55126 update_us=112.18 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=24.66ms
+fps=28.8 triangles=55126 update_us=94.51 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=1.11ms
+fps=28.5 triangles=55126 update_us=128.84 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=2.79ms
+fps=28.8 triangles=55126 update_us=106.96 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=0.76ms
+fps=29.0 triangles=55126 update_us=78.97 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=97.82 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+fps=28.9 triangles=55126 update_us=89.48 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=1.72ms
+fps=26.8 triangles=55126 update_us=736.67 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.63ms
+fps=29.0 triangles=55126 update_us=78.18 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.66ms
+fps=28.6 triangles=55126 update_us=134.75 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.59ms
+fps=28.5 triangles=55126 update_us=169.02 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=76.60 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=1.23ms
+fps=28.9 triangles=55126 update_us=95.43 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=28.7 triangles=55126 update_us=90.85 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=2.73ms
+fps=28.9 triangles=55126 update_us=83.21 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.78ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.4 triangles=55126 update_us=158.39 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.81ms
+fps=28.8 triangles=55126 update_us=92.77 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=1.09ms
+fps=26.8 triangles=55126 update_us=965.90 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.61ms
+fps=28.5 triangles=55126 update_us=80.19 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.65ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=100.81 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.98ms
+fps=28.9 triangles=55126 update_us=76.92 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.75ms
+fps=28.9 triangles=55126 update_us=102.86 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=2.83ms
+fps=28.7 triangles=55126 update_us=91.21 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=2.26ms
+fps=29.1 triangles=55126 update_us=82.11 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=2.34ms
+fps=26.4 triangles=55126 update_us=118.74 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=130.43 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=2.13ms
+fps=24.5 triangles=55126 update_us=233.93 animator=self clip=idle face=open passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=0.63ms
+fps=28.9 triangles=55126 update_us=95.18 animator=self clip=idle face=open passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=1.42ms
+fps=28.3 triangles=55126 update_us=128.99 animator=self clip=idle face=open passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=0.87ms
+fps=28.6 triangles=55126 update_us=122.33 animator=self clip=idle face=open passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=5.84ms
+fps=28.2 triangles=55126 update_us=307.66 animator=self clip=idle face=open passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=0.91ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.1 triangles=55126 update_us=79.68 animator=self clip=idle face=open passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=0.73ms
+fps=28.0 triangles=55126 update_us=122.71 animator=self clip=idle face=open passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=1.64ms
+fps=28.9 triangles=55126 update_us=94.87 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=0.89ms
+fps=28.6 triangles=55126 update_us=90.45 animator=self clip=idle face=open passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=0.67ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=92.46 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=28.3 triangles=55126 update_us=146.13 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.97ms sprite=0.00ms region=0.46ms frame_last=2.57ms
+fps=28.7 triangles=55126 update_us=109.81 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=2.01ms
+fps=28.5 triangles=55126 update_us=141.21 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=1.10ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=80.94 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+fps=28.6 triangles=55126 update_us=240.73 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=0.69ms
+fps=28.9 triangles=55126 update_us=97.90 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=0.72ms
+fps=28.7 triangles=55126 update_us=80.37 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=10.95ms
+fps=28.3 triangles=55126 update_us=131.15 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=0.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=75.45 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=1.45ms
+fps=27.6 triangles=55126 update_us=268.66 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=0.64ms
+fps=29.0 triangles=55126 update_us=76.76 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=0.68ms
+fps=28.4 triangles=55126 update_us=109.96 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=0.87ms
+fps=29.1 triangles=55126 update_us=75.49 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.45ms frame_last=0.64ms
+fps=28.5 triangles=55126 update_us=218.50 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.45ms frame_last=2.38ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=89.48 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.45ms frame_last=1.26ms
+fps=25.9 triangles=55126 update_us=117.36 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.45ms frame_last=31.94ms
+fps=29.0 triangles=55126 update_us=76.44 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.45ms frame_last=0.79ms
+fps=27.6 triangles=55126 update_us=91.76 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=77.89 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.66ms
+fps=27.8 triangles=55126 update_us=124.11 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.88ms
+fps=29.1 triangles=55126 update_us=78.07 animator=self clip=idle face=open passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+fps=28.5 triangles=55126 update_us=98.10 animator=self clip=idle face=open passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=4.24ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=123.29 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.67ms
+fps=27.9 triangles=55126 update_us=106.81 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.71ms
+fps=28.5 triangles=55126 update_us=134.28 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=3.36ms
+fps=28.4 triangles=55126 update_us=183.16 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+fps=28.5 triangles=55126 update_us=88.82 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.68ms
+fps=28.0 triangles=55126 update_us=139.76 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=1.17ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.8 triangles=55126 update_us=130.64 animator=self clip=idle face=open passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=3.71ms
+fps=28.6 triangles=55126 update_us=113.60 animator=self clip=idle face=open passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.71ms
+fps=28.5 triangles=55126 update_us=107.27 animator=self clip=idle face=open passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.97ms
+fps=28.9 triangles=55126 update_us=92.51 animator=self clip=idle face=open passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=1.79ms
+fps=28.8 triangles=55126 update_us=98.63 animator=self clip=idle face=open passes model=0.13ms hitmask=0.95ms sprite=0.00ms region=0.46ms frame_last=0.68ms
+fps=29.1 triangles=55126 update_us=72.32 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.7 triangles=55126 update_us=91.96 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=1.23ms
+fps=28.7 triangles=55126 update_us=103.48 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=6.46ms
+fps=28.1 triangles=55126 update_us=111.30 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.80ms
+fps=29.1 triangles=55126 update_us=77.36 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=1.49ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.9 triangles=55126 update_us=163.10 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.85ms
+fps=29.1 triangles=55126 update_us=69.70 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+fps=27.8 triangles=55126 update_us=208.36 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.67ms
+fps=28.7 triangles=55126 update_us=118.59 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=3.29ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=103.56 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=3.15ms
+fps=28.7 triangles=55126 update_us=111.49 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=1.65ms
+fps=26.9 triangles=55126 update_us=101.11 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.88ms
+fps=28.1 triangles=55126 update_us=95.63 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=2.67ms
+fps=28.0 triangles=55126 update_us=216.16 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=1.04ms
+fps=28.3 triangles=55126 update_us=129.20 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=1.29ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=143.70 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.81ms
+fps=28.9 triangles=55126 update_us=103.36 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.66ms
+fps=28.5 triangles=55126 update_us=82.56 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=2.43ms
+fps=28.7 triangles=55126 update_us=95.39 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=28.6 triangles=55126 update_us=96.90 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.91ms
+fps=28.7 triangles=55126 update_us=89.60 animator=self clip=idle face=open passes model=0.13ms hitmask=0.94ms sprite=0.00ms region=0.46ms frame_last=0.72ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=91.88 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=1.55ms
+fps=27.7 triangles=55126 update_us=166.03 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=3.58ms
+fps=28.8 triangles=55126 update_us=83.49 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=1.52ms
+fps=28.2 triangles=55126 update_us=214.54 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=1.53ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=80.37 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=0.87ms
+fps=26.8 triangles=55126 update_us=485.19 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=0.81ms
+fps=29.1 triangles=55126 update_us=79.21 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=0.76ms
+fps=27.8 triangles=55126 update_us=108.01 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=78.75 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=0.73ms
+fps=27.5 triangles=55126 update_us=87.15 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=18.11ms
+fps=29.0 triangles=55126 update_us=86.00 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=0.70ms
+fps=28.9 triangles=55126 update_us=96.44 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=0.98ms
+fps=29.0 triangles=55126 update_us=88.97 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=3.55ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=102.83 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.46ms frame_last=1.01ms
+fps=28.7 triangles=55126 update_us=96.30 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.90ms
+fps=28.8 triangles=55126 update_us=90.99 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=1.13ms
+fps=28.2 triangles=55126 update_us=89.68 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.83ms
+fps=28.7 triangles=55126 update_us=140.86 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.69ms
+fps=28.4 triangles=55126 update_us=133.64 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=2.90ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=102.92 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.80ms
+fps=28.8 triangles=55126 update_us=93.04 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.78ms
+fps=28.4 triangles=55126 update_us=91.85 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=17.02ms
+fps=28.9 triangles=55126 update_us=102.77 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=1.07ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.1 triangles=55126 update_us=74.74 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.63ms
+fps=28.8 triangles=55126 update_us=105.28 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.66ms
+fps=28.6 triangles=55126 update_us=120.30 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=3.61ms
+fps=28.2 triangles=55126 update_us=96.37 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=71.15 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.65ms
+fps=27.9 triangles=55126 update_us=123.89 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=1.27ms
+fps=28.8 triangles=55126 update_us=94.55 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.70ms
+fps=27.6 triangles=55126 update_us=157.47 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=1.96ms
+fps=28.0 triangles=55126 update_us=82.77 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.78ms
+fps=28.7 triangles=55126 update_us=92.13 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.1 triangles=55126 update_us=85.27 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=8.72ms
+fps=28.2 triangles=55126 update_us=114.72 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.70ms
+fps=28.8 triangles=55126 update_us=99.51 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.77ms
+fps=26.4 triangles=55126 update_us=170.99 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=28.5 triangles=55126 update_us=119.74 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=2.39ms
+fps=27.5 triangles=55126 update_us=185.37 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.91ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=74.89 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.92ms
+fps=28.9 triangles=55126 update_us=94.36 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=5.49ms
+fps=28.3 triangles=55126 update_us=83.92 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=29.0 triangles=55126 update_us=81.06 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=2.43ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.6 triangles=55126 update_us=81.67 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.96ms
+fps=28.5 triangles=55126 update_us=142.76 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.90ms
+fps=28.5 triangles=55126 update_us=91.08 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+fps=29.1 triangles=55126 update_us=79.08 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.77ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=101.73 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.68ms
+fps=28.5 triangles=55126 update_us=115.08 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=6.43ms
+fps=27.3 triangles=55126 update_us=408.00 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=28.6 triangles=55126 update_us=133.10 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=1.24ms
+fps=28.7 triangles=55126 update_us=94.91 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.79ms
+fps=29.0 triangles=55126 update_us=76.40 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.76ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=135.41 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=2.71ms
+fps=28.7 triangles=55126 update_us=108.48 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.77ms
+fps=28.8 triangles=55126 update_us=95.78 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.9 triangles=55126 update_us=91.76 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=1.05ms
+fps=26.9 triangles=55126 update_us=246.67 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=3.40ms
+fps=28.9 triangles=55126 update_us=78.70 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=141.49 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.8 triangles=55126 update_us=82.31 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.96ms
+fps=28.3 triangles=55126 update_us=113.28 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.62ms
+fps=27.2 triangles=55126 update_us=138.58 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=2.35ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.1 triangles=55126 update_us=72.65 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=3.08ms
+fps=28.6 triangles=55126 update_us=264.12 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.65ms
+fps=28.7 triangles=55126 update_us=120.90 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.81ms
+fps=26.8 triangles=55126 update_us=135.84 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.98ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=81.88 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=4.80ms
+fps=28.7 triangles=55126 update_us=105.66 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=1.09ms
+fps=29.1 triangles=55126 update_us=77.48 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=28.8 triangles=55126 update_us=99.66 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.70ms
+fps=29.0 triangles=55126 update_us=77.38 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.66ms
+fps=28.8 triangles=55126 update_us=106.28 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.24ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=112.16 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.81ms
+fps=27.8 triangles=55126 update_us=87.13 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.62ms
+fps=28.6 triangles=55126 update_us=95.20 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=28.0 triangles=55126 update_us=184.86 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.61ms
+fps=29.0 triangles=55126 update_us=91.02 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.65ms
+fps=28.1 triangles=55126 update_us=264.09 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=3.25ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.9 triangles=55126 update_us=835.61 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.70ms
+fps=28.6 triangles=55126 update_us=90.26 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.69ms
+fps=27.4 triangles=55126 update_us=119.51 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.77ms
+fps=28.9 triangles=55126 update_us=85.39 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=7.61ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.1 triangles=55126 update_us=97.95 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.61ms
+fps=29.1 triangles=55126 update_us=81.36 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=25.6 triangles=55126 update_us=128.09 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.69ms
+fps=26.4 triangles=55126 update_us=89.10 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.65ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.4 triangles=55126 update_us=102.60 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=3.72ms
+fps=28.8 triangles=55126 update_us=100.30 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.19ms
+fps=28.6 triangles=55126 update_us=102.88 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=2.31ms
+fps=28.9 triangles=55126 update_us=87.58 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.63ms
+fps=28.8 triangles=55126 update_us=95.93 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=99.48 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.18ms
+fps=28.4 triangles=55126 update_us=240.28 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.65ms
+fps=27.9 triangles=55126 update_us=160.67 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=2.57ms
+fps=28.5 triangles=55126 update_us=120.31 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.63ms
+fps=27.4 triangles=55126 update_us=98.88 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=3.10ms
+fps=27.9 triangles=55126 update_us=128.81 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.70ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.6 triangles=55126 update_us=852.76 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=28.7 triangles=55126 update_us=81.89 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.63ms
+fps=28.5 triangles=55126 update_us=97.02 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.02ms
+fps=28.5 triangles=55126 update_us=157.98 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.99ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=85.04 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.94ms
+fps=28.5 triangles=55126 update_us=271.89 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=12.34ms
+fps=28.4 triangles=55126 update_us=93.43 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.73ms
+fps=28.9 triangles=55126 update_us=80.04 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.77ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.8 triangles=55126 update_us=112.30 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.39ms
+fps=29.0 triangles=55126 update_us=78.05 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.77ms
+fps=28.4 triangles=55126 update_us=123.06 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=5.53ms
+fps=27.3 triangles=55126 update_us=158.19 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.17ms
+fps=26.8 triangles=55126 update_us=152.70 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.02ms
+fps=25.2 triangles=55126 update_us=111.12 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.01ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=104.25 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.71ms
+fps=27.0 triangles=55126 update_us=311.56 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.66ms
+fps=28.4 triangles=55126 update_us=159.06 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.75ms
+fps=27.7 triangles=55126 update_us=359.54 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.71ms
+fps=27.8 triangles=55126 update_us=100.25 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=2.83ms
+fps=28.9 triangles=55126 update_us=91.30 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.72ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=208.56 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+fps=28.8 triangles=55126 update_us=92.83 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.68ms
+fps=28.8 triangles=55126 update_us=75.21 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=74.63 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=88.28 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=3.60ms
+fps=29.0 triangles=55126 update_us=99.39 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.20ms
+fps=29.0 triangles=55126 update_us=80.56 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.75ms
+fps=26.9 triangles=55126 update_us=95.40 animator=self clip=idle face=open passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=14.87ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=81.21 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.73ms
+fps=28.5 triangles=55126 update_us=100.44 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.27ms
+fps=28.5 triangles=55126 update_us=116.82 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=2.35ms
+fps=28.5 triangles=55126 update_us=84.74 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=0.77ms
+fps=28.0 triangles=55126 update_us=126.33 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.91ms sprite=0.00ms region=0.46ms frame_last=1.19ms
+fps=25.8 triangles=55126 update_us=109.49 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.91ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.4 triangles=55126 update_us=86.96 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.70ms
+fps=28.8 triangles=55126 update_us=90.20 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.46ms frame_last=0.73ms
+fps=25.2 triangles=55126 update_us=91.08 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.70ms
+fps=25.8 triangles=55126 update_us=1241.71 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=37.43ms
+fps=28.6 triangles=55126 update_us=90.62 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=28.8 triangles=55126 update_us=93.49 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.11ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=153.98 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=28.6 triangles=55126 update_us=94.24 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.10ms
+fps=28.7 triangles=55126 update_us=103.10 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=28.7 triangles=55126 update_us=123.65 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.49ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=90.97 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.96ms
+fps=28.6 triangles=55126 update_us=102.31 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=28.8 triangles=55126 update_us=106.84 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=81.26 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.97ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=25.9 triangles=55126 update_us=83.46 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=14.07ms
+fps=27.5 triangles=55126 update_us=110.91 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.94ms
+fps=28.4 triangles=55126 update_us=141.79 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.96ms
+fps=28.5 triangles=55126 update_us=88.19 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.37ms
+fps=28.7 triangles=55126 update_us=131.56 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=5.33ms
+fps=29.0 triangles=55126 update_us=85.16 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.95ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=85.62 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.76ms
+fps=28.8 triangles=55126 update_us=88.18 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.86ms
+fps=28.7 triangles=55126 update_us=96.12 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.79ms
+fps=28.7 triangles=55126 update_us=100.31 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.72ms
+fps=26.9 triangles=55126 update_us=709.87 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.55ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=145.88 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.84ms
+fps=28.8 triangles=55126 update_us=111.83 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.79ms
+fps=28.1 triangles=55126 update_us=644.29 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=27.6 triangles=55126 update_us=154.18 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=8.56ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.1 triangles=55126 update_us=87.76 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=26.8 triangles=55126 update_us=92.46 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+fps=28.5 triangles=55126 update_us=144.58 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=2.19ms
+fps=28.9 triangles=55126 update_us=76.76 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=12.22ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.8 triangles=55126 update_us=151.74 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=34.16ms
+fps=28.7 triangles=55126 update_us=92.66 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=28.7 triangles=55126 update_us=91.82 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.61ms
+fps=28.2 triangles=55126 update_us=88.35 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.45ms
+fps=27.5 triangles=55126 update_us=91.73 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.82ms
+fps=28.7 triangles=55126 update_us=140.02 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.93ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=104.29 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.11ms
+fps=27.9 triangles=55126 update_us=129.68 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.02ms
+fps=27.7 triangles=55126 update_us=107.18 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.62ms
+fps=28.8 triangles=55126 update_us=95.03 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.8 triangles=55126 update_us=88.10 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.84ms
+fps=28.7 triangles=55126 update_us=179.72 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=237.93 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.34ms
+fps=28.2 triangles=55126 update_us=136.62 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=2.38ms
+fps=27.7 triangles=55126 update_us=447.94 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+fps=28.3 triangles=55126 update_us=96.87 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=88.92 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=25.3 triangles=55126 update_us=76.10 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+fps=28.8 triangles=55126 update_us=185.27 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.70ms
+fps=28.9 triangles=55126 update_us=102.72 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=2.71ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.9 triangles=55126 update_us=85.34 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.87ms
+fps=28.9 triangles=55126 update_us=89.86 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.97ms
+fps=28.5 triangles=55126 update_us=94.20 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.96ms
+fps=28.9 triangles=55126 update_us=80.04 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+fps=28.7 triangles=55126 update_us=114.19 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.04ms
+fps=27.5 triangles=55126 update_us=125.65 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=115.93 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.89ms
+fps=28.9 triangles=55126 update_us=89.02 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=28.6 triangles=55126 update_us=105.03 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.33ms
+fps=27.9 triangles=55126 update_us=199.65 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=4.91ms
+fps=27.0 triangles=55126 update_us=137.47 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.82ms
+fps=28.7 triangles=55126 update_us=254.14 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.1 triangles=55126 update_us=104.62 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.8 triangles=55126 update_us=114.16 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=3.43ms
+fps=28.7 triangles=55126 update_us=90.86 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+fps=27.0 triangles=55126 update_us=1802.49 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.4 triangles=55126 update_us=125.97 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.83ms
+fps=26.4 triangles=55126 update_us=3142.43 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=18.4 triangles=55126 update_us=3351.67 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.80ms
+fps=27.9 triangles=55126 update_us=96.08 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=36.78ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.6 triangles=55126 update_us=134.91 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=5.59ms
+fps=28.9 triangles=55126 update_us=82.33 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.64ms
+fps=28.3 triangles=55126 update_us=241.36 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=2.73ms
+fps=28.8 triangles=55126 update_us=123.94 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.88ms
+fps=27.7 triangles=55126 update_us=139.07 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=1.21ms
+fps=28.4 triangles=55126 update_us=121.52 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=1.47ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.4 triangles=55126 update_us=101.32 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.64ms
+fps=28.8 triangles=55126 update_us=236.63 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=2.77ms
+fps=25.7 triangles=55126 update_us=1199.95 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=1.20ms
+fps=28.4 triangles=55126 update_us=422.32 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.64ms
+fps=26.9 triangles=55126 update_us=1040.90 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.74ms
+fps=28.0 triangles=55126 update_us=160.96 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.93ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=124.41 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.78ms
+fps=28.7 triangles=55126 update_us=78.30 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=3.23ms
+fps=28.9 triangles=55126 update_us=92.90 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.68ms
+fps=28.5 triangles=55126 update_us=103.79 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=77.41 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.76ms
+fps=29.0 triangles=55126 update_us=75.90 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.83ms
+fps=28.7 triangles=55126 update_us=95.50 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=81.13 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=2.94ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=155.40 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.82ms
+fps=28.7 triangles=55126 update_us=84.97 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.9 triangles=55126 update_us=78.69 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=28.2 triangles=55126 update_us=131.73 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.67ms
+fps=28.1 triangles=55126 update_us=129.99 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=1.40ms
+fps=28.7 triangles=55126 update_us=99.01 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=2.87ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=123.46 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.39ms
+fps=26.8 triangles=55126 update_us=189.53 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.64ms
+fps=28.7 triangles=55126 update_us=84.82 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.66ms
+fps=28.0 triangles=55126 update_us=79.04 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+fps=27.3 triangles=55126 update_us=85.19 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=89.48 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+fps=28.3 triangles=55126 update_us=127.68 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+fps=29.0 triangles=55126 update_us=85.21 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=2.83ms
+fps=28.2 triangles=55126 update_us=123.80 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.18ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=108.57 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=88.10 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.06ms
+fps=24.9 triangles=55126 update_us=104.22 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.60ms
+fps=28.9 triangles=55126 update_us=89.46 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.62ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=153.72 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=3.96ms
+fps=28.7 triangles=55126 update_us=94.11 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=28.7 triangles=55126 update_us=124.88 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.28ms
+fps=28.5 triangles=55126 update_us=100.09 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=6.89ms
+fps=28.5 triangles=55126 update_us=122.73 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.14ms
+fps=28.2 triangles=55126 update_us=155.35 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.72ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.4 triangles=55126 update_us=117.29 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.44ms
+fps=28.2 triangles=55126 update_us=106.05 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.86ms
+fps=28.8 triangles=55126 update_us=144.17 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.11ms
+fps=27.8 triangles=55126 update_us=229.04 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.63ms
+fps=28.8 triangles=55126 update_us=107.25 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.38ms
+fps=28.0 triangles=55126 update_us=143.49 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=1.23ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=211.69 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.07ms
+fps=28.6 triangles=55126 update_us=102.90 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=1.03ms
+fps=28.7 triangles=55126 update_us=194.25 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=2.85ms
+fps=27.8 triangles=55126 update_us=103.64 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=4.27ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=98.36 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.76ms
+fps=28.7 triangles=55126 update_us=105.60 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+fps=28.2 triangles=55126 update_us=102.38 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.93ms
+fps=28.7 triangles=55126 update_us=112.30 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.83ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.4 triangles=55126 update_us=129.62 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=28.4 triangles=55126 update_us=164.69 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.20ms
+fps=29.0 triangles=55126 update_us=81.38 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.32ms
+fps=28.9 triangles=55126 update_us=80.52 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.81ms
+fps=28.2 triangles=55126 update_us=129.22 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=8.11ms
+fps=29.0 triangles=55126 update_us=80.39 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=24.5 triangles=55126 update_us=4874.52 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.38ms
+fps=27.3 triangles=55126 update_us=138.41 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=3.24ms
+fps=27.6 triangles=55126 update_us=864.06 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=1.65ms
+fps=28.2 triangles=55126 update_us=120.54 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.83ms
+fps=27.4 triangles=55126 update_us=371.39 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.96ms
+fps=27.4 triangles=55126 update_us=182.67 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.75ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.4 triangles=55126 update_us=92.33 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=1.44ms
+fps=28.8 triangles=55126 update_us=84.99 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.64ms
+fps=28.8 triangles=55126 update_us=131.48 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.70ms
+fps=28.6 triangles=55126 update_us=79.55 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=3.04ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.6 triangles=55126 update_us=89.83 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.48ms frame_last=0.72ms
+fps=28.9 triangles=55126 update_us=83.16 animator=self clip=idle face=open passes model=0.12ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.7 triangles=55126 update_us=98.64 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+fps=28.9 triangles=55126 update_us=79.76 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.25ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=74.95 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.55ms
+fps=28.6 triangles=55126 update_us=122.32 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.9 triangles=55126 update_us=89.11 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.20ms
+fps=24.4 triangles=55126 update_us=89.92 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.84ms
+fps=28.8 triangles=55126 update_us=117.74 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.38ms
+fps=28.3 triangles=55126 update_us=128.02 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=7.43ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=111.13 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.20ms
+fps=27.5 triangles=55126 update_us=119.31 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=2.85ms
+fps=26.7 triangles=55126 update_us=145.07 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.62ms
+fps=28.3 triangles=55126 update_us=126.40 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=1.29ms
+fps=28.3 triangles=55126 update_us=120.44 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=3.02ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=82.18 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=1.15ms
+fps=28.7 triangles=55126 update_us=118.50 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=1.38ms
+fps=28.5 triangles=55126 update_us=146.66 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=1.15ms
+fps=25.6 triangles=55126 update_us=4424.32 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=91.21 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.73ms
+fps=28.5 triangles=55126 update_us=114.80 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.63ms
+fps=28.9 triangles=55126 update_us=78.12 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.23ms
+fps=27.9 triangles=55126 update_us=90.54 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=4.62ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=97.98 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.92ms
+fps=28.5 triangles=55126 update_us=98.60 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=27.5 triangles=55126 update_us=341.95 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.58ms
+fps=28.7 triangles=55126 update_us=109.62 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.60ms
+fps=28.7 triangles=55126 update_us=89.34 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=11.60ms
+fps=28.3 triangles=55126 update_us=228.35 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=110.07 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.63ms
+fps=27.9 triangles=55126 update_us=78.75 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.83ms
+fps=28.1 triangles=55126 update_us=163.59 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.21ms
+fps=28.2 triangles=55126 update_us=137.22 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=5.42ms
+fps=28.9 triangles=55126 update_us=88.21 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=1.09ms
+fps=28.8 triangles=55126 update_us=103.24 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.67ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.2 triangles=55126 update_us=133.47 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.74ms
+fps=28.6 triangles=55126 update_us=106.21 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=6.17ms
+fps=28.9 triangles=55126 update_us=91.66 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.67ms
+fps=28.8 triangles=55126 update_us=90.04 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.73ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=80.89 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.80ms
+fps=28.9 triangles=55126 update_us=96.53 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=1.48ms
+fps=28.4 triangles=55126 update_us=250.09 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.85ms
+fps=28.5 triangles=55126 update_us=181.18 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.19ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.8 triangles=55126 update_us=200.94 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.76ms
+fps=28.3 triangles=55126 update_us=128.68 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=28.6 triangles=55126 update_us=100.15 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=27.5 triangles=55126 update_us=167.75 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=29.11ms
+fps=28.0 triangles=55126 update_us=120.48 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.96ms
+fps=28.8 triangles=55126 update_us=103.49 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.22ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.3 triangles=55126 update_us=128.80 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=1.04ms
+fps=28.7 triangles=55126 update_us=125.20 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.35ms
+fps=25.0 triangles=55126 update_us=93.65 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.79ms
+fps=28.7 triangles=55126 update_us=92.13 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.95ms
+fps=28.5 triangles=55126 update_us=128.51 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.76ms
+fps=28.7 triangles=55126 update_us=86.57 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.92ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=307.80 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=28.8 triangles=55126 update_us=76.03 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=28.7 triangles=55126 update_us=80.39 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.85ms
+fps=28.8 triangles=55126 update_us=163.34 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.98ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=79.67 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+fps=28.7 triangles=55126 update_us=103.41 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.74ms
+fps=28.5 triangles=55126 update_us=113.28 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.76ms
+fps=28.5 triangles=55126 update_us=139.28 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.72ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.6 triangles=55126 update_us=130.10 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=35.70ms
+fps=28.3 triangles=55126 update_us=79.56 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=2.60ms
+fps=27.8 triangles=55126 update_us=125.66 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.62ms
+fps=27.9 triangles=55126 update_us=199.59 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=29.0 triangles=55126 update_us=87.85 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=1.86ms
+fps=28.6 triangles=55126 update_us=111.74 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=3.47ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=134.50 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.77ms
+fps=28.2 triangles=55126 update_us=165.33 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=3.42ms
+fps=29.1 triangles=55126 update_us=79.98 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=98.57 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+fps=28.8 triangles=55126 update_us=79.99 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=27.8 triangles=55126 update_us=254.62 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=3.78ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=100.56 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.80ms
+fps=28.8 triangles=55126 update_us=105.84 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=1.02ms
+fps=29.0 triangles=55126 update_us=84.09 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.86ms
+fps=28.5 triangles=55126 update_us=92.65 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.84ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=87.52 animator=self clip=idle face=open passes model=0.12ms hitmask=0.91ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=23.8 triangles=55126 update_us=142.00 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.5 triangles=55126 update_us=115.33 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.53ms
+fps=28.6 triangles=55126 update_us=85.14 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.5 triangles=55126 update_us=140.45 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+fps=28.2 triangles=55126 update_us=99.77 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.78ms
+fps=27.8 triangles=55126 update_us=141.95 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.70ms
+fps=28.1 triangles=55126 update_us=121.39 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.57ms
+fps=27.3 triangles=55126 update_us=146.94 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=133.66 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.52ms
+fps=27.2 triangles=55126 update_us=86.89 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.96ms
+fps=29.0 triangles=55126 update_us=80.56 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+fps=28.8 triangles=55126 update_us=203.82 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.8 triangles=55126 update_us=86.43 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.7 triangles=55126 update_us=125.84 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.70ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=87.57 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=25.4 triangles=55126 update_us=394.71 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.46ms
+fps=27.2 triangles=55126 update_us=113.11 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+fps=28.6 triangles=55126 update_us=307.33 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.81ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=91.81 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=106.41 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.30ms
+fps=27.8 triangles=55126 update_us=106.08 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.13ms
+fps=25.3 triangles=55126 update_us=204.78 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.77ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=112.25 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.08ms
+fps=27.7 triangles=55126 update_us=991.95 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.74ms
+fps=27.4 triangles=55126 update_us=90.68 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.02ms
+fps=28.3 triangles=55126 update_us=329.34 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.75ms
+fps=28.9 triangles=55126 update_us=99.35 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.90ms
+fps=28.1 triangles=55126 update_us=97.04 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.56ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=90.86 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.92ms
+fps=28.5 triangles=55126 update_us=88.38 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=17.05ms
+fps=28.9 triangles=55126 update_us=85.68 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.27ms
+fps=28.9 triangles=55126 update_us=82.92 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.3 triangles=55126 update_us=179.50 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=27.7 triangles=55126 update_us=115.18 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=88.50 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.59ms
+fps=28.9 triangles=55126 update_us=80.13 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=29.0 triangles=55126 update_us=79.39 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.1 triangles=55126 update_us=123.91 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.04ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.5 triangles=55126 update_us=111.08 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.06ms
+fps=28.5 triangles=55126 update_us=118.00 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.83ms
+fps=22.4 triangles=55126 update_us=641.09 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.92ms
+fps=28.2 triangles=55126 update_us=399.37 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=196.92 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+fps=27.5 triangles=55126 update_us=494.93 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.38ms
+fps=28.6 triangles=55126 update_us=99.59 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.40ms
+fps=27.6 triangles=55126 update_us=171.41 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.7 triangles=55126 update_us=86.70 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.92ms
+fps=28.7 triangles=55126 update_us=92.61 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=103.28 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=28.1 triangles=55126 update_us=153.18 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.91ms
+fps=28.4 triangles=55126 update_us=90.52 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=16.48ms
+fps=27.0 triangles=55126 update_us=383.18 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=58.87ms
+fps=28.9 triangles=55126 update_us=101.69 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.77ms
+fps=28.9 triangles=55126 update_us=85.77 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=115.67 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=4.05ms
+fps=26.9 triangles=55126 update_us=195.50 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.80ms
+fps=28.5 triangles=55126 update_us=98.24 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.62ms
+fps=28.0 triangles=55126 update_us=86.69 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=79.15 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.39ms
+fps=28.2 triangles=55126 update_us=224.34 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+fps=27.3 triangles=55126 update_us=964.11 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.62ms
+fps=28.5 triangles=55126 update_us=105.61 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.07ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=105.57 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.38ms
+fps=28.7 triangles=55126 update_us=96.93 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=5.43ms
+fps=27.9 triangles=55126 update_us=217.11 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.07ms
+fps=23.8 triangles=55126 update_us=93.86 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.91ms
+fps=28.7 triangles=55126 update_us=93.21 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.79ms
+fps=28.8 triangles=55126 update_us=85.64 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.04ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=91.20 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=28.6 triangles=55126 update_us=112.90 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.53ms
+fps=25.9 triangles=55126 update_us=245.00 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.58ms
+fps=28.5 triangles=55126 update_us=113.53 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.16ms
+fps=26.1 triangles=55126 update_us=120.23 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=88.12ms
+fps=28.5 triangles=55126 update_us=128.41 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.5 triangles=55126 update_us=231.39 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.7 triangles=55126 update_us=100.65 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+fps=28.8 triangles=55126 update_us=93.26 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.51ms
+fps=28.2 triangles=55126 update_us=79.38 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=105.58 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.83ms
+fps=27.6 triangles=55126 update_us=97.39 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.83ms
+fps=28.6 triangles=55126 update_us=117.54 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.1 triangles=55126 update_us=147.46 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=6.56ms
+fps=28.2 triangles=55126 update_us=135.33 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.32ms
+fps=28.3 triangles=55126 update_us=102.31 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.48ms frame_last=0.69ms
+fps=28.9 triangles=55126 update_us=77.67 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.9 triangles=55126 update_us=89.72 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.83ms
+fps=28.4 triangles=55126 update_us=139.78 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=86.18 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.50ms
+fps=28.9 triangles=55126 update_us=125.94 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.82ms
+fps=28.9 triangles=55126 update_us=86.09 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.96ms
+fps=28.4 triangles=55126 update_us=140.39 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.21ms
+fps=27.9 triangles=55126 update_us=435.32 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.72ms
+fps=25.6 triangles=55126 update_us=89.87 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.75ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.8 triangles=55126 update_us=496.43 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.14ms
+fps=29.0 triangles=55126 update_us=78.55 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=29.0 triangles=55126 update_us=88.14 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.36ms
+fps=27.0 triangles=55126 update_us=145.38 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.8 triangles=55126 update_us=126.85 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.72ms
+fps=29.1 triangles=55126 update_us=77.99 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.8 triangles=55126 update_us=110.61 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.78ms
+fps=28.9 triangles=55126 update_us=100.62 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.51ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=129.92 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.34ms
+fps=27.6 triangles=55126 update_us=106.36 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.03ms
+fps=28.1 triangles=55126 update_us=103.29 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.78ms
+fps=28.7 triangles=55126 update_us=84.81 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.05ms
+fps=28.5 triangles=55126 update_us=142.23 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.14ms
+fps=28.3 triangles=55126 update_us=88.82 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.96ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=96.61 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=28.5 triangles=55126 update_us=89.43 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.77ms
+fps=28.5 triangles=55126 update_us=91.22 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=7.72ms
+fps=28.0 triangles=55126 update_us=222.38 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=4.61ms
+fps=29.0 triangles=55126 update_us=87.70 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=28.1 triangles=55126 update_us=210.06 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=25.6 triangles=55126 update_us=92.70 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.61ms
+fps=28.7 triangles=55126 update_us=109.20 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=28.4 triangles=55126 update_us=121.66 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.3 triangles=55126 update_us=89.27 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.3 triangles=55126 update_us=91.17 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=28.9 triangles=55126 update_us=87.11 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.33ms
+fps=19.4 triangles=55126 update_us=345.88 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.77ms
+fps=28.9 triangles=55126 update_us=83.41 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.76ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.0 triangles=55126 update_us=92.65 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.87ms
+fps=27.3 triangles=55126 update_us=86.05 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=26.1 triangles=55126 update_us=1091.70 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.60ms
+fps=28.5 triangles=55126 update_us=89.56 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.8 triangles=55126 update_us=94.68 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.74ms
+fps=28.7 triangles=55126 update_us=91.40 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=84.22 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.83ms
+fps=26.6 triangles=55126 update_us=89.20 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.25ms
+fps=27.7 triangles=55126 update_us=88.28 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.63ms
+fps=28.7 triangles=55126 update_us=90.72 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=26.6 triangles=55126 update_us=2779.01 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.21ms
+fps=26.5 triangles=55126 update_us=361.84 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.70ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=82.51 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.75ms
+fps=26.4 triangles=55126 update_us=110.74 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.74ms
+fps=28.6 triangles=55126 update_us=98.60 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=28.5 triangles=55126 update_us=102.51 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=85.25 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.85ms
+fps=26.8 triangles=55126 update_us=1372.03 animator=self clip=idle face=blink passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=34.87ms
+fps=27.3 triangles=55126 update_us=329.09 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.10ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=92.81 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.43ms
+fps=25.9 triangles=55126 update_us=99.00 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=29.0 triangles=55126 update_us=79.47 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=28.2 triangles=55126 update_us=414.43 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.86ms
+fps=28.9 triangles=55126 update_us=94.65 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.48ms
+fps=28.3 triangles=55126 update_us=95.25 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+fps=25.6 triangles=55126 update_us=80.96 animator=self clip=idle face=smile passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=8.82ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.5 triangles=55126 update_us=242.97 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.65ms
+fps=28.9 triangles=55126 update_us=84.52 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.24ms
+fps=25.5 triangles=55126 update_us=98.34 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.62ms
+fps=28.8 triangles=55126 update_us=79.32 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.59ms
+fps=28.9 triangles=55126 update_us=80.40 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.2 triangles=55126 update_us=127.71 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=28.9 triangles=55126 update_us=93.47 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=26.8 triangles=55126 update_us=104.80 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.77ms
+fps=29.0 triangles=55126 update_us=83.48 animator=self clip=idle face=open passes model=0.12ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.82ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=19.6 triangles=55126 update_us=781.77 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.72ms
+fps=28.9 triangles=55126 update_us=83.29 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.84ms
+fps=28.5 triangles=55126 update_us=133.14 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.30ms
+fps=29.0 triangles=55126 update_us=74.82 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.3 triangles=55126 update_us=169.90 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=11.30ms
+fps=28.7 triangles=55126 update_us=89.85 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=28.8 triangles=55126 update_us=80.11 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.78ms
+fps=27.5 triangles=55126 update_us=125.03 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.81ms
+fps=28.9 triangles=55126 update_us=103.32 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.70ms
+fps=25.8 triangles=55126 update_us=1297.59 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.70ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=87.47 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=2.97ms
+fps=26.7 triangles=55126 update_us=128.07 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+fps=28.8 triangles=55126 update_us=95.97 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=26.9 triangles=55126 update_us=182.34 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=28.9 triangles=55126 update_us=83.33 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.04ms
+fps=28.5 triangles=55126 update_us=193.57 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.44ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=83.09 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=29.0 triangles=55126 update_us=85.74 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.89ms
+fps=28.4 triangles=55126 update_us=151.19 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.06ms
+fps=29.0 triangles=55126 update_us=82.24 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.03ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.2 triangles=55126 update_us=158.60 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.81ms
+fps=28.9 triangles=55126 update_us=84.19 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.03ms
+fps=26.7 triangles=55126 update_us=126.70 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=29.0 triangles=55126 update_us=81.64 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.5 triangles=55126 update_us=274.71 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=29.0 triangles=55126 update_us=79.66 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.00ms
+fps=28.2 triangles=55126 update_us=100.26 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=9.15ms
+fps=24.7 triangles=55126 update_us=87.94 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.37ms
+fps=28.7 triangles=55126 update_us=86.41 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=13.70ms
+fps=28.2 triangles=55126 update_us=102.09 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=74.48 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.73ms
+fps=23.6 triangles=55126 update_us=6624.92 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.73ms
+fps=28.9 triangles=55126 update_us=77.77 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+fps=27.1 triangles=55126 update_us=102.50 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=28.9 triangles=55126 update_us=84.50 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=3.51ms
+fps=26.2 triangles=55126 update_us=87.15 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=84.54 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+fps=26.5 triangles=55126 update_us=1319.89 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.72ms
+fps=29.0 triangles=55126 update_us=81.80 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.86ms
+fps=26.4 triangles=55126 update_us=167.47 animator=self clip=idle face=blink passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.85ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=86.85 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=27.7 triangles=55126 update_us=505.68 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.35ms
+fps=29.0 triangles=55126 update_us=84.66 animator=self clip=idle face=open passes model=0.13ms hitmask=0.92ms sprite=0.00ms region=0.47ms frame_last=1.29ms
+fps=27.4 triangles=55126 update_us=87.43 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.2 triangles=55126 update_us=118.54 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.37ms
+fps=24.9 triangles=55126 update_us=516.05 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=24.75ms
+fps=26.9 triangles=55126 update_us=1591.01 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.79ms
+fps=29.0 triangles=55126 update_us=83.08 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+fps=26.2 triangles=55126 update_us=571.47 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.73ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.8 triangles=55126 update_us=83.10 animator=self clip=idle face=smile passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=3.72ms
+fps=26.2 triangles=55126 update_us=146.30 animator=self clip=idle face=open passes model=0.13ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.75ms
+fps=24.3 triangles=55126 update_us=90.64 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.72ms
+fps=27.6 triangles=55126 update_us=102.19 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.91ms
+fps=28.9 triangles=55126 update_us=81.34 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.82ms
+fps=24.8 triangles=55126 update_us=394.33 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.78ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=84.19 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.89ms
+fps=25.3 triangles=55126 update_us=126.85 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.96ms
+fps=28.7 triangles=55126 update_us=82.52 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.82ms
+fps=27.5 triangles=55126 update_us=160.79 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=4.50ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=76.78 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=2.85ms
+fps=28.2 triangles=55126 update_us=104.31 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.82ms
+fps=29.0 triangles=55126 update_us=80.96 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=28.4 triangles=55126 update_us=86.43 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.85ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.3 triangles=55126 update_us=2035.10 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.70ms
+fps=28.5 triangles=55126 update_us=147.55 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=9.62ms
+fps=28.6 triangles=55126 update_us=99.58 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=3.37ms
+fps=29.0 triangles=55126 update_us=81.98 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.90ms
+fps=27.1 triangles=55126 update_us=392.99 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.39ms
+fps=28.8 triangles=55126 update_us=91.99 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.67ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.4 triangles=55126 update_us=294.25 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.11ms
+fps=28.9 triangles=55126 update_us=77.82 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.81ms
+fps=26.9 triangles=55126 update_us=282.42 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.27ms
+fps=28.8 triangles=55126 update_us=106.13 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=4.27ms
+fps=20.8 triangles=55126 update_us=1059.41 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.87ms
+fps=28.8 triangles=55126 update_us=81.59 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.26ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.5 triangles=55126 update_us=459.16 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=2.86ms
+fps=29.0 triangles=55126 update_us=78.96 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.85ms
+fps=27.1 triangles=55126 update_us=284.63 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=5.54ms
+fps=27.0 triangles=55126 update_us=101.44 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=2.89ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=24.3 triangles=55126 update_us=165.58 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=3.38ms
+fps=28.5 triangles=55126 update_us=104.40 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=2.80ms
+fps=26.2 triangles=55126 update_us=100.22 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.01ms
+fps=26.5 triangles=55126 update_us=85.53 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=3.30ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.3 triangles=55126 update_us=282.08 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=62.24ms
+fps=26.4 triangles=55126 update_us=2167.90 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.80ms
+fps=28.9 triangles=55126 update_us=81.07 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=3.21ms
+fps=28.3 triangles=55126 update_us=109.86 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=1.50ms
+fps=28.7 triangles=55126 update_us=84.09 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.73ms
+fps=24.6 triangles=55126 update_us=104.87 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=81.06 animator=self clip=idle face=open passes model=0.14ms hitmask=0.93ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=24.6 triangles=55126 update_us=1803.06 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=28.9 triangles=55126 update_us=77.88 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=1.15ms
+fps=27.5 triangles=55126 update_us=222.87 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.59ms
+fps=29.0 triangles=55126 update_us=77.94 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.91ms
+fps=27.9 triangles=55126 update_us=97.49 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=1.38ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.9 triangles=55126 update_us=77.54 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=26.9 triangles=55126 update_us=278.37 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=24.0 triangles=55126 update_us=3402.11 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.78ms
+fps=27.2 triangles=55126 update_us=86.26 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=29.84ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=86.13 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.69ms
+fps=26.8 triangles=55126 update_us=139.36 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.84ms
+fps=26.8 triangles=55126 update_us=354.70 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.71ms
+fps=27.6 triangles=55126 update_us=83.52 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=1.76ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.7 triangles=55126 update_us=97.69 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=4.23ms
+fps=28.9 triangles=55126 update_us=82.85 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=25.0 triangles=55126 update_us=1143.00 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=2.78ms
+fps=28.9 triangles=55126 update_us=86.40 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.90ms
+fps=26.9 triangles=55126 update_us=272.33 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+fps=29.0 triangles=55126 update_us=79.49 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.70ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=27.6 triangles=55126 update_us=140.49 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=1.94ms
+fps=28.8 triangles=55126 update_us=138.00 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.79ms
+fps=26.4 triangles=55126 update_us=318.84 animator=self clip=idle face=open passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=0.94ms
+fps=28.9 triangles=55126 update_us=85.25 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.94ms sprite=0.00ms region=0.47ms frame_last=2.74ms
+fps=25.8 triangles=55126 update_us=154.43 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.59ms
+fps=29.0 triangles=55126 update_us=88.31 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=1.50ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=26.4 triangles=55126 update_us=356.20 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.75ms
+fps=28.9 triangles=55126 update_us=79.58 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.68ms
+fps=26.8 triangles=55126 update_us=98.42 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=2.59ms
+fps=27.6 triangles=55126 update_us=91.81 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.61ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.1 triangles=55126 update_us=91.76 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.64ms
+fps=27.9 triangles=55126 update_us=94.14 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=1.23ms
+fps=26.5 triangles=55126 update_us=90.64 animator=self clip=idle face=open passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=2.27ms
+Emotion: happy intensity=0.80 attack=180ms release=420ms gaze=(0.80,-0.10)@1.00 lean=(0.00,0.00)@0.00 source=longrun face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.6 triangles=55126 update_us=120.64 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=1.13ms
+fps=28.6 triangles=55126 update_us=142.31 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.88ms
+fps=25.5 triangles=55126 update_us=111.92 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.87ms
+fps=28.2 triangles=55126 update_us=96.72 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=0.95ms
+fps=9.8 triangles=55126 update_us=118.61 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.95ms sprite=0.00ms region=0.47ms frame_last=4.52ms
+fps=22.8 triangles=55126 update_us=233.66 animator=self clip=idle face=smile passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=4.89ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.80,0.00)@0.80 source=longrun face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=20.2 triangles=55126 update_us=117.73 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=146.92ms
+fps=27.3 triangles=55126 update_us=122.25 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.93ms
+fps=28.9 triangles=55126 update_us=78.51 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.75ms
+fps=27.8 triangles=55126 update_us=83.16 animator=self clip=idle face=blink passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.78ms
+fps=29.0 triangles=55126 update_us=77.85 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.82ms
+fps=28.2 triangles=55126 update_us=108.50 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=1.10ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=29.0 triangles=55126 update_us=86.30 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.87ms
+fps=28.0 triangles=55126 update_us=97.05 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=3.29ms
+fps=29.0 triangles=55126 update_us=81.35 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=3.62ms
+fps=28.2 triangles=55126 update_us=110.07 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.66ms
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=longrun face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00
+fps=28.7 triangles=55126 update_us=130.57 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=1.12ms
+fps=26.4 triangles=55126 update_us=136.77 animator=self clip=idle face=open passes model=0.14ms hitmask=0.96ms sprite=0.00ms region=0.47ms frame_last=0.92ms

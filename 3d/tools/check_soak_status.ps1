@@ -1,6 +1,8 @@
 param(
     [string]$TaskName = 'WhaleGirlSoak24hSprite',
     [string]$Tag = 'soak_24h_sprite_task',
+    [string]$ProcessName = 'whale3d',
+    [switch]$Detached,
     [switch]$Json
 )
 
@@ -68,7 +70,7 @@ if ($data.pid) {
     $processAlive = $null -ne $process
 }
 $parentChain = if ($data.pid) { Get-ParentChain -ProcessId ([int]$data.pid) } else { @() }
-$whaleCount = @(Get-Process -Name whale3d -ErrorAction SilentlyContinue).Count
+$processCount = @(Get-Process -Name $ProcessName -ErrorAction SilentlyContinue).Count
 
 $fps = @()
 if (Test-Path -LiteralPath $LogPath) {
@@ -78,6 +80,7 @@ if (Test-Path -LiteralPath $LogPath) {
     }
 }
 
+$taskOk = if ($Detached) { $true } else { $task -ne $null -and $task.State -eq 'Running' }
 $summary = [pscustomobject]@{
     task = $TaskName
     task_state = if ($task) { [string]$task.State } else { 'missing' }
@@ -90,7 +93,9 @@ $summary = [pscustomobject]@{
     process_name = if ($process) { [string]$process.ProcessName } else { $null }
     process_alive = $processAlive
     parent_chain = ($parentChain | ForEach-Object { "$($_.name)($($_.pid))" }) -join ' -> '
-    whale3d_count = $whaleCount
+    process_name_expected = $ProcessName
+    whale3d_count = if ($ProcessName -eq 'whale3d') { $processCount } else { @(Get-Process -Name whale3d -ErrorAction SilentlyContinue).Count }
+    process_count = $processCount
     samples = $samples.Count
     elapsed_s = if ($lastSample) { [double]$lastSample[0] } else { $null }
     remaining_s = if ($lastSample -and $data.duration_s) { [math]::Round([double]$data.duration_s - [double]$lastSample[0], 1) } else { $null }
@@ -102,7 +107,7 @@ $summary = [pscustomobject]@{
     stale_s = $staleS
     stale_window_s = $staleWindow
     stale = $stale
-    healthy = ($task -ne $null -and $task.State -eq 'Running' -and $processAlive -and $process.ProcessName -eq 'whale3d' -and $data.status -eq 'running' -and -not $stale -and $whaleCount -eq 1)
+    healthy = ($taskOk -and $processAlive -and $process.ProcessName -eq $ProcessName -and $data.status -eq 'running' -and -not $stale -and $processCount -eq 1)
 }
 
 if ($Json) {

@@ -63,6 +63,10 @@ CASES = [
     ("path_card", b'{"emotion":"happy","card":"expression/../../etc/passwd"}'),
     ("unclosed_gaze", b'{"emotion":"happy","gaze":{"x":0.2,"y":0.3'),
     ("nan_gaze", b'{"emotion":"happy","gaze":{"x":NaN,"y":1e999,"weight":-1}}'),
+    ("nan_performance", b'{"emotion":"happy","performance":{"breath_rate":NaN,'
+                        b'"head_tilt":1e999,"spring_drag":-3}}'),
+    ("unclosed_performance", b'{"emotion":"happy","performance":{"breath_rate":1.2'),
+    ("string_performance", b'{"emotion":"happy","performance":{"head_tilt":"left"}}'),
     ("duplicate_keys", b'{"emotion":"happy","emotion":"angry","intensity":0.5}'),
     ("non_utf8", b'{"emotion":"happy","source":"\xff\xfe"}'),
     ("long_card", b'{"emotion":"happy","card":"' + b"x" * 600 + b'"}'),
@@ -70,7 +74,14 @@ CASES = [
 ]
 
 
+REQUIRED_SOURCES = [ROOT / "3d/emotion_bus.cpp", ROOT / "3d/tools/emotion_bus_probe.cpp"]
+
+
 def main() -> int:
+    missing = [str(p.relative_to(ROOT)) for p in REQUIRED_SOURCES if not p.is_file()]
+    if missing:
+        print("SKIP: requires private engine source tree (missing: " + ", ".join(missing) + ")")
+        return 0
     build_probe()
     port = free_udp_port()
     proc = subprocess.Popen(
@@ -85,14 +96,19 @@ def main() -> int:
         sock.sendto(payload, ("127.0.0.1", port))
         sent.append({"case": name, "bytes": len(payload)})
         time.sleep(0.015)
-    valid = b'{"emotion":"neutral","card":"action/wave","card_ttl_ms":2600,"source":"fuzz"}'
+    valid = (b'{"emotion":"neutral","card":"action/wave","card_ttl_ms":2600,'
+             b'"source":"fuzz","form":"chibi","performance":{"breath_rate":1.4,'
+             b'"breath_depth":1.2,'
+             b'"sway_amp":1.3,"head_tilt":0.7,"spring_stiffness":1.1,'
+             b'"spring_drag":0.9}}')
     for _ in range(3):
         sock.sendto(valid, ("127.0.0.1", port))
         time.sleep(0.02)
     sock.close()
     out, err = proc.communicate(timeout=8)
     ok = (proc.returncode == 0 and "ready" in out and
-          "valid emotion=neutral card=action/wave ttl=2600 source=fuzz" in out)
+          "valid emotion=neutral card=action/wave ttl=2600 source=fuzz "
+          "form=chibi perf=1.40/1.20/1.30/0.70/1.10/0.90" in out)
     summary = {
         "probe": str(EXE.relative_to(ROOT)),
         "port": port,

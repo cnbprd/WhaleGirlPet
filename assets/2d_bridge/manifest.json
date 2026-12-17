@@ -312,6 +312,24 @@
         160,
         160
       ]
+    },
+    {
+      "id": "expression/sad",
+      "group": "expression",
+      "name": "sad",
+      "source": "assets/expressions/sad.png",
+      "rect": [
+        837,
+        324,
+        86,
+        152
+      ],
+      "slot": [
+        800,
+        320,
+        160,
+        160
+      ]
     }
   ]
 }

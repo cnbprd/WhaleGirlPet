@@ -125,18 +125,25 @@ class MemoryTiers:
             ((label or "").strip()[:40] or "未命名", (text or "").strip()[:600], time.time()))
         self.db.commit()
 
-    def core(self, budget: int = 520, n_facts: int = 8) -> str:
-        """常驻块：预算内的一段话，直接拼进 system prompt。"""
+    def core(self, budget: int = 520, n_facts: int = 8, query: str = "",
+             include_blocks: bool = True, include_notes: bool = True) -> str:
+        """常驻块：预算内的一段话，直接拼进 system prompt。
+
+        传 query 时只取和当前问题相关的事实；云端可以关掉 blocks/notes，
+        避免每轮把无关的常驻记忆都发出去。
+        """
         parts = []
-        facts = self.store.facts(n_facts)
+        facts = self.store.facts_for(query, n_facts) if query else self.store.facts(n_facts)
         if facts:
             parts.append("【她记着的】" + "；".join(f"{f['key']}={f['value']}" for f in facts))
-        bl = self.blocks()
-        if bl:
-            parts.append("【当前在意】" + "；".join(f"{b['label']}:{b['text']}" for b in bl[:2]))
-        notes = self.store.notes(1)
-        if notes:
-            parts.append("【上一件聊过的事】" + str(notes[0]["text"])[:100])
+        if include_blocks:
+            bl = self.blocks()
+            if bl:
+                parts.append("【当前在意】" + "；".join(f"{b['label']}:{b['text']}" for b in bl[:2]))
+        if include_notes:
+            notes = self.store.notes(1)
+            if notes:
+                parts.append("【上一件聊过的事】" + str(notes[0]["text"])[:100])
         return "\n".join(parts)[:budget]
 
     def recall(self, query: str, k: int = 3) -> list:

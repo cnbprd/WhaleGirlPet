@@ -11,6 +11,7 @@ import re
 import sys
 import threading
 import time
+import unicodedata
 
 from PySide6.QtCore import QObject, QProcess, QSharedMemory, QTimer, Qt, QUrl, Signal
 from PySide6.QtGui import (QAction, QDesktopServices, QIcon, QKeySequence,
@@ -18,6 +19,7 @@ from PySide6.QtGui import (QAction, QDesktopServices, QIcon, QKeySequence,
 from PySide6.QtWidgets import (QApplication, QMenu, QMessageBox, QSystemTrayIcon)
 
 import accounts
+import agent_bridge
 import ambient
 import asr_service
 import asset_bridge as asset_mod
@@ -39,6 +41,8 @@ import models_catalog
 import ollama_hub
 import paths
 import persona as pers
+import pet3d_host
+import secret_store
 import snacks as snack_catalog
 import splash as splash_mod
 import theme
@@ -72,7 +76,7 @@ class _WebRelearnBridge(QObject):
 
 DEFAULT_CONFIG = {
     "x": None, "y": None, "scale": 1.0, "topmost": True,
-    "skin": "default", "size_label": "中", "form": "mature",
+    "skin": "tomie", "size_label": "中", "form": "mature",
     "name": DEFAULT_NAME,
     "water_on": True, "sedentary_on": True, "sound_on": True,
     "auto_on": True, "chatter_on": True,
@@ -83,6 +87,8 @@ DEFAULT_CONFIG = {
     "update_repo": DEFAULT_REPO, "auto_update_check": True,
     # v2.9.2 去蒙版：透明合成实测无黑框，蒙版会带来锯齿与动起来被裁边，默认关闭
     "alpha_mask": False,
+    # v3.5 眨眼：有 blink 补丁的皮肤才会生效；不想要可在面板/配置里关掉
+    "blink": True,
     # v2.9.2 主题：auto / light / dark（面板原来固定深色，浅色桌面上数值看不清）
     "theme": "auto",
     # v2.9.2 只喊唤醒词（大肥鱼/名字）时，自动接着听下一句
@@ -128,6 +134,10 @@ DEFAULT_CONFIG = {
     "ollama_model": local_llm.OLLAMA_DEFAULT_MODEL,
     "llm_autostart": False,
     "memory_on": True, "websearch_on": True, "kb_on": True,
+    # v3.3 observe：本地知识库摘录默认不发给云端；显式设为 true 才允许上云
+    "kb_cloud": False,
+    # v3.3：只读工具（时间/记忆检索/安全体检）允许模型按需调用，写操作不开放
+    "agent_tools": True,
     "boot_report_on": True, "boot_report_day": "",
     # v2.2.0 安全防御
     "av_on": True, "av_autoupdate": True, "av_check_day": "",
@@ -137,7 +147,7 @@ DEFAULT_CONFIG = {
     "emotion": {},
     "schedule": {"tasks": [], "night_on": True},
     # v2.9.0 环境播报 + 体贴行为
-    "weather_on": True, "weather_city": "郑州", "news_on": True,
+    "weather_on": True, "weather_city": "北京", "news_on": True,
     "ambient_interval": 90 * 60,      # 天气/新闻拉取间隔（秒），默认 90 分钟
     "fs_hide_on": True,               # 全屏应用时自动躲起来
     "power_saver_on": True,           # 拔电时暂停本地大模型
@@ -151,7 +161,19 @@ DEFAULT_CONFIG = {
 }
 
 
+class _GlobalHotkeyBridge(QObject):
+    """Win32 WM_HOTKEY -> Qt main thread."""
+    triggered = Signal(int)
+
+
+class _Pet3DBridge(QObject):
+    """v3.3 step 1: renderer watchdog events (worker thread) -> Qt main thread."""
+    event = Signal(str, str)
+
+
 class Controller:
+    CLOUD_HISTORY_LIMIT = 6
+
     def __init__(self, app: QApplication, defer_show: bool = False):
         self.app = app
         # v2.9.5 启动屏：defer_show=True 时桌宠先不露脸，等初始化完由 show_pet() 统一显示
@@ -197,23 +219,61 @@ class Controller:
             pass
         # v3.2 step 2: Python-side emotion labels -> local 3D UDP bus.
         self.emotion_bridge = emo_bridge.EmotionBridge()
+        # v3.4: the mouth clock lives in this process. The renderer only holds
+        # the shape it was last told, so playback timing cannot move to C++.
+        self.viseme_player = emo_bridge.VisemePlayer(self.emotion_bridge)
         # v3.2 asset bridge: 2D cards + action packets share the same local bus.
         try:
             self.asset_bridge = asset_mod.AssetBridge()
         except Exception as exc:  # noqa: BLE001
             self.asset_bridge = None
             print(f"[asset_bridge] disabled: {type(exc).__name__}: {exc}")
+        # v3.3 step 1: this process owns the renderer's lifetime. Hosted mode
+        # is opt-in (WHALE3D_PET=hosted); the watchdog events arrive on a
+        # worker thread and are marshalled back with a Qt signal.
+        self._pet3d_bridge = _Pet3DBridge(self.app)
+        self._pet3d_bridge.event.connect(self._on_pet3d_event)
+        self._pet3d_hint_shown = False
+        self.pet3d = pet3d_host.Pet3DHost(
+            on_event=lambda kind, msg: self._pet3d_bridge.event.emit(kind, msg))
         # v3.2 step 3: hold the reply emotion while TTS is actually speaking.
         self.audio.speechStarted.connect(self._on_speech_started)
         self.audio.speechFinished.connect(self._on_speech_finished)
+        # v3.3: push a low-rate TTS envelope level to 3D for amplitude-driven
+        # mouth motion. It is stopped on speechFinished.
+        self._speech_level_timer = QTimer()
+        self._speech_level_timer.setInterval(50)
+        self._speech_level_timer.timeout.connect(self._push_speech_level)
+        # Keep ASR paused for a short tail after TTS ends, so room reverb /
+        # the last syllable is not immediately captured as a new turn. A new
+        # speechStarted cancels this timer before it fires.
+        self._asr_resume_timer = QTimer()
+        self._asr_resume_timer.setSingleShot(True)
+        self._asr_resume_timer.timeout.connect(self._resume_asr_after_tts)
+        # 1B barge-in: remember the line being spoken and whether the current
+        # TTS was cut by a wake word.  The wake listener itself lives in ASR.
+        self._tts_text = ""
+        self._barge_in = False
+        try:
+            self._barge_enabled = (os.environ.get("WHALE_ASR_BARGE_IN", "1")
+                                   .strip().lower() not in ("0", "false", "no", "off"))
+        except Exception:  # noqa: BLE001
+            self._barge_enabled = True
         try:
             self.app.aboutToQuit.connect(self.emotion_bridge.close)
             if self.asset_bridge is not None:
                 self.app.aboutToQuit.connect(self.asset_bridge.close)
+            # 崩溃/直接关窗时也把 3D 子进程带走（Job Object 之外的软兜底）
+            self.app.aboutToQuit.connect(self.pet3d.stop)
         except Exception:  # noqa: BLE001
             pass
         self.memory = mem.MemoryStore()
         self._init_memory_tiers()
+        self.agent_registry_local = agent_bridge.build_registry(self.memory, cloud=False)
+        self.agent_registry_cloud = agent_bridge.build_registry(self.memory, cloud=True)
+        self.agent_registry = self.agent_registry_local
+        self.agent_gate = agent_bridge.PermissionGate()
+        self._agent_ctx = None
         self.kb = knowledge.KnowledgeBase()
         self.usage = UsageTracker()
         self.tts = TTSService(self.config, self.audio)
@@ -230,6 +290,10 @@ class Controller:
         self.scheduler.night_remind.connect(self._on_night_remind)
 
         self.pet = PetWindow(self, show_now=not defer_show)
+        # 启动时把已保存的 2D 形态对齐到 3D 桥；不在这里额外发 UDP，
+        # 等第一个真实情绪包把 form 一起带出去。
+        self.emotion_bridge.form = (
+            "chibi" if self.pet.current_form() == "loli" else "adult")
 
         # v3.0.27 anim 第四阶段：反馈分级 / 泊松节流 / thinking 占位
         self.feedback = feedback_mod.FeedbackBus(self)
@@ -317,6 +381,8 @@ class Controller:
         # v3.2：ASR 默认关闭；按钮/热键按下才开一次，识别完自动回到关闭态。
         self.asr = asr_service.AsrService()
         self.asr.result_ready.connect(self._on_voice)
+        self.asr.barge_detected.connect(self._on_barge_wake)
+        self.asr.barge_failed.connect(self._on_barge_failed)
 
         # 定时任务（专注计时）
         self.tomato_left = 0
@@ -389,6 +455,8 @@ class Controller:
     def _load_config(self):
         cfg = dict(DEFAULT_CONFIG)
         try:
+            # 旧版 config.json 里的 api_key 是明文；启动时先做一次原地迁移。
+            secret_store.migrate_file(config_file())
             with open(config_file(), "r", encoding="utf-8") as f:
                 saved = json.load(f)
             if isinstance(saved, dict):
@@ -408,7 +476,7 @@ class Controller:
             pass
         if not cfg["ai_profiles"]:
             cfg["ai_profiles"] = [{"name": "智谱默认", "endpoint": "", "model": "", "api_key": ""}]
-        return cfg
+        return secret_store.unprotect_config(cfg)
 
     def save_config(self):
         """合并保存（v3.0.22）。
@@ -439,7 +507,8 @@ class Controller:
             target = config_file()
             tmp = target + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(self.config, f, ensure_ascii=False, indent=2)
+                json.dump(secret_store.protect_config(self.config), f,
+                          ensure_ascii=False, indent=2)
                 f.flush()
                 os.fsync(f.fileno())
             os.replace(tmp, target)
@@ -531,13 +600,150 @@ class Controller:
 
     # ================= 语音 / 情绪 =================
     def _on_speech_started(self):
+        # Continuous ASR must not transcribe the pet's own TTS.
+        self._asr_resume_timer.stop()
+        self._barge_in = False
+        asr = getattr(self, "asr", None)
+        if asr is not None:
+            asr.set_paused(True)
+            self._start_wake_barge(asr)
         self.emotion_bridge.tts_active(True)
+        self._speech_level_timer.start()
+        self._start_viseme_track()
+
+    def _start_wake_barge(self, asr):
+        """While TTS is audible, listen only for the wake word.
+
+        The main continuous worker is paused; this short-window listener runs
+        at 30% TTS output so the speaker feed does not drown the user.  A hit
+        stops TTS and immediately returns the normal ASR worker to service.
+        """
+        if not getattr(self, "_barge_enabled", False):
+            return
+        if not asr.is_continuous():
+            return
+        text = str(getattr(self, "_tts_text", "") or "")
+        if not text:
+            return
+        # If the line itself says "大肥鱼", any capture of the speaker would
+        # look like a wake hit.  Skip barge for that sentence only.
+        if any(w and w in text for w in self.wake_words()):
+            return
+        try:
+            duck = max(0.10, min(0.60, float(
+                os.environ.get("WHALE_ASR_BARGE_DUCK", "0.30"))))
+        except ValueError:
+            duck = 0.30
+        try:
+            self.audio.duck_for_barge(duck)
+            if not asr.start_wake_barge(self.wake_words(), text):
+                self.audio.restore_duck()
+                return
+        except Exception as exc:  # noqa: BLE001
+            self.audio.restore_duck()
+            self._voice_trace("barge_start_failed", reason=f"{type(exc).__name__}:{exc}")
+            return
+        self._voice_trace("barge_start", duck=duck)
+
+    def _resume_asr_after_tts(self):
+        asr = getattr(self, "asr", None)
+        if asr is not None:
+            asr.set_paused(False)
+
+    def _start_viseme_track(self):
+        """Play the spoken line as syllables; failures never break audio."""
+        try:
+            if os.environ.get("WHALE3D_VISEME", "1").strip().lower() in (
+                    "0", "false", "no", "off"):
+                return
+            text = str(getattr(self, "_tts_text", "") or "")
+            ms = int(os.environ.get("WHALE3D_VISEME_MS", "180"))
+            cues = emo_bridge.viseme_timeline_for_text(text, ms_per_syllable=ms)
+            if cues:
+                self.viseme_player.play(cues)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[viseme] play failed: {type(exc).__name__}: {exc}")
 
     def _on_speech_finished(self):
+        self._speech_level_timer.stop()
+        try:
+            self.viseme_player.stop(clear=True)
+        except Exception:  # noqa: BLE001
+            pass
         self.emotion_bridge.tts_active(False)
+        asr = getattr(self, "asr", None)
+        if asr is not None:
+            asr.stop_wake_barge()
+        try:
+            self.audio.restore_duck()
+        except Exception:  # noqa: BLE001
+            pass
+        interrupted = bool(getattr(self, "_barge_in", False))
+        self._barge_in = False
+        if interrupted:
+            # The user already called the pet; do not add the 600 ms quiet
+            # tail, or the first syllable after the wake word is lost.
+            self._asr_resume_timer.stop()
+            if asr is not None:
+                asr.set_paused(False)
+        else:
+            # Give the microphone 600 ms of quiet after the last TTS sample.
+            self._asr_resume_timer.start(600)
         # P_LLM 在结束/打断后只续 4 s；到点补一条 P_AUTO，让脸回到当前心情，
         # 而不是一直停在最后一句的高兴/难过脸上。
         QTimer.singleShot(4300, self._release_tts_emotion)
+
+    def _on_barge_wake(self, res: dict):
+        """Wake listener hit during TTS: cut the old answer and listen now."""
+        if not getattr(self.audio, "is_speaking", lambda: False)():
+            return
+        self._barge_in = True
+        text = str((res or {}).get("text") or "").strip()
+        conf = float((res or {}).get("conf") or 0.0)
+        wake = str((res or {}).get("wake_word") or "")
+        timing = dict((res or {}).get("timing") or {})
+        self._voice_trace(
+            "barge_wake", text=text, conf=conf, wake=wake,
+            window_ms=timing.get("window_ms"),
+            decode_ms=timing.get("decode_ms"),
+            wake_ms=timing.get("wake_ms"),
+        )
+        try:
+            self.tts.interrupt()
+        except Exception:  # noqa: BLE001
+            try:
+                self.audio.stop_speech()
+            except Exception:  # noqa: BLE001
+                pass
+        asr = getattr(self, "asr", None)
+        if asr is not None:
+            asr.stop_wake_barge()
+            asr.set_paused(False)
+            asr.set_enabled(True)
+        self.pet.bubble.show_text("在呢，说吧。", 2200)
+        rest = text[len(wake):].strip(" ，,。.!！?？、") if wake else text
+        if rest and rest not in ("大肥鱼", "大肥魚", "鲸鱼娘"):
+            self._on_voice({"ok": True, "text": text, "conf": conf,
+                            "backend": "barge-wake", "reason": ""})
+
+    def _on_barge_failed(self, res: dict):
+        """No mic / model failure: do not leave TTS stuck at 30% volume."""
+        try:
+            self.audio.restore_duck()
+        except Exception:  # noqa: BLE001
+            pass
+        self._voice_trace("barge_failed", reason=(res or {}).get("reason", ""))
+
+    def _push_speech_level(self):
+        try:
+            level = float(self.audio.speech_level())
+        except Exception:  # noqa: BLE001
+            level = 0.0
+        self.emotion_bridge.tts_level(level)
+        try:
+            self.viseme_player.tick()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[viseme] tick failed: {type(exc).__name__}: {exc}")
 
     def _release_tts_emotion(self):
         try:
@@ -553,10 +759,11 @@ class Controller:
         self.pet.bubble.show_text(text, ms)
         if priority <= 0 and self.config.get("mute_idle", True):
             return
-        if not (self.config.get("tts_on") and self.config.get("tts_online")):
+        if not self.config.get("tts_on"):
             return
         if len(text) > 180:
             return
+        self._tts_text = text
         try:
             key = self.config.get("persona", pers.DEFAULT_PERSONA)
             p = pers.get(key) or {}
@@ -1409,6 +1616,40 @@ class Controller:
         self.panel.show()
         self.panel.raise_()
         self.panel.activateWindow()
+        self._raise_panel_window()
+
+    def _raise_panel_window(self):
+        """Make a voice-opened panel visible over the user's current window.
+
+        The panel is deliberately not globally topmost.  A voice command can be
+        issued while a browser/editor owns the foreground, and plain
+        activateWindow() is often refused by Windows' focus lock.  Raise it
+        temporarily with Win32, then drop TOPMOST again so it does not become a
+        permanent always-on-top window.
+        """
+        if os.name != "nt" or self.panel is None:
+            return
+        try:
+            import ctypes
+            hwnd = int(self.panel.winId())
+            user32 = ctypes.windll.user32
+            user32.ShowWindow(hwnd, 5)  # SW_SHOW
+            user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0,
+                                0x0001 | 0x0002)  # TOPMOST | NOSIZE | NOMOVE
+            user32.BringWindowToTop(hwnd)
+            user32.SetForegroundWindow(hwnd)
+            QTimer.singleShot(2400, lambda h=hwnd: self._drop_panel_topmost(h))
+        except Exception:  # noqa: BLE001
+            pass
+
+    @staticmethod
+    def _drop_panel_topmost(hwnd):
+        try:
+            import ctypes
+            ctypes.windll.user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0,
+                                              0x0001 | 0x0002)  # NOTOPMOST
+        except Exception:  # noqa: BLE001
+            pass
 
     def open_panel_chat(self):
         self.open_panel()
@@ -1463,6 +1704,7 @@ class Controller:
             pass
 
     def _system_text(self, user_text: str, no_think: bool = True) -> str:
+        cloud = self._agent_route() == "cloud"
         key = self.config.get("persona", pers.DEFAULT_PERSONA)
         p = pers.get(key) or {}
         parts = [p.get("system", "").strip()]
@@ -1473,18 +1715,32 @@ class Controller:
             core = ""
             try:
                 if self.memory_tiers is not None:
-                    core = self.memory_tiers.core(budget=420, n_facts=8)
+                    if cloud:
+                        # 云端只带与当前问题相关的事实；常驻块/笔记不上云。
+                        core = self.memory_tiers.core(
+                            budget=420, n_facts=3, query=user_text,
+                            include_blocks=False, include_notes=False)
+                    else:
+                        core = self.memory_tiers.core(budget=420, n_facts=8)
             except Exception:  # noqa: BLE001
                 core = ""
             if core:
                 parts.append(core)
-            ctx = self.memory.context_block(user_text, n_recent=4, n_facts=0)
-            if ctx:
-                parts.append(ctx)
-        if self.config.get("kb_on", True):
+            if not cloud:
+                ctx = self.memory.context_block(user_text, n_recent=4, n_facts=0)
+                if ctx:
+                    parts.append(ctx)
+        if self.config.get("kb_on", True) and (not cloud or self.config.get("kb_cloud", False)):
             ctx = self.kb.context_block(user_text, k=2)
             if ctx:
                 parts.append(ctx)
+        if self.config.get("agent_tools", True):
+            try:
+                reg = self._agent_registry_for()
+                if reg is not None:
+                    parts.append(agent_bridge.tool_prompt(reg))
+            except Exception:  # noqa: BLE001
+                pass
         parts.append("用口语回答，2 到 4 句，不要分点罗列，不要用书面腔；不确定就说不确定。")
         if getattr(self, "emotion_bridge", None) is not None and self.emotion_bridge.enabled:
             parts.append("如果这句话有明显的情绪，在最后单独一行只写一个隐藏标签，"
@@ -1496,8 +1752,26 @@ class Controller:
     def _build_messages(self, user_text: str) -> list:
         msgs = [{"role": "system", "content": self._system_text(user_text, True)}]
         if self.config.get("memory_on", True):
-            msgs.extend(self.memory.recent(6))
+            rec = self.memory.recent(6)
+            # send_chat 已经把本轮用户话写进记忆；这里再拼一次会重复问两遍
+            if rec and rec[-1].get("role") == "user" and rec[-1].get("content") == user_text:
+                rec = rec[:-1]
+            msgs.extend(rec)
         msgs.append({"role": "user", "content": user_text})
+        return msgs
+
+    @staticmethod
+    def _history_clean(msgs: list, facts: str) -> list:
+        """问事实时，把历史里旧的同类自答剔掉，免得模型复读旧幻觉。"""
+        if "time_now" in (facts or ""):
+            stale = re.compile(r"(现在|今天|下午|上午|晚上|\d{1,2}\s*[:：]\s*\d{2}).{0,12}"
+                               r"(点|星期|周[一二三四五六日])")
+            msgs = [m for m in msgs
+                    if not (m.get("role") == "assistant" and stale.search(m.get("content", "")))]
+        if "memory_search" in (facts or "") or "memory_facts" in (facts or ""):
+            claim = re.compile(r"(记得|住|地址|电话|生日|过敏|喜欢|名字|岁数|年龄)")
+            msgs = [m for m in msgs
+                    if not (m.get("role") == "assistant" and claim.search(m.get("content", "")))]
         return msgs
 
     def send_chat(self, text: str, attach: list | None = None, show: bool = True):
@@ -1616,8 +1890,41 @@ class Controller:
         t = str(text or "")
         return any(h in t for h in self.CODE_HINTS)
 
+    def _agent_route(self) -> str:
+        """和 _chat_plain / _chat_cloud 用同一套路由判断。"""
+        try:
+            prof = self.active_profile() or {}
+            has_api = bool(prof.get("api_key") or read_zhipu_key())
+            return local_llm.chat_route(self.config, has_api)
+        except Exception:  # noqa: BLE001
+            return "local"
+
+    def _agent_registry_for(self, route: str = ""):
+        """云端只拿最小工具集；本地保留全部只读工具。"""
+        route = route or self._agent_route()
+        if route == "cloud":
+            reg = getattr(self, "agent_registry_cloud", None)
+            if reg is not None:
+                return reg
+        return (getattr(self, "agent_registry_local", None)
+                or getattr(self, "agent_registry", None))
+
+    def _preflight_block(self, text: str) -> str:
+        """确定性问题先查事实，别指望小模型自己想起来写工具标签。"""
+        if not self.config.get("agent_tools", True):
+            return ""
+        reg = self._agent_registry_for()
+        if reg is None:
+            return ""
+        gate = getattr(self, "agent_gate", None) or agent_bridge.PermissionGate()
+        try:
+            return agent_bridge.preflight(text, reg, gate)
+        except Exception:  # noqa: BLE001
+            return ""
+
     def _chat_plain(self, text: str):
         self._fallback_local = False
+        self._agent_ctx = {"text": text, "rounds": 0}
         prof = self.active_profile()
         has_api = bool(prof.get("api_key") or read_zhipu_key())
         route = local_llm.chat_route(self.config, has_api)
@@ -1627,8 +1934,16 @@ class Controller:
                 if role == "tool":
                     # 换模型 = 重启引擎，实测 23.6s，先告诉用户不是在卡死
                     self.pet.bubble.show_text("我要把专写代码的那个脑子叫醒，得等十几二十秒…", 6000)
+                msgs = self._build_messages(text)
+                facts = self._preflight_block(text)
+                msgs = [msgs[0]] + self._history_clean(msgs[1:], facts)
+                if facts:
+                    msgs[0]["content"] += ("\n\n" + facts +
+                                           "\n直接使用上面的事实回答，不要编造数字或日期。"
+                                           "\n写着未查到的，就直说记不清或没听你提过，"
+                                           "不要编造地址、电话、生日、过敏等信息。")
                 self.llm_worker = local_llm.LocalChatWorker(
-                    self.llm, self._build_messages(text), max_tokens=260,
+                    self.llm, msgs, max_tokens=260,
                     temperature=0.8, role=role)
                 self.llm_worker.reply_ready.connect(self._on_local_reply)
                 self.llm_worker.failed.connect(self._on_local_failed)
@@ -1643,15 +1958,33 @@ class Controller:
             return
         self._on_ai_failed("no_key" if not has_api else "local_off")
 
+    def _cloud_history(self, text: str, facts: str = "") -> list:
+        """云端只带最近几条历史，避免把整段人生一次性发出去。"""
+        limit = getattr(self, "CLOUD_HISTORY_LIMIT", 6)
+        hist = list(self.history)
+        # send_chat 已把本轮用户话压进 history；ChatWorker 还会再拼一次 user_text
+        if hist and hist[-1].get("role") == "user" and hist[-1].get("content") == text:
+            hist = hist[:-1]
+        hist = self._history_clean(hist, facts)
+        return hist[-limit:]
+
     def _chat_cloud(self, text: str):
         prof = self.active_profile()
         if not (prof.get("api_key") or read_zhipu_key()):
             self._on_ai_failed("no_key")
             return
+        sys_prompt = self._system_text(text, False)
+        facts = self._preflight_block(text)
+        if facts:
+            sys_prompt += ("\n\n" + facts +
+                           "\n直接使用上面的事实回答，不要编造数字或日期，也不要再说要去查。"
+                           "\n写着未查到的，就直说记不清或没听你提过，"
+                           "不要编造地址、电话、生日、过敏等信息。")
+        hist = self._cloud_history(text, facts)
         self.worker = ChatWorker(
             endpoint=prof.get("endpoint", ""), model=prof.get("model", ""),
-            api_key=prof.get("api_key", ""), history=self.history, user_text=text,
-            system_prompt=self._system_text(text, False),
+            api_key=prof.get("api_key", ""), history=hist, user_text=text,
+            system_prompt=sys_prompt,
             api_format=prof.get("api_format", "openai"),
             proxy=prof.get("proxy", ""), extra_headers=prof.get("headers", ""),
             params_override=prof.get("params", ""))
@@ -1659,11 +1992,103 @@ class Controller:
         self.worker.failed.connect(self._on_ai_failed)
         self.worker.start()
 
+    def _agent_try(self, content: str) -> bool:
+        """模型输出里有工具标签时接管本轮；返回 True 表示不要再显示原文。"""
+        ctx = self._agent_ctx
+        if not ctx or int(ctx.get("rounds", 0)) >= 1:
+            return False
+        if not content:
+            return False
+        reg = self._agent_registry_for()
+        if reg is None:
+            return False
+        clean, calls = agent_bridge.parse_tool_calls(content, known=reg.names())
+        if not calls:
+            return False
+        gate = getattr(self, "agent_gate", None) or agent_bridge.PermissionGate()
+        try:
+            _clean, result = agent_bridge.run_text(content, reg, gate, max_steps=2)
+        except Exception:  # noqa: BLE001
+            return False
+        if not any(step.get("ok") for step in result.trace):
+            self._agent_ctx = None
+            if clean:
+                self._finish_reply(clean, "工具失败")
+            else:
+                self._finish_reply("我查了一下没查成，这个先不瞎说。", "工具失败")
+            return True
+        local_only = any(step.get("name") in agent_bridge.LOCAL_ONLY_TOOLS
+                         for step in result.trace)
+        self.panel and self.panel.set_chat_status("查一下再答……")
+        self._agent_answer(clean, agent_bridge.render_observation(result),
+                           local_only=local_only)
+        return True
+
+    def _agent_answer(self, clean_reply: str, observation: str, local_only: bool = False):
+        """把工具结果回填给模型，再要一次 1-3 句的最终回答；只回填一轮。"""
+        ctx = self._agent_ctx or {}
+        text = ctx.get("text", "")
+        self._agent_ctx = {"text": text, "rounds": int(ctx.get("rounds", 0)) + 1,
+                           "local_only": bool(local_only)}
+        tail = (observation + "\n请只根据上面的结果，用 1-3 句口语回答用户刚才的问题，"
+                "不要再输出工具标签。")
+        prof = self.active_profile()
+        has_api = bool(prof.get("api_key") or read_zhipu_key())
+        route = local_llm.chat_route(self.config, has_api)
+        self.feedback.start_thinking(700)
+        if route == "local":
+            try:
+                msgs = self._build_messages(text)
+                msgs.append({"role": "assistant", "content": clean_reply or "（我查一下）"})
+                msgs.append({"role": "user", "content": tail})
+                self.llm_worker = local_llm.LocalChatWorker(
+                    self.llm, msgs, max_tokens=240, temperature=0.7, role="brain")
+                self.llm_worker.reply_ready.connect(self._on_local_reply)
+                self.llm_worker.failed.connect(self._on_local_failed)
+                self.llm_worker.start()
+                return
+            except Exception:  # noqa: BLE001
+                pass
+        # 本机只读工具的结果不能因为本地模型失败就转手发给云端。
+        if has_api and not local_only:
+            try:
+                limit = getattr(self, "CLOUD_HISTORY_LIMIT", 6)
+                recent = self.memory.recent(max(0, limit - 1))
+                hist = recent + [{"role": "assistant", "content": clean_reply or "（我查一下）"}]
+                hist = hist[-limit:]
+                sys_prompt = self._system_text(text, False)
+                facts = self._preflight_block(text)
+                if facts:
+                    sys_prompt += "\n\n" + facts + "\n直接使用上面的事实回答，不要编造。"
+                self.worker = ChatWorker(
+                    endpoint=prof.get("endpoint", ""), model=prof.get("model", ""),
+                    api_key=prof.get("api_key", ""), history=hist, user_text=tail,
+                    system_prompt=sys_prompt,
+                    api_format=prof.get("api_format", "openai"),
+                    proxy=prof.get("proxy", ""), extra_headers=prof.get("headers", ""),
+                    params_override=prof.get("params", ""))
+                self.worker.reply_ready.connect(self._on_ai_reply)
+                self.worker.failed.connect(self._on_ai_failed)
+                self.worker.start()
+                return
+            except Exception:  # noqa: BLE001
+                pass
+        self._agent_ctx = None
+        if local_only:
+            self._finish_reply("这项只在本机查，本地模型没答上来；结果没有发到云端。", "工具结果")
+        else:
+            self._finish_reply(clean_reply or "查到了，不过我一时说不清。", "工具结果")
+
     def _on_local_reply(self, content: str):
         self._finish_reply(content, "本地 Qwen3")
 
     def _on_local_failed(self, reason: str):
         self.panel and self.panel.set_chat_status(f"本地模型没答上来（{reason}）……")
+        ctx = getattr(self, "_agent_ctx", None) or {}
+        if ctx.get("local_only"):
+            self._agent_ctx = None
+            self._finish_reply("这项只在本机查，本地模型没答上来；结果没有发到云端。", "工具结果")
+            return
         text = self.history[-1]["content"] if self.history else ""
         prof = self.active_profile()
         if not self._fallback_local and (prof.get("api_key") or read_zhipu_key()):
@@ -1698,6 +2123,10 @@ class Controller:
         # 半截括号/引号收尾、结尾挂着的逗号
         t = re.sub(r"([「『（(\[【])\s*$", "", t, flags=re.M)
         t = re.sub(r"[，、,;；]\s*$", "。", t)
+        # 模型偶尔把工具名当正文开头（`time_now 现在是...`），按已知工具名剥掉
+        t = re.sub(r"^[ \t]*(?:time_now|memory_search|memory_facts|"
+                   r"security_posture|security_cards)[ \t]*[:：,，-]*[ \t]*",
+                   "", t, flags=re.M)
         # 短回复（<=100 字）把换行也抹平：气泡里本来就是一段话，分行只会显得碎
         t = t.strip()
         if len(t) <= 100:
@@ -1706,6 +2135,13 @@ class Controller:
 
     def _finish_reply(self, content: str, source: str = ""):
         self.feedback.end_thinking()
+        if self._agent_try(content):
+            return
+        reg = self._agent_registry_for()
+        if reg is not None:
+            content = agent_bridge.parse_tool_calls(
+                content, known=reg.names())[0]
+        self._agent_ctx = None
         raw_content = content
         content = self._polish_reply(content)
         if not content:
@@ -1788,8 +2224,8 @@ class Controller:
         if prof.get("api_key") or read_zhipu_key():
             self.worker = ChatWorker(
                 endpoint=prof.get("endpoint", ""), model=prof.get("model", ""),
-                api_key=prof.get("api_key", ""), history=self.history, user_text=question,
-                system_prompt=sys_prompt)
+                api_key=prof.get("api_key", ""), history=self._cloud_history(question, ""),
+                user_text=question, system_prompt=sys_prompt)
             self.worker.reply_ready.connect(lambda c: self._finish_reply(c, "联网学习后作答"))
             self.worker.failed.connect(lambda r: self._finish_reply(draft, "本地草稿"))
             self.worker.start()
@@ -1902,6 +2338,12 @@ class Controller:
     # ================= 形态切换 =================
     def set_form(self, form: str):
         self.pet.set_form(form)
+        # 2D 存档沿用 loli/mature；3D 双形态用 chibi/adult。未知形态不发 form，
+        # 渲染器保持当前身体，避免旧配置把 3D 侧切空。
+        form3d = {"loli": "chibi", "mature": "adult",
+                  "chibi": "chibi", "adult": "adult"}.get(form, "")
+        if form3d:
+            self.emotion_bridge.set_form(form3d)
 
     def on_form_change(self, form: str, skin: str):
         # v2.9.2 形态切换不再语音播报：切换频繁时太吵，也会打断正在说的话
@@ -1956,6 +2398,11 @@ class Controller:
             pass
         self.memory = mem.MemoryStore()
         self._init_memory_tiers()
+        self.agent_registry_local = agent_bridge.build_registry(self.memory, cloud=False)
+        self.agent_registry_cloud = agent_bridge.build_registry(self.memory, cloud=True)
+        self.agent_registry = self.agent_registry_local
+        self.agent_gate = agent_bridge.PermissionGate()
+        self._agent_ctx = None
         self.kb = knowledge.KnowledgeBase()
         self.usage = UsageTracker()
         self.audio = AudioManager(self.config)
@@ -2162,9 +2609,61 @@ class Controller:
         except Exception as e:  # noqa: BLE001
             self.pet.bubble.show_text("语音模块起不来：" + str(e)[:40], 3500)
 
+    def _voice_trace(self, event: str, **fields):
+        """Live acceptance trace: one JSON line per ASR turn/mode change."""
+        try:
+            rec = {"ts": round(time.time(), 3), "event": event}
+            rec.update(fields)
+            path = os.path.join(paths.runtime_dir(), "voice_trace.log")
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def voice_listen_continuous(self):
+        """Ctrl+Alt+C：开/关 VAD 连续听（一句接一句，不是流式逐字）。"""
+        if self.asr.is_continuous():
+            self.asr.stop_continuous()
+            self._voice_trace("continuous_stop")
+            self.pet.bubble.show_text("连续听已关闭。", 2200)
+            return
+        if self.asr.is_listening():
+            return
+        if self._chat_busy():
+            self.pet.bubble.show_text("等我把这句说完再开连续听。", 2500)
+            return
+        if not self.config.get("voice_on", True):
+            self.pet.bubble.show_text("语音输入已在设置里关闭。", 3000)
+            return
+        try:
+            self.asr.arm_once()
+            try:
+                turn_timeout = max(3.0, min(20.0, float(
+                    os.environ.get("WHALE_ASR_TURN_TIMEOUT", "12.0"))))
+            except ValueError:
+                turn_timeout = 12.0
+            res = self.asr.listen_continuous(wait_s=2.5, timeout_s=turn_timeout)
+        except Exception as e:  # noqa: BLE001
+            res = {"started": False, "reason": f"{type(e).__name__}:{e}"}
+        if not res.get("started"):
+            self.pet.bubble.show_text(
+                "连续听没起来：" + str(res.get("reason") or "unknown")[:40], 3200)
+            return
+        self._voice_trace("continuous_start", backend=res.get("backend"))
+        self.pet.bubble.show_text("连续听中：说一句停一下；再按 Ctrl+Alt+C 停止。", 5000)
+        self.pet.set_expression("curious", 4500)
+
     def _on_voice(self, res: dict):
         self._last_voice = res or {}
         text = str((res or {}).get("text") or "").strip()
+        self._voice_trace(
+            "voice", text=text, conf=(res or {}).get("conf"),
+            reason=(res or {}).get("reason"),
+            elapsed_ms=(res or {}).get("elapsed_ms"),
+            backend=(res or {}).get("backend"),
+            seconds=((res or {}).get("record") or {}).get("seconds"),
+            rms=((res or {}).get("record") or {}).get("rms"),
+            raw_fallback=bool((res or {}).get("raw_fallback")))
         self.panel and self.panel.set_chat_status(("听到：" + text) if text else "没听清")
         if not text:
             reason = str((res or {}).get("reason") or "")
@@ -2177,6 +2676,9 @@ class Controller:
             self.pet.bubble.show_text(tip, 3200)
             return
         self.pet.bubble.show_text("听到：" + text, 2500)
+        if self._voice_repetitive(text):
+            self.pet.bubble.show_text("没听清，再说一次？", 2800)
+            return
         # v2.9.2 唤醒词：大肥鱼 / 你好，大肥鱼 / 改名后的名字（含「你好，名字」）
         wake = self._match_wake_word(text)
         if wake:
@@ -2187,6 +2689,16 @@ class Controller:
             if not rest:
                 # 只喊了名字：接着听下一句，不用再按快捷键
                 if self.config.get("wake_then_listen", True) and not self._chat_busy():
+                    if self.asr.is_continuous():
+                        return
+                    QTimer.singleShot(700, self.voice_listen)
+                return
+            # Continuous VAD can cut "大肥鱼，给我讲一个冷笑话" into a
+            # name-only fragment followed by the real request.  Do not turn
+            # "大肥鱼，鲸鱼娘" / "大肥鱼，鲸鱼�" into a separate chat turn.
+            bare = rest.strip(" ，,。.!！?？、")
+            if bare in ("大肥鱼", "鲸鱼娘", "鲸鱼�") or len(bare) <= 2:
+                if not self.asr.is_continuous() and self.config.get("wake_then_listen", True):
                     QTimer.singleShot(700, self.voice_listen)
                 return
             text = rest
@@ -2198,7 +2710,7 @@ class Controller:
     def wake_words(self) -> list:
         """唤醒词候选：固定「大肥鱼」+ 当前角色名 + 用户自己加的叫法（各带「你好」说法）。"""
         name = str(self.config.get("name") or DEFAULT_NAME).strip()
-        bases = ["大肥鱼"]
+        bases = ["大肥鱼", "大肥魚"]
         if name and name not in bases:
             bases.append(name)
         for w in (self.config.get("wake_words_extra") or []):
@@ -2220,9 +2732,49 @@ class Controller:
                 return w
         return ""
 
+    @staticmethod
+    def _voice_repetitive(text: str) -> bool:
+        t = unicodedata.normalize("NFKC", text or "")
+        t = re.sub(r"[\s，,。.!！?？、0-9]", "", t)
+        if len(t) >= 6 and len(t) % 2 == 0:
+            half = len(t) // 2
+            if t == t[:half] * 2:
+                return True
+        if len(t) >= 8:
+            run = best = 1
+            prev = ""
+            for ch in t:
+                if ch == prev:
+                    run += 1
+                    best = max(best, run)
+                else:
+                    prev = ch
+                    run = 1
+            if best >= 4:
+                return True
+        return False
+
+    @staticmethod
+    def _normalize_voice_text(text: str) -> str:
+        t = unicodedata.normalize("NFKC", text or "")
+        for a, b in (
+            ("面吧", "面板"), ("面版", "面板"), ("面伴", "面板"),
+            ("面办", "面板"), ("面拌", "面板"), ("面半", "面板"),
+            ("打干", "打开"), ("打看", "打开"),
+            ("背吧", "背包"), ("背伴", "背包"),
+            ("零售商城", "零食商城"), ("零时商城", "零食商城"),
+            ("打開", "打开"), ("關掉", "关掉"), ("關閉", "关闭"),
+            ("設定", "设置"), ("顯示", "显示"), ("隱藏", "隐藏"),
+            ("靜音", "静音"), ("聲音", "声音"), ("換裝", "换装"),
+            ("蘿莉", "萝莉"), ("狀態", "状态"), ("檢查", "检查"),
+            ("更新版本", "更新版本"), ("麥克風", "麦克风"),
+        ):
+            t = t.replace(a, b)
+        return t
+
     def _dispatch_voice(self, text: str) -> bool:
         """语音 → 本地功能。命中就执行，并把这一句回灌到面板聊天记录。"""
-        low = (text or "").strip()
+        low = self._normalize_voice_text((text or "").strip())
         if not low:
             return False
         # v2.9.7：做小软件的指令要把整句话当需求给模型，先单独接
@@ -2244,6 +2796,7 @@ class Controller:
                 self.pet.bubble.show_text(f"好，{label}。", 2200)
                 self.panel and self.panel.append_chat("user", text)
                 self.panel and self.panel.append_chat("assistant", f"（语音）好，{label}。")
+                self._voice_trace("command", text=text, label=label)
                 return True
         return False
 
@@ -3020,6 +3573,8 @@ class Controller:
         return pool
 
     def _on_auto(self):
+        if os.environ.get("WHALE_LIVE_TEST") == "1":
+            return
         if not self.config.get("auto_on", True):
             return
         if self.task_active is not None:
@@ -3084,6 +3639,8 @@ class Controller:
         return self.ambient_worker is not None and self.ambient_worker.isRunning()
 
     def _on_ambient_tick(self, force: bool = False):
+        if os.environ.get("WHALE_LIVE_TEST") == "1":
+            return
         if self._ambient_busy():
             return
         if not (self.config.get("weather_on", True) or self.config.get("news_on", True)):
@@ -3092,7 +3649,7 @@ class Controller:
         if not force and time.time() - self._ambient_last < gap:
             return
         self.ambient_worker = ambient.AmbientWorker(
-            self.config.get("weather_city", "郑州"),
+            self.config.get("weather_city", "北京"),
             want_news=bool(self.config.get("news_on", True)))
         self.ambient_worker.done.connect(self._on_ambient_done)
         self.ambient_worker.failed.connect(self._on_ambient_failed)
@@ -3280,6 +3837,8 @@ class Controller:
         self.refresh_panel()
 
     def _on_idle_talk(self):
+        if os.environ.get("WHALE_LIVE_TEST") == "1":
+            return
         if self.config.get("chatter_on", True) and self.pet.state not in ("sleep", "drag"):
             self.pet.bubble.show_text(lines.pick(lines.CHAT_IDLE), 3000)
 
@@ -3419,7 +3978,7 @@ class Controller:
         if not os.path.exists(icon_path):
             icon_path = asset_path(os.path.join("ui", "pet.ico"))
         if not os.path.exists(icon_path):
-            icon_path = asset_path(SKINS[self.config.get("skin", "default")][1])
+            icon_path = asset_path(SKINS.get(self.config.get("skin", "default"), SKINS["default"])[1])
         icon = QIcon(icon_path)
         self.app.setWindowIcon(icon)
         self.tray.setIcon(icon)
@@ -3554,20 +4113,116 @@ class Controller:
         except Exception as e:  # noqa: BLE001
             self.pet.bubble.show_text(f"本地模型没下成：{str(e)[:30]}", 4000)
 
+    def _start_global_hotkeys(self) -> bool:
+        """Register Win32 global hotkeys so they work even when the pet is not focused."""
+        if sys.platform != "win32":
+            return False
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            bridge = _GlobalHotkeyBridge()
+            bridge.triggered.connect(self._on_global_hotkey)
+            self._hotkey_bridge = bridge
+            ready = threading.Event()
+            state = {"ok": False}
+
+            def loop():
+                user32 = ctypes.windll.user32
+                hotkeys = {
+                    0x1001: (0x0003, 0x43),  # Ctrl+Alt+C continuous
+                    0x1002: (0x0003, 0x56),  # Ctrl+Alt+V one-shot
+                    0x1003: (0x0005, 0x46),  # Alt+Shift+F visibility
+                }
+                try:
+                    for hid, (mods, vk) in hotkeys.items():
+                        if user32.RegisterHotKey(None, hid, mods, vk):
+                            state["ok"] = True
+                    ready.set()
+                    if not state["ok"]:
+                        return
+                    msg = wintypes.MSG()
+                    while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                        if msg.message == 0x0312:  # WM_HOTKEY
+                            bridge.triggered.emit(int(msg.wParam))
+                finally:
+                    for hid in hotkeys:
+                        user32.UnregisterHotKey(None, hid)
+
+            threading.Thread(target=loop, daemon=True, name="global-hotkeys").start()
+            ready.wait(0.5)
+            if state["ok"]:
+                self._voice_trace("global_hotkeys", ok=True)
+                return True
+        except Exception as e:  # noqa: BLE001
+            self._voice_trace("global_hotkeys", ok=False, error=f"{type(e).__name__}:{e}")
+        return False
+
+    def _on_global_hotkey(self, hid: int):
+        if hid == 0x1001:
+            self.voice_listen_continuous()
+        elif hid == 0x1002:
+            self.voice_listen()
+        elif hid == 0x1003:
+            self.toggle_visibility()
+
     def _build_hotkey(self):
-        sc = QShortcut(QKeySequence("Alt+Shift+F"), self.app)
+        # Windows 用全局热键，桌宠不需要先获得键盘焦点；其它平台保留 QShortcut。
+        if self._start_global_hotkeys():
+            return
+        host = self.pet
+        sc = QShortcut(QKeySequence("Alt+Shift+F"), host)
         sc.setContext(Qt.ApplicationShortcut)
         sc.activated.connect(self.toggle_visibility)
 
-        # Ctrl+Alt+V：语音说一句
-        scv = QShortcut(QKeySequence("Ctrl+Alt+V"), self.app)
+        scv = QShortcut(QKeySequence("Ctrl+Alt+V"), host)
         scv.setContext(Qt.ApplicationShortcut)
         scv.activated.connect(self.voice_listen)
+        scc = QShortcut(QKeySequence("Ctrl+Alt+C"), host)
+        scc.setContext(Qt.ApplicationShortcut)
+        scc.activated.connect(self.voice_listen_continuous)
 
     def show_pet(self):
         """启动屏结束后统一露脸（v2.9.5）：位置在构造时已 clamp，直接 show 再置顶。"""
         self.pet.show()
         self.pet.raise_()
+        self._start_pet3d()
+
+    def _start_pet3d(self):
+        """v3.3 step 1：宿主模式下由本进程拉起 3D，并把 2D 形象让出画面。
+
+        只在 WHALE3D_PET=hosted 时生效；默认仍旧是“2D 桌宠 + 可选手动起 3D”，
+        与当前公开版行为一致。翻转默认值要等视觉验收，不是这个改动的事。
+        """
+        if not pet3d_host.want_hosted():
+            return
+        if not self.pet3d.start():
+            return
+        self._yield_to_renderer()
+
+    def _yield_to_renderer(self):
+        # 一块屏幕上只留一个形象：3D 起来后 2D 窗口退成纯控制器，
+        # 托盘、设置、聊天仍然由本进程提供。
+        self._user_hidden = True
+        self.pet.hide()
+
+    def _on_pet3d_event(self, kind: str, message: str):
+        if kind == "external":
+            # 已经有一个 3D 窗口在跑（PetShell 的单实例锁），沿用它，别再起。
+            self._yield_to_renderer()
+        elif kind == "degraded":
+            # 3D 起不来就退回 2D，不在屏幕上留空白。
+            if self._user_hidden:
+                self._user_hidden = False
+                self.pet.show()
+                self.pet.raise_()
+            if not self._pet3d_hint_shown:
+                self._pet3d_hint_shown = True
+                try:
+                    self.tray.showMessage(APP_NAME, message,
+                                          QSystemTrayIcon.MessageIcon.Warning, 6000)
+                except Exception:  # noqa: BLE001
+                    pass
 
     def toggle_visibility(self):
         if self.pet.isVisible():
@@ -3614,6 +4269,12 @@ class Controller:
         except Exception:  # noqa: BLE001
             pass
         self.tray.hide()
+        # v3.3 step 1: the renderer dies with this process (Job Object does the
+        # same if we are killed outright; this is the polite path).
+        try:
+            self.pet3d.stop()
+        except Exception:  # noqa: BLE001
+            pass
         if self.panel is not None:
             try:
                 self.panel.shutdown_workers()
@@ -3710,5 +4371,77 @@ def main():
     return app.exec()
 
 
+def _run_asr_selftest() -> int:
+    r"""打包验收：不启动 GUI，直接跑一次 faster-whisper。
+
+    用法（源码或安装版都行）：
+      WhaleGirlPet.exe --asr-selftest
+    环境变量：
+      WHALE_ASR_SELFTEST_WAV  输入 wav，默认仓库 build\mic_live_test.wav
+      WHALE_ASR_SELFTEST_OUT  结果 json，默认 runtime\asr-selftest.json
+    """
+    import asr_whisper
+    wav = os.environ.get("WHALE_ASR_SELFTEST_WAV") or \
+        r"F:\WhaleGirlPet\build\mic_live_test.wav"
+    out = os.environ.get("WHALE_ASR_SELFTEST_OUT") or \
+        os.path.join(paths.runtime_dir(), "asr-selftest.json")
+    try:
+        result = asr_whisper.recognize(wav_path=wav, wait_s=0, timeout_s=20)
+    except Exception as exc:  # noqa: BLE001
+        result = {"ok": False, "error": repr(exc)}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(result, fh, ensure_ascii=False, indent=2)
+    return 0 if result.get("ok") else 2
+
+
+def _run_mic_selftest() -> int:
+    r"""打包验收：真实麦克风录一句，再走同一条 Whisper 识别。
+
+    与 --asr-selftest 的区别是这里会打开 PortAudio 采集，不是读现成 wav。
+    会弹一个置顶小窗提示说话；适合安装版现场验收。
+    """
+    import asr_whisper
+    import time
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QFont
+    from PySide6.QtWidgets import QLabel
+
+    wav = os.environ.get("WHALE_MIC_SELFTEST_WAV") or \
+        os.path.join(paths.runtime_dir(), "mic-selftest.wav")
+    out = os.environ.get("WHALE_MIC_SELFTEST_OUT") or \
+        os.path.join(paths.runtime_dir(), "mic-selftest.json")
+    app = QApplication.instance() or QApplication(sys.argv)
+    tip = QLabel("请说话：大肥鱼，你觉得今天天气怎么样？\n（最多 8 秒，停嘴约 0.9 秒自动收尾）")
+    tip.setWindowFlags(Qt.WindowStaysOnTopHint | Qt.Tool)
+    tip.setAlignment(Qt.AlignCenter)
+    tip.setFont(QFont("Microsoft YaHei", 14))
+    tip.setMinimumWidth(520)
+    tip.setStyleSheet("QLabel{background:#20242c;color:#f4f7ff;padding:24px;border-radius:12px;}")
+    tip.show()
+    app.processEvents()
+    time.sleep(1.2)
+    app.processEvents()
+    try:
+        rec = asr_whisper.record_utterance(
+            wav, wait_s=6.0, timeout_s=12.0)
+        tip.setText("识别中…")
+        app.processEvents()
+        res = asr_whisper.recognize(wav_path=wav, wait_s=0, timeout_s=20)
+    except Exception as exc:  # noqa: BLE001
+        rec = {"ok": False, "error": repr(exc)}
+        res = {"ok": False, "error": repr(exc)}
+    payload = {"ok": bool(res.get("ok")), "record": rec, "result": res}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
+    tip.close()
+    return 0 if payload["ok"] else 2
+
+
 if __name__ == "__main__":
+    if "--mic-selftest" in sys.argv:
+        sys.exit(_run_mic_selftest())
+    if "--asr-selftest" in sys.argv:
+        sys.exit(_run_asr_selftest())
     sys.exit(main())

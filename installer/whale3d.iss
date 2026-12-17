@@ -3,10 +3,15 @@
 ; 手动编译前先把对应 zip 解压到 build\3d-installer-payload\<版本>，然后：
 ;   tools\inno\ISCC.exe /DAppVersion=3.2.0 /DBuildSuffix=-dev "/DPayloadDir=<绝对路径>" installer\whale3d.iss
 ; 3.0.28 / 3.1.0 / 3.1.1 / 3.1.2 / 3.2.0-dev 使用同一个 AppId 与安装目录，后装覆盖升级。
+; 测试构建必须传 /DAppId=WhaleGirlPet3D-Test-<name>，避免与真实安装共用卸载键和覆盖目录。
+; 生产构建不传 AppId，保持 WhaleGirlPet3D。
 ; 如果检测到旧版 2D 3.0.27，默认升级到它所在目录，并由安装器内 migrate_legacy.ps1 直接迁移；旧卸载器有 bug，不再调用。
 
 #ifndef AppVersion
   #define AppVersion "3.1.2"
+#endif
+#ifndef AppId
+  #define AppId "WhaleGirlPet3D"
 #endif
 #ifndef PayloadDir
   #define PayloadDir "..\3d\_installer\3.1.2"
@@ -16,7 +21,7 @@
 #endif
 
 [Setup]
-AppId=WhaleGirlPet3D
+AppId={#AppId}
 AppName=鲸鱼娘
 AppVersion={#AppVersion}
 AppVerName=鲸鱼娘 {#AppVersion}
@@ -75,6 +80,10 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 [Files]
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE-SCOPE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE-MIT"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\ASSET-NOTICE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\3d\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; DestName: "THIRD_PARTY_NOTICES.txt"; Flags: ignoreversion
 ; 安装向导第一页的立绘只嵌入安装包，不落到安装目录
 Source: "art\whale.png"; Flags: dontcopy
 ; 旧版 2D 的卸载器本身有 bug（InitializeUninstall 里调用 ExtractTemporaryFile），
@@ -104,11 +113,11 @@ var
 begin
   Result := '';
   if RegQueryStringValue(HKCU,
-    'Software\Microsoft\Windows\CurrentVersion\Uninstall\WhaleGirlPet3D_is1',
+    'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppId}_is1',
     'InstallLocation', Loc) and DirExists(Loc) then
     Result := RemoveBackslashUnlessRoot(Loc)
   else if RegQueryStringValue(HKCU,
-    'Software\Microsoft\Windows\CurrentVersion\Uninstall\WhaleGirlPet3D_is1',
+    'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppId}_is1',
     'UninstallString', Cmd) then
   begin
     Cmd := RemoveQuotes(Cmd);
@@ -151,10 +160,11 @@ begin
       'Software\Microsoft\Windows\CurrentVersion\Uninstall\鲸鱼娘桌宠_is1',
       'InstallLocation', Loc) and DirExists(Loc) then
       Result := RemoveBackslashUnlessRoot(Loc)
-    else if DirExists('F:\') then
+    else if (DirExists('F:\')) and ('{#BuildSuffix}' = '') then
+      // 生产构建沿用 F 盘默认；测试构建必须落到独立的 LocalAppData，不能碰真实安装目录。
       Result := 'F:\WhaleGirlPetApp'
     else
-      Result := ExpandConstant('{localappdata}\WhaleGirlPet3D');
+      Result := ExpandConstant('{localappdata}\{#AppId}');
   end;
 end;
 
@@ -180,7 +190,7 @@ begin
          ExpandConstant('{tmp}\migrate_legacy.ps1') + '" -AppDir "' +
          LegacyDir + '" -BackupDir "' + BackupDir + '"';
   Log('MigrateLegacy: exec');
-  if not Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) then
+  if not Exec(ExpandConstant('{win}\System32\WindowsPowerShell\v1.0\powershell.exe'), Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) then
   begin
     MsgBox('无法启动旧版迁移脚本，数据没有改动。', mbError, MB_OK);
     Exit;
@@ -222,14 +232,17 @@ begin
     Exit;
   end;
 
-  if MsgBox('检测到旧版 2D 3.0.27。' + #13#10 +
-            '旧版卸载器本身有 bug（会报 ExtractTemporaryFile），不能直接运行。' + #13#10 +
-            '安装器会改为直接迁移：保留设置、账号、记忆、语音和模型，' + #13#10 +
-            '删除旧程序文件、快捷方式和旧卸载登记，然后继续安装。' + #13#10#13#10 +
-            '现在开始迁移并升级吗？', mbConfirmation, MB_YESNO) <> IDYES then
+  if not WizardSilent then
   begin
-    Result := '升级已取消。旧版 2D 没有被改动；你可以先退出安装，稍后手动处理。';
-    Exit;
+    if MsgBox('检测到旧版 2D 3.0.27。' + #13#10 +
+              '旧版卸载器本身有 bug（会报 ExtractTemporaryFile），不能直接运行。' + #13#10 +
+              '安装器会改为直接迁移：保留设置、账号、记忆、语音和模型，' + #13#10 +
+              '删除旧程序文件、快捷方式和旧卸载登记，然后继续安装。' + #13#10#13#10 +
+              '现在开始迁移并升级吗？', mbConfirmation, MB_YESNO) <> IDYES then
+    begin
+      Result := '升级已取消。旧版 2D 没有被改动；你可以先退出安装，稍后手动处理。';
+      Exit;
+    end;
   end;
 
   if not MigrateLegacy() then
