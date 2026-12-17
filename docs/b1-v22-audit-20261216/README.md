@@ -509,3 +509,8 @@
 - v81（输入 v80，采纳）：头饰两 prim 全部顶点 z×0.30（±0.034→±0.0102m），并同步 accessor min/max；正面轮廓不变（`v81_head_zoom.png` 肩饰/头饰/发色同 v80），侧面由 6.8cm 宽白盒收成薄片褶边（`v80_vs_v81_side.png`）。cook 83,531 tri / 188 joints / 570 morph / 36 springs；`v81_headless_summary.txt` fps=38.39 p50=3.46ms p95=10.21ms rss=169.6MB（仍受后台负载影响非空闲基线）；`v81_front.ppm`、`v81_side.ppm` 留档。
 - v82（v81 基础上把围裙 prim1 下摆 y<1.03 顶点 z 回收 1.5–2.8cm，试图让围裙贴合裙面）：侧视轮廓几乎无差异，且腰侧出现一小条藏青裙面从围裙边露出的穿插（`v81_vs_v82_side.png` 右图）——**否决不入库**。
 - 入库：27 文件 `whale_girl_b1_maid_v81_headband_thin.*`，manifest +27 总 413，asset_guard 扫描 411 exit 0；active 升级为 v81。
+
+## 78. v81 四视图发布前目检（12-17）
+- 用 `--camera=eyeX,eyeY,eyeZ,0,0.88,0` 在正式路径 `whale_girl_b1_maid_v81_headband_thin.wgm` 上渲染 0°/35°/90°/180° 四视图 `v81_view_{0,35,90,180}.ppm`，合成 `v81_four_views.png`（1680×620）与参考对照 `v81_vs_reference_sheet.png`。
+- 目检结论：正面/35°/侧面造型一致，头饰压薄后 90° 不再方盒；180° 背面见深蓝裙身+白裙摆露边（原 VRoid 女仆裙底层白衬正常保留）、长发覆盖背部、鲸尾从右后腰穿出；未见新穿插/破面/掉件。
+- 遗留观感项（不阻塞）：白胸兜为原装矩形面板边角偏硬；白围裙下摆略前倾（v82 回收试验因腰侧露出藏青否决）；白丝袜在亮 Toon 下色偏灰白；头饰侧后固定带（outfit prim3 cell3）在肩后露少许白边。
