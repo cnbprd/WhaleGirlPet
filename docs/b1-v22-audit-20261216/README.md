@@ -552,3 +552,8 @@
 - v88（输入 v87，采纳）：全局分段 y 重排——(1) 0≤y≤0.945 腿段拉伸 s=1.010/0.945=1.0688（UpperLeg→1.010=101.0cm，LowerLeg→0.599，Foot→0.116）；(2) 0.945<y≤1.44 躯干段压缩 s=(1.44-1.010)/(1.44-0.945)=0.8687（Hips→1.048，Spine→1.097，Head 1.51 不动，保证总高不变）；(3) y>1.44 头颈不动。同步处理 30 个 prim POSITION、法线 ny/s、Face 570 morph 的 delta y、208 个节点世界平移反解局部 translation（校验最大误差 2e-16）、188 joints inverseBind（静态单位矩阵误差 7e-8）。
 - 复测：裸高 171.9cm；UpperLeg 101.0cm（区间内）；腰围 57.9cm@y1.205；新臀位 y0.97-1.00 周长 75.2/76.2/74.9/76.1cm（≈75）；`v87_vs_v88_front.png` 腿明显拉长、头身不变；`v87_vs_v88_side.png`、`v88_35.png` 比例正常无拉伸撕裂；`v88_walk_35.png` walk 步态无骨骼炸裂，`v88_walk_summary.txt` fps=54.59 p50=3.28ms rss=190.2MB；`v88_headless_summary.txt` 已出。
 - 入库：cook 83,531 tri / 188 joints / 570 morph / 36 springs；27 文件 `whale_girl_b1_maid_v88_leg101.*`，manifest +27，asset_guard 通过；active 升级为 v88。
+
+## 85. v88 正式路径四视图 + UDP 验收（12-17）
+- 四视图：正式路径 v88 渲染 `v88_view_{0,35,90,180}.ppm` → `v88_four_views.png`、`v88_release_sheet.png`；长腿比例在四视角一致，躯干压缩后胸兜/围裙/头饰无错位，walk 与 idle 均无蒙皮撕裂。
+- UDP 回归（`win-shell-0101` 端口 48000，WaitMs 5600）：happy→surprised→sad→neutral 四条全收无 ignored；`Springs mapped: 36/36 chains`；`draw plan: primitives=30 batches=15 merged=4 max_batch=12`；抓帧 `v88_release_udp*.png`。
+- 结论：v88（腿长 101/104.8cm、裸高 171.9、腰 57.9、臀 ~75）通过发布前验收，作为最新 release candidate。
