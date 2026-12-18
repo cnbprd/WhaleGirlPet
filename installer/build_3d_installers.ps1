@@ -81,6 +81,7 @@ function Get-ZipWgmInfo {
 }
 
 $packages = @(
+    @{ Version = '3.4.2'; Zip = 'dist\3d\whale3d-maid-v145-dev.zip'; Suffix = '-maid-v145-dev'; PayloadKey = '3.4.2-maid-v145-dev'; AppId = 'WhaleGirlPet3D-Test-MaidV145'; WgmGate = $true },
     @{ Version = '3.4.2'; Zip = 'dist\3d\whale3d-maid-v142-dev.zip'; Suffix = '-maid-v142-dev'; PayloadKey = '3.4.2-maid-v142-dev'; AppId = 'WhaleGirlPet3D-Test-MaidV142'; WgmGate = $true },
     @{ Version = '3.4.2'; Zip = 'dist\3d\whale3d-maid-v137-dev.zip'; Suffix = '-maid-v137-dev'; PayloadKey = '3.4.2-maid-v137-dev'; AppId = 'WhaleGirlPet3D-Test-MaidV137'; WgmGate = $true },
     @{ Version = '3.4.2'; Zip = 'dist\3d\whale3d-maid-v135-dev.zip'; Suffix = '-maid-v135-dev'; PayloadKey = '3.4.2-maid-v135-dev'; AppId = 'WhaleGirlPet3D-Test-MaidV135'; WgmGate = $true },

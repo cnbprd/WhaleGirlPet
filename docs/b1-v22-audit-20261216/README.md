@@ -1059,3 +1059,9 @@
 - 验收：cook 103,871 tri / 188 joints / 570 morph；UDP 48061 四情绪全收；idle 54.95/32.15/28.71 fps、walk 28.11/48.73 fps（p50 1.89–4.72ms、rss 168–193MB，宿主机持续抖动，把握不大）；四视图 v145_four_views.png、侧视对比 v144_v145_fluke_view.png、walk 3/4 v145_walk_35.png 正常。
 - 观感：`v144_v145_fluke_view.png` 左 v144 右 v145——v145 双叶更矮更圆、颈部更宽，整体比例更接近鲸尾而非兔耳；正/3/4 视图里尾叶只到肩下，不再抢脸部视觉。
 - 入库：vrm 24,972,312B SHA256 A2C5CB2F…DD33、wgm 3,481,589B SHA256 14546D50…E572；manifest 1979→2006（+27）、asset_guard 扫描 2004 / 黑名单 30 / 感知哈希 28 OK。
+## 159. v145 RC + 测试安装包 — 替换带索引 bug 的 v142 RC（2026-12-18）
+
+- 打包流程同 v142：解 v142 zip 到 `build/payload-staging-v145` → 删 `assets/models/whale_girl.*` → cook v145 VRM 到 `<staging>/assets/models/whale_girl.wgm`（103,871 tri / 188 joints / 570 morph，3,480,939B，SHA256 a65983fa…ea5d）→ zip `dist/3d/whale3d-maid-v145-dev.zip`（11,511,873B，32 条目，SHA256 30E409A4…9D73）；`$packages` 头部插 v145 条目（PayloadKey `3.4.2-maid-v145-dev`、AppId `WhaleGirlPet3D-Test-MaidV145`）→ exe `dist/3d/WhaleGirlPet-Setup-3.4.2-maid-v145-dev.exe` 11,698,804B SHA256 293828D8A4…02716。构建输出被 `Select-Object -Last 4` 截断格式化表时报 GroupStartData 管道错，属输出管道问题，产物已确认生成。
+- 静默安装到 `build/install-test-maid-v145`（先建目录）：exit 0、39 文件、wgm 哈希 A65983FA…EA5D 与包内一致、卸载键 `WhaleGirlPet3D-Test-MaidV145_is1` 写入。
+- 安装版验收：idle 64.01/64.78/41.42 fps、walk 31.77/41.02 fps（p50 1.5–2.2ms、rss 168–197MB）；UDP 48062 四情绪全收；抓帧 `v145_installed_idle/side/walk35.png` 正常。
+- RC 档案：`build/candidates/b1-maid-v145-rc-20261218/`（assets 27、evidence 36、installer 2、RC_NOTES.md + SHA256SUMS.txt 共 66 条哈希），并在 RC_NOTES 注明取代 v142 RC；assets/exe 不入 git，其余入 git。
