@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "c69029586fd98c918ff08dd7e5d4ee7574279ecf",
-  "source_commit_subject": "release: v0.112.0 C ABI runtime v4 character control surface",
-  "source_tag": "v0.112.0",
+  "source_commit": "5cdf561b4e9c86b1840c72e0857db91005d5af76",
+  "source_commit_subject": "release: v0.113.0 OpenHarmony runtime v4 device gate (187 checks)",
+  "source_tag": "v0.113.0",
   "source_branch": "main",
-  "api_version": "0.112.0",
-  "api_version_int": 11200,
+  "api_version": "0.113.0",
+  "api_version_int": 11300,
   "c_abi_version": 1,
-  "built_at": "2026-12-18T00:17:45+08:00",
+  "built_at": "2026-12-18T22:21:25+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4040026,
-    "sha256": "C6059F0154D362EFE30DC8B871377447431C4CE09849DA6A58996B5B01B3DEA4"
+    "sha256": "6AC47D13906D3F9AE3C9DC68845AE76ACFC7432442C6A1625B8A09BC15D6BBC7"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 593612,
-    "sha256": "E87CC2453F8404904F1DB8B8968C67B7DB486428406B955A0BE055AE9FCBE71F"
+    "sha256": "BB1EDD792C22FB20296185EF306DA5ACD5BF6DCB9ACDF412E023149804642A43"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
