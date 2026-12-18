@@ -18517,6 +18517,168 @@
       "sha256": "272b6bc93dc82c4a6f30892f79af2e19949b4302991e0c41c6fcd5f4bb8cb7e0",
       "license": "self",
       "provenance": "v185 宽翻边白袖口（cuffwide）：对照立绘 ref_adult_small.png / ref_ear_crop2x.png，把 v182 的窄白袖口（x0.434..0.466 贴前臂环）外翻成宽袖口。在 m6 p0 末尾追加 7 环×20 列 = 140v/240tri（每侧），两侧 280v/480tri：接缝环(0.4660,t0.0005 与 v182 末环重合) → 外扩 (0.4700,t6.0mm) (0.4760,t11.5mm) → 外缘金边环 (0.4825,t17.8mm,cell2 u0.15625) → 折边 (0.4830,t15.2mm) → 内壁 (0.4770,t9.0mm) → 收口贴回皮肤 (0.4700,t0.0005)；截面沿用 v182 椭圆公式 中心 (y1.3954,z−0.0278)，a=interp(0.425:0.0233/0.444:0.0208/0.463:0.0183/0.479:0.0167)+t，b 同理；白 cell11 u=0.71875；绕序按外扩段（前 3 段）径向判据翻面（翻前后向占比 0.000→1.000），内壁段朝内 0.000；x>0 100% joint50 LeftForeArm，x<0 镜像反绕序 100% joint69 RightForeArm。三角 115495→115975(+480)；m6 p0 14952→15232v；lint OK 15/31/188 joints/95 morphs；cook 115975 triangles/188 joints/570 morph/36 springs。差分 vs v184：仅臂部行 rows 235..256 — 0 195 / 35 147 / 90 120 / 180 173 / walk_35 162 像素，其余 11 机位全 0。UDP 48102 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 51%) idle 40.22/25.16/49.57 fps、walk 46.20/42.61 fps，p50 1.54-4.79ms, p95 3.65-14.74ms, p99 9.15-20.78ms, hitch=1, rss 173.3-193.1MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex22.msz",
+      "sha256": "b001eaed87e4762e734b1ec4de245dab7ee8a1c6aef17071ab68085fffd2e806",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.vrm",
+      "sha256": "53f8502b40eeab8398bd3698546dbefcfa97bc8e900dfae91ffd3437d862e082",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v186_fingers.wgm",
+      "sha256": "530e1feea1ac9551fe0873edb1b20cafaae4ab395089dd96d0af4baf20531dfd",
+      "license": "self",
+      "provenance": "v186 四指分指手（fingers）：把 v179 的连指手套手改成四指分指。删掉 m0 p0 中关节 51/70 且 |x|>0.5495 的连指圆顶（每手 97v/208tri，共 416tri），在手掌端面 x0.5490 补 16 列超椭圆封盖扇（16tri），再从掌端长出 4 根独立手指（食指/中指/无名指/小指）：沿 z 排列中心 z 偏 ±0.0219/±0.0073（间距 14.6mm），半径 R0=0.0056（根 0.0059），长 L=0.050/0.057/0.053/0.043，起点 x0.5380 嵌入掌内，指尖沿长度 splay 22% 且 y 微垂 2.5mm，圆顶 3 环半球；每指 10 列 71v/130tri，四指 284v/520tri（每手），两侧新增 602v；指缝中段约 5.7mm / 指尖约 7.7mm；权重 100% joint51（x>0）/70（x<0），UV 沿用 (0.86,0.55)，不挂旧指骨 52..66/71..85。三角 115975→116631(+656)；lint OK 15/31/188 joints/95 morphs；cook 116631 triangles/188 joints/570 morph/36 springs。差分 vs v185：仅手部行 rows 242..281（0 131 / 35 214 / 90 226 / 180 72 / walk_35 226 px），其余 11 机位全 0；90° 侧视放大图 90 处可见拇指+四指分离。UDP 48103 happy/surprised/sad/neutral 全收；性能(CPU LoadPercentage 96%) idle 34.31/43.93/49.10 fps、walk 43.14/40.07 fps，p50 1.72-3.94ms, p95 4.53-8.44ms, p99 6.80-10.98ms, hitch=1, rss 173.4-194.5MB。"
     }
   ]
 }
