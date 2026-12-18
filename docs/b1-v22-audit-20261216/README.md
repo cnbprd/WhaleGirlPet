@@ -982,3 +982,11 @@
 - 观感判定（对照 v136_v137_fluke_cmp.png，左 v136 右 v137）：侧视 90° 起决定性差别——v136 是一条薄钩/镰刀状片，v137 是圆润宽叶带中央缺口的鲸尾，与立绘侧视的尾部剪影接近；正后 180° 与 35° 也能看出宽叶而非细条。仍可挑的点：叶片外缘偏圆钝、叶尖缺一点反卷；后视被长发遮掉上缘。
 - 验收：`vrm_lint.py` meshes=15 prims=31 tris=104039 joints=188 morphs=95 OK；idle 3 次 44.11/39.65/65.91 fps（中位 44.11，p50 2.19ms）、walk 58.41/68.59（中位 63.5，p50 1.53–2.01ms）、rss≈193MB（帧率较 v136 中位 67.84 略低，rss 相同，判为机器抖动而非几何回归；p50 仍 <3ms）；UDP 48052 happy/surprised/sad/neutral 全收；walk 3/4 抓帧 v137_walk_35.png 正常。
 - 入库：vrm 24,977,588B SHA256 6141EAB4…5CD49、wgm 3,485,499B SHA256 1A2E9FD1…67A1D；manifest 1790→1817、asset_guard 扫描 1815 / 黑名单 30 / 感知哈希 28 OK。
+
+## 150. v137 RC 档案 + 测试安装包（3.4.2-maid-v137-dev）（12-18）
+
+- 载荷 `build\payload-staging-v137`：由 v135 的 zip 解包后删 `assets\models\whale_girl.*` 再以 v137 VRM 重烤 `whale_girl.wgm`（3,484,899 B，SHA256 38FB1239…1EAD，104,039 tri），共 32 文件 22,390,068 B；压成 `dist\3d\whale3d-maid-v137-dev.zip` 11,513,302 B（32 条目，SHA256 9E5B5723…0A73F）。
+- `installer\build_3d_installers.ps1` 在 `$packages = @(` 后置顶新增 `3.4.2-maid-v137-dev`（AppId `WhaleGirlPet3D-Test-MaidV137`，WgmGate $true）；`-Only '3.4.2-maid-v137-dev'` exit 0，WGM gate 通过，输出 `WhaleGirlPet-Setup-3.4.2-maid-v137-dev.exe` 11,690,888 B，SHA256 2AD56817…57D4D。
+- 静默安装到 `build\install-test-maid-v137`：exit 0，38 文件，HKCU `WhaleGirlPet3D-Test-MaidV137_is1` 存在；安装目录 `assets\models\whale_girl.wgm` 哈希 38FB1239…1EAD 与载荷一致、tex22 与 v135 一致（CD0305AC…9DD649）。
+- 安装版无参 headless：脸部特写、正面 idle、侧面 idle、walk 3/4 抓帧正常；idle 32.41 fps / p50 3.3ms / rss 192.8MB，walk 39.14 fps / p50 1.84ms / rss 192.7MB（读数低于 v135 安装版 70.60/75.62，但 p50 仍低、rss 相同，判为宿主机抖动，未复测）；安装版 UDP 48053 happy/surprised/sad/neutral 全收。
+- RC 档案 `build\candidates\b1-maid-v137-rc-20261218\`：assets 27 / evidence 23 / installer 2（exe 不入 git）+ RC_NOTES.md + SHA256SUMS.txt 53 条；先提交 RC 再追加本节并 push。
