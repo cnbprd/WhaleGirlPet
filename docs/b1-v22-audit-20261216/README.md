@@ -1042,3 +1042,12 @@
 - 静默安装到 `build/install-test-maid-v142`：exit 0、39 文件、`assets/models/whale_girl.wgm` 哈希 02420DA4…BD03 与包内一致、卸载键 `WhaleGirlPet3D-Test-MaidV142_is1`（显示名“鲸鱼娘 3.4.2”）写入。
 - 安装版验收：idle 38.78/41.56/55.91 fps、walk 59.64/47.17 fps（p50 1.2–2.7ms、rss 168–193MB）；UDP 48059 四情绪全收（happy/surprised/sad/neutral）；抓帧 `v142_installed_idle/side/walk35.png` 正常。
 - RC 档案：`build/candidates/b1-maid-v142-rc-20261218/`（assets 27、evidence 30、installer 2、RC_NOTES.md + SHA256SUMS.txt 共 60 条哈希）；assets/exe 按惯例不入 git，其余 33 文件 + 安装器脚本入 git。
+## 157. v144 flukereal — 抓到并修掉尾鳍双叶的索引偏移 bug，真正的鲸尾双叶首次渲染上线（2026-12-18）
+
+- 发现过程：v143 做完后对 v141/v142/v143 的同机位抓帧做逐像素差分，发现 5 个机位（正/侧/后/后 3/4/3/4）`diff>30 = 0`；进一步把 v143 双叶顶点沿 N 位移 0.40m、翻转全部绕序、改绑关节 185，引擎渲染仍逐像素不变——说明新增双叶根本没被画出来，v137 起画面上的"楔形"其实是别的几何。
+- 定位：读 v143 VRM 索引发现 `max idx=360`、`n(idx>=475)=0`，i.e. 补丁脚本里新增双叶的局部索引 `tris`（0 起）直接 `vstack` 到旧索引后，漏加 `len(P)=475` 偏移，280 个三角面全指向旧尾干顶点 0..143；新增的 144 个顶点（全部在 wgm 二进制中可查到）成了不可见数据。此前 v137–v143 的观感判定（"双叶+缺口在 v142 成立"）**作废**，那都是同一组错位三角面在换顶点时的副产品。
+- v144 修复（`build/body/_patch_v144_flukereal.py`，由 v143 脚本复制）：仅加一行 `tris = np.vstack(all_tris) + len(P)`；索引最大 618、840 个索引引用新顶点（原 0 个）。几何沿用 v143：双叶沿 z 分离、控制点 (±0.115,0.255)/(±0.240,0.430)、最大半宽 0.098、尖向内收 0.075m、中段外弓 0.035m，前叶 UV cell12 深灰蓝 / 后叶 UV cell13 浅灰蓝。v143 的 vrm/wgm 未入库直接删除。
+- 验收：lint OK 103,871 tri / 15 mesh / 31 prim / 188 joints / 570 morph；cook 103,871 tri / 188 joints / 570 morph；静态穿模（`_diag_v144_penetration.py tail`，此时才是真实尾鳍三角面）：×MaidOutfit 55/21、×ApronFrill 0、×Hair001 10/8、×LongHair1+2 24/18，命中全在 y≤1.079 尾干区，双叶零命中；UDP 48060 四情绪全收；idle 52.84/28.91/35.80 fps、walk 34.62/35.29 fps（p50 2.15–3.45ms、rss 172–193MB，宿主机持续抖动，把握不大）；四视图 v144_four_views.png、侧视对比 v143_v144_fluke_view.png、walk 3/4 v144_walk_35.png 正常。
+- 观感判定（`v143_v144_fluke_view.png` 左 v143 右 v144，同机位）：右侧尾端第一次出现两片真正竖起的鲸尾叶——前叶深灰蓝、后叶浅灰蓝，中间 V 形分叉清晰；正/3/4/后视图也能看到肩侧升起的两片尾叶，形态从"一根钩子"变成"双叶鲸尾"。
+- 入库：vrm 24,972,312B SHA256 F23CDF87…113C、wgm 3,481,514B SHA256 2B5F912C…B78E；manifest 1952→1979（+27）、asset_guard 扫描 1973 / 黑名单 30 / 感知哈希 28 OK；排错：asset_guard 曾报 v143 未登记 27 项（未入库中间版），删除 v143 资产后通过；期间误删 4 个下划线开头的受控图集文件，已用 `git checkout --` 复原。
+- 风险提示：v142 RC 安装包与 v142 资产内的尾鳍双叶同样带此索引 bug（画面是错位三角面），若要发版应改用 v144 重打 RC。
