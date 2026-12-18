@@ -19165,6 +19165,168 @@
       "sha256": "89221f6bce23615045cec19ce4e2aef927f7d8bd8124535ab86fad6424be7673",
       "license": "self",
       "provenance": "v189 裙摆/围裙下角小蝴蝶结（skirtbows）：对照立绘 ref_adult_small.png，白围裙下缘左右各有一个藏青底金边小蝴蝶结。实测 0° 视图 v188：藏青裙面被白围裙(1474v)+褶边(m13)+围裙下摆白带(m6 p7 z0.224..0.325)遮住，前裙只露约 10px 窄条；故结改贴在朝向镜头的围裙下摆白带 m6 p7 上（外法向 n≈(0.39,0.35,0.85)）。在 m6 p0 末尾追加 2 个贴片蝴蝶结（右侧建模 + x 镜像左侧）：单结 43v/46tri，两侧 +86v/+92tri；局部系由 p7 区域最小二乘拟合平面 z=0.6619−0.4528x−0.4155y (|res| 4.4mm)，eu=(0.911,0,−0.412)、ew=(0,0.923,−0.384)、en=(0.386,0.354,0.852)，结心 (0.102, 0.800, 0.2833)；每侧 1 心+5 内环(藏青)+5 外环(金) 心 fan+环带 15tri，结心 1+8 边穹顶金 8tri，两条垂尾各 3 行×2 列 4tri（末行金尖）；整体 S=1.28 放大、离面基准 HBASE=10mm（跨过 p7 褶皱 ±10mm）；分部件绕序校正后朝外 1.000；权重原样拷 p7 顶点（全 joint0 刚挂根骨）；三角 117975→118067(+92)，m6 p0 15960→16046v；lint OK 15/31/188/95；cook 118067 triangles/188 joints/570 morph/36 springs。差分 vs v188：0 592(rows328..353) / 35 485 / 90 134 / walk_35 490 / legs 146(rows0..10 结底露在画面上缘)，其余 10 机位 0。UDP 48106 happy/surprised/sad/neutral 全收；性能(CPU 82%) idle 26.33/45.61/54.34 fps、walk 41.41/47.34 fps，p50 1.94-4.08ms, p95 4.40-83.89ms, p99 5.41-114.46ms, hitch 1-4(首轮冷启动), rss 169.5-194.4MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex22.msz",
+      "sha256": "b001eaed87e4762e734b1ec4de245dab7ee8a1c6aef17071ab68085fffd2e806",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.vrm",
+      "sha256": "e67f2de0e89c05a249c669f6150cf51d978707e1aa02b570db63767eedc6c74f",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v190_pack.wgm",
+      "sha256": "3f746726b2d7c76c218dd1e1dd24fb60c1fb4b3c1a3683c78c313b879537fd4a",
+      "license": "self",
+      "provenance": "v190 pack：v187 式顶点压缩+accessor/bufferView GC（承接 v189）。25 个无 morph targets 的 prim 逐字节比对去孤立/焊接：68683v→68683v（无孤立、0 焊接）；m3 Face 6 prim（各 95 targets）不动；accessors 691→529，bufferViews 716→554，BIN 20,460,140→14,250,872 B；vrm 16,421,420→14,447,060 B（−1,974,360，−12.0%）；wgm 3,713,301 B；三角/关节/morph/弹簧 118067/188/570/36 不变。差分 vs v189 16 机位全 0 px；UDP 48107 happy/surprised/sad/neutral 全收；性能(CPU 100%) idle 27.04/41.83/37.86 fps、walk 41.07/42.20 fps，p50 2.01-5.43ms, p95 2.93-16.50ms, p99 10.81-54.65ms, hitch 1-2, rss 170.1-194.5MB。"
     }
   ]
 }
