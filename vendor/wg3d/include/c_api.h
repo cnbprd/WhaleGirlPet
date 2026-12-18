@@ -3,7 +3,8 @@
 
 /*
  * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
- * (0.121.0; the C ABI surface is unchanged since 0.112.0).
+ * (0.122.0; 136 entry points; additive-only since 0.112.0 — 0.122.0 adds
+ * per-model tint, material-slot override and model-space bounds).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
  * It exposes the scene description / scene.json layer, version identities,
@@ -522,6 +523,30 @@ int32_t wg3d_c_runtime_model_set_material_unlit(wg3d_runtime* runtime,
 int32_t wg3d_c_runtime_model_material_unlit(const wg3d_runtime* runtime,
                                             int32_t model, int32_t slot,
                                             int32_t* out_unlit);
+
+/* Per-model tint and material-slot override (0.122.0, Model::setTint /
+ * setMaterialOverride surface). set_tint() requires finite channels, clamps
+ * each channel to [0,1] and writes the model tint; tint() writes the current
+ * RGBA in [0,1]. set_material_override() forces every primitive through slot
+ * N; a negative slot (normally -1) restores the asset's per-primitive
+ * materials, and material_override() writes the current slot. */
+int32_t wg3d_c_runtime_model_set_tint(wg3d_runtime* runtime, int32_t model,
+                                      float r, float g, float b, float a);
+int32_t wg3d_c_runtime_model_tint(const wg3d_runtime* runtime, int32_t model,
+                                  float* out_rgba);
+int32_t wg3d_c_runtime_model_set_material_override(wg3d_runtime* runtime,
+                                                   int32_t model, int32_t slot);
+int32_t wg3d_c_runtime_model_material_override(const wg3d_runtime* runtime,
+                                               int32_t model,
+                                               int32_t* out_slot);
+
+/* Local-space AABB of a loaded model (0.122.0): CPU vertex positions
+ * transformed by each mesh node's current global matrix (rest/pose-node
+ * bounds, not skin-deformed bounds). out_min and out_max each receive 3
+ * floats. Returns 1, or 0 for an invalid model, NULL outputs, or a model with
+ * no retained CPU vertices (for example a GPU-only clone). */
+int32_t wg3d_c_runtime_model_bounds(const wg3d_runtime* runtime, int32_t model,
+                                    float* out_min, float* out_max);
 
 /* Emotion presets (0.100.0 Model surface). apply_emotion() requires finite
  * intensity/attack_ms/release_ms and accepts the same names as

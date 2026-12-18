@@ -96,6 +96,8 @@ public:
     // Step 25.4: force every primitive of this object through material slot N.
     // Negative keeps the asset's own per-primitive material.
     void setMaterialOverride(int slot);
+    // 0.122.0 readback for hosts/preview tools.
+    int materialOverride() const;
     // Key light direction in world space; the shader normalizes it. Default is
     // the value the draw loop used to hardcode.
     void setLightDir(float x, float y, float z);
@@ -170,6 +172,13 @@ public:
                             float scale[3]) const;
 
     void setTint(float r, float g, float b, float a = 1.0f);
+    // 0.122.0 readback (RGBA, 4 floats) and local-space AABB of the loaded
+    // model for host-side framing/culling. Bounds use the retained CPU vertex
+    // positions transformed by each mesh node's current global matrix; they are
+    // rest/pose-node bounds, not skin-deformed bounds. Returns false for an
+    // unloaded model, a GPU-only clone without CPU vertices, or NULL outputs.
+    void tint(float out_rgba[4]) const;
+    bool localBounds(float out_min[3], float out_max[3]) const;
 
     // Per-draw overrides. The values are alive only for one draw call, so the
     // same Model can render several scene objects with different tints,
