@@ -1172,3 +1172,9 @@
 - **做法**（`build/body/_patch_v158_shoeclip.py`，源 v157）：prim2 中 y<0.30 且 |x|>0.10 的顶点整删并通用重映射：prim2 391→343v、600→576tri，保留部分 y 1.387..1.419（领结区金饰）；其余 mesh/材质/骨骼零改动。
 - **验收**：lint/cook OK。差分 vs v157：0° 13px、35° 18px、90° 18px、180° 5px、walk_35 18px，全部落在 rows 526–555 鞋区。近景对比 `v157_v158_shoes.png` 金点消失，鞋面干净。UDP 48075：happy/surprised/sad/neutral 全收。性能 idle 66.28 / 67.10 / 70.35 fps，walk 66.85 / 69.57 fps。
 - **入库**：vrm 29,173,012 B SHA256 D96A7EBC…DCFF；wgm 3,501,577 B 9CD3047A…D733；manifest 2330→2357；asset_guard 扫描 2355 文件 / 2357 条 / 黑名单 30 / 感知哈希 28，OK。
+## 173. v159 headpatch「清后脑青色残片」
+- **诊断**（第二轮近景巡检，10 机位 `v159_probe_sheet.png`：头饰正 0,1.74,1.05→0,1.72,0.02、头饰 3/4 0.62,1.76,0.90→0,1.72,0、头饰背 0,1.74,-1.05→0,1.72,-0.02、耳鳍侧/后、左右袖、尾两段、裙背）：头饰正/侧/袖/尾/裙背均干净；**头饰背面视角头顶后方露出一对棱角分明的青色（37,89,138）斑块**，正常四视图距离下仅是隐约暗痕。再加机位 0,1.86,-0.62→0,1.74,-0.03 放大确认。
+- **定位过程**：①先怀疑外层头发之间的头皮层 HairBack（mesh0 p1）从发丝缝露出被 toon 上坡照亮——把其贴图对应 UV 区压暗 ×0.45（`_patch_v159_capshade.py`）后渲染像素**零变化**，证伪；②改用「单 prim 隐藏法」（`_diag_v159_hide2.py`：把候选 prim 的 POSITION 平移 +50m 再 cook，7 候选中 hairback/hair001/long1/long2/head/ahoge 青斑像素保持 8840，**仅 headp1 归零**）；③`_diag_v159_headp1.py` 查明真身：**HeaddressMesh prim1**（mesh7 p1，119v/138tri，全部 UV=(0.406,0.5) 即 palette cell6 亮蓝 (39,124,196)，全绑 joint9 Head），蝴蝶结状飘带件，x ±0.134、y 1.626..1.779、z −0.099..0.009，大部分埋进头发，只两片碎片从外发丝缝钻出。
+- **做法**（`build/body/_patch_v159_headpatch.py`，源 v158）：该 prim 顶点绕 (0,1.69,0) 收缩至 2.5%（落成约 3–6 mm 的退化细缝藏进颅内），索引不动；prim 数 31、材质 8、188 joints、570 morph、104,687 tri 结构全不变（失效三角形不到 1px，cook 未剔除）。头顶后方露出均匀蓝色头发，近景不再有异物感。
+- **验收**：lint/cook OK。差分 vs v158：0° 23px、35° 62px、90° 18px、180° 434px、walk_35 192px，全部落在 rows 41–67 / cols 178–241 头顶后方。对比 `v158_v159_headback.png`。UDP 48076：happy/surprised/sad/neutral 全收。性能 idle 69.20 / 69.62 / 71.13 fps，walk 70.60 / 68.82 fps。
+- **入库**：vrm 29,179,948 B SHA256 975A0575…3971；wgm 3,501,602 B 6FF94351…EF05；manifest 2357→2384；asset_guard 扫描 2382 文件 / 2384 条 / 黑名单 30 / 感知哈希 28，OK。
