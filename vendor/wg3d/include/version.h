@@ -14,9 +14,9 @@
 // release notes.
 
 #define WG3D_API_VERSION_MAJOR 0
-#define WG3D_API_VERSION_MINOR 119
+#define WG3D_API_VERSION_MINOR 120
 #define WG3D_API_VERSION_PATCH 0
-#define WG3D_API_VERSION_STRING "0.119.0"
+#define WG3D_API_VERSION_STRING "0.120.0"
 
 // Integer form for compile-time comparisons: major * 10000 + minor * 100 + patch.
 #define WG3D_API_VERSION \

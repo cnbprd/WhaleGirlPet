@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "47baa0076977c49ac058c4d8c6bc00c5b9d41b9e",
-  "source_commit_subject": "release: v0.119.0 ecosystem demo (installed SDK preset -> scene.json -> runtime frame)",
-  "source_tag": "v0.119.0",
+  "source_commit": "a2e8901e7018fbba161d0c6e05e9f0a5780f66eb",
+  "source_commit_subject": "release: v0.120.0 SDK asset pack (library assets + installed library root autodetect)",
+  "source_tag": "v0.120.0",
   "source_branch": "main",
-  "api_version": "0.119.0",
-  "api_version_int": 11900,
+  "api_version": "0.120.0",
+  "api_version_int": 12000,
   "c_abi_version": 1,
-  "built_at": "2026-12-19T03:35:15+08:00",
+  "built_at": "2026-12-19T04:19:45+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4040026,
-    "sha256": "2E12A6F5748CCDF8996600F090425D0E62F0FA5B055172578FBA2485AD1E7845"
+    "sha256": "EF1380E86B7A0B2D6ECAF8ACF806B32B9C7C1BD7A42CE307CB73F499F27A0FAC"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 593612,
-    "sha256": "AE267624B0B4203807D3362DD884B595F1C6200889A1E135BD74BC5290A8B737"
+    "sha256": "61A722DBE24C1902E757669818F8EECBCAE4BA70C26F17B67F0141BDF6B7506F"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
