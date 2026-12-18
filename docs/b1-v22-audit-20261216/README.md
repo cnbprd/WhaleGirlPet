@@ -1155,3 +1155,10 @@
 - 做法（`_patch_v155_earcolor.py`，基座 v154）：只改 mesh1/mesh2 的 prim0 的 TEXCOORD_0 → 统一 `((12+0.5)/16, 0.5)`（cell12 = 58,74,112 深藏青蓝）；prim1 保持 cell11 白腹；几何/joint/法线/材质全不动。
 - 验收：vrm_lint OK 15 mesh / 31 prim / 104,831 tri / 188 joints / 95 morph；cook OK 104,831 tri / 188 joints / 570 morph / 36 springs；差分 v154→v155：0° 659px、35° 559px、90° 406px、180° 586px（全在 row90–127 耳鳍区）、walk_35 607px；UDP 48072 四情绪全收；性能 idle 69.90 / 67.62 / 68.99 fps、walk 70.62 / 62.57 fps（p50 1.25–2.40 ms、rss 194–198 MB）。对比 `v154_v155_earside.png`（上排侧视：左 v154 灰紫 / 右 v155 深蓝+白腹）、`v154_v155_ear.png`、`v155_four_views.png`。
 - 入库：vrm 27,772,548B SHA256 2A0E7FBB…7B80；wgm 3,506,545B SHA256 6303CB5B…521B；manifest 2249→2276（+27），asset_guard OK（扫描 2274 文件 / manifest 2276 条）。
+## 170. v156 cuffslim「袖口荷叶收小」
+
+- **诊断**：v153 换上的袖口扇贝荷叶在 v155 四视图里仍偏大（R1 0.056、褶幅 0.011），像两只白碟挂在袖端，遮住袖筒金边，显得手短。本轮只做减法：收紧幅度、压平轴向外端。
+- **做法**（`build/body/_patch_v156_cuffslim.py`，源 v155）：沿用 v153 的环生成器，先在 prim3 里删掉旧两圈袖口荷叶（joint∈{50,69} 且 |x|>0.35，400v/640tri），再按新参数重建：贴环 R0=0.032、T0=−0.028 不变；下摆 R1 0.056→0.051；褶幅 A 0.011→0.009；轴向外端 T1 0.030→0.025；轴向波 B 0.009→0.008。仍 400v/640tri、cell3 白、右 joint50 / 左 joint69，不新增 prim/材质。总数 104,831 tri / 188 joints / 570 morph / 8 材质 / 31 primitive 不变。
+- **穿模体检基线**（`build/body/_diag_v156_clipcheck.py`，静坐姿 v155 基座，网格预筛 + tri-tri 相交）：tail（mesh4，988tri）vs 围裙 prim1 / 裙摆荷叶 prim7 / mesh13 ApronFrill 均 0 命中；tail vs 躯干 prim0（26,522tri）93 命中，bbox (0.056,0.94,−0.20)..(0.194,1.081,−0.034)、质心 (0.137,1.002,−0.127)，即尾根从后腰裙背开口穿出处，属设计出口；hair（mesh5，36,056tri）vs prim0 1004、lh9 753、lh14 311 命中，均集中在衣面附近（如头发 vs prim0 质心 (0.029,1.228,0.026) 胸口），系发丝跨衣面的正常叠层，不是外露穿模。结论：静置无缺陷；强运动下的动态穿模仍未定量，留作技术债。
+- **验收**：lint/cook OK。渲染曲线差分（v156 vs v155，逐像素 |Δ| 总和>30）：0° 587px、35° 537px、90° 282px、180° 330px、walk_35 523px，全部落在 row 239–283 两腕袖口区域，无溢出。近景 `v155_v156_cuff.png` 目视略收紧（差异克制，是否到位可再议）。UDP 48073：happy/surprised/sad/neutral 全收。性能 idle 69.74 / 64.31 / 61.11 fps，walk 68.86 / 64.54 fps（首轮 57.77 / 56.21 含 p95 21.77ms 卡顿，静置 4s 复测恢复，判为噪声）。
+- **入库**：vrm 27,940,428 B SHA256 15000B87…E85A；wgm 3,506,545 B CF810789…E013；manifest 2276→2303；asset_guard 扫描 2301 文件 / 2303 条 / 黑名单 30 / 感知哈希 28，OK。
