@@ -1035,3 +1035,10 @@
 - 验收：cook 103,871 tri / 188 joints / 570 morph；UDP 48058 四情绪全收（happy/surprised/sad/neutral）；idle 46.95/36.07/37.83 fps（p50 2.53–3.85ms）、walk 48.14/38.14 fps（p50 2.61–3.80ms）、rss 168–193MB——本轮读数比 v141（57–80fps）偏低，判为宿主机同时段负载抖动（p50 仍 <4ms），非模型回归；四视图 v142_four_views.png、侧视近景 v142_fluke_view.png、walk 3/4 v142_walk_35.png 正常。
 - 观感判定：`v141_v142_fluke_view.png` 同一侧视近景机位左右对照，v142（右）鳍片上缘能明确读出一个下凹缺口把鳍片分成左右两瓣圆叶，即双叶心形/分叉的剪影首次在 420px 级小图里成立；正面/3/4 视图里尾部也更像宽厚的鲸尾叶而非单根钩子。
 - 入库：vrm 24,972,312B SHA256 D8052C00…308D、wgm 3,481,514B SHA256 02422CF3…5762；manifest 1925→1952（+27）、asset_guard 扫描 1950 / 黑名单 30 / 感知哈希 28 OK。
+## 156. v142 RC + 测试安装包 — 最新候选重打发布档案（2026-12-18）
+
+- 打包流程（沿用 v137 模板）：解 v137 zip 到 `build/payload-staging-v142` → 删 `assets/models/whale_girl.*` → cook v142 VRM 到 `<staging>/assets/models/whale_girl.wgm`（103,871 tri / 188 joints / 570 morph，3,480,939B）→ `Compress-Archive` 到 `dist/3d/whale3d-maid-v142-dev.zip`（11,511,728B，32 条目，SHA256 C1535BB1…861D）；`installer/build_3d_installers.ps1` 的 `$packages` 头部插入 v142 条目（PayloadKey `3.4.2-maid-v142-dev`、AppId `WhaleGirlPet3D-Test-MaidV142`、WgmGate）→ `-Only '3.4.2-maid-v142-dev'` 构建 → `dist/3d/WhaleGirlPet-Setup-3.4.2-maid-v142-dev.exe` 11,690,860B SHA256 5853DDF2FE…570F7。
+- 排错：首次静默安装 exit=1、0 文件——原因是先 `Remove-Item` 了目标目录，`/LOG=<dir>\install.log` 指向不存在目录；先 `New-Item` 建好目录再装即 exit 0。
+- 静默安装到 `build/install-test-maid-v142`：exit 0、39 文件、`assets/models/whale_girl.wgm` 哈希 02420DA4…BD03 与包内一致、卸载键 `WhaleGirlPet3D-Test-MaidV142_is1`（显示名“鲸鱼娘 3.4.2”）写入。
+- 安装版验收：idle 38.78/41.56/55.91 fps、walk 59.64/47.17 fps（p50 1.2–2.7ms、rss 168–193MB）；UDP 48059 四情绪全收（happy/surprised/sad/neutral）；抓帧 `v142_installed_idle/side/walk35.png` 正常。
+- RC 档案：`build/candidates/b1-maid-v142-rc-20261218/`（assets 27、evidence 30、installer 2、RC_NOTES.md + SHA256SUMS.txt 共 60 条哈希）；assets/exe 按惯例不入 git，其余 33 文件 + 安装器脚本入 git。
