@@ -1124,3 +1124,10 @@
   - UV 用调色板格心 `((c+0.5)/16, 0.5)`，joint 3 权重 1，法线面积加权并按绕序定向。
 - 验收：vrm_lint OK 15 mesh / 31 prim / 104,967 tri / 188 joints / 95 morph；cook OK 104,967 tri / 188 joints / 570 morph / 36 springs；差分 v150→v151：0° 961px、35° 804px、90° 354px（全在 row134–180 领结区）、180° 0px、walk_35 849px；UDP 48068 四情绪全收；性能 idle 68.10 / 69.31 / 68.40 fps、walk 68.74 / 61.60 fps（p50 1.31–1.67 ms、rss 190–194 MB）。对比 `v150_v151_bow.png`（左 v150 平面 / 右 v151 立体）、`v151_bow.png`、`v151_bow34.png`、`v151_four_views.png`。
 - 入库：vrm 27,134,580B SHA256 1AB521DB…D3A6；wgm 3,509,114B SHA256 A2F03542…6C6C；manifest 2141→2168（+27），asset_guard OK（扫描 2166 文件 / manifest 2168 条）。
+
+## 166. v152 cuff — 泡泡袖金色锯齿饰边改藏青（2026-12-18）
+
+- 诊断：右袖近景（`0.30,1.08,0.62,0.30,1.07,0.14`）里，袖口外侧的「金色锯齿王冠」是 `MaidOutfitMesh` prim0 中 cell2、|x|>0.30、1.20<y<1.40 的顶点（右 +x 162 / 左 −x 150，共 312 个；大量重复位置，相对袖筒轴半径 0.02–0.10 m 乱跳），是减面后被打乱的金色滚边；旁边细蓝「乱丝」是另一层既有几何，未动。
+- 做法（`_patch_v152_cuff.py`，基座 v151）：把这 312 个顶点 TEXCOORD_0 改为调色板 cell0 藏青格心 `(0.5/16, 0.5)`，饰边融进藏青袖筒；不加新几何、不改 indices/joints/weights。曾试追加 torus 金环：R=0.060 r=0.011 悬浮成「手镯」、改 R=0.047 沿 PCA 轴偏移又沉进身体，皆弃用（袖子点云太稀拟合不出环）。
+- 验收：vrm_lint OK 15 mesh / 31 prim / 104,967 tri / 188 joints / 95 morph；cook OK 104,967 tri / 188 joints / 570 morph / 36 springs；差分 v151→v152：0° 570px、35° 802px、90° 740px、180° 155px（全在 row218–262 袖口区）、walk_35 868px；UDP 48069 四情绪全收；性能 idle 62.41 / 66.62 / 66.20 fps、walk 66.34 / 69.73 fps（p50 1.44–1.64 ms、rss 194–198 MB）。对比 `v151_v152_sleeve.png`（左 v151 金锯齿 / 中 v152 袖子近景 / 右 v152 正面腰）、`v152_sleeve_both.png`、`v152_four_views.png`。
+- 入库：vrm 27,268,000B SHA256 01DF1413…72CD；wgm 3,508,989B SHA256 336F5C09…C28F；manifest 2168→2195（+27），asset_guard OK（扫描 2193 文件 / manifest 2195 条）。
