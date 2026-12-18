@@ -1131,3 +1131,11 @@
 - 做法（`_patch_v152_cuff.py`，基座 v151）：把这 312 个顶点 TEXCOORD_0 改为调色板 cell0 藏青格心 `(0.5/16, 0.5)`，饰边融进藏青袖筒；不加新几何、不改 indices/joints/weights。曾试追加 torus 金环：R=0.060 r=0.011 悬浮成「手镯」、改 R=0.047 沿 PCA 轴偏移又沉进身体，皆弃用（袖子点云太稀拟合不出环）。
 - 验收：vrm_lint OK 15 mesh / 31 prim / 104,967 tri / 188 joints / 95 morph；cook OK 104,967 tri / 188 joints / 570 morph / 36 springs；差分 v151→v152：0° 570px、35° 802px、90° 740px、180° 155px（全在 row218–262 袖口区）、walk_35 868px；UDP 48069 四情绪全收；性能 idle 62.41 / 66.62 / 66.20 fps、walk 66.34 / 69.73 fps（p50 1.44–1.64 ms、rss 194–198 MB）。对比 `v151_v152_sleeve.png`（左 v151 金锯齿 / 中 v152 袖子近景 / 右 v152 正面腰）、`v152_sleeve_both.png`、`v152_four_views.png`。
 - 入库：vrm 27,268,000B SHA256 01DF1413…72CD；wgm 3,508,989B SHA256 336F5C09…C28F；manifest 2168→2195（+27），asset_guard OK（扫描 2193 文件 / manifest 2195 条）。
+
+
+## 167. v153 cuffruffle — 袖口白色尖角星替换为扇贝荷叶边（2026-12-18）
+
+- 诊断：v152 近景里袖口那块「白色尖角星」是 `MaidOutfitMesh` prim3 里的两颗各 192v 的白团——注意左右臂挂的是不同 joint：**右臂（+x）joint 50 LeftForeArm、左臂（−x）joint 69 RightForeArm**（v152 曾按 joint 50 只看单侧漏算左臂）。各向同性 std≈0.023/0.028/0.028 m，是一团被打散的 frill，无法靠平滑修形。
+- 做法（`_patch_v153_cuffruffle.py`，基座 v152）：整体删去 prim3 中 `|x|>0.35` 且 joint∈{50,69} 的 768v（右 384 / 左 384；含边界混合三角形共 640tri），再按袖轴 `a=(0.905,−0.249,0.345)`（= 袖筒藏青云质心 (0.413,1.298,0.070) → frill 质心 (±0.48,1.279,0.096) 方向）追加扇贝荷叶环：贴环 R0=0.032 @ t=−0.030 → 下摆 R1 = 0.056+0.011·cos(10θ)，轴向 t = −0.030→+0.030+0.009·cos(10θ+0.6)，nu=40×nv=5 共 2×200v/320tri；UV cell3 白，右 joint50 / 左 joint69 权重 1，法线按径向朝外校正。首版（R0 0.036→R1 0.058、amp 0.007、k=8、t 仅 −0.022→0.016）渲染成光面蘑菇帽，加深折皱后成荷叶边。
+- 验收：vrm_lint OK 15 mesh / 31 prim / 104,327 tri / 188 joints / 95 morph；cook OK 104,327 tri / 188 joints / 570 morph / 36 springs；差分 v152→v153：0° 1419px、35° 1451px、90° 811px、180° 898px（全在 row239–288 两腕袖口区）、walk_35 1323px；UDP 48070 四情绪全收；性能 idle 64.66 / 60.75 / 64.45 fps、walk 61.10 / 63.88 / 67.37 fps（p50 1.34–2.63 ms、rss 194–198 MB；首轮 walk 47.5/54.5 系机器噪声，静置复测 63.88 / 67.37）。对比 `v152_v153_sleeve.png`（左 v152 星形 / 中 v153 右腕 / 右 v153 左腕）、`v153_four_views.png`、`v153_zoom_35.png`。
+- 入库：vrm 27,435,880B SHA256 20A79657…76A5；wgm 3,492,051B SHA256 6FB3900E…5A09；manifest 2195→2222（+27），asset_guard OK（扫描 2220 文件 / manifest 2222 条）。

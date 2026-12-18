@@ -1,0 +1,43 @@
+Log: F:\WhaleGirlPet\build\route_b\v153_udp.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=15 merged=4 max_batch=13
+Cooked model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v153_cuffruffle.wgm (104327 triangles, 208 nodes, 15 meshes)
+Model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v153_cuffruffle.wgm (104327 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:48070
+ShellUi: tray icon file missing, using IDI_APPLICATION
+ShellUi: tray promotion set for key=825478001266438062
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite overlay init failed: manifest missing: F:\whale3d\WhaleGirl3DEngine\build\win-shell-0101\assets/2d_bridge/manifest.json
+Sprite layer unavailable: manifest missing: F:\whale3d\WhaleGirl3DEngine\build\win-shell-0101\assets/2d_bridge/manifest.json
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=28.3 triangles=104327 update_us=209.93 animator=self clip=idle face=open passes model=0.16ms hitmask=13.52ms sprite=0.00ms region=0.85ms frame_last=48.56ms
+fps=26.4 triangles=104327 update_us=173.63 animator=self clip=idle face=open passes model=0.10ms hitmask=16.81ms sprite=0.00ms region=0.94ms frame_last=57.74ms
+fps=27.5 triangles=104327 update_us=163.91 animator=self clip=idle face=open passes model=0.08ms hitmask=17.68ms sprite=0.00ms region=0.85ms frame_last=39.85ms
+Emotion: happy intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+Emotion: surprised intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=29.1 triangles=104327 update_us=203.93 animator=self clip=idle face=smile passes model=0.09ms hitmask=16.77ms sprite=0.00ms region=0.81ms frame_last=23.48ms
+fps=27.8 triangles=104327 update_us=187.80 animator=self clip=idle face=smile passes model=0.11ms hitmask=16.49ms sprite=0.00ms region=0.84ms frame_last=37.45ms
+Emotion: sad intensity=0.80 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=26.2 triangles=104327 update_us=182.67 animator=self clip=idle face=sad passes model=0.16ms hitmask=15.92ms sprite=0.00ms region=0.85ms frame_last=36.95ms
+Emotion: neutral intensity=0.40 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=sad card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=29.2 triangles=104327 update_us=167.89 animator=self clip=idle face=smile passes model=0.15ms hitmask=14.78ms sprite=0.00ms region=0.84ms frame_last=16.13ms
+fps=29.5 triangles=104327 update_us=211.98 animator=self clip=idle face=smile passes model=0.13ms hitmask=12.95ms sprite=0.00ms region=0.82ms frame_last=24.39ms
+fps=28.1 triangles=104327 update_us=183.77 animator=self clip=idle face=smile passes model=0.13ms hitmask=12.95ms sprite=0.00ms region=0.80ms frame_last=33.61ms
+fps=27.8 triangles=104327 update_us=178.56 animator=self clip=idle face=smile passes model=0.12ms hitmask=13.80ms sprite=0.00ms region=0.80ms frame_last=25.62ms
+fixed-step: ticks=654 elapsed=10.4640 step=0.016000
