@@ -3,7 +3,7 @@
 
 /*
  * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
- * (0.113.0; the C ABI surface is unchanged since 0.112.0).
+ * (0.114.0; the C ABI surface is unchanged since 0.112.0).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
  * It exposes the scene description / scene.json layer, version identities,
