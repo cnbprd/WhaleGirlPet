@@ -1178,3 +1178,10 @@
 - **做法**（`build/body/_patch_v159_headpatch.py`，源 v158）：该 prim 顶点绕 (0,1.69,0) 收缩至 2.5%（落成约 3–6 mm 的退化细缝藏进颅内），索引不动；prim 数 31、材质 8、188 joints、570 morph、104,687 tri 结构全不变（失效三角形不到 1px，cook 未剔除）。头顶后方露出均匀蓝色头发，近景不再有异物感。
 - **验收**：lint/cook OK。差分 vs v158：0° 23px、35° 62px、90° 18px、180° 434px、walk_35 192px，全部落在 rows 41–67 / cols 178–241 头顶后方。对比 `v158_v159_headback.png`。UDP 48076：happy/surprised/sad/neutral 全收。性能 idle 69.20 / 69.62 / 71.13 fps，walk 70.60 / 68.82 fps。
 - **入库**：vrm 29,179,948 B SHA256 975A0575…3971；wgm 3,501,602 B 6FF94351…EF05；manifest 2357→2384；asset_guard 扫描 2382 文件 / 2384 条 / 黑名单 30 / 感知哈希 28，OK。
+
+## 174. v160 stocktuck「袜口顶带收进裙内」
+- **诊断**（第三轮近景巡检 10 机位 `v160_probe_sheet.png`：裙背 0,0.82,-1.0→0,0.72,-0.1、裙背 3/4 -0.7,0.85,-0.85→0,0.72,-0.12、尾鳍 0.7,0.95,-0.95→0.35,0.95,-0.45、**尾根 0.6,1.05,-0.4→0.15,1.02,-0.12**、鞋底、裙前 3/4、裙背近等）：在裙背尾根旁看到一枚浅灰白色（153,156,160）平面小三角残片（屏幕 rows 384–409、cols 71–101，近景放大 `v160_zoom_tailroot.png`），不像头馀类曲面。
+- **定位**：用 `_diag_v160_sliver.py` 做 11 候选 prim 的“平移 +50m 隐藏测试”（每个 prim 整体沿 X 平移 +50m 重 cook 再同机位渲染）：10 个候选（skin/hairback/apron/white3/hem7/apronfrill/hair001/shoes5/long1/long2）的残片窮区亮像素保持 394，**仅 stock（StockingsMesh = mesh12 p0，476v）归零**；且隐藏后该处颜色为裙面藏青（21,29,45），证明确是補在裙背外面的袜口顶带垃垃。几何态：袜子顶带 y0.93–0.977 每排 28v，两腿中心 x≈±0.092，顶带最大半径 0.112m，而裙面在该高度半径约 0.18–0.20m，选择收进朵内而不动裙子。
+- **做法**（`build/body/_patch_v160_stocktuck.py`，源 v159）：仅改 mesh12 p0 的 POSITION（重写 accessor，其余 NORMAL/UV/JOINTS/WEIGHTS/索引原样拷贝）：对 y>0.87 的 84 个顶带顶点，以 6cm 平滑斜坡 t=smoothstep((y−0.87)/0.06) 向脚心 cx=±0.092、z=0 径向收笼最多 10%（sc=1−0.10t），顶带最大半径 0.112→0.101。总数 104,687 tri / 31 prim / 8 材质 / 188 joints / 570 morph / 36 springs 不变。
+- **验收**：lint/cook OK。近景 `v160_tailroot` 残片亮像素 394→0，只影响 rows 383–410 / cols 70–102（5EE→0）；对比 `v159_v160_tailroot.png`。差分 vs v159：0° 6px、35° 6px、90° 15px、180° 11px、walk_35 81px（均落在 rows 281–295 下摆区，为袜口内收后透出量减少）。UDP 48077：happy/surprised/sad/neutral 四情绪全收。性能 idle 66.78 / 70.72 / 68.07 fps，walk 66.41 / 64.54 fps（p95 3.3–4.4ms）。
+- **入库**：vrm 29,210,936 B SHA256 5EEE94FA…4D3D；wgm 3,501,602 B BE80641E…1E5E；manifest 2384→2411（+27）；asset_guard 扫描 2409 文件 / manifest 2411 条 / 黑名单 30 / 感知哈希 28，OK。
