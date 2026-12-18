@@ -17545,6 +17545,168 @@
       "sha256": "b4265508607e299a4eb278add468bc9b7013c341f37f632bd49f5c8a858f9e59",
       "license": "self",
       "provenance": "v179 重做双手（hand）：旧手（mesh0 p0, |x|>0.499, 818v/1202tri/侧）实测只是 2.6cm 小团块(x 0.499..0.5245)+4 根 1cm 细指桩(Ø5.5mm)+一根 3cm 针状拇指(基 12mm→尖 0) → 渲染中双手读作白色尖锥/刀片。本版 _patch_v179_hand.py 只改 mesh0 p0：删旧手三角(任一顶点 |x|>0.499，每侧 1202 → 共 2404)，在腕环(x≈0.4966, 13v, 中心 y1.396/z−0.0278, 半高 15.5mm/半宽 22.6mm)外新建「连指手套」式手：手掌 7 段超椭圆截面(x 0.487..0.549, 半高 15.5→12.0mm, 半宽 22.6→29.0mm, 指数 2.2→2.7, 16 列) + 指套圆顶 6 环(x 0.549..0.601, sc=(1−u^3)^0.5 钝顶) + 拇指胶囊(基 (0.517,1.390,−0.006) 方向 (0.50,−0.10,0.86) 化, 长 3.2cm, R 6.4→5.8mm 半球帽, 10 列)；每手 270 新顶点 / 510 新三角。新顶点权重 100% 挂手骨（x>0: joint 51 J_Bip_L_Hand；x<0: joint 70 J_Bip_R_Hand），UV 固定 (0.86,0.55)（body 图集 _10 实测 (250,235,222) 肤色）；法向按三角面积加权平滑重算，绕序按外法向自动校正（掌/指外翻率 1.000→翻, 拇指 0.000→不翻），左手为镜像+反绕序。旧手 818v/侧 留作孤立顶点不再被索引。新右手 bbox x 0.487..0.601 y 1.3805..1.4115 z −0.054..0.0221（总长 10.4cm, 宽 5.8cm）。全模 114644 tri(−1384)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114644 triangles/188 joints/570 morph targets。差分 vs v178：0°/35°/90°/180° 473/540/508/257 px（rows 243–281 双手区，cols 左右手），walk_35 552；legs/legSide/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack 全 0（未波及）。观感：双手从短尖锥变为更宽更长、末端圆钝的手套形掌（90° 视角最清楚：圆头长圆板；35° 见掌面 5cm 宽），不再有针状拇指。排错：① 初版顶点基址误用环数(count)而非顶点数 → cap/拇指索引错位，改 nr*COLS 基址；② 镜像三角忘加 n0 偏置指向旧身体顶点段，已补；③ 拇指外法向判据首版仅径向，端帽半球一半判负(0.527)，改为端帽区叠加 +td。UDP 48096 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 93%）idle 26.93/55.50/44.22 fps、walk 38.17/38.64 fps, p50 2.05-5.11ms, p95 2.90-21.86ms, p99 7.29-25.72ms, hitch=1, rss 173.4-173.5MB（idle1/walk1 抖动来自机噪）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex22.msz",
+      "sha256": "b001eaed87e4762e734b1ec4de245dab7ee8a1c6aef17071ab68085fffd2e806",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.vrm",
+      "sha256": "8935908b469767221894c25a555a6feef813b18fbb7dbc4a87c33fcb0678e07f",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v180_clean.wgm",
+      "sha256": "8c1770eeb2efb6e02a96928cd90d6a16cfbe5f0cfdd1a3d9a2ca6e215d770079",
+      "license": "self",
+      "provenance": "v180 零面积三角清理（clean）：全模 31 个 prim 逐一按面积 <1e-10 m^2 删退化三角，共删 553 个（m6 p5 鞋壳 426 = v177 夹列遗留；m5 p0 头发 121；m1 p0 耳鳍L 1、m2 p0 耳鳍R 1、m8 p0 呆毛 1、m11 p0 鲸鱼标 3）；只换各 prim 的 indices accessor，顶点/属性/关节/权重/材质/节点/网格结构全不动。全模 114644 → 114091 tri(−553)，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs；lint OK；cook 114091 triangles/188 joints/570 morph targets。差分 vs v179：十六机位（0/35/90/180/legs/legSide/walk_35/sh0/sh35/sh90/sh270/zF/z35/zSide/zSideR/zBack）逐像素 |Δ|>30 的像素数全为 0，通道和最大差 2–3（8bit 舍入级）→ 视觉零变化，确认删的确实都是不渲染的退化三角。UDP 48097 happy/surprised/sad/neutral 全收；性能（Win32_Processor.LoadPercentage 实测 91–100%，机噪大）idle 27.48/35.64/24.78/24.68 fps、walk 27.89/30.63/45.11 fps, p50 2.12-6.78ms, p95 6.74-54.09ms, p99 7.38-105.12ms, hitch 1-4, rss 173.5-195.5MB（低值与 hitch 随主机抢占抖动，与 v179 无结构性差异）。"
     }
   ]
 }

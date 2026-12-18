@@ -1,0 +1,23 @@
+Log: F:\WhaleGirlPet\build\route_b\v180_udp.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v180_clean.wgm (114091 triangles, 208 nodes, 15 meshes)
+Model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v180_clean.wgm (114091 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Clip: walk
+Animator: self; clip: walk; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+clip fade end: walk
+summary mode=headless frames=60 fps=30.6 interval_p50=3.26ms p95=24.08ms p99=105.12ms work=6.19ms hitch=2 update=0.34ms render=0.63ms readback=1.44ms region=0.00ms overlay=0.00ms swap=0.00ms rss=173.6MB private=296.8MB clip=walk face=open
+headless done frames=60 gl_error=0x0 center_alpha=255 render=1 summary=F:\WhaleGirlPet\build\route_b\v180_perf_walk2.json
+Dynamics state: on=1 target=(0.0000,0.0000) x=0.0000 y=0.0000 squash=1.0000 scale=(1.0000,1.0000)
