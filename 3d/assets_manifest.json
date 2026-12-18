@@ -16087,6 +16087,168 @@
       "sha256": "357f22555a4d98a4bc1699df264a95540710b255fe89035c31a7162c107a75ae",
       "license": "self",
       "provenance": "v170 鞋帮重建（shoe）：v169 的鞋是 c0/c1 两块沿 z 8 环的空心胶囊(82v/160tri)，正面看鞋面是深色椭圆洞，鞋底 y0.0474 高于脚底(y0.015) 32mm、脚皮肤(y 0.015..0.1419, z -0.092..0.149)露在鞋外。中间失败：A) 追加'白袜包脚'(脚皮肤+4mm 进 mesh12) 后发现 -x 侧袜脚即使壳离线放到 20mm 仍渲染在壳前（左右数据镜像对称：位置/绕序/JOINTS/法线逐项核对一致，判为引擎侧单侧遮挡问题），弃用；B) 玛丽珍横带 c2..c7 原坐标 y0.098..0.107 在新鞋口(y0.086)上方成'耳片'悬空，下移/平移后仍出耳，整体弃用。本版 _patch_v170_shoe.py：鞋壳替换 c0/c1 —— 沿 z 15 站(Z0 -0.0915..Z1 0.146)，每站对'脚皮肤三角形 ∩ 平面 z=z_i'求交得质心 c 与 360° 支撑 r(θ)+7mm，r 沿站 2 遍 [1,2,1] 平滑；鞋口 z<-0.045 裁 y<=0.094(后跟杯)、-0.045<=z<0.030 裁 y<=0.086(低口)、z>=0.030 不裁(包头)；每站沿含底(270°)允许弧采 36 列，底 y 夹到 0.015 平底；鞋头 Z1 后追加 3 个圆顶环(绕 (cx,0.015) 收缩 0.80/0.56/0.28，每环 +3mm z)+顶点扇形封口，后跟 Z0 质心扇形封口；鞋壳 1300v/2520tri，JOINTS=97(x>0)/110(x<0) 权重 1，UV (0.34375,0.5)。材质未动(mesh6 p5 仍 MaidPalette)，面数 112540 -> 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v169s：0°1369px、35°1593px、90°787px、180°409px、walk_35 1566px，全落 rows 527-582 cols 158-260（双足）。UDP 48087 happy/surprised/sad/neutral 全收。性能（实测时主机 CPU 负载 100%，噪声大）：idle 37.59/23.29/49.64 fps、walk 39.41/42.36 fps，p50 1.97..8.95ms，rss 173..194MB，相对 v169s 无资产侧退化证据（仅 +2128 tri）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex22.msz",
+      "sha256": "b001eaed87e4762e734b1ec4de245dab7ee8a1c6aef17071ab68085fffd2e806",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.vrm",
+      "sha256": "f8d74062d79cc228398e23b65d84a0035696fb14c99c28e8a740fb3e418e9f90",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v171_shoe2.wgm",
+      "sha256": "79f1d9b868782f4a968ccc51502e4c14c8ece452a8d3ad2238e2733557fa5db2",
+      "license": "self",
+      "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
     }
   ]
 }

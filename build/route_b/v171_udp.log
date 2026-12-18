@@ -1,0 +1,48 @@
+Log: F:\WhaleGirlPet\build\route_b\v171_udp.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=15 merged=4 max_batch=13
+Cooked model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v171_shoe2.wgm (114668 triangles, 208 nodes, 15 meshes)
+Model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v171_shoe2.wgm (114668 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:48088
+ShellUi: tray icon file missing, using IDI_APPLICATION
+ShellUi: tray promotion set for key=825478001266438062
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite overlay init failed: manifest missing: F:\whale3d\WhaleGirl3DEngine\build\win-shell-0101\assets/2d_bridge/manifest.json
+Sprite layer unavailable: manifest missing: F:\whale3d\WhaleGirl3DEngine\build\win-shell-0101\assets/2d_bridge/manifest.json
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=26.9 triangles=114668 update_us=186.78 animator=self clip=idle face=open passes model=0.22ms hitmask=0.52ms sprite=0.00ms region=1.05ms frame_last=41.76ms
+fps=25.2 triangles=114668 update_us=182.43 animator=self clip=idle face=open passes model=0.18ms hitmask=0.47ms sprite=0.00ms region=1.08ms frame_last=39.70ms
+fps=25.2 triangles=114668 update_us=223.75 animator=self clip=idle face=open passes model=0.18ms hitmask=0.50ms sprite=0.00ms region=1.26ms frame_last=70.51ms
+Emotion: happy intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+Emotion: surprised intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=22.3 triangles=114668 update_us=447.84 animator=self clip=idle face=smile passes model=0.24ms hitmask=0.52ms sprite=0.00ms region=1.37ms frame_last=81.66ms
+fps=27.3 triangles=114668 update_us=203.21 animator=self clip=idle face=smile passes model=0.23ms hitmask=0.49ms sprite=0.00ms region=1.25ms frame_last=32.33ms
+Emotion: sad intensity=0.80 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=blink card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+pick: joint=J_Bip_C_Chest dist=3.236 kind=body
+Dynamics release: x=0.0016 y=0.0583 vx=0.0121 vy=0.4560 squash=0.9875
+fps=27.1 triangles=114668 update_us=179.32 animator=self clip=idle face=sad passes model=0.24ms hitmask=0.48ms sprite=0.00ms region=1.85ms frame_last=33.23ms
+Emotion: neutral intensity=0.40 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=sad card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+Dynamics release: x=-0.0081 y=0.0850 vx=-0.0599 vy=0.3815 squash=0.9875
+fps=26.3 triangles=114668 update_us=303.94 animator=self clip=idle face=smile passes model=0.23ms hitmask=0.49ms sprite=0.00ms region=2.35ms frame_last=43.89ms
+fps=24.1 triangles=114668 update_us=174.54 animator=self clip=idle face=smile passes model=0.23ms hitmask=0.50ms sprite=0.00ms region=2.25ms frame_last=44.99ms
+Dynamics release: x=-0.0183 y=0.1338 vx=-0.4211 vy=0.1024 squash=0.9884
+Dynamics release: x=-0.0853 y=0.1738 vx=0.6010 vy=-0.1074 squash=0.9905
+fps=23.9 triangles=114668 update_us=321.74 animator=self clip=idle face=smile passes model=0.23ms hitmask=0.50ms sprite=0.00ms region=2.14ms frame_last=49.58ms
+pick: joint=J_Sec_R_SkirtFront_end_01 dist=3.118 kind=body
+fps=28.6 triangles=114668 update_us=195.67 animator=self clip=idle face=smile passes model=0.22ms hitmask=0.48ms sprite=0.00ms region=2.56ms frame_last=24.12ms
