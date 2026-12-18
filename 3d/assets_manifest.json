@@ -15277,6 +15277,168 @@
       "sha256": "6cd365f5a35c7b673ad78b1710c7b3d6df6462908b9f168558ae032bc0538c51",
       "license": "self",
       "provenance": "v165 围裙鲸鱼徽标平滑重建：正面徽标特写（v164_probe_badgeZ）显示 mesh11 WhaleBadgeMesh 仅 123v/41tri，由 16 边扇面蓝身 + 10 边白腹 + 六边形白眼 + 六边形水滴 + 三角背鳍 + 两片单三角尖尾组成，近看棱角明显。做法（_patch_v165_whalewise.py，整块重建 mesh11 p0，接缝全用新顶点）：按原轮廓参数换平滑网格——蓝身椭圆(中心 -0.0084,1.01435；rx0.04435 ry0.02685) 64 段扇面 z0.2028；白腹椭圆(中心 -0.0127,1.0054；rx0.0258 ry0.0098，较原缩 1.7mm 防溢出轮廓) 40 段 z0.2038；白眼圆 r0.0042 20 段 z0.2038；蓝水滴圆 r0.0043 20 段 z0.2057；背鳍与上下尾叶改为 8 段二次贝塞尔曲线带（端点/尖端沿用原坐标），共 202v/192tri，法线全 +z，UV 蓝 0.40625 / 白 0.09375，joint1 weight1。总 103316 tri（+151），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。排错：①首版漏掉背鳍，补回曲线带；②白腹椭圆左下略超出蓝身轮廓造成缺口，白腹 rx/ry 各收小后轮廓完整。差分 vs v164：0°162px、35°121px、90°13px、180°0px、walk_35 123px（rows 254-279 徽标区）。性能 idle 68.26/74.08/64.49，walk 65.52/61.87 fps（p95 3.3-4.5ms）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex22.msz",
+      "sha256": "b001eaed87e4762e734b1ec4de245dab7ee8a1c6aef17071ab68085fffd2e806",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.vrm",
+      "sha256": "cb1122cb263e2f9fcc93a37ff10857bdb0124c8ab544149165d1a6bdb13457f4",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v166_apronfrill.wgm",
+      "sha256": "77cc7b3f09d41adb0d787665a23d099b9c0d81877443fe9cc8fa2a387104eed9",
+      "license": "self",
+      "provenance": "v166 围裙两侧荷叶边：对照立绘（ref_front_torso.png）围裙两竖边有连续荷叶褶边，模型里 p1 围裙裙片只是裸白面（右边缘实测 y0.774 x0.1688 z0.2052 → y1.072 x0.1330 z0.0700）。做法（_patch_v166_apronfrill.py）：沿左右两条边缘各生成 42 行 × 3 列褶皱带（内/中/外），宽 24mm，按 62mm 周期做 7.5mm 手风琴褶皱（中排 +褶、外排 -褶，外缘再沿 y 抖 4.5mm），法线由新增三角面积加权并统一朝离轴向外，UV 白 0.09425，JOINTS/WEIGHTS 取最近围裙顶点。新增 252v/328tri，p1 1322→1574v；总 103644 tri（+328），15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v165：0°786px、35°663px、90°225px、180°0px、walk_35 660px（rows 255-349 围裙两侧）。性能 idle 58.70/52.46/64.92/67.87，walk 67.39/61.22 fps（首测 idle1 40.94 为机器负载噪声，静置 3 秒复测 58.70）。"
     }
   ]
 }
