@@ -12199,6 +12199,168 @@
       "sha256": "3fa6bcd748671d790c25386655697287d22b5bf5eb9dc7a7918e13c2e699be8c",
       "license": "self",
       "provenance": "v146 腰后白蝴蝶结：程序化生成 150v/280tri 追加进 MaidOutfitMesh prim0（MaidPalette doubleSided，UV cell1 白，绑 Spine 关节权重1）：中央结 2 椭球环(±0.082,1.068,-0.170) 半径 0.072×0.046×0.016 绕 y 外撇 ±0.30rad + 结心 0.021×0.027×0.017 + 两条下垂飘带(宽 0.036→0.052、厚 10mm、垂到 y≈0.857、z 由 -0.176 到 -0.198 贴合裙背)；整体包围盒 x[-0.147,0.147] y[0.850,1.114] z[-0.203,-0.149]；在长发表面下方，背面/后3/4 视图露出双环与两条白带；cook 104151 tri / 188 joints / 570 morph / 36 springs / 8 材质 / 31 prim"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex22.msz",
+      "sha256": "6ebac338a4d4ea59df458c323c2d866c81145d706b710eb94596f99ff7da1706",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.vrm",
+      "sha256": "8e6f2cc9861cee1a82d71b97973726fa76eb92ed2831f4920f2c30e0b20ed7f1",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v147_earfin.wgm",
+      "sha256": "1d85119c0f2f5daf99b52da4612257d33093ada444118e6317a84e7d4864f14e",
+      "license": "self",
+      "provenance": "v147 耳鳍配色+法线修正：仅改 maid_palette16 图（image22）cell10/11 两枚仅被 EarFinL/R 使用的色块——上鳍 cell10 (40,56,116)→(90,108,172) 深海蓝（渲染实测均值由 (36,49,100)→(80,94,148)，对齐立绘上鳍 ~(80,90,145)）；腹面 cell11 (252,252,255)→(232,240,255) 冷调珠光白；同时翻转 EarFinL/R prim1 腹面层 124 个顶点的法线（原为朝内的 (-0.67,0,-0.74)，被背面打光才显灰 (159,162,173)→翻转后 (201,205,220)，对齐立绘腹面 ~(185,192,220)）；几何零改动 104151 tri / 188 joints / 570 morph / 8 材质 / 31 prim；新 PNG 追加为 bufferView 1111 并改指 image22"
     }
   ]
 }
