@@ -13333,6 +13333,168 @@
       "sha256": "6fb3900eb708658f52ee1d0505c1903cc72ed197264e7285bfd9aee2d6d95a09",
       "license": "self",
       "provenance": "v153 袖口白色星形 frill 改为规则荷叶边：mesh6 prim3 中两颗 192v 混沌白团（右 +x joint50、左 -x joint69，共 384v/640tri，各向同性 std≈0.028m 渲染成尖角星）整体删去（边界混合三角形一并丢弃 640tri），改按袖轴 a=(0.905,-0.249,0.345)（袖心→frill 质心）追加扇贝荷叶环 2×200v/320tri：贴环 R0=0.032 → 下摆 R1=0.056+0.011·cos(10θ)，轴向 t −0.030→+0.030+0.009·cos(10θ+0.6)，nu40×nv5，cell3 白，joint50/69 权重1；104327 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1419px、35° 1451px、90° 811px、180° 898px（row239-288 两腕袖口区）、walk_35 1323px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex22.msz",
+      "sha256": "b001eaed87e4762e734b1ec4de245dab7ee8a1c6aef17071ab68085fffd2e806",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.vrm",
+      "sha256": "5a9c5caf5d1bf82ce9c804c02f556b53403722b56a80bd6724d52313cd912e49",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v154_headtier.wgm",
+      "sha256": "cfdb4cc4923d9ea9dec0ff27f6842293b3e007209175c91069cb57d0782be545",
+      "license": "self",
+      "provenance": "v154 女仆头饰加内层白荷叶边：HeaddressMesh prim0（4998v/9168tri，全 joint9 Head）原为单层奶油色镂空光环（归一化椭圆 AX=0.20/YC=1.70/BY=0.16，覆盖 φ−60..240°，内缘 nr 0.68–0.9、外缘 0.95–1.26、z 0.016..0.091），3/4 视角显扁；在发顶（nr≤0.36）与外层之间插入内层白褶边环：贴环 nr_in(φ) 按发量净空表插值（0.39–0.86），下摆 nr_out=nr_in+0.22+0.030·cos(15φ)，z 0.020→0.062+0.007·cos(15φ+0.6)，64 列×5 行=320v/504tri，cell3 白，joint9 权重1，法线朝 +z；prim0 4998→5318v、9168→9672tri；首版下摆 +0.30/0.035 盖住过多蕾丝，改 +0.22/0.030 后露出外圈蕾丝花纹；104831 tri / 188 joints / 570 morph / 8 材质 / 31 prim；差分 0° 1663px、35° 1151px（row32-109 头饰区）、90° 2px、180° 253px、walk_35 1391px"
     }
   ]
 }
