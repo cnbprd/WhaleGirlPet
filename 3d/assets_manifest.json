@@ -14953,6 +14953,168 @@
       "sha256": "8da2adb328abc23a3460aa13d821eeee8cf6d47f48e4b9d383835d74dfbb0ec8",
       "license": "self",
       "provenance": "v163 领口/肩部白色残留清理：正面近景（v162_probe_collarF）发现领结后方横贯一条白色直棒（x±0.167,y1.413..1.438,z-0.039..0.104），肩外侧还有两块悬空白块（x±0.441..0.533,y1.213..1.329,z0.053..0.160，旧T-pose袖口荷叶残留）。三者都在 mesh6 p3 白色荷叶 prim 里，隐藏测试把那条横带移走后领口恢复干净。做法：按连通分量删掉 520v 横带 + 2×200v 悬空块（共 920v/1664tri）并压缩顶点（2682→1762v，4592→2928tri），不新增几何。总 103165 tri（-1664），lint/cook OK 15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v162：0°1456px、35°1367px、90°666px、180°790px、walk_35 1363px（rows 138-281 领口与肩线区）。性能 idle 58.96/53.14/58.94，walk 58.94/60.33 fps（p95 4.0-6.3ms），较前两版整体偏低、疑为机器负载噪声，未复跑。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex22.msz",
+      "sha256": "b001eaed87e4762e734b1ec4de245dab7ee8a1c6aef17071ab68085fffd2e806",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.vrm",
+      "sha256": "6f03563f0c52dc2b8211e7faac96a9582dc0d5e800c428dfbd09a9be9f709315",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v164_buttonseat.wgm",
+      "sha256": "66753f112d46b86e3ba783470ce29a16ff67511398ed2a72b497adc7ccb7ae56",
+      "license": "self",
+      "provenance": "v164 围裙六颗纽扣贴面：正面近景（v164_probe_bibF vs v163_probe_bibF）发现六颗纽扣排在一张近垂直平面 z0.189..0.208，而围裙胸片是斜曲面 z0.15->0.218：下两颗悬空 2cm 多，最上一颗被胸片上缘折边盖住只剩半月。做法（_patch_v164_buttonseat.py，仅改 mesh6 p4 POSITION）：按连通分量逐个纽扣求中心 (x,y)，取胸片 p1 在中心 ±2.2cm(x)/±1.6cm(y) 邻域内的最大 z 作为布面高度，整体平移使纽扣背面前移到 布面+3mm，六颗 dz 依次 -0.0202/-0.0096/+0.0028/+0.0184/+0.0145/+0.0235。面数不变 103165 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v163：0°45px、35°204px、90°10px、180°0px、walk_35 192px（仅 rows 189-238 纽扣列）。首次按 zmax 对齐时最上纽扣仍被折边半遮呈月牙，改为按 zmin 对齐（整颗浮出布面 3mm）后六颗均为完整圆形。性能 idle 65.36/60.04/67.59，walk 70.37/66.71 fps（首测 idle2 28.68、walk2 54.75 属瞬时异常，静置 2 秒复测得上述值）。"
     }
   ]
 }
