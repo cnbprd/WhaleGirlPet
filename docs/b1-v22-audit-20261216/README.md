@@ -1101,3 +1101,14 @@
 - 验收：vrm_lint OK 15 mesh / 31 prim / 104,271 tri / 188 joints / 95 morph；cook OK 104,271 tri / 188 joints / 570 morph / 36 springs；四视图差分 v148→v149：0° 0px、35° 79px、90° 140px、180° 3,029px（全在 row241–321 / col158–264 腰后蝴蝶结区）、walk_35 48px；UDP 48066 四情绪全收（happy/surprised/sad/neutral）；性能 idle 61.20 / 67.92 / 71.12 fps、walk 68.89 / 65.53 fps（p50 1.37–1.61 ms、rss 194–198 MB）。
 - 排错记录（PowerShell 陷阱）：四视图脚本里用了 `@{0='…';35='…'}` 整数键哈希表却用字符串 `$cams['0']` 取值 → 得到 $null → 传 `--camera=` 空串,引擎回退默认机位，导致整身轻微缩放（diff 29k–81k px，误以为是动画相位差）。改用字符串键后差分立刻落回预期（正面 0px）。另：headless 实际只跑 60 帧（`frames:60`），`--duration` 超过 0.96s 的部分被忽略，不影响复现性。
 - 入库：vrm 27,026,040B SHA256 1881763C…B7F2；wgm 3,491,474B SHA256 64CBB738…7ED5；manifest 2087→2114（+27），asset_guard OK（扫描 2112 文件 / manifest 2114 条）。
+
+## 164. v150 bibruffle — 围裙胸兜前推贴合胸面 + 荷叶边顶缘（2026-12-18）
+
+- 诊断（`_diag_v150_apron.py` / `_diag_v150_bib.py` / `_diag_v150_bibtop.py` / `_diag_v150_cells.py`）：`MaidOutfitMesh` prim0=navy 12,744v（含 bodice）、prim1=白色围裙面 1,272v/2,324tri（x±0.17、y0.773–1.284、z0.063–0.289）、prim4=纽扣列 90v（6 颗平盘，y 1.138–1.279，z 0.180–0.194）、prim7=围裙下摆荷叶边+金边（y0.745–0.837）；胸兜（bib）上缘 y=1.283 在 x=0 处 z 仅 0.157，而 navy bodice 在 x±0.04–0.08 鼓到 z≈0.208 → 两张面相交，渲染成胸兜上缘被上衣啃出锯齿缺口（`v149` 胸口近景）。
+- 做法（`_patch_v150_bibruffle.py`，基座 v149）：
+  - A 围裙前推：prim1 中 336 个 y∈(1.16,1.290]、|x|<0.13、z>0.10 的顶点，按 w=min(1,(y-1.16)/0.08) 前推至 z≥envelope(x,y)+0.008（envelope=bodice+bib 顶点 ±3cm/±1.6cm 窗口 z 的 92 分位，窗内 <3 点回退 0.20）；最大推移 dz=0.051；
+  - C 纽扣跟随：prim4 中 y>1.16 的 56 个顶点按同权前推到 z + w·max(0, envelope+0.012 − z)，6 颗纽扣重新浮在围裙面上（第一次写成 `target=w*(env+0.012)` 把目标值缩小了，只推动 2 颗，改为相对增量后 56 点全动）；
+  - B 荷叶边顶缘：prim1 追加 4 行×29 列条带 116v/168tri，x∈[−0.108,0.108]、y 1.286→1.310，z = envelope(x,min(y,1.296)) + 0.013 + 0.0025·cos(2πi/6+0.25j)（约 4.5 折轻褶，端部 taper 收进上衣），顶行叠加 0.004cos+0.002sin 波边；UV cell1 白、joint/weight 从最近围裙顶点复制（joint3 UpperChest 114 / joint2 Chest 2，权重归一）；底缘 lift 到 1.286 让开顶纽扣（y≤1.279）。
+  - 迭代：第一版用 y1.252–1.302 的强褶（amp 0.009、周期 4 列）盖住了顶纽扣且整条发灰成"冰碴"感；第二版 0.0035 仍灰；定版 amp 0.0025、周期 6、贴顶缘（1.286–1.310）后呈浅灰荷叶边，6 颗纽扣全露，侧面无悬空。
+- 验收：vrm_lint OK 15 mesh / 31 prim / 104,439 tri / 188 joints / 95 morph；cook OK 104,439 tri / 188 joints / 570 morph / 36 springs；差分 v149→v150：0° 650px、35° 833px、90° 306px（全在 row178–233 胸口）、180° 0px、walk_35 849px；UDP 48067 四情绪全收；性能 idle 61.12 / 71.54 / 63.93 fps、walk 63.79 / 61.43 fps（p50 1.28–1.93 ms、rss 194–198 MB）。对比图 `v149_v150_chest.png`（正）、`v150_chest.png`、`v150_chest34.png`、`v150_four_views.png`。
+- 入库：vrm 27,115,372B SHA256 DAAB9F07…BA49；wgm 3,496,658B SHA256 93FF767B…5AC2；manifest 2114→2141（+27），asset_guard OK（扫描 2139 文件 / manifest 2141 条）。
