@@ -1065,3 +1065,10 @@
 - 静默安装到 `build/install-test-maid-v145`（先建目录）：exit 0、39 文件、wgm 哈希 A65983FA…EA5D 与包内一致、卸载键 `WhaleGirlPet3D-Test-MaidV145_is1` 写入。
 - 安装版验收：idle 64.01/64.78/41.42 fps、walk 31.77/41.02 fps（p50 1.5–2.2ms、rss 168–197MB）；UDP 48062 四情绪全收；抓帧 `v145_installed_idle/side/walk35.png` 正常。
 - RC 档案：`build/candidates/b1-maid-v145-rc-20261218/`（assets 27、evidence 36、installer 2、RC_NOTES.md + SHA256SUMS.txt 共 66 条哈希），并在 RC_NOTES 注明取代 v142 RC；assets/exe 不入 git，其余入 git。
+## 160. v146 waistbow — 腰后白蝴蝶结上线（2026-12-18）
+
+- 新增脚本 `build/body/_patch_v146_waistbow.py`（基座 v145 VRM，读取 MaidOutfitMesh prim0 后追加 150v/280tri，不新增 primitive，仍是 31 prim / 8 材质）：程序化生成 ① 结心椭球（0,1.062,-0.170）半径 0.021×0.027×0.017；② 左右两个扁椭球环（±0.082,1.068,-0.170）半径 0.072×0.046×0.016，绕 y 轴外撇 ±0.30rad，让环贴着后背弧形；③ 两条下垂飘带（贝塞尔近似直线段，nb=4 段），从结下 (±0.012,1.050,-0.176) 垂到 (±0.062,0.857,-0.198)，宽 0.036→0.052、厚 10mm，z 从 -0.176 到 -0.198 贴合裙背（裙背在 y1.04–1.08 处 z≈-0.148，y0.92 处 -0.186）。
+- 排版约束：全部顶点 UV 取 MaidPalette cell1 白 (0.09375,0.5)、绑 J_Bip_C_Spine（joint 1）权重 1、法线按面积加权并统一朝外；包围盒 x[-0.147,0.147] y[0.850,1.114] z[-0.203,-0.149]；顶点追加进 prim0 后 16,602 顶点、26,402 tri，u16 索引未溢出。
+- 验收：lint OK 104,151 tri / 15 mesh / 31 prim / 188 joints / 570 morph；cook 104,151 tri / 188 joints / 570 morph；UDP 48063 四情绪全收；idle 55.82/60.25/38.90 fps、walk 50.30/43.84 fps（p50 1.83–2.80ms、rss 172–193MB）；四视图 v146_four_views.png、后 3/4 v146_b35.png、walk 3/4 v146_walk_35.png 正常。
+- 观感：背面 180° 与后 3/4 视图里长发下方露出白色双环与两条垂带，位置在腰线（y≈1.06，裙腰金边上方），与参考立绘“腰后白蝴蝶结”一致；侧视仅见飘带一点白边，不抢正面构图。双环被长发半遮——要更明显可把环上移/加大，但会与发尾重叠更多。
+- 入库：vrm 25,994,908B SHA256 3E1638AF…8A41、wgm 3,488,569B SHA256 3FA6BCD7…BE8C；manifest 2006→2033（+27）、asset_guard 扫描 2031 / 黑名单 30 / 感知哈希 28 OK。
