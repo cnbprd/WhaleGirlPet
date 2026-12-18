@@ -16249,6 +16249,168 @@
       "sha256": "79f1d9b868782f4a968ccc51502e4c14c8ece452a8d3ad2238e2733557fa5db2",
       "license": "self",
       "provenance": "v171 鞋型收敛（shoe2）：v170 鞋壳的圆顶锚点原在 (cx, YFLOOR) 底线上，收缩时底缘 e0/e1 仍贴地、apex 在 y=floor+0.18h，正视鞋尖底部成锯齿、侧视鞋尖成楔块。本版 _patch_v171_shoe2.py 在 v170 基础上改：① 圆顶锚点抬到 (cx, YFLOOR+0.45h)，圆顶同时收底 -> 鞋尖圆收上翘，去锯齿；② 后跟封口心 z 外凸 0.8mm（去背面暗点尝试，残留一个极小的后跟中心点，仅 zBack 近景可见）；③ 试过并关掉的模块（脚本内开关，默认关，留代码不生效）：收鞋头 TOE_NARROW=0.20（z>0.075 绕环心收 x）与鞋底沿 WELT_W=2.5mm（y<0.030 水平外扩）-> 收窄把鞋壳压进脚趾皮肤，zF 鞋尖两侧露皮，关掉；玛丽珍横带 STRAP_ON（沿 ring8 顶部弧段 13..23 列建 9mm 宽 4mm 厚矩形管，88v/168tri，绕序按参考法向自动翻）-> 正视为一道淡带、侧视只成鞋面上一块小凸块，观感不增益，关掉；试过用 cell4 给鞋底分层再加窄减料，同样关掉。结果：p5 仍 1300v/2520tri（与 v170 同拓扑同面数），全模 114668 tri，15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs 不变。差分 vs v170：0°68px、35°25px、90°17px、180°0px、walk_35 26px，全落 rows 548–582 cols 159–259（鞋尖）。UDP 48088 happy/surprised/sad/neutral 全收。性能（CPU 负载 93%）：idle 46.55/45.19/34.89 fps、walk 41.12/41.86 fps，p50 1.70–3.33ms，p95 4.33–8.80ms，rss 194MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex0.msz",
+      "sha256": "fcad239abdcae8a9d775eba7e69a17f7e19db01031080d8bc0dd8a496dbdcb3f",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex1.msz",
+      "sha256": "e9ae7c861efec323e0ac6a414605212d6ddca162243f42f2770c8a8de4d48924",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex10.msz",
+      "sha256": "15766beda28403d36a0318f1a678e04e50862c50f95bffa05d852bcd749d7a4d",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex11.msz",
+      "sha256": "40c83ed18691333f3532dd67426b559eeb6b4e9b5f6f42bbeb4f44161307a87e",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex12.msz",
+      "sha256": "c8d0c944ba434df50a617b61692663f966eb1f818e5501b0f89d43e08aa7185e",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex13.msz",
+      "sha256": "cd207adc2d6428ce22e4568386d8ebc51ec0cc11784808c422126afc9a523744",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex14.msz",
+      "sha256": "2a13a8543c0087fcc8c4d5e642b55bd4bfe47b8452bc20153a84c49e9d20bc20",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex15.msz",
+      "sha256": "63db58045ae81c7bfe9826520591b7bb0c05259701b47e1c35e22ff0d881db78",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex16.msz",
+      "sha256": "f0a4397b497c5248878aaef59caf7d912b437da42156473a38827526645bc1f1",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex17.msz",
+      "sha256": "1a2e426586b9e529d8ae5354c1abff684898161728caf68f20b6b656fdd2d74b",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex18.msz",
+      "sha256": "a75a97df92eb87714f41d6816414f292365b107a6c6538962e8113c8eacd0387",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex19.msz",
+      "sha256": "0cd652b6619728a1515bfed307557b3a9a8ed583cc160a6358bdd01fb46b803b",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex2.msz",
+      "sha256": "d535ff6874dbaba873487a8bc3c8dbe17ef0309a0d834f58c9836d272e6caeea",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex20.msz",
+      "sha256": "78a1049c7b08ae5477b32a6f54c68ffb0be0315fb20fc2500ff11af23188ba62",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex21.msz",
+      "sha256": "e39ff0bdd47b50c0e1a9e02d10e2497d70c8715da3761e04456b22bb098b5d94",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex22.msz",
+      "sha256": "b001eaed87e4762e734b1ec4de245dab7ee8a1c6aef17071ab68085fffd2e806",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex23.msz",
+      "sha256": "3ddada9647b38310ca87cf0058b011426fe55ff78873d8b0d79b32ce3b2a012c",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex24.msz",
+      "sha256": "775314f06753ad6b40a7a5589988584dfb9754dd478feed40cdb4fe083286142",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex3.msz",
+      "sha256": "baff8b121200b56e0874e2f5fa3cf63b905f2d1049b011c91f250031cf01b28e",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex4.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex5.msz",
+      "sha256": "8d9bfb7effd1692d833cff8940e55bb7ebd56ebecb8ade15aa75538db2e2e283",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex6.msz",
+      "sha256": "6bec4b46560ee9b614c66188aae7371685fcec667e7ab2de7946a138a076d2d8",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex7.msz",
+      "sha256": "ce3a2a34ab93c904be7932664afb12e86aad02a5d40cd6b0e021189eaca2cf28",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex8.msz",
+      "sha256": "cc4191c6c908700ef4fd2f4b6aeb9a85f5218379f46ae742cab4a6fafc96657f",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.tex9.msz",
+      "sha256": "0c35e4c6d83df282394fda6bb33d39bcfa6e27b3b268ed06e8d5d5d2cd36a4ff",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.vrm",
+      "sha256": "8cc1fe185ae5b43793b58638b7af8dac3a85dc31a13c25f7470a42a3cc0045d2",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
+    },
+    {
+      "path": "models/whale_girl_b1_maid_v172_skin.wgm",
+      "sha256": "674b91f8daa54d7b5783e4107bb9a3feabcc5d090d78a871889eb8d8320dedd3",
+      "license": "self",
+      "provenance": "v172 蒙皮补齐（skin）：v171 的 7 个后加网格节点（Headdress/Ahoge/LongHair/CollarBow/WhaleBadge/Stockings/ApronFrill）带完整 JOINTS_0/WEIGHTS_0 但节点上没有 skin 字段，引擎 model.cpp 判 skinned=(node.skin>=0) 直接按静止姿态画，不跟骨骼/SpringBone -> 白袜停在 rest 姿态、idle 里腿一摆就整条 +x 侧露肉（绿色调试帧实测袜只盖左侧约 60% 宽度），脚上黑色原袜 comp10..13 也露出。本版 _patch_v172_skin.py 只改 JSON：给这 7 个节点补 \"skin\": 0，顶点/索引/权重不动。结果：15 mesh/31 prim/8 材质/188 joints/570 morph/36 springs，114668 tri 不变；腿绘全白袜、黑脚不再露出、头饰/长发/围裙荷叶边随骨骼动。lint OK；cook 114668 tri/188 joints/570 morph；差分 vs v171：0°12810px、35°13599px、90°7136px、180°10668px、walk_35 10628px（rows 12–549 cols 104–311，腿+裙摆+头饰）；UDP 48089 happy/surprised/sad/neutral 全收；性能 idle 40.98/33.29/34.97 fps、walk 31.67/47.60 fps，p50 2.41–3.19ms，p95 6.75–9.13ms，rss 173.7–194.6MB。"
     }
   ]
 }

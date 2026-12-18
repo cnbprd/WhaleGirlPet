@@ -1,0 +1,40 @@
+Log: F:\WhaleGirlPet\build\route_b\v172_udp.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v172_skin.wgm (114668 triangles, 208 nodes, 15 meshes)
+Model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v172_skin.wgm (114668 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:48089
+ShellUi: tray icon file missing, using IDI_APPLICATION
+ShellUi: tray promotion set for key=825478001266438062
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite overlay init failed: manifest missing: F:\whale3d\WhaleGirl3DEngine\build\win-shell-0101\assets/2d_bridge/manifest.json
+Sprite layer unavailable: manifest missing: F:\whale3d\WhaleGirl3DEngine\build\win-shell-0101\assets/2d_bridge/manifest.json
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=18.0 triangles=114668 update_us=183.34 animator=self clip=idle face=open passes model=0.17ms hitmask=33.55ms sprite=0.00ms region=0.66ms frame_last=114.45ms
+Emotion: happy intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=20.9 triangles=114668 update_us=470.76 animator=self clip=idle face=smile passes model=0.19ms hitmask=36.36ms sprite=0.00ms region=1.29ms frame_last=23.48ms
+Emotion: surprised intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=18.5 triangles=114668 update_us=494.43 animator=self clip=idle face=smile passes model=0.24ms hitmask=32.67ms sprite=0.00ms region=2.42ms frame_last=50.25ms
+Emotion: sad intensity=0.80 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=20.4 triangles=114668 update_us=219.15 animator=self clip=idle face=sad passes model=0.22ms hitmask=24.23ms sprite=0.00ms region=2.19ms frame_last=52.09ms
+Emotion: neutral intensity=0.40 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=sad card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=21.8 triangles=114668 update_us=237.19 animator=self clip=idle face=sad passes model=0.23ms hitmask=19.04ms sprite=0.00ms region=1.99ms frame_last=42.97ms
+fps=24.3 triangles=114668 update_us=340.46 animator=self clip=idle face=smile passes model=0.22ms hitmask=15.38ms sprite=0.00ms region=1.86ms frame_last=32.23ms
+fps=26.3 triangles=114668 update_us=261.25 animator=self clip=idle face=smile passes model=0.22ms hitmask=12.75ms sprite=0.00ms region=1.81ms frame_last=27.79ms
+fps=24.4 triangles=114668 update_us=266.26 animator=self clip=idle face=smile passes model=0.20ms hitmask=11.03ms sprite=0.00ms region=1.76ms frame_last=43.21ms
