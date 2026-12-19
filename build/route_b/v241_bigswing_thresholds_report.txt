@@ -1,0 +1,75 @@
+== v241 大角度急摆阈值扫描（v218 VRM；离线 LBS；不含引擎弹簧积分）==
+rest 基线(LBS复算): A 尾×m6p0=55  B 发×皮肤=65  B 发×衣片=885
+[1] 脊椎后仰阈值（X 负向 5–45°）
+spine_X_-5                         A= 87(+ 32) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=  0.0mm hair_disp= 44.9mm
+spine_X_-10                        A=101(+ 46) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=  0.0mm hair_disp= 89.7mm
+spine_X_-15                        A=115(+ 60) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=  0.0mm hair_disp=134.4mm
+spine_X_-20                        A=113(+ 58) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=  0.0mm hair_disp=178.8mm
+spine_X_-25                        A=153(+ 98) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=  0.0mm hair_disp=222.9mm
+spine_X_-30                        A=185(+130) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=  0.0mm hair_disp=266.5mm
+spine_X_-45                        A=195(+140) B_body=65(+ 0) B_outfit= 887(+   2) tail_disp=  0.0mm hair_disp=394.0mm
+[2] 尾骨单独摆动阈值（Tail01 ±X 5–40°）
+tail_X_+5                          A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp= 62.1mm hair_disp=  0.0mm
+tail_X_-5                          A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp= 62.1mm hair_disp=  0.0mm
+tail_X_+10                         A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=124.0mm hair_disp=  0.0mm
+tail_X_-10                         A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=124.0mm hair_disp=  0.0mm
+tail_X_+15                         A= 99(+ 44) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=185.8mm hair_disp=  0.0mm
+tail_X_-15                         A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=185.8mm hair_disp=  0.0mm
+tail_X_+20                         A= 85(+ 30) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=247.2mm hair_disp=  0.0mm
+tail_X_-20                         A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=247.2mm hair_disp=  0.0mm
+tail_X_+25                         A=154(+ 99) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=308.1mm hair_disp=  0.0mm
+tail_X_-25                         A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=308.1mm hair_disp=  0.0mm
+tail_X_+30                         A=179(+124) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=368.4mm hair_disp=  0.0mm
+tail_X_-30                         A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=368.4mm hair_disp=  0.0mm
+tail_X_+40                         A=117(+ 62) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=486.8mm hair_disp=  0.0mm
+tail_X_-40                         A= 55(+  0) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=486.8mm hair_disp=  0.0mm
+[3] 脊椎后仰 15° + 尾反向滞后 5–20°
+spine_X_-15_tail_X_+5              A=157(+102) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp= 62.1mm hair_disp=134.4mm
+spine_X_-15_tail_X_+10             A=241(+186) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=124.0mm hair_disp=134.4mm
+spine_X_-15_tail_X_+15             A=184(+129) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=185.8mm hair_disp=134.4mm
+spine_X_-15_tail_X_+20             A=199(+144) B_body=65(+ 0) B_outfit= 885(+   0) tail_disp=247.2mm hair_disp=134.4mm
+[4] 头转 ±Y 阈值 5–30°
+head_Y_5                           A= 55(+  0) B_body=65(+ 0) B_outfit=1080(+1046) tail_disp=  0.0mm hair_disp= 28.9mm
+head_Y_-5                          A= 55(+  0) B_body=65(+ 0) B_outfit=1065(+1042) tail_disp=  0.0mm hair_disp= 28.9mm
+head_Y_10                          A= 55(+  0) B_body=65(+ 0) B_outfit=1208(+1204) tail_disp=  0.0mm hair_disp= 57.7mm
+head_Y_-10                         A= 55(+  0) B_body=67(+ 2) B_outfit=1336(+1334) tail_disp=  0.0mm hair_disp= 57.7mm
+head_Y_15                          A= 55(+  0) B_body=77(+13) B_outfit=1252(+1252) tail_disp=  0.0mm hair_disp= 86.4mm
+head_Y_-15                         A= 55(+  0) B_body=65(+ 1) B_outfit=1414(+1414) tail_disp=  0.0mm hair_disp= 86.4mm
+head_Y_20                          A= 55(+  0) B_body=93(+29) B_outfit=1449(+1449) tail_disp=  0.0mm hair_disp=115.0mm
+head_Y_-20                         A= 55(+  0) B_body=67(+ 3) B_outfit=1449(+1449) tail_disp=  0.0mm hair_disp=115.0mm
+head_Y_25                          A= 55(+  0) B_body=110(+46) B_outfit=1907(+1907) tail_disp=  0.0mm hair_disp=143.3mm
+head_Y_-25                         A= 55(+  0) B_body=72(+ 8) B_outfit=1610(+1610) tail_disp=  0.0mm hair_disp=143.3mm
+head_Y_30                          A= 55(+  0) B_body=116(+52) B_outfit=2239(+2239) tail_disp=  0.0mm hair_disp=171.4mm
+head_Y_-30                         A= 55(+  0) B_body=72(+ 8) B_outfit=1676(+1676) tail_disp=  0.0mm hair_disp=171.4mm
+[5] 颈后仰 -X 阈值 5–30°
+neck_X_-5                          A= 55(+  0) B_body=65(+ 0) B_outfit= 901(+ 756) tail_disp=  0.0mm hair_disp= 31.5mm
+neck_X_-10                         A= 55(+  0) B_body=65(+ 0) B_outfit= 973(+ 930) tail_disp=  0.0mm hair_disp= 62.8mm
+neck_X_-15                         A= 55(+  0) B_body=65(+ 0) B_outfit=1087(+1077) tail_disp=  0.0mm hair_disp= 94.1mm
+neck_X_-20                         A= 55(+  0) B_body=89(+24) B_outfit=1470(+1465) tail_disp=  0.0mm hair_disp=125.2mm
+neck_X_-25                         A= 55(+  0) B_body=150(+85) B_outfit=1973(+1969) tail_disp=  0.0mm hair_disp=156.1mm
+neck_X_-30                         A= 55(+  0) B_body=219(+154) B_outfit=2597(+2593) tail_disp=  0.0mm hair_disp=186.6mm
+[6] 发根反向阈值 ±X 2–30°（无脊椎姿态）
+hair_roots_X_+2                    A= 55(+  0) B_body=69(+ 6) B_outfit= 898(+ 733) tail_disp=  0.0mm hair_disp= 15.5mm
+hair_roots_X_-2                    A= 55(+  0) B_body=65(+ 2) B_outfit= 942(+ 776) tail_disp=  0.0mm hair_disp= 15.5mm
+hair_roots_X_+5                    A= 55(+  0) B_body=66(+10) B_outfit= 901(+ 867) tail_disp=  0.0mm hair_disp= 38.7mm
+hair_roots_X_-5                    A= 55(+  0) B_body=64(+ 4) B_outfit=1186(+1166) tail_disp=  0.0mm hair_disp= 38.7mm
+hair_roots_X_+10                   A= 55(+  0) B_body=66(+10) B_outfit= 825(+ 825) tail_disp=  0.0mm hair_disp= 77.3mm
+hair_roots_X_-10                   A= 55(+  0) B_body=66(+10) B_outfit=1463(+1463) tail_disp=  0.0mm hair_disp= 77.3mm
+hair_roots_X_+15                   A= 55(+  0) B_body=70(+14) B_outfit= 512(+ 512) tail_disp=  0.0mm hair_disp=115.8mm
+hair_roots_X_-15                   A= 55(+  0) B_body=122(+70) B_outfit=2737(+2737) tail_disp=  0.0mm hair_disp=115.8mm
+hair_roots_X_+20                   A= 55(+  0) B_body=75(+23) B_outfit= 459(+ 459) tail_disp=  0.0mm hair_disp=154.0mm
+hair_roots_X_-20                   A= 55(+  0) B_body=172(+123) B_outfit=3849(+3849) tail_disp=  0.0mm hair_disp=154.0mm
+hair_roots_X_+30                   A= 55(+  0) B_body=74(+35) B_outfit=  98(+  98) tail_disp=  0.0mm hair_disp=229.6mm
+hair_roots_X_-30                   A= 55(+  0) B_body=518(+478) B_outfit=6956(+6956) tail_disp=  0.0mm hair_disp=229.6mm
+[7] 发根反向 10/15/20° 叠加脊椎 +X 30/45°
+spine_X_+30_hair_X_-10             A= 55(+  1) B_body=66(+10) B_outfit=1463(+1463) tail_disp=  0.0mm hair_disp=264.7mm
+spine_X_-30_hair_X_+10             A=185(+130) B_body=66(+10) B_outfit= 825(+ 825) tail_disp=  0.0mm hair_disp=264.7mm
+spine_X_+45_hair_X_-10             A= 55(+  1) B_body=66(+10) B_outfit=1463(+1463) tail_disp=  0.0mm hair_disp=392.3mm
+spine_X_-45_hair_X_+10             A=195(+140) B_body=66(+10) B_outfit= 825(+ 825) tail_disp=  0.0mm hair_disp=392.3mm
+spine_X_+45_hair_X_-15             A= 55(+  1) B_body=129(+77) B_outfit=2737(+2737) tail_disp=  0.0mm hair_disp=391.4mm
+spine_X_-45_hair_X_+15             A=195(+140) B_body=70(+14) B_outfit= 512(+ 512) tail_disp=  0.0mm hair_disp=391.4mm
+spine_X_+45_hair_X_-20             A= 55(+  1) B_body=186(+137) B_outfit=3849(+3849) tail_disp=  0.0mm hair_disp=391.5mm
+spine_X_-45_hair_X_+20             A=195(+140) B_body=75(+23) B_outfit= 459(+ 459) tail_disp=  0.0mm hair_disp=391.0mm
+
+汇总: 最大新增 A尾×衣片=186  B发×皮肤=478  B发×衣片=6956  （场景数=63）
+边界: 离线 LBS 合成姿态，未积分 36 条 SpringBone；用于阈值方向参考，不等同引擎运行帧。
