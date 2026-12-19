@@ -2750,3 +2750,20 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **只读预检.** 在 `F:\whale3d\WhaleGirl3DEngine` 执行 `git apply --check <公开仓补丁绝对路径>` 返回 **0**；预检前后该私有仓 `git status --porcelain` 行数保持 **29**，确认未触碰工作区（既有未提交改动原样保留）。未在私有仓应用补丁、未重编壳、未跑真实窗口 pat 按钮抓帧；这些仍待明确授权后执行。
 
 **与 v247 的证据衔接.** 节 260 的组合手势探针中，原样链名 `RightArm/RightForeArm/RightHand` 的 `setTwoBoneIK` 返回 0；同目标下改用 `J_Bip_R_Hand` 返回 1，手骨位移 630.4 mm，随后 4 条手指 IK 链 4/4 接受并可淡出归位。本补丁只解决右臂 wave/pat 链不解析；手指 IK 接入壳层仍未落地，且接入时须按节 260 提示在抬臂后的当前手架里计算屈曲方向。下一节号 262。
+
+## 262. v248 补丁临时副本编译验证 — 与私有仓 0.133 SDK 同工具链构建通过，基线可复现（2026-12-20）
+
+**目的.** 在不改私有仓的前提下，验证节 261 的 `docs/patches/v248-shell-wave-endbone.patch` 不只是文本可 `apply --check`，还能在私有仓同款 SDK/工具链下编译并产出可用壳。**私有仓仍只读，未应用补丁、未重编其工作区。**
+
+**方法.** 把私有仓 `hosts/win-shell/` 整目录复制到公开仓被忽略的 `build/route_b/shellsrc_v248/`；CMake 指向私有仓只读安装前缀 `build/dist/stage-0.133.0`，`CMAKE_CXX_COMPILER` 用公开仓 w64devkit g++，构建目录 `build/route_b/shellbuild_v248/`（Ninja、Release）。先对复制的 `main.cpp` 做与补丁相同的单行替换：`kRigs` 第一条 `{"RightArm","RightForeArm","RightHand"}` → `{"RightArm","RightForeArm","J_Bip_R_Hand"}`（Python 确认原串只出现 1 次；注：该文件其他 1745/2303/2306 行也有 `RightHand` 字符串，均属别的链/日志，不属于本补丁）。
+
+**结果.**
+
+| 项 | 结果 |
+|---|---|
+| CMake configure / Ninja build | **0 / 0**；`whale3d.exe` 重新链接成功 |
+| 补丁后壳 | 3,608,207 B，SHA256 `478b0175cfd11d4f4ea662cdec4051bd82cb676eaf77ec5e5dbb782012744935` |
+| 基线对照（未改源码原样复制编译） | 3,608,207 B，SHA256 `2e32c29f9ca8cf3fc710dfccc57ab28817bf3c17341530ee2bd86818cc5e219f`，与私有仓 `build/win-shell-0131/whale3d.exe`、`build/win-shell-0133/whale3d.exe` **三处同哈希** |
+| 预检前后私有仓 `git status --porcelain` | 均为 **29 行**，工作区未变 |
+
+**说明与边界.** ① 基线源码可复现私有仓现成 exe 的同哈希，说明临时复制 + 公开 w64devkit + 私有 stage-0.133.0 的构建路径可信；补丁后哈希变化且链接成功，证明该单行改动可编译。② 仅编译验证，未在临时壳上跑真实窗口 pat 抓帧，也未运行 patched shell；`WHALE3D_WAVE` 在无头/无点击下不会自动触发，需要窗口点击头部，留待应用补丁到私有仓并获准运行后做 E2E。③ 临时目录均在 `build/route_b/`（gitignore），不入库；私有仓仍未触碰。下一节号 263。
