@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "48ac565cbb2a85f807a1acd5b09c0b36e8a11b60",
-  "source_commit_subject": "release: v0.137.0 preview operator v16 WebP VP8L color cache",
-  "source_tag": "v0.137.0",
+  "source_commit": "90b52ef04aeca005afdc2eb1a1e44a85df97ff2f",
+  "source_commit_subject": "release: v0.138.0 preview operator v17 WebP VP8L adaptive color cache",
+  "source_tag": "v0.138.0",
   "source_branch": "main",
-  "api_version": "0.137.0",
-  "api_version_int": 13700,
+  "api_version": "0.138.0",
+  "api_version_int": 13800,
   "c_abi_version": 1,
-  "built_at": "2026-12-20T03:55:05+08:00",
+  "built_at": "2026-12-20T04:43:00+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "C6646AF700E6CC1B8B577C5E23BA7D3FBDBBC10FA8168E1FD47084CF088C985E"
+    "sha256": "C5C2FD346228D809093083F8AD6D461B21950A23599144579367F388297A6714"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "61DA436CC5CE4F6C8AA5E8BE1857570991E1B3A08BFBA682D4DEBF815D07C26D"
+    "sha256": "9CECF829F76162F52F0A2FCACAB800B18745559193128B3F41BF8BF335BBB8B6"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
