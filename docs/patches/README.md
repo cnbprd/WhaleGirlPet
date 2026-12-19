@@ -16,14 +16,14 @@
 
 逐条（顺序固定）：
 ```powershell
-git -C F:\whale3d\WhaleGirl3DEngine apply docs/patches/v248-shell-wave-endbone.patch
-git -C F:\whale3d\WhaleGirl3DEngine apply docs/patches/v251-shell-pat-fingers.patch
-git -C F:\whale3d\WhaleGirl3DEngine apply docs/patches/v254-shell-wave-trace-names.patch
-git -C F:\whale3d\WhaleGirl3DEngine apply docs/patches/v255-shell-ik-probe-bip-chains.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v248-shell-wave-endbone.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v251-shell-pat-fingers.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v254-shell-wave-trace-names.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v255-shell-ik-probe-bip-chains.patch
 ```
 或一次应用合集：
 ```powershell
-git -C F:\whale3d\WhaleGirl3DEngine apply docs/patches/whale3d-shell-v248-v255-cumulative.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-shell-v248-v255-cumulative.patch
 ```
 
 ## 验证口径
