@@ -2105,3 +2105,23 @@
 **入库.** 27 文件，manifest 3626 → 3653；vrm 12,814,088 B SHA256 `BBB60075B2313C4042CACB959A2EBEADA0A454A1E5A1BFE056A26D56656F47B9`；wgm 3,763,840 B SHA256 `C8828F80F6143299282EFB3A0B13CBAA623EF952880155C1DCCD4DE0BE0F236A`。
 
 **遗留.** ③ 资产侧已闭环（骨架+权重+IK 可驱动）；剩余运行侧：产品壳/动画 Clip 尚未调用手指 IK 或内置指骨姿态（idle/walk 仍全程直指），要不要接「天然手指微卷 / 挥手张指」等手势待拍板；拇指无指管、未绑（纯造型简化）。⑧ 手部 UV 恒定色（同皮肤带，色差 <0.015）；⑭ 鞋尖小舌（用户已回「就行」）；⑤ 生产包/pre-release 上传、⑥ 两问（默认 Toon？outlinePixels？）、㉙ 破 36 springs/188 joints 硬约束仍等用户拍板；㉒㉔㉕㉘ 已闭环不动。
+
+## 230. 诊断 v216 — 双手四指共 8 链 IK 握拳实收（v215 fingerrig，只读资产，不改 wgm/vrm）（2026-12-19）
+
+**目的.** v215 只对左手 Index1–3 装了一条 IK 链。本轮把 Index/Middle/Ring/Little × L/R 共 8 条链全部装上，确认四根指管的权重在每根指管上都能被引擎 IK 驱动、双手可同时握拳。
+
+**脚本.** `build/body/finger_chain_probe.cpp`（探针）、`build/body/finger_fist_shot.cpp`（抓帧）；均读 v215 `whale_girl_b1_maid_v215_fingerrig.wgm`，不改资产。目标点 = 骨 1 当前世界位置 + (0, −0.62·reach, +0.30·reach)，其中 reach = idle 姿态骨 1→骨 3 距离（目标距骨 1 = 0.689·reach < reach，迫使两节屈曲）。
+
+**实测（`build/route_b/v216_finger8_ik_report.txt`）.**
+- `SUMMARY setOk=8/8 nonfinite=0`。
+- 左：Index disp2 7.68 / disp3 21.68 mm；Middle 8.42 / 23.85；Ring 8.00 / 22.61；Little 6.93 / 19.51；8 条链 tip_err 全 0.00 mm。
+- 右：Index 8.19 / 20.89；Middle 8.99 / 22.98；Ring 8.53 / 21.79；Little 7.39 / 18.80；tip_err 全 0.00 mm。
+- reach：Index 33.3 / Middle 36.6 / Ring 34.7 / Little 29.9 mm（左右一致，与 v215 指管 0.82L 吻合）。
+
+**抓帧（Toon 默认 + outline，glerr=0；`v216_fist_*.png`）.**
+- `v216_fist_left_cmp.png`：左手近景，左 before（四指直指）/ 右 left4（四指整体屈曲下压）——四根指管沿各自指节一起折弯、无撕裂。
+- `v216_fist_full8.png`：双手 8 链同时握拳的全身图（抓帧 harness 自建 Scene 相机 33°，非 whale3d.exe 机位，不与 v215_0 做像素差分）；`v216_fist_full8_handL/R.png` 为双手 8× 放大。
+
+**结论.** v215 的 24 根指骨 + 568v 分段权重在引擎里 8 条链全部可驱动，双手可同时握拳；③ 资产侧维持闭环。运行侧（产品壳/动画 Clip 自动调用指骨或 IK）仍未接，属待拍板项。
+
+**遗留.** 产品壳/Clip 是否接手指手势（如自然微卷/张指/握拳）待拍板；拇指无指管未绑；⑤ 生产包/pre-release、⑥ 默认 Toon/描边两问、㉙ 破 36 springs/188 joints 硬约束仍等用户拍板。

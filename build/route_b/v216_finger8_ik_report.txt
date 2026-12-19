@@ -1,0 +1,11 @@
+== v216 4-finger x 2-hand IK probe (v215 wgm) ==
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+CHAIN f_L_Index     set=1 reach=33.3 mm  disp2=7.68 mm  disp3=21.68 mm  tip_err=0.00 mm
+CHAIN f_L_Middle    set=1 reach=36.6 mm  disp2=8.42 mm  disp3=23.85 mm  tip_err=0.00 mm
+CHAIN f_L_Ring      set=1 reach=34.7 mm  disp2=8.00 mm  disp3=22.61 mm  tip_err=0.00 mm
+CHAIN f_L_Little    set=1 reach=29.9 mm  disp2=6.93 mm  disp3=19.51 mm  tip_err=0.00 mm
+CHAIN f_R_Index     set=1 reach=33.3 mm  disp2=8.19 mm  disp3=20.89 mm  tip_err=0.00 mm
+CHAIN f_R_Middle    set=1 reach=36.6 mm  disp2=8.99 mm  disp3=22.98 mm  tip_err=0.00 mm
+CHAIN f_R_Ring      set=1 reach=34.7 mm  disp2=8.53 mm  disp3=21.79 mm  tip_err=0.00 mm
+CHAIN f_R_Little    set=1 reach=29.9 mm  disp2=7.39 mm  disp3=18.80 mm  tip_err=0.00 mm
+SUMMARY setOk=8/8 nonfinite=0
