@@ -32,3 +32,20 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 - 已用私有仓只读状态对本目录每个补丁执行 `git apply --check`（合集 = 0；逐条需按顺序）。应用前建议确认私有仓 `git status --porcelain` 仍为基线 29 行。
 - 编译与实跑是在公开仓 `build/route_b/shellsrc_v*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + `WHALE3D_WAVE_AUTO` 钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
 - 台账节 261/264/267/268/269 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
+
+## 已验证证据（临时副本，私有仓只读）
+
+- **编译**：v248→v251→v254→v255 顺序源码 + `stage-0.133.0` 只读 SDK + 公开 w64devkit，`shellbuild_v255` 构建 0。
+- **pat 实跑**：虚拟窗口 harness（额外 hidden + `WHALE3D_WAVE_AUTO=1`）2.2 s：`Wave: chain RightArm ready`、`Wave: finger chains 4/4 ready`、`fixed-step ticks=65`，exit 0。
+- **trace**：`WHALE3D_WAVE_TRACE=1` 输出 `hand=0→1`、`pos=1`，抬臂手位 y≈1.04→1.51，释放后回到 y≈1.03。
+- **IK probe**：`WHALE3D_IK_PROBE=1` 下 5 条新候选全部 `chain=1 rootPos=1`；旧 8 条仍 0（保留对照）。
+- **LookAt**：`WHALE3D_FORCE_GAZE=1` 强制 gaze 时 `setLookAt("Head")` 返回 `active=1`、`jointAxis=1`，引擎有 Head 别名，无需改骨名。
+- **重复 pat 20 s 长跑**：`WHALE3D_PAT_REPEAT=1` 每 2 s 触发 1.2 s pat，10 轮全部 `RightArm ready` + `finger chains 4/4 ready`；`no usable` 0、`finger frame unavailable` 0；`fps` 28.5–30.3，`triangles=119661` 恒定。
+
+以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
+
+## 待授权后才能做（真实私有仓）
+
+1. 应用合集/逐条补丁到 `F:\whale3d\WhaleGirl3DEngine`，重编 `hosts\win-shell`。
+2. 在真实可见桌面窗口做鼠标摸头 E2E：鼠标移到头顶 → 观察右臂抬至头侧 + 右手四指收拢 → 离开 1.5 s 后回落；同时看 `WHALE3D_WAVE_TRACE=1` 的 `trace:` 日志。
+3. 长时桌面窗口 soak、重新打未签名安装包并附 SHA256/手动校验说明。
