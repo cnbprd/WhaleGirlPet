@@ -1,0 +1,8 @@
+v258 look-at alias probe on v248-v255 temp shell (hidden + WHALE3D_FORCE_GAZE harness hook; private repo untouched)
+Question: does setLookAt("Head") work on v218 although the skin joint is J_Bip_C_Head and WHALE3D_IK_PROBE shows projectJoint("Head")=0 before first draw?
+Method: temp harness shellbuild_lookh (copy of shellbuild_v255h source + env WHALE3D_FORCE_GAZE forcing cursorGaze=(0.45,0.25), weight=0.55 after update), run --duration=0.8 --fixed-dt=1/30, WHALE3D_LOOKAT_TRACE=1 WHALE3D_GAZE_TRACE=1.
+Exit 0.
+Log:
+  gaze: mouse=(2506,357) anchor=(1630,616) rel=(0.45,0.25) at=0.55
+  look: active=1 weight=0.55 gaze=(0.45,0.25) layer=0.00 axis=1 (-0.00,-0.01,1.00)
+Conclusion: engine resolves "Head" for setLookAt and jointAxis (active=1, axis=1); no head-name patch needed. projectJoint("Head") returning 0 in IK probe is the pre-first-draw ordering (and probe runs before viewport exists), not a missing alias. No code change committed for v258.
