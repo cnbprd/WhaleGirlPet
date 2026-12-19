@@ -1,0 +1,9 @@
+v259 repeated-pat 20 s soak on cumulative v248-v255 temp harness (hidden window + auto-wave + repeat hook; private repo untouched)
+Harness: build/route_b/shellsrc_soakh (v255h + WHALE3D_PAT_REPEAT trigger: when t > waveUntil + 0.8, waveUntil = t + 1.2 -> 1.2 s pat every 2.0 s)
+Run: --duration=20 --fixed-dt=1/30 --model v218; env WHALE3D_WAVE_AUTO=1 WHALE3D_PAT_REPEAT=1 WHALE3D_WAVE_TRACE=1 WHALE3D_MULTI_INSTANCE=1; WHALE3D_LOG=build/route_b/v259_soak.log
+Result: exit 0, wall 21.5 s, fixed-step ticks=599 elapsed=19.9667.
+Wave cycles: 'Wave: chain RightArm ready' x10; 'Wave: finger chains 4/4 ready' x10; 'no usable' 0; 'finger frame unavailable' 0.
+First ready target=(-0.284,1.649,0.055); last ready target=(-0.283,1.647,0.040).
+FPS tail 28.5-30.3, triangles=119661 constant, clip=idle, face=open, update_us ~128-153, hitmask ~0.6-0.7 ms.
+Trace shows arm up hand pos=1 y~1.45-1.51 and released y~1.03 across cycles; no chain leak or 8-chain limit failure.
+Note: hidden harness soak, not real desktop window E2E.

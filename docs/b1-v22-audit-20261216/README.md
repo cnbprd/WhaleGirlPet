@@ -2903,3 +2903,14 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 - `look: active=1 weight=0.55 gaze=(0.45,0.25) layer=0.00 axis=1 (-0.00,-0.01,1.00)`
 
 **结论.** 引擎对 `"Head"` 有别名解析：`setLookAt("Head")` 返回成功（`active=1`），`jointAxis("Head")` 返回 1（轴 z≈1，x/y≈0 合理）；且挥手目标 `(-0.284,1.649,0.055)` 也非 fallback，证明 `jointPosition("Head")` 成功。`projectJoint("Head")=0` 仅因探针在首次 swap 前运行（无已绘制视口投影）；**v258 不做代码改动**，仅记录结论避免重复排查。私有仓仍只读 29 行。下一节号 272。
+
+## 272. v259 重复摸头 20 s 长跑 — 10 轮 pat 全过，无链泄漏/失败（2026-12-20）
+
+**场景.** 临时 harness `shellsrc_soakh`（= v255h 源码，外加 `WHALE3D_PAT_REPEAT=1` 周期触发：当 `t > waveUntil + 0.8` 重置 `waveUntil=t+1.2`，即每 2.0 s 触发 1.2 s pat）；`--duration=20 --fixed-dt=1/30 --model v218`，`WHALE3D_WAVE_AUTO=1`、`WHALE3D_PAT_REPEAT=1`、`WHALE3D_MULTI_INSTANCE=1`、`WHALE3D_WAVE_TRACE=1`，隐藏窗口。exit 0，wall 21.5 s，`fixed-step ticks=599 elapsed=19.9667`（`build/route_b/v259_soak_report.txt`、原始 `build/route_b/v259_soak.log` 未入库）。
+
+**统计.** `Wave: chain RightArm ready` ×10；`Wave: finger chains 4/4 ready` ×10；`no usable right-arm chain` 0；`finger frame unavailable` 0。
+- 首轮 target `(-0.284,1.649,0.055)`；末轮 `(-0.283,1.647,0.040)`，10 轮目标稳定。
+- trace 跨轮：抬臂过程 `hand=1`、`pos=1 (-0.306,1.450,0.021) / (-0.305,1.465,0.035)`；释放后 `(-0.353,1.027,-0.018)`，spring0=1。
+- 性能尾部：`fps` 28.5–30.3，`triangles=119661` 恒定，`clip=idle`，`face=open`，`update_us` 128–153，`hitmask` 0.6–0.7 ms。
+
+**意义.** 连续 10 轮安装→手指 4 链→淡出释放→重新安装，无 8 链上限溢出、无权重残留导致失败；验证时长 20 s 仍为隐藏 harness，真实桌面窗口长跑 E2E 尚未做。私有仓只读未动。下一节号 273。
