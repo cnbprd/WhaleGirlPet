@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "d23c462c2021770931915d0b960773a080be316d",
-  "source_commit_subject": "release: v0.135.0 preview operator v14 lossless WebP",
-  "source_tag": "v0.135.0",
+  "source_commit": "74aaec96aafc9463db3ca287e1efde5deeb0979f",
+  "source_commit_subject": "release: v0.136.0 preview operator v15 WebP VP8L LZ77",
+  "source_tag": "v0.136.0",
   "source_branch": "main",
-  "api_version": "0.135.0",
-  "api_version_int": 13500,
+  "api_version": "0.136.0",
+  "api_version_int": 13600,
   "c_abi_version": 1,
-  "built_at": "2026-12-20T01:55:38+08:00",
+  "built_at": "2026-12-20T02:41:47+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "9F683470349A5507B9C49A99E079916A1DC73481A4AC926A1F535C9415C341C1"
+    "sha256": "D9F22582AF6E0D661530FEC5B73C6AF070A5302A1B49D21C6312F25792E29605"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "CF7D7D740AD0D160630ABE3F8000A0F8B7405DEDE0E2067D51F1C23C80B20732"
+    "sha256": "0EA24DE4420782C32CBDD65A48863920AD3393D99A1D796C9BBB349DD7F2E7D3"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
