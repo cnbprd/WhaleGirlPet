@@ -2579,3 +2579,17 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 - `CHANGELOG.md`：顶部新增 `2026-12-19：v3.4.3-test 3D 女仆预发布` 条目，记录安装包大小/SHA256、v218 放松手势、亮色 2-band Toon、UDP 四情绪、硬约束、验收结果、已知限制与发布后公开审计。
 
 **核对.** 未改任何代码或资产；未改 Latest 指向与 `v3.4.3-test` 预发布状态；README 中 `v3.2.0-sprite 是当前公开版` / `未打 tag、未发 Release` 等过期表述已清除。下一节号 253。
+
+## 253. 发布资产下载补验 v239 — `v3.4.3-test` 三资产全部完成下载对账（2026-12-20）
+
+**背景.** 节 251 的匿名审计中 zip 下载校验通过，但 exe 因本机到 GitHub CDN 的 connect timeout / recv reset 未下完。本轮补测。
+
+**结果.**
+
+| 资产 | 方式 | 大小 | 实算 SHA256 | 对账 |
+|---|---|---|---|---|
+| `whale3d-maid-v218-dev.zip` | 匿名 `curl`（节 251） | 11,893,878 B | `0e2eb5470700f7b4ce186512b752f452f470f591a183fe6f84613adbfb2bdfd3` | = API digest |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe.sha256` | 匿名 `curl --http1.1` | 106 B | `a77e138e8f870598017639257ae60b01dd1518bf530588a801b9b2f3390616ee` | = API digest |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 匿名 `curl` 仍失败；改用 `gh release download v3.4.3-test -p ...`（带认证走 GitHub API），exit 0 | 12,093,143 B | `2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59` | = 本地 / `.sha256` / API digest |
+
+**结论.** `v3.4.3-test` 的 3 个发布资产全部完成实际下载与 SHA256 对账，一致。exe 走认证通道可下完，匿名通道失败仍归因本机网络对 CDN 大文件的连接重置，不是发布资产损坏。临时下载目录已清理；本轮仅追加台账（docs-only）。下一节号 254。
