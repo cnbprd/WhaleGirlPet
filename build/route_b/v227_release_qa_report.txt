@@ -1,0 +1,14 @@
+== v227 发布候选 QA 复核（2026-12-19；v218 + 3.4.3-maid-v218-dev）==
+[PASS] v218 资产文件数: 27 个（vrm + wgm + tex0..24.msz）
+[PASS] VRM SHA256: 2f3fe070fab3565fcdb1bc02634e3047694f306722dd803a108176b458e9d394 (12814212 B)
+[PASS] WGM SHA256: 7ec74a39d68a6b02f6bb13db4f63061e8bd33dc95d67934a9c8594dfad38beef (3763915 B)
+[PASS] VRM lint 不变量: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v218_relaxedhands.vrm | meshes=15 prims=31 tris=119661 joints=188 morphs=95 | OK
+[PASS] manifest 条数: 3680 条（与 guard 3680 条一致）
+[PASS] zip 条目数: 32 个文件
+[PASS] zip 模型文件: wgm 1 + msz 25 = 26
+[PASS] zip 内 WGM = canonical cook: 0ef77d6a94819b37616c898c04433c5e0d5c8fbb55c33204804ae773d4e52975 (3763265 B)
+[PASS] zip 内 whale3d.exe = win-shell-0130/0131: 2e32c29f9ca8cf3fc710dfccc57ab28817bf3c17341530ee2bd86818cc5e219f (3608207 B)
+[PASS] 安装包大小: 12093148 B
+[PASS] 安装包 SHA256 侧车一致: fce117b38ddf690a9d7f386f348d2cf4bdae3352536994d13dac59ea1ebe8439；侧车: fce117b38ddf690a9d7f386f348d2cf4bdae3352536994d13dac59ea1ebe8439  WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe
+[PASS] asset_guard: [guard] 扫描 3678 个文件, manifest 3680 条, 黑名单 30 条, 感知哈希 28 条 | [guard] OK  全部在白名单内，且未见第三方参考素材
+== 结论：全部 PASS ==
