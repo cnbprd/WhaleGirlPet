@@ -14,28 +14,29 @@ def qmul(a, b):
     x1,y1,z1,w1 = a; x2,y2,z2,w2 = b
     return np.array([w1*x2+x1*w2+y1*z2-z1*y2, w1*y2-x1*z2+y1*w2+z1*x2, w1*z2+x1*y2-y1*x2+z1*w2, w1*w2-x1*x2-y1*y2-z1*z2])
 def world(i):
-    R = np.eye(3); T = np.zeros(3); chain = []
+    chain = []
     j = i
     while True:
         chain.append(j)
         if j not in PAR: break
         j = PAR[j]
+    M = np.eye(4)
     for j in reversed(chain):
         n = N[j]; x,y,z,w = n.get("rotation",[0,0,0,1]); s = np.array(n.get("scale",[1,1,1]))
-        Rl = np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
-        T = T + R@np.array(n.get("translation",[0,0,0])); R = R@Rl
-    return T
+        Rl = np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])*s
+        Lm = np.eye(4); Lm[:3,:3] = Rl; Lm[:3,3] = n.get("translation",[0,0,0]); M = M@Lm
+    return M
 sb = js["extensions"]["VRMC_springBone"]
 cols = sb["colliders"]
 names = {c["node"]: N[c["node"]].get("name", str(c["node"])) for c in cols}
 cc, cr, cn = [], [], []
 for c in cols:
-    sp = c["shape"]["sphere"]; off = np.array(sp.get("offset", [0,0,0])); p = world(c["node"])
-    cc.append(p + off); cr.append(sp["radius"]); cn.append(f"{names[c['node']]}(n{c['node']})")
+    sp = c["shape"]["sphere"]; off = np.array(sp.get("offset", [0,0,0])); M = world(c["node"]); p = M[:3,3] + M[:3,:3]@off
+    cc.append(p); cr.append(sp["radius"]); cn.append(f"{names[c['node']]}(n{c['node']})")
 cc = np.array(cc); cr = np.array(cr)
 P("== v209 未挂碰撞体的弹簧链 × 28 碰撞球 净空体检（v205 绑定姿；净空=球心距−半径，负=关节落在球内）==")
 P("碰撞体：" + "；".join(f"{names[c['node']]} r{cr[i]:.3f}" for i,c in enumerate(cols)))
-def joints_of(j): return world(j)
+def joints_of(j): return world(j)[:3,3]
 for si, sp in enumerate(sb["springs"]):
     if sp.get("colliderGroups"): continue
     js_ = []; out = []
