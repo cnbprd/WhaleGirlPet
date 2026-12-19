@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "b5425e437d7c8d8d9c9b5af5ee30b5884be26430",
-  "source_commit_subject": "release: v0.124.0 preview operator v3 multi-frame contact sheet",
-  "source_tag": "v0.124.0",
+  "source_commit": "f5bd0af2d1e0e80df8b714fb5f6507971ba026d6",
+  "source_commit_subject": "release: v0.125.0 preview operator v4 apng animation",
+  "source_tag": "v0.125.0",
   "source_branch": "main",
-  "api_version": "0.124.0",
-  "api_version_int": 12400,
+  "api_version": "0.125.0",
+  "api_version_int": 12500,
   "c_abi_version": 1,
-  "built_at": "2026-12-19T08:24:25+08:00",
+  "built_at": "2026-12-19T09:13:57+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "B6EF82FBC02A9944BC4F6CC486DF095B00375D11904B34C4C1FAF668B5867635"
+    "sha256": "A4E2FDD8C6F6C284676CEF9302A96EB78AFA3E5E07DF0BA4FA40569EFA04F03E"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "B65E12CADD6ED30D0730DB7BCB4D7C2FE7FD21C3B34489137F35D8CAE67BFD3E"
+    "sha256": "CF1B63DE6C331A3E925F2D8D9AF3F8C6E872C899B99BC00546C75F6E023056ED"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
