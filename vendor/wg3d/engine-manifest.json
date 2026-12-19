@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "f5bd0af2d1e0e80df8b714fb5f6507971ba026d6",
-  "source_commit_subject": "release: v0.125.0 preview operator v4 apng animation",
-  "source_tag": "v0.125.0",
+  "source_commit": "cbcd21c5730fad16afb3bed010adfbf1b6e630dd",
+  "source_commit_subject": "release: v0.126.0 preview operator v5 gif animation",
+  "source_tag": "v0.126.0",
   "source_branch": "main",
-  "api_version": "0.125.0",
-  "api_version_int": 12500,
+  "api_version": "0.126.0",
+  "api_version_int": 12600,
   "c_abi_version": 1,
-  "built_at": "2026-12-19T09:13:57+08:00",
+  "built_at": "2026-12-19T09:56:54+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "A4E2FDD8C6F6C284676CEF9302A96EB78AFA3E5E07DF0BA4FA40569EFA04F03E"
+    "sha256": "217E1391F11AD9617156155913D1122D450B77DB8BFFA94D16B0F36F2D9EAF6A"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "CF1B63DE6C331A3E925F2D8D9AF3F8C6E872C899B99BC00546C75F6E023056ED"
+    "sha256": "A39F13E7167596F1BA598D9A6035FCD9D9D8EC23EEFA717BE3CA704A144D2062"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
