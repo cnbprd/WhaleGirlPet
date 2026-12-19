@@ -1,0 +1,60 @@
+# WhaleGirlPet 3D 女仆候选发布说明（3.4.3-maid-v218）
+
+- 构建日期：2026-12-19
+- 版本标识：`3.4.3-maid-v218`
+- 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
+- 安装程序 AppId：`WhaleGirlPet3D`（生产 AppId；dev 测试包为 `WhaleGirlPet3D-Test-MaidV218`）
+- 状态：**本地候选构建，未签名、未上传 GitHub、未对外发布**
+
+## 1. 产物与校验和
+
+| 文件 | 大小 | SHA256 |
+|---|---|---|
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,093,143 B | `2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59` |
+| `whale_girl.wgm`（包内 canonical cook） | 3,763,265 B | `0ef77d6a94819b37616c898c04433c5e0d5c8fbb55c33204804ae773d4e52975` |
+| `whale3d.exe`（包内壳） | 3,608,207 B | `2e32c29f9ca8cf3fc710dfccc57ab28817bf3c17341530ee2bd86818cc5e219f` |
+
+同目录 `.sha256` 侧车内容与实算一致；安装程序经由 `Get-AuthenticodeSignature` 检查为 `NotSigned`，请先校验哈希再运行：
+
+```powershell
+Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
+# 应为 2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59
+```
+
+## 2. 本版内容
+
+- 资产沿用 v218：在 v215 fingerrig 基础上把双手 24 根手指骨预旋 6° / 20° / 14°（累计约 40°，朝掌心内收），自然微卷 rest 手势直接烘进资产；不改顶点、UV、材质槽、关节数、弹簧数、morph 数。
+- 资产硬约束保持不变：`meshes=15 prims=31 tris=119661 joints=188 morphs=95`；物理弹簧 36 条；manifest 3680 条。
+- 发布观感：壳层 `applyReleaseToon()` 为亮色 2-band Toon（shadow 0.10 / rim 0.20 / faceLift 0.95 / 无描边）；`WHALE3D_TOON=0` 可退回 Standard 对照。
+- 认知链与动作沿用既有已验证版本：ASR→LLM→TTS→UDP 情绪总线、口型 RMS、ARKit 表情、8 链手指 IK。
+
+## 3. 已完成验证
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| VRM lint | `meshes=15 prims=31 tris=119661 joints=188 morphs=95 \| OK` | 台账节 232 / v227 |
+| asset_guard | 扫描 3678 / manifest 3680 / 黑名单 30 / 感知哈希 28 → OK | 台账节 232 / v227 |
+| 16 机位差分 vs v215 | TOTAL 1260 px（仅手部相关机位变化，其余 11 机位 0） | 台账节 232，`build/route_b/v218_*` |
+| UDP 四情绪实收 | happy / surprised / sad / neutral 全收（48124） | 台账节 232，`v218_udp.log` |
+| 性能（60 帧×5，有窗） | idle 66.6–70.9 fps，walk 65.4–74.0 fps，p50 1.27–1.86 ms | 台账节 232，`v218_perf_*.json` |
+| 长序列 headless | idle 1200 帧 518.7 fps / RSS 194.9 MB；walk 1200 帧 563.1 fps / RSS 194.8 MB；hitch 1 | 台账节 246 |
+| 尾×裙穿模（idle/walk 120 帧） | 动态新增交叉 0/120 | 台账节 234–235，v220/v221 |
+| 强拖拽扫描（30–240 px） | 尾×m6p0 恒 55、独立新增 0；发×衣片肩峰值 952–990 后饱和 | 台账节 238–239，v224/v225 |
+| 发肩静态接触定位 | 后颈隐藏接触 65 对 + 前侧长发束贴衣 885 对（仅占肩区头发顶点 2.8%）；离线外推 15 mm 仍剩 620+ 对，确认局部推点不可行 | 台账节 240、244，v226/v230 |
+| 候选包构建/门禁 | WGM gate 通过（WGM1，哈希见上） | 台账节 247，v233 |
+| 候选包端到端冒烟 | 临时目录静默安装 exit 0 → 安装后 wgm/exe 哈希一致 → 包内 headless exit 0、抓帧 vs `v218_0.png` diff>30=0 px / maxabs=1 → 静默卸载 exit 0、生产卸载键已删除 | 台账节 247，`v233_prod_candidate_report.txt` |
+
+## 4. 已知限制
+
+- 安装包未签名（SignPath 申请被拒），首次运行可能触发 SmartScreen；发布时必须附 SHA256 与手动校验说明。
+- 前侧长发束与女仆装前胸/肩线为模型自带贴合（静态 885 对交叉，占头发 2.8% 顶点）；正常 idle/walk 不恶化，极端甩窗时存在有限滑动换对（峰值约 +10%），尾×衣片始终零新增。局部外推补丁已被离线模拟否决。
+- 身体大角度急摆的穿模定量尚未测：当前引擎为 self 采样路径（`usesOzz=0`），`updateSelf()` 会提前返回并跳过 `applyNodeRotationOverrides()`，`setNodeRotation` 返回成功但不进入关节导出；需改私有仓引擎后再补测。
+- 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；8 链手指 IK 与运行侧手势壳层尚未接入产品。
+- 许可口径：公开 `main` 分支为 MIT 历史归档，3D 引擎源码在私有仓、后续版本为 PolyForm Noncommercial；B 类署名/演示素材核准前不入公开仓。
+
+## 5. 发布前仍需人工确认
+
+1. 确认正式版本号/文件名是否沿用 `3.4.3-maid-v218`；
+2. 是否上传 GitHub pre-release 并附 SHA256 与未签名说明；
+3. B 类署名/演示素材是否入公开仓；
+4. 是否修改私有仓壳（细描边、运行侧手势、self 采样器节点旋转修复）。
