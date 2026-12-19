@@ -2,7 +2,7 @@
 
 > 住在 Windows 桌面上的 3D 鲸鱼娘。透明、置顶、可点击穿透；会走、会打工、会聊天。
 
-> **项目状态（2026-11-30）**：公开版仍是 **`v3.2.0-sprite`**；3D 身体正在本机分支 `feat/v3.3-observe` 上重做（humanforge 真人比例资产 + 表情线 + 后脑发壳 + 球壳眼睑 + 胸衣重做），版本号 `v3.3.0-observe`；仓库已于 2026-11-30 转为 public，分支 `feat/v3.3-observe` 可直接阅读，但**未打 tag、未发 Release**，改动与实测见 [`CHANGELOG.md`](CHANGELOG.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
+> **项目状态（2026-12-20）**：GitHub **Latest** 仍是 `v3.2.0-sprite`；3D 女仆主线已在 `feat/v3.3-observe` 上以 **Pre-release [`v3.4.3-test`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test)**（2026-12-19，资产基线 `v218`，安装包未签名）公开测试发布。3D 身体已完成本机多轮精修（真人比例、表情、长卷发、女仆头饰、耳鳍、鲸尾与 36 条物理弹簧），当前仍在预发布阶段，改动与实测见 [`CHANGELOG.md`](CHANGELOG.md) 和 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
 
 > **分支与许可（2026-12-15）**：`main` 是 **MIT 历史归档分支**（停在 `v3.3.1-toon-dual`，代码按 MIT）；新版本在 `feat/v3.3-observe` 及后续 Release，代码按 PolyForm Noncommercial 1.0.0。旧 MIT 副本无法收回，版本分界与允许/禁止用途见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)，MIT 原文保留在 [`LICENSE-MIT`](LICENSE-MIT)。
 
@@ -47,7 +47,17 @@
 
 ## 下载
 
-最新公开版：[`v3.2.0-sprite`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.2.0-sprite)（2026-11-28 发布）
+**3D 女仆预发布（推荐测试）**：[`v3.4.3-test`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test)（2026-12-19，Pre-release）
+
+| 文件 | 用途 |
+|---|---|
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | Windows 安装包（3D 女仆主线，生产 AppId `WhaleGirlPet3D`）；未签名，先校验 SHA256 |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe.sha256` | 安装包校验值（SHA256 应为 `2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59`） |
+| `whale3d-maid-v218-dev.zip` | 便携包；解压后运行包内 `whale3d.exe` |
+
+该预发布包未签名，SmartScreen 可能提示“未知发布者”；请先 `Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256` 核对，再决定是否运行。完整说明、已知限制与验证证据见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。
+
+**当前 Latest 稳定公开版**：[`v3.2.0-sprite`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.2.0-sprite)（2026-11-28 发布）
 
 | 文件 | 用途 |
 |---|---|
@@ -62,7 +72,7 @@
 
 3D 引擎叫 **鲸鱼娘**；为兼容已有安装包、快捷方式和脚本，可执行文件仍保留历史文件名 `whale3d.exe`，窗口标题和文档用“鲸鱼娘”。
 
-`v3.2.0-sprite` 是当前公开版。它把“身体”先接上了，认知层还没有完全搬进来：
+`v3.2.0-sprite` 仍是 GitHub Latest；3D 女仆主线已推进到预发布 [`v3.4.3-test`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test)（资产 `v218`：188 joints / 36 springs / 119,661 tris）。下表是 `v3.2.0-sprite` 公开版的能力概览；新主线的能力、验收与已知限制见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)：
 
 | 能力 | 状态 |
 |---|---|
@@ -105,13 +115,14 @@
 
 ### 方式一：3D 核心包（当前主线）
 
-最新 `v3.2.0-sprite` 已上传 Release，直接看上方 [下载](#下载)。`v3.2.0-dev` 是上一轮预发布，`v3.1.2` 是更早的稳定版；历史资产都在 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases)。
+3D 主线最新公开预发布是 [`v3.4.3-test`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test)（2026-12-19，Pre-release）；`v3.2.0-sprite` 仍是 GitHub Latest，`v3.2.0-dev` 与 `v3.1.2` 是更早版本；历史资产都在 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases)。
 
 | 文件 | 说明 |
 |---|---|
-| `WhaleGirlPet-Setup-3.2.0-sprite.exe` | 当前公开安装包；无需管理员权限，目录页可改安装位置 |
-| `whale3d-whale-girl-v3.2-sprite.zip` | 当前公开便携包，解压即用 |
-| `v3.2.0-dev` / `v3.1.2` | 历史候选/稳定版，保留用于回滚和对照 |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 当前 3D 女仆预发布安装包；未签名，请先核对 `.sha256` |
+| `whale3d-maid-v218-dev.zip` | 当前 3D 女仆预发布便携包，解压即用 |
+| `WhaleGirlPet-Setup-3.2.0-sprite.exe` | 当前 Latest 公开安装包；目录页可改安装位置 |
+| `whale3d-whale-girl-v3.2-sprite.zip` | Latest 对应的公开便携包 |
 
 安装包当前未签名；SmartScreen 若提示“未知发布者”，请先对照同名 `.sha256` 校验，再选择“更多信息 → 仍要运行”。受信任代码签名方案和接入条件见 [`docs/code-signing.md`](docs/code-signing.md)。
 
@@ -243,7 +254,7 @@ WhaleGirlPet/
 
 ## 更新日志
 
-见 [`CHANGELOG.md`](CHANGELOG.md)。当前公开版本 **v3.2.0-sprite**；上一轮预发布 v3.2.0-dev，更早稳定版 v3.1.2。
+见 [`CHANGELOG.md`](CHANGELOG.md)。GitHub Latest 当前是 **v3.2.0-sprite**；3D 女仆主线最新公开预发布是 **v3.4.3-test**（Pre-release，未签名）；上一轮预发布 v3.2.0-dev，更早稳定版 v3.1.2。
 
 ---
 

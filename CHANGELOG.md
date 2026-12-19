@@ -2,6 +2,14 @@
 
 只记录「用户能感知的变化」与对应的实测结果；内部重构不单独列。
 
+## 2026-12-19：v3.4.3-test 3D 女仆预发布
+
+- GitHub Pre-release [`v3.4.3-test`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test) 公开：资产基线 `v218`（`relaxedhands`），安装包 `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` 12,093,143 B / SHA256 `2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59`，另附 `.sha256` 与便携包 `whale3d-maid-v218-dev.zip`；安装包未签名。
+- 观感与内容：女仆 3D 角色、双手 24 根手指骨预旋放松微卷手势、壳层亮色 2-band Toon（无描边，`WHALE3D_TOON=0` 可退回 Standard）、UDP 四情绪（happy/surprised/sad/neutral）实收、口型 RMS、36 条物理弹簧；硬约束 `15 mesh / 31 prim / 8 材质 / 188 joints / 570 morph / 36 springs / 119661 tris` 未变。
+- 验收：候选包静默安装→包内 headless 抓帧与基准 `v218_0.png` diff>30=0 px→静默卸载 exit 0；headless 1200 帧 idle 518.7 fps / walk 563.1 fps、RSS 约 195 MB；尾×裙动态新增交叉 0/120；强拖拽扫描尾×衣片恒 55、独立新增 0。
+- 已知限制：未签名；前侧长发束与衣片有模型自带静态贴合；身体大角度急摆穿模定量、运行侧 8 链手指 IK/手势接入、拇指 6 骨零权重尚未闭环；详见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。
+- 发布后公开审计：匿名 API/发布页可达，release 正文无本地/私有路径，zip 匿名下载 SHA256 与 GitHub digest 一致。
+
 ## 2026-12-11：v3.1.3 ASR 安装包
 
 - 本地 Whisper 默认从 small 切到 **base**：同一段 8 秒现场录音 base 1.15 秒、small 3.43 秒，文本一致；1.3 秒短句 base 输出「大肥鱼。」，small 幻觉成「看前期怎么样。」。small 仍可用 `WHALE_ASR_MODEL=small` 显式开启。
