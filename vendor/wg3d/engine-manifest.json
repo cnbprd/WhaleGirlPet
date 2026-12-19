@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "1d07e14becc24b9ae7e0db3e422adfd7851e320e",
-  "source_commit_subject": "release: v0.131.0 preview operator v10 plan preflight",
-  "source_tag": "v0.131.0",
+  "source_commit": "e8be1b204401fc1d11a0802422eaf3c8ea3aef25",
+  "source_commit_subject": "release: v0.132.0 preview operator v11 cache prune",
+  "source_tag": "v0.132.0",
   "source_branch": "main",
-  "api_version": "0.131.0",
-  "api_version_int": 13100,
+  "api_version": "0.132.0",
+  "api_version_int": 13200,
   "c_abi_version": 1,
-  "built_at": "2026-12-19T22:43:15+08:00",
+  "built_at": "2026-12-19T23:04:27+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "EB1E82E436880D397F10913010F8B2D81C44F20BAF3E8B51992C69C1CE2CD9C5"
+    "sha256": "5A12721B81FE415F9FE69C7463F12E4E462F124C554598771C45C42D0E620D21"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "B6738CF37B0B2CF8C8C71B1E7F2A6E3879B2267F40A5AF6D41156316E4AFF7F6"
+    "sha256": "685D6BEB3256B26A13BCA4AAB094B8549DE1A598A26AA7F8B4FA88E30618EA0D"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
