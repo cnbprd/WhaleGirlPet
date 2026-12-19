@@ -1,0 +1,16 @@
+diff --git a/hosts/win-shell/main.cpp b/hosts/win-shell/main.cpp
+index 753e1a0..269a75c 100644
+--- a/hosts/win-shell/main.cpp
++++ b/hosts/win-shell/main.cpp
+@@ -1773,6 +1773,11 @@ int main(int argc, char** argv) {
+         {"shoulder", "RightShoulder", "RightArm", "RightForeArm"},
+         {"armL", "LeftArm", "LeftForeArm", "LeftHand"},
+         {"legR", "RightUpLeg", "RightLeg", "RightFoot"},
++        {"armBip", "RightArm", "RightForeArm", "J_Bip_R_Hand"},
++        {"armLBip", "LeftArm", "LeftForeArm", "J_Bip_L_Hand"},
++        {"shoulderBip", "J_Bip_R_Shoulder", "RightArm", "RightForeArm"},
++        {"legRBip", "J_Bip_R_UpperLeg", "J_Bip_R_LowerLeg", "J_Bip_R_Foot"},
++        {"legLBip", "J_Bip_L_UpperLeg", "J_Bip_L_LowerLeg", "J_Bip_L_Foot"},
+         // Q body (28cj) is authored in Blender and keeps dot names.
+         {"q_arm", "UpperArm.R", "ForeArm.R", "Hand.R"},
+         {"q_armL", "UpperArm.L", "ForeArm.L", "Hand.L"},
