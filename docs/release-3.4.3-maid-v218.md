@@ -4,7 +4,7 @@
 - 版本标识：`3.4.3-maid-v218`
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
 - 安装程序 AppId：`WhaleGirlPet3D`（生产 AppId；dev 测试包为 `WhaleGirlPet3D-Test-MaidV218`）
-- 状态：**本地候选构建，未签名、未上传 GitHub、未对外发布**
+- 状态：**已作为 GitHub Pre-release（tag `v3.4.3-test`，2026-12-19）公开测试发布**；安装包未签名
 
 ## 1. 产物与校验和
 
@@ -52,9 +52,9 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 - 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；8 链手指 IK 与运行侧手势壳层尚未接入产品。
 - 许可口径：公开 `main` 分支为 MIT 历史归档，3D 引擎源码在私有仓、后续版本为 PolyForm Noncommercial；B 类署名/演示素材核准前不入公开仓。
 
-## 5. 发布前仍需人工确认
+## 5. 发布状态与后续确认
 
-1. 确认正式版本号/文件名是否沿用 `3.4.3-maid-v218`；
-2. 是否上传 GitHub pre-release 并附 SHA256 与未签名说明；
-3. B 类署名/演示素材是否入公开仓；
-4. 是否修改私有仓壳（细描边、运行侧手势、self 采样器节点旋转修复）。
+- 已发布：GitHub Pre-release `v3.4.3-test`（https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test），挂载候选安装包、`.sha256` 侧车与便携 zip。
+- B 类署名/演示素材仍未入公开仓，需人工核准。
+- 是否修改私有仓壳（细描边、运行侧手势、self 采样器节点旋转修复）仍待拍板。
+- 若后续转为正式 Latest 发布，需再次确认版本号、签名状态说明与素材边界。
