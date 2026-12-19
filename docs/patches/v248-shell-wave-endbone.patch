@@ -1,0 +1,13 @@
+diff --git a/hosts/win-shell/main.cpp b/hosts/win-shell/main.cpp
+index 990ab84..e778933 100644
+--- a/hosts/win-shell/main.cpp
++++ b/hosts/win-shell/main.cpp
+@@ -2124,7 +2124,7 @@ int main(int argc, char** argv) {
+                         const char* end;
+                     };
+                     static const BodyRig kRigs[] = {
+-                        {"RightArm", "RightForeArm", "RightHand"},
++                        {"RightArm", "RightForeArm", "J_Bip_R_Hand"},
+                         {"UpperArm.R", "ForeArm.R", "Hand.R"},
+                     };
+                     float hx = 0.0f, hy = 0.0f, hz = 0.0f;
