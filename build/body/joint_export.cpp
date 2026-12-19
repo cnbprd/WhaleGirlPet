@@ -5,6 +5,8 @@
 #include <cstring>
 #include <cmath>
 #include <string>
+#include <vector>
+#include <fstream>
 #include <SDL3/SDL.h>
 #include "model.h"
 
@@ -20,7 +22,10 @@ static const char* JOINTS[29] = {
  "Root","Tail01","Tail02","Tail03"
 };
 int main(int argc, char** argv) {
-    if (argc < 5) { std::fprintf(stderr, "usage: %s model.wgm clip frames out.bin [skip]\n", argv[0]); return 2; }
+    if (argc < 5) { std::fprintf(stderr, "usage: %s model.wgm clip frames out.bin [skip] [names.txt]\n", argv[0]); return 2; }
+    std::vector<std::string> names;
+    if (argc > 6) { std::ifstream fin(argv[6]); std::string ln; while (std::getline(fin, ln)) { if (!ln.empty() && ln.back() == '\r') ln.pop_back(); if (!ln.empty()) names.push_back(ln); } }
+    if (names.empty()) for (const char* s : JOINTS) names.push_back(s);
     const char* clip = argv[2]; int frames = std::atoi(argv[3]); const char* outp = argv[4]; int skip = argc > 5 ? std::atoi(argv[5]) : 0;
     if (!SDL_Init(SDL_INIT_VIDEO)) { std::fprintf(stderr, "SDL init: %s\n", SDL_GetError()); return 1; }
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
@@ -33,16 +38,16 @@ int main(int argc, char** argv) {
     if (!m.setClip(clip)) { std::fprintf(stderr, "setClip('%s') failed\n", clip); return 1; }
     for (int i = 0; i < skip; ++i) m.update(0.016f);
     FILE* f = std::fopen(outp, "wb"); if (!f) { std::perror("out"); return 1; }
-    int nf = frames, nj = 29; std::fwrite(&nf, 4, 1, f); std::fwrite(&nj, 4, 1, f);
+    int nf = frames, nj = (int)names.size(); std::fwrite(&nf, 4, 1, f); std::fwrite(&nj, 4, 1, f);
     int fails = 0;
     for (int fr = 0; fr < frames; ++fr) {
         m.update(0.016f);
         for (int j = 0; j < nj; ++j) {
             float v[12];
-            if (!m.jointPosition(JOINTS[j], v[0], v[1], v[2])) { fails++; v[0]=v[1]=v[2]=NAN; }
-            if (!m.jointAxis(JOINTS[j], 1,0,0, v[3], v[4], v[5])) { fails++; v[3]=v[4]=v[5]=NAN; }
-            if (!m.jointAxis(JOINTS[j], 0,1,0, v[6], v[7], v[8])) { fails++; v[6]=v[7]=v[8]=NAN; }
-            if (!m.jointAxis(JOINTS[j], 0,0,1, v[9], v[10], v[11])) { fails++; v[9]=v[10]=v[11]=NAN; }
+            if (!m.jointPosition(names[j].c_str(), v[0], v[1], v[2])) { fails++; v[0]=v[1]=v[2]=NAN; }
+            if (!m.jointAxis(names[j].c_str(), 1,0,0, v[3], v[4], v[5])) { fails++; v[3]=v[4]=v[5]=NAN; }
+            if (!m.jointAxis(names[j].c_str(), 0,1,0, v[6], v[7], v[8])) { fails++; v[6]=v[7]=v[8]=NAN; }
+            if (!m.jointAxis(names[j].c_str(), 0,0,1, v[9], v[10], v[11])) { fails++; v[9]=v[10]=v[11]=NAN; }
             std::fwrite(v, 4, 12, f);
         }
     }
