@@ -3,7 +3,7 @@
 
 /*
  * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
- * (0.129.0; 136 entry points; additive-only since 0.112.0 — 0.122.0 adds
+ * (0.130.0; 136 entry points; additive-only since 0.112.0 — 0.122.0 adds
  * per-model tint, material-slot override and model-space bounds).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
