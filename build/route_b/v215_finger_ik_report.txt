@@ -1,0 +1,26 @@
+== v215 fingerrig ==
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v215_fingerrig.wgm (119661 triangles, 208 nodes, 15 meshes)
+IK set=1 target=(0.3535,1.0255,0.0153)
+JOINT J_Bip_L_Index1   before(0.3535,1.0515,0.0033) after(0.3535,1.0515,0.0033) disp=0.00 mm
+JOINT J_Bip_L_Index2   before(0.3590,1.0430,0.0035) after(0.3610,1.0451,0.0054) disp=3.46 mm
+JOINT J_Bip_L_Index3   before(0.3717,1.0236,0.0039) after(0.3535,1.0255,0.0153) disp=21.51 mm
+TIP err=0.00 mm
+== v205 baseline (control) ==
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v205_ribbonspring.wgm (119661 triangles, 208 nodes, 15 meshes)
+IK set=1 target=(0.3988,0.9706,0.0107)
+JOINT J_Bip_L_Index1   before(0.3988,0.9966,-0.0013) after(0.3988,0.9966,-0.0013) disp=0.00 mm
+JOINT J_Bip_L_Index2   before(0.4169,0.9687,-0.0014) after(0.4171,0.9764,0.0178) disp=20.63 mm
+JOINT J_Bip_L_Index3   before(0.4275,0.9511,-0.0017) after(0.3988,0.9706,0.0107) disp=36.77 mm
+TIP err=0.00 mm
