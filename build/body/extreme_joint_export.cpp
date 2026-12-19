@@ -22,6 +22,8 @@ int main(int argc, char** argv) {
     int frames = std::atoi(argv[4]); const char* outp = argv[5]; const char* namesp = argv[6];
     int skip = argc > 7 ? std::atoi(argv[7]) : 0;
     const char* swayNode = argc > 8 ? argv[8] : "Root";
+    float amp = argc > 9 ? (float)std::atof(argv[9]) : 120.0f;
+    if (amp <= 0.0f) amp = 120.0f;
     bool doDrag = !std::strcmp(mode, "drag") || !std::strcmp(mode, "both");
     bool doSway = !std::strcmp(mode, "sway") || !std::strcmp(mode, "both");
     if (!doDrag && !doSway) { std::fprintf(stderr, "bad mode %s\n", mode); return 2; }
@@ -36,6 +38,9 @@ int main(int argc, char** argv) {
     SDL_GLContext ctx = SDL_GL_CreateContext(win); if (!ctx) { std::fprintf(stderr, "ctx: %s\n", SDL_GetError()); return 1; }
     SDL_GL_MakeCurrent(win, ctx);
     Model m; if (!m.loadCookedAsset(modelp)) { std::fprintf(stderr, "load: %s\n", m.error().c_str()); return 1; }
+    bool forceOzz = std::getenv("V224_FORCE_OZZ") != nullptr;
+    if (forceOzz) m.setAnimator("ozz");
+    std::printf("usesOzz=%d forceOzz=%d\n", (int)m.usesOzz(), (int)forceOzz);
     if (!m.setClip(clip)) { std::fprintf(stderr, "setClip('%s') failed\n", clip); return 1; }
     for (int i = 0; i < skip; ++i) m.update(0.016f);
     FILE* f = std::fopen(outp, "wb"); if (!f) { std::perror("out"); return 1; }
@@ -45,8 +50,8 @@ int main(int argc, char** argv) {
     for (int fr = 0; fr < frames; ++fr) {
         bool on = fr < pulse;
         if (doDrag) {
-            float dx = on ? 120.0f * std::sin(6.2831853f * fr / 10.0f) : 0.0f;
-            float dy = on ? 40.0f * std::sin(6.2831853f * fr / 23.0f) : 0.0f;
+            float dx = on ? amp * std::sin(6.2831853f * fr / 10.0f) : 0.0f;
+            float dy = on ? (amp / 3.0f) * std::sin(6.2831853f * fr / 23.0f) : 0.0f;
             m.setMotionInput(dx, dy);
         }
         if (doSway) {
@@ -66,7 +71,7 @@ int main(int argc, char** argv) {
         }
     }
     std::fclose(f);
-    std::printf("wrote %s clip=%s mode=%s node=%s frames=%d joints=%d pulse=%d swayMaxRad=%.2f swayOk=%d fails=%d\n", outp, clip, mode, swayNode, nf, nj, pulse, maxAng, swayOk, fails);
+    std::printf("wrote %s clip=%s mode=%s node=%s amp=%.0f frames=%d joints=%d pulse=%d swayMaxRad=%.2f swayOk=%d fails=%d\n", outp, clip, mode, swayNode, amp, nf, nj, pulse, maxAng, swayOk, fails);
     SDL_GL_DestroyContext(ctx); SDL_DestroyWindow(win); SDL_Quit();
     return fails ? 3 : 0;
 }
