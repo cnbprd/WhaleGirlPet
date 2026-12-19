@@ -1,0 +1,32 @@
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: 3d\assets\models\whale_girl_b1_maid_v218_relaxedhands.wgm (119661 triangles, 208 nodes, 15 meshes)
+passes: registered builtin outline (toon=1 width=0.0080)
+wrote build\route_b\v246_finger8_L_rest.ppm glerr=0
+wrote build\route_b\v246_finger8_R_rest.ppm glerr=0
+IK d069 L chain=1 d=0.689 reach=0.0329
+IK d069 L chain=1 d=0.689 reach=0.0361
+IK d069 L chain=1 d=0.689 reach=0.0343
+IK d069 L chain=1 d=0.689 reach=0.0296
+IK d069 R chain=1 d=0.689 reach=0.0329
+IK d069 R chain=1 d=0.689 reach=0.0361
+IK d069 R chain=1 d=0.689 reach=0.0343
+IK d069 R chain=1 d=0.689 reach=0.0296
+POSE d069 accepted=8/8 LIndex(d2=7.9,d3=14.1,len=22.6) LMiddle(d2=8.7,d3=15.5,len=24.9) LRing(d2=8.3,d3=14.7,len=23.6) LLittle(d2=7.1,d3=12.7,len=20.4) RIndex(d2=8.3,d3=13.5,len=22.6) RMiddle(d2=9.1,d3=14.9,len=24.9) RRing(d2=8.6,d3=14.1,len=23.6) RLittle(d2=7.4,d3=12.2,len=20.4) 
+wrote build\route_b\v246_finger8_L_d069.ppm glerr=0
+wrote build\route_b\v246_finger8_R_d069.ppm glerr=0
+IK d050 L chain=1 d=0.500 reach=0.0329
+IK d050 L chain=1 d=0.500 reach=0.0361
+IK d050 L chain=1 d=0.500 reach=0.0343
+IK d050 L chain=1 d=0.500 reach=0.0296
+IK d050 R chain=1 d=0.500 reach=0.0329
+IK d050 R chain=1 d=0.500 reach=0.0361
+IK d050 R chain=1 d=0.500 reach=0.0343
+IK d050 R chain=1 d=0.500 reach=0.0296
+POSE d050 accepted=8/8 LIndex(d2=13.8,d3=18.4,len=16.4) LMiddle(d2=15.1,d3=20.2,len=18.1) LRing(d2=14.3,d3=19.2,len=17.1) LLittle(d2=12.4,d3=16.5,len=14.8) RIndex(d2=14.0,d3=18.1,len=16.4) RMiddle(d2=15.4,d3=19.9,len=18.1) RRing(d2=14.6,d3=18.8,len=17.1) RLittle(d2=12.6,d3=16.3,len=14.8) 
+wrote build\route_b\v246_finger8_L_d050.ppm glerr=0
+wrote build\route_b\v246_finger8_R_d050.ppm glerr=0
