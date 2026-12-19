@@ -1,0 +1,15 @@
+v233 生产 AppId 候选安装包本地构建与冒烟（2026-12-19，未签名、未发布）
+构建条目: installer\build_3d_installers.ps1 新增 @{ Version='3.4.3'; Zip='dist\3d\whale3d-maid-v218-dev.zip'; Suffix='-maid-v218'; PayloadKey='3.4.3-maid-v218'; WgmGate=$true }（不传 AppId -> 默认生产 AppId WhaleGirlPet3D）
+命令: .\installer\build_3d_installers.ps1 -Only '3.4.3-maid-v218'
+WGM gate: whale_girl.wgm 3,763,265 bytes, magic WGM1, SHA256 0ef77d6a94819b37616c898c04433c5e0d5c8fbb55c33204804ae773d4e52975
+产物:
+  dist\3d\WhaleGirlPet-Setup-3.4.3-maid-v218.exe        12,093,143 B
+  dist\3d\WhaleGirlPet-Setup-3.4.3-maid-v218.exe.sha256 2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59
+签名: Get-AuthenticodeSignature -> NotSigned
+端到端冒烟（临时目录 %TEMP%\wg_pkg_v233，/DIR 指定）:
+  安装 exit=0；HKCU\...\Uninstall\WhaleGirlPet3D_is1 创建=True
+  安装后 whale_girl.wgm SHA256 = 0EF77D6A94819B37616C898C04433C5E0D5C8FBB55C33204804AE773D4E52975
+  安装后 whale3d.exe SHA256 = 2E32C29F9CA8CF3FC710DFCCC57AB28817BF3C17341530EE2BD86818CC5E219F
+  headless exit=0；0 号机位截图 vs build\route_b\v218_0.png：420x620，diff>30=0 px，maxabs=1
+  卸载 exit=0；卸载键删除=True；残留仅运行日志 whale3d.log（已清理）
+说明：本包使用生产 AppId（WhaleGirlPet3D），未上传/未发布/未签名；测试安装仅写临时目录并在卸载后移除卸载键。此前本机无同名卸载键（安装前检查 HKCU/HKLM 均不存在）。
