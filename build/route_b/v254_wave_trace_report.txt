@@ -1,0 +1,14 @@
+v254 shell WHALE3D_WAVE_TRACE joint-name fix (incremental after v248 -> v251; private repo untouched)
+Patch: docs/patches/v254-shell-wave-trace-names.patch (1028 B, SHA256 ca82d88149a1b46f2afd205c15026f6464f6c1b8f7b5584dd7f702f3f48ae3a1)
+  1 file changed, 2 insertions, 2 deletions (trace: projectJoint/jointPosition "RightHand" -> "J_Bip_R_Hand")
+Apply sequence checked in temp dir: v248 -> v251 -> v254 all apply exit 0.
+Compile: temp build shellbuild_v254 with stage-0.133.0 read-only + public w64devkit exit 0.
+Runtime harness (v254 + hidden/auto-wave hooks): WHALE3D_WAVE_TRACE=1, duration 1.0 s, exit 0.
+Before (v251 harness, old trace names):
+  trace: wave_left=1.20 hand=0 (0.000,0.000) pos=0 (0.000,0.000,0.000) elbow=(-0.270,1.234,-0.031)
+  trace: wave_left=0.23 hand=0 (0.000,0.000) pos=0 (0.000,0.000,0.000) elbow=(-0.315,1.298,0.006)
+After (v254 harness, fixed trace names):
+  trace: wave_left=1.20 hand=0 (0.000,0.000) pos=1 (-0.353,1.036,-0.022) elbow=(-0.270,1.234,-0.031)
+  trace: wave_left=0.23 hand=1 (-0.426,0.608) pos=1 (-0.299,1.513,0.037) elbow=(-0.316,1.301,0.006)
+Interpretation: pos=1 immediately gives hand position moving up to target height (y 1.036 -> 1.513); first trace hand=0 is expected on the very first sampled frame before projectJoint has a fresh drawn viewport; subsequent frame hand=1 NDC (-0.426,0.608).
+Private repo status lines = 29.
