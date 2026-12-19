@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "41b37fe3cbd66bfb8c72aec5a6b9be6dae8e123f",
-  "source_commit_subject": "release: v0.123.0 OpenHarmony runtime v5 device gate",
-  "source_tag": "v0.123.0",
+  "source_commit": "b5425e437d7c8d8d9c9b5af5ee30b5884be26430",
+  "source_commit_subject": "release: v0.124.0 preview operator v3 multi-frame contact sheet",
+  "source_tag": "v0.124.0",
   "source_branch": "main",
-  "api_version": "0.123.0",
-  "api_version_int": 12300,
+  "api_version": "0.124.0",
+  "api_version_int": 12400,
   "c_abi_version": 1,
-  "built_at": "2026-12-19T07:23:14+08:00",
+  "built_at": "2026-12-19T08:24:25+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "EF3D42F55A2A3EB9D3B9E5649B3A2060D5EF6F39A2F96A4C1F8C5AEAF2244913"
+    "sha256": "B6EF82FBC02A9944BC4F6CC486DF095B00375D11904B34C4C1FAF668B5867635"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "1A7267979B37F1500A6BF601EBC11076DEFF4BAB30C6383AA5441F4F9661C9C5"
+    "sha256": "B65E12CADD6ED30D0730DB7BCB4D7C2FE7FD21C3B34489137F35D8CAE67BFD3E"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
