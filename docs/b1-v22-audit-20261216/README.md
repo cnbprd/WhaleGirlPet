@@ -2879,3 +2879,15 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **只读预检与等价性.** `git -C F:\whale3d\WhaleGirl3DEngine apply --check docs/patches/whale3d-shell-v248-v255-cumulative.patch` 返回 0；预检前后 `git status --porcelain` 均 29 行。临时目录对私有基线 `main.cpp` 副本应用合集后文件 SHA256 `9A9E9FB3B6E62208D55C6F1BDBC446EA1C52F8C49C8C9D03E7847CC5AA1960F1`，与 v248→v251→v254→v255 顺序应用结果逐字节一致（`build/route_b/v256_patch_bundle_report.txt`）。
 
 **边界.** 合集只覆盖 `hosts/win-shell/main.cpp` 的手势链端骨、pat 右手 4 指 IK、trace 骨名、IK probe 候选四件事；不含临时 harness 钩子（hidden/auto-wave）、不改资产/私有引擎，也未生成新安装包。下一节号 270。
+
+## 270. v257 合集四补丁同壳联合回归 — 挥手链、4 指链、trace、IK probe 同时通过（2026-12-20）
+
+**场景.** 在已按 v248→v251→v254→v255 顺序打补丁并编译的临时 harness 壳 `build/route_b/shellbuild_v255h`（额外 hidden + WHALE3D_WAVE_AUTO 钩子）上，同一次 2.2 s 运行同时开启 `WHALE3D_WAVE_AUTO=1`、`WHALE3D_WAVE_TRACE=1`、`WHALE3D_IK_PROBE=1`，`--duration=2.2 --fixed-dt=1/30 --model v218`（`build/route_b/v257_combined_report.txt`）。
+
+**结果.** exit 0；`fixed-step: ticks=65 elapsed=2.1667`；`fps=30.9/29.9`、`triangles=119661`、`clip=idle`、`face=open→blink`、`center_alpha=255`；无 `no usable right-arm chain`、无手指链失败。
+- 挥手：`Wave: chain RightArm ready target=(-0.284,1.649,0.055)`；`Wave: finger chains 4/4 ready`。
+- trace 三段：`wave_left=1.20 hand=0 pos=1 (-0.353,1.036,-0.022)`（首帧 hand=0 已知）；`wave_left=0.23 hand=1 (-0.427,0.602) pos=1 (-0.300,1.507,0.036)`；释放后 `wave_left=-0.80 hand=1 (-0.493,0.138) pos=1 (-0.354,1.026,-0.020)`。
+- IK probe 新候选 5/5 `chain=1 rootPos=1`：armBip (-0.117,1.392,-0.026)、armLBip (0.100,1.397,-0.025)、shoulderBip (-0.031,1.405,-0.026)、legRBip (-0.081,1.008,-0.000)、legLBip (0.082,1.012,0.000)。
+- 临时壳环境告警（与补丁无关）：exe 目录无 `assets/2d_bridge/manifest.json`，Sprite overlay 初始化跳过；不影响 3D 手势与渲染。
+
+**意义.** 四条补丁同壳共存，无互相覆盖或链上限/权重残留回归；该运行仍是隐藏窗口 harness，不代表真实桌面鼠标 E2E。私有仓只读未动。下一节号 271。

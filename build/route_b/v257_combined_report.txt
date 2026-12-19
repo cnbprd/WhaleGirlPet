@@ -1,0 +1,16 @@
+v257 combined regression on cumulative v248+v251+v254+v255 temp harness (shellbuild_v255h), private repo untouched
+Command: whale3d.exe --duration=2.2 --fixed-dt=1/30 assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm
+Env: WHALE3D_WAVE_AUTO=1 WHALE3D_WAVE_TRACE=1 WHALE3D_IK_PROBE=1 WHALE3D_MULTI_INSTANCE=1
+Exit: 0, fixed-step ticks=65 elapsed=2.1667, fps ~30.9/29.9, triangles=119661, clip=idle, face=open->blink, center_alpha=255.
+Evidence lines:
+  Wave: chain RightArm ready target=(-0.284,1.649,0.055)
+  IK probe adult/armBip chain=1 rootPos=1 (-0.117,1.392,-0.026)
+  IK probe adult/armLBip chain=1 rootPos=1 (0.100,1.397,-0.025)
+  IK probe adult/shoulderBip chain=1 rootPos=1 (-0.031,1.405,-0.026)
+  IK probe adult/legRBip chain=1 rootPos=1 (-0.081,1.008,-0.000)
+  IK probe adult/legLBip chain=1 rootPos=1 (0.082,1.012,0.000)
+  Wave: finger chains 4/4 ready
+  trace wave_left=1.20 hand=0 (0.000,0.000) pos=1 (-0.353,1.036,-0.022) elbow=(-0.270,1.234,-0.031) spring0=1
+  trace wave_left=0.23 hand=1 (-0.427,0.602) pos=1 (-0.300,1.507,0.036) elbow=(-0.313,1.295,0.006) spring0=1
+  trace wave_left=-0.80 hand=1 (-0.493,0.138) pos=1 (-0.354,1.026,-0.020) elbow=(-0.246,1.212,-0.029) spring0=1
+Notes: no 'no usable right-arm chain'; no finger chain failure. Benign harness-env warning: Sprite overlay init failed: manifest missing: ...\shellbuild_v255h\assets/2d_bridge/manifest.json (relative to temp exe dir; unrelated to patches).
