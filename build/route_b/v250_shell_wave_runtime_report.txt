@@ -1,0 +1,11 @@
+v250 shell interactive-loop runtime check (temporary copies, private repo untouched)
+Stage SDK: F:\whale3d\WhaleGirl3DEngine\build\dist\stage-0.133.0 (read-only)
+Model: 3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm
+Run: whale3d.exe --duration=1.0 --fixed-dt=1/30 <model>, WHALE3D_WAVE_AUTO=1, WHALE3D_MULTI_INSTANCE=1, window hidden in temp harness only
+Baseline (private source as-is, kRigs end "RightHand"):
+  30 x "Wave: no usable right-arm chain on this body"
+  0 x "Wave: chain RightArm ready"
+Patched (kRigs end "J_Bip_R_Hand", same temp harness):
+  0 x "Wave: no usable right-arm chain on this body"
+  1 x "Wave: chain RightArm ready target=(-0.284,1.649,0.055)"
+Both exits 0; patched log ends: fixed-step: ticks=29 elapsed=0.9667 step=0.033333
