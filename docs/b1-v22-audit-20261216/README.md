@@ -1935,3 +1935,17 @@
 **入库.** 27 文件，manifest 3599 → 3626；vrm SHA256 `A98053166863454E1C1E7B760932A48EBD79E71999AE7BA600EC36593C9182E1`，wgm SHA256 `CA7B98636F81CF79153E51B326875A01BF0C55A2E24F3E05F694AC74A638B00B`。
 
 **遗留.** ③ 手指为刚体；④ 尾/裙动态穿模定量；⑤ 发布侧收尾；⑥ Toon 描边待拍板；⑧ 手部 UV 恒定色（同皮肤带，色差 <0.015）；⑭ 鞋尖小舌（用户已回「就行」）；⑱ 肩荷叶未挂碰撞体（仅 idle/walk 无手势 clip）；㉒ 袖口 spring 不挂 colliderGroups（链心在前臂 collider 半径内，挂上会把袖口推离 3cm，已定论）；㉔ 垂带 stiffness 0.22 强加速摆幅未做拖拽实测；㉕ 袖腹链未挂 colliderGroups；㉖ 已由 v205 闭环（死链清零）。新增：㉘ 飘带链未挂 colliderGroups（贴在胸兜表面，idle/walk 无穿插目视）；㉙ 死链清零后若要再加物理附件只能新增 spring/joint（需破 36/188 硬约束，未获授权不动）。
+
+## 220. 诊断 v206 — Toon（发布默认）对 Standard 对比（不改资产、不动 manifest）（2026-12-19）
+
+**目的.** 台账 219 遗留⑥「Toon 描边 / 发布默认风格待用户拍板」。资产仍为 v205 `whale_girl_b1_maid_v205_ribbonspring.wgm`，未改任何模型文件。
+
+**做法.** 默认（Toon）与 `WHALE3D_TOON=0`（Standard）各拍 0/35/90/180 四视 + hd0/chest 近景，合成 `build/route_b/v206_toon_vs_standard.png`（上 Toon / 下 Standard）与 `v206_toon_vs_std_{hd0,chest}.png`（左 Toon / 右 Standard，2×）。
+
+**实测.**
+- 四视整图差（白底合成后 |ΔRGB|>30 像素）：0 51509 px（19.8%）/ 35 54740（21.0%）/ 90 49093（18.9%）/ 180 51257（19.7%）。
+- 近景 hd0 下半脸带平均色：Toon RGB (181.4,166.0,165.8)、亮度 171.1（p10 122.0）；Standard RGB (138.1,127.4,128.9)、亮度 131.4（p10 87.7）——**Standard 下脸部亮度降 23%、整体发灰**；发带 Toon (65.6,103.3,174.9) vs Standard (54.0,86.0,147.3)，同样整体压暗。
+- 结论：**Toon 明显优于 Standard**（肤色通透、藏青与白饰对比清楚），建议发布默认保持 Toon（现状即默认，无需改动）。Standard 发灰原因属引擎平滑光照分支，不是资产问题。
+- 描边：引擎 0.99.0 起 `ToonStyle` 已有 `outlinePixels`（0..16 显示像素）与内置 outline pass、`rimColor/shadowTint`（见 `include/wg3d/model.h`、`API_CONTRACT.md`、`PLATFORM.md` 0.99.0 条），但桌宠壳当前只识别 `WHALE3D_TOON` 开关（默认 Toon、bands=2/shadow 0.10/rim 0.20/outline 0/outlinePixels 0/faceLift 0.95），**未暴露 outlinePixels 的环境变量或 UI 入口**；要试描边需在壳源码里接 `setToonStyle`，属壳改动，本轮未动私有仓。
+
+**未决.** ⑥ 拆成两问：① 发布默认风格 —— 数据与观感均指向 Toon，等用户确认；② 是否加描边（outlinePixels 1–2 px）—— 需壳改动，等用户点头后再动。v205 遗留清单其余项不变（③④⑤⑧⑭⑱㉒㉔㉕㉘㉙）。
