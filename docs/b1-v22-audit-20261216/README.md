@@ -2823,3 +2823,16 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **目视（`build/route_b/v252_pat_shell_sheet.png` 两帧并排 420×620×2；`build/route_b/v252_pat_shell_zoom.png` 左上 2× 近景）.** 保持帧手臂从身侧抬到头旁、手部呈收拢形；释放帧恢复原休息位。420×620 下手指仅十余像素宽，单指形状以节 260 的 480×600 探针近景为主；本帧证实的是**实际私有壳渲染路径**也走到了抬臂并正常复位。
 
 **边界.** ① 这是隐藏窗口交互循环的帧缓冲抓取，harness 钩子不属于发布补丁；不是真实鼠标点击触发（auto-wave 直接置 `waveUntil`）。② 私有仓仍只读：前后 `git status --porcelain` 均 29 行；公开仓仅提交两张 PNG 拼图、报告、台账，原始 PPM 与临时副本不入库。③ 发布路径仍需在私有仓应用 v248→v251 后重编并做真实鼠标点头 E2E。下一节号 266。
+
+## 266. v253 重复摸头回归 — 同一临时壳连续两次 pat 均 4/4 手指链就绪，无 8 链上限/残留问题（2026-12-20）
+
+**目的.** 验证 v251 补丁的链生命周期：第一次 pat 淡出归零后，`setTwoBoneIK` 不删除链而是 weight=0 保留；检查第二次 pat 重装同一批 id（`wave` + `pat_*`）不会撞 8 链上限、不会残留失败状态。
+
+**方法.** 临时 harness（`shellsrc_v251h`）在 1.0 s 首轮触发基础上，当 `t > 1.8f` 再置 `waveUntil = 3.0f` 制造第二轮 pat（仅测试钩子，不在补丁）；运行 `whale3d.exe --duration=3.6 --fixed-dt=1/30 assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm`。
+
+**结果（`build/route_b/v253_repeat_pat_report.txt`，exit 0）.** 日志依次出现两轮：
+- 第 1 轮：`Wave: chain RightArm ready target=(-0.284,1.649,0.055)` → `Wave: finger chains 4/4 ready`
+- 第 2 轮：`Wave: chain RightArm ready target=(-0.285,1.649,0.049)` → `Wave: finger chains 4/4 ready`
+- 结束：`fixed-step: ticks=107 elapsed=3.5667 step=0.033333`（无报错、无 “no usable right-arm chain”）
+
+**说明.** 同一壳上两轮均 arm 1 链 + 4 指链就绪（总 5 ≤ 8）；第二轮目标 z 差 6 mm 来自 rest/视线/姿态的微小状态差，不影响链接受。私有仓仍只读（前后 29 行）。下一节号 267。
