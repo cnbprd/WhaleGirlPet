@@ -8,7 +8,7 @@
 |---|---|---|
 | 主人策略 | `data/ownership/owner_policy.json` | owner=`cnbprd`、受保护路径、广告分类/数值上限/必填披露字段 |
 | 赞助零食清单 | `data/shop/sponsor_snacks.json` | 正式清单，**当前为空**（还没有真实广告合作，不放假广告） |
-| 衣橱哈希清单 | `data/wardrobe/wardrobe_manifest.json` | `assets/skins/` 全部 62 个文件、17,308,667 B 的 SHA256 基线 |
+| 衣橱哈希清单 | `data/wardrobe/wardrobe_manifest.json` | `assets/skins/` 全部 62 个文件、17,308,406 B（文本统一 LF 后）的 SHA256 基线 |
 | 门禁/导入工具 | `tools/owner_guard.py` | 校验、重批衣橱清单、owner 审核后导入厂家商品 |
 | 仓库归属 | `.github/CODEOWNERS` | 全部路径归 `@cnbprd`；衣橱/商城/3D 模型/门禁显式列出 |
 | CI 门禁 | `.github/workflows/ownership-guard.yml` | PR/push 跑校验 + 2D 零食加载冒烟 |
@@ -82,7 +82,7 @@
 
 ## 4. 衣橱归属保护流程
 
-当前受保护的衣橱资产：`assets/skins/**`（62 个文件，17,308,667 字节）。
+当前受保护的衣橱资产：`assets/skins/**`（62 个文件，17,308,406 字节；文本类资产按 LF 规范化后计算哈希，避免 Windows/Linux 换行差异）。
 
 - 普通贡献者/使用者：只能看、只能提 PR；不能直接推送到 `main` / `feat/v3.3-observe`，PR 改了 `assets/skins/`、`data/wardrobe/`、`data/shop/`、`app/snacks.py` 等路径时，必须由 `@cnbprd` 作为 Code Owner 审核批准。
 - owner 要改衣橱贴图/新增皮肤时：
@@ -119,4 +119,5 @@
 本次实测：
 - `OWNER_GUARD OK`：policy + CODEOWNERS + wardrobe(62 files) + sponsor_catalog(空清单) 全过；
 - `APP_LOADER_OK` / `APP_EXPIRY_FILTER_OK` / `TAMPER_REJECTED_OK` / `NON_OWNER_REJECTED_OK` / `WARDROBE_TAMPER_REJECTED_OK` / `ALL_TESTS_OK`；
-- 衣橱清单 SHA256：`E4D6001A59013C4B353B091A4495AB41015F1102A138F9579BF96197BC990C1A`（9,807 B，生成时刻以清单内 `generated_at` 为准）。
+- 衣橱清单 SHA256：`B4AFFF4086C68B722FF6F781FA6CF50D83F749262F2A65251FDD86EC03A5B895`（9,807 B，生成时刻以清单内 `generated_at` 为准）。
+- 跨平台修正：首轮 GitHub Actions 在 Linux checkout 后发现 3 个 JSON 文本文件（`layers.json`、`hair_trial.json`、`default_rig.json`）在 Windows 为 CRLF、Linux 为 LF，导致哈希不一致；已改为文本统一 LF 后哈希，并在本地用 `git show` 的 blob 字节交叉验证一致。

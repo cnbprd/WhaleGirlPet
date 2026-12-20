@@ -62,12 +62,30 @@ def write_json_atomic(path: Path, data: Any) -> None:
     os.replace(tmp, path)
 
 
-def sha256_file(path: Path) -> str:
+TEXT_ASSET_EXTS = {".json", ".txt", ".md", ".csv", ".yaml", ".yml"}
+
+
+def asset_bytes(path: Path) -> bytes:
+    """读取资产字节；文本类资产统一成 LF，避免 Windows CRLF / Linux LF 造成哈希漂移。"""
+    raw = path.read_bytes()
+    if path.suffix.lower() in TEXT_ASSET_EXTS:
+        raw = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return raw
+
+
+def sha256_bytes(raw: bytes) -> str:
     h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
+    for chunk in range(0, len(raw), 1024 * 1024):
+        h.update(raw[chunk:chunk + 1024 * 1024])
     return h.hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    return sha256_bytes(path.read_bytes())
+
+
+def sha256_asset(path: Path) -> str:
+    return sha256_bytes(asset_bytes(path))
 
 
 def canonical_item_hash(item: dict[str, Any]) -> str:
@@ -168,9 +186,10 @@ def build_wardrobe_manifest(root: Path, policy: dict[str, Any], approved_by: str
     total = 0
     for p in list_wardrobe_files(root, policy["wardrobe_roots"]):
         rel = p.relative_to(root).as_posix()
-        size = p.stat().st_size
+        raw = asset_bytes(p)
+        size = len(raw)
         total += size
-        files[rel] = {"sha256": sha256_file(p), "bytes": size}
+        files[rel] = {"sha256": sha256_bytes(raw), "bytes": size}
     return {
         "schema": 1,
         "owner": policy["owner"],
@@ -215,9 +234,10 @@ def verify_wardrobe(root: Path, policy: dict[str, Any], manifest: dict[str, Any]
             issues.append(f"衣橱清单条目格式错误: {rel}")
             continue
         p = actual[rel]
-        if p.stat().st_size != meta.get("bytes"):
+        raw = asset_bytes(p)
+        if len(raw) != meta.get("bytes"):
             issues.append(f"衣橱文件大小不符: {rel}")
-        got = sha256_file(p)
+        got = sha256_bytes(raw)
         if got != meta["sha256"]:
             issues.append(f"衣橱文件哈希不符: {rel} (期望 {meta['sha256'][:12]}…, 实际 {got[:12]}…)")
     if manifest.get("count") != len(listed):

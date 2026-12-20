@@ -4,10 +4,10 @@
   "roots": [
     "assets/skins"
   ],
-  "generated_at": "2026-12-20T20:54:15+08:00",
+  "generated_at": "2026-12-20T20:57:43+08:00",
   "approved_by": "cnbprd",
   "count": 62,
-  "total_bytes": 17308667,
+  "total_bytes": 17308406,
   "files": {
     "assets/skins/blackgown.png": {
       "sha256": "2abca7efeaf3e91f37571b944e0eae70af85c0f77fcbc1ae4498d4e650f0b9d5",
@@ -170,8 +170,8 @@
       "bytes": 413584
     },
     "assets/skins/layers/layers.json": {
-      "sha256": "b950d8d5178f985a232b30e93586e67afd4f5179fcb4be7cbc2fc8275257c5d0",
-      "bytes": 1401
+      "sha256": "22acacf29f1901ba98c952876a14e9fc09d86bd18a92f499ff82cd2634820252",
+      "bytes": 1338
     },
     "assets/skins/layers/tomie_skirt.png": {
       "sha256": "cd3a56e2b30851a5f09f4ef6f2cef57865394236c6325ae08e7fdcd456a862d4",
@@ -202,8 +202,8 @@
       "bytes": 133411
     },
     "assets/skins/layers_trial/hair_trial.json": {
-      "sha256": "90c0e1e9acaeb657bc1c2c6c6aa386457d440fc079b4f1d7107cdc13c7e13308",
-      "bytes": 553
+      "sha256": "91c5d48e0c87eff568b8e130d335efcecbe24c9e3fa2be02fa97f7ff87ce63e0",
+      "bytes": 524
     },
     "assets/skins/longmaid.png": {
       "sha256": "7e8d9d28b15d16102d7aeaf8ee4604ee11d9f23a9d509b665c11f5865fd77a75",
@@ -238,8 +238,8 @@
       "bytes": 408280
     },
     "assets/skins/rig/default_rig.json": {
-      "sha256": "cd47bd4ae62940135196c8b904c58648162ef20702efc289d3af5ebd3ce37830",
-      "bytes": 3446
+      "sha256": "bf598fa2313ee41e27c9f8bd142746f68d9f5fdbd8dc1a2b0ab8fc01751d87e8",
+      "bytes": 3277
     },
     "assets/skins/tomie.png": {
       "sha256": "d43cf54338b231599b63e304efec56939dfa8d46eb689d8337a32b93ccd34cd3",
