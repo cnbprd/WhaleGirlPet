@@ -1,0 +1,16 @@
+v269 head-click hit map at x=210 (single synthetic SDL click, clickAt=0.6, duration=1.7, hidden harness shellbuild_clickh)
+ Y   pick joint                  kind   triggered
+ 50  no pick                     -      0
+ 60  no pick                     -      0
+ 70  no pick                     -      0
+ 75  J_Sec_Hair1_01              head   1
+ 84  J_Sec_Hair1_01              head   1
+ 95  J_Sec_Hair2_01              head   1
+105  J_Sec_Hair2_01              head   1
+115  J_Bip_C_Head                head   1
+125  J_Bip_C_Head                head   1
+135  J_Sec_Hair3_03_end          head   1
+150  J_Sec_L_CollarRibbon_01     body   0
+Notes: all pick distances 3.194-3.298 except no-pick rows; each head row logged "Wave: triggered by head pat"; all runs exit 0.
+Gap: y=50/60/70 at x=210 return no pick (top headdress area above hair joint), so clicks at very top of headdress do not trigger pat; hair/face/head rows y=75..135 trigger reliably.
+Logs: build/route_b/v269_y{50,60,70,75,84,95,105,115,125,135,150}.log (uncommitted).
