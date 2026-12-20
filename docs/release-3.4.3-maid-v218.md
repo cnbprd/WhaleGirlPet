@@ -1,6 +1,6 @@
 # WhaleGirlPet 3D 女仆候选发布说明（3.4.3-maid-v218）
 
-- 构建日期：2026-12-19（2026-12-20 v309 合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v312 合入 v311 空投二次请求排队修复壳；v315 合入可选 Toon 描边环境开关与默认关闭验证）
+- 构建日期：2026-12-19（2026-12-20 v309 合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v312 合入 v311 空投二次请求排队修复壳；v315 合入可选 Toon 描边环境开关与默认关闭验证；v321 重打包合入 v320 弹簧碰撞体扩展补丁 DLL）
 - 版本标识：`3.4.3-maid-v218`
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
 - 安装程序 AppId：`WhaleGirlPet3D`（生产 AppId；dev 测试包为 `WhaleGirlPet3D-Test-MaidV218`）
@@ -10,17 +10,17 @@
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,083,608 B | `2192789683cf9f2e6d36a457c06b931120e58ce5331ee6865219cf1d01370942` |
-| `whale3d-maid-v218-dev.zip`（便携包） | 11,686,517 B | `d4613d2d3cbd35a6c11c7b6498d7970bd2fb389119bf5b97ac00c66d70414fb5` |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,110,864 B | `71c403fbf004a77292054a2721601b1274a869eec859d2de56b3b1e2abe7b419` |
+| `whale3d-maid-v218-dev.zip`（便携包） | 11,902,078 B | `61394013dad0b867ecc608f7142df0aab35c5bcd2fe6a2fb4c80fa8972681d4a` |
 | `whale_girl.wgm`（包内 canonical cook） | 3,763,265 B | `0ef77d6a94819b37616c898c04433c5e0d5c8fbb55c33204804ae773d4e52975` |
 | `whale3d.exe`（包内壳） | 3,615,011 B | `ccb1277e68402f5f27072dfcb4a433f2fd11c8780ddcaddadd9267b113f928c6`（v315） |
-| `wg3d.dll`（包内引擎） | 4,047,598 B | `df7b100480f8a6c1947703c12a4c66b0e23efe0a336e5220612963885d4b0dfb`（v0.153.0） |
+| `wg3d.dll`（包内引擎） | 4,058,862 B | `96f0da9a02037e17928ca45a122d846f98d0dc52583b82170262dbeadaf68b6a`（v320 弹簧碰撞体补丁） |
 
 同目录 `.sha256` 侧车内容与实算一致；安装程序经由 `Get-AuthenticodeSignature` 检查为 `NotSigned`，请先校验哈希再运行：
 
 ```powershell
 Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
-# 应为 2192789683cf9f2e6d36a457c06b931120e58ce5331ee6865219cf1d01370942
+# 应为 71c403fbf004a77292054a2721601b1274a869eec859d2de56b3b1e2abe7b419
 ```
 
 ## 2. 本版内容
@@ -29,7 +29,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 - 资产硬约束保持不变：`meshes=15 prims=31 tris=119661 joints=188 morphs=95`；物理弹簧 36 条；manifest 3680 条。
 - 发布观感：壳层 `applyReleaseToon()` 为亮色 2-band Toon（shadow 0.10 / rim 0.20 / faceLift 0.95 / 无描边）；`WHALE3D_TOON=0` 可退回 Standard 对照。
 - 认知链与动作沿用既有已验证版本：ASR→LLM→TTS→UDP 情绪总线、口型 RMS、ARKit 表情、8 链手指 IK。
-- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部会抬起右臂至头饰左缘、四指 IK 收拢，约 1.5 s 后回落；chibi 回退 `UpperArm.R` 并跳过指骨；`wg3d.dll` 同步为 v0.153.0。v309 重打包合入 v308 ARKit Blink 壳层修复（`40d99ca`，`face_mode.h` 用 EyeBlink morph 覆盖锁定闭眼）；v311 修复空投下落中再次请求被落地清零吞掉的问题（`2dd7810`，`DropInState` 启动时消费请求、落地不再清 pending），v312 重打安装包并完成安装副本 Blink 与空投排队双回归。
+- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部会抬起右臂至头饰左缘、四指 IK 收拢，约 1.5 s 后回落；chibi 回退 `UpperArm.R` 并跳过指骨；`wg3d.dll` 同步为 v0.153.0。v309 重打包合入 v308 ARKit Blink 壳层修复（`40d99ca`，`face_mode.h` 用 EyeBlink morph 覆盖锁定闭眼）；v311 修复空投下落中再次请求被落地清零吞掉的问题（`2dd7810`，`DropInState` 启动时消费请求、落地不再清 pending），v312 重打安装包并完成安装副本 Blink 与空投排队双回归。v321 重打包合入 v320 引擎 DLL：`initSprings()` 解析 VRM collider/groups（直接 VRM 路径）并把 cooked WGM 回退命名球扩为 13 个（Head/Neck/Chest/UpperChest/Spine/左右 Shoulder/Arm/肩饰），发尾推离 UpperChest/发链末端每帧约 10–12 次 push；不改变默认 Toon 外观（idle/gaze A/B 抓帧 RGB 平均差 0.00–0.12）。
 
 ## 3. 已完成验证
 
@@ -65,6 +65,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 可见窗口 chibi v47 下落抓取取消 + 双空投排队（v314） | `WHALE3D_DROPIN_GRAVITY=700`：首次托盘 1015 下落，0.86 s 时真实左键抓身体 `(210,220)` 命中 `Chest kind=body` → `drop: cancelled, the pet is in hand`，抓后 `landed=0/squash=0`；松手后连续两次托盘 1015（第二次在下落中）→ 总 `from=3 / landed=2 / squash=2 / cancelled=1`，`final_rect == post_drag_rect`，exit 0 无残留 | 台账节 326，`build/route_b/v314_chibi_drag_dropin/` |
 | Toon 描边开关壳层 A/B（v315） | 当前壳新增 `WHALE3D_TOON_OUTLINE_PX`（0..4，默认 0 关闭），发布默认保持亮色 2-band Toon 无描边；真实可见窗口 v3.4.3-test 安装包 payload 119,661 tris 发布模型四档抓帧：`std`、`toon0`、`toon_px1`、`toon_px2`（误用工作树 67,928 tris 旧模型的 run 归档 `old_67k_model_run/`），日志确认默认 `outlinePx=0.00` 无 outline pass，px1/px2 注册 `builtin outline (toon=1 pixels=1.0/2.0)`；1–2 px 描边在发丝/围裙带/荷叶边内侧产生明显粗黑边与锯齿，判定发布默认保持关闭；安装副本默认启动日志 `Release toon: bands=2 shadow=0.10 rim=0.20 outlinePx=0.00 faceLift=0.95` | 台账节 327，`build/route_b/v315_toon_outline/` |
 | v315 安装副本双回归（v316） | 生产包静默安装 exit 0，安装副本 `whale3d.exe` `ccb1277e…f928c6`、`wg3d.dll` `df7b1004…5d4b0dfb`、`whale_girl.wgm` `0ef77d6a…d52975` 一致；安装副本 `installed_blink_e2e.py` `BLINK_FIX_OK`（12/12）与 `installed_dropin_queue_e2e.py` `DROPIN_QUEUE_OK` 双通过、exit 0 无残留；卸载 exit 0 | 台账节 328，`build/route_b/v316_installed_v315/` |
+| v321 重打包与安装副本双回归（v320 DLL） | 包内 `wg3d.dll` `96f0da9a…f68b6a`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 与本地一致；生产包静默安装 exit 0，安装副本真实日志 `Spring colliders: 13 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK` 12/12 与 `DROPIN_QUEUE_OK` 均通过、exit 0；GitHub 5 资产 digest 与本地一致 | 台账节 333，`build/route_b/v321_repack_v320/` |
 
 ## 4. 已知限制
 
@@ -78,6 +79,6 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 
 - 已发布：GitHub Pre-release `v3.4.3-test`（https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test），挂载刷新后的生产安装包、`.sha256` 侧车与便携 zip。
 - B 类署名/演示素材仍未入公开仓，需人工核准。
-- 私有仓壳已接入摸头手势（v293，`d2e71d3`）与 ARKit Blink 壳层修复（v308，`40d99ca`，基于 0.153.0 DLL）；细描边、self 采样器节点旋转修复等仍待拍板。
-- 当前 `v3.4.3-test` 资产为 v309 重打包（v308 壳 + 0.153.0 DLL + v218 canonical 资产）；生产包与 dev 包均完成静默安装/卸载与安装副本 Blink 可见窗口复验。
+- 私有仓壳已接入摸头手势（v293，`d2e71d3`）与 ARKit Blink 壳层修复（v308，`40d99ca`）；引擎 DLL 已合入 v320 弹簧碰撞体补丁（`fd0873c`）；细描边、self 采样器节点旋转修复等仍待拍板。
+- 当前 `v3.4.3-test` 资产为 v321 重打包（v315 壳 + v320 弹簧碰撞体 DLL + v218 canonical 资产）；生产包与 dev 包均完成静默安装/卸载与安装副本 Blink/空投排队可见窗口回归。
 - 若后续转为正式 Latest 发布，需再次确认版本号、签名状态说明与素材边界。

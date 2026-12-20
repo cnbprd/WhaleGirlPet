@@ -1,16 +1,16 @@
 # WhaleGirlPet 3D 女仆测试构建说明（3.4.3-maid-v218-dev）
 
-- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包；v309 再次重打包合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v315 合入可选 Toon 描边环境开关）
+- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包；v309 再次重打包合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v315 合入可选 Toon 描边环境开关；v321 重打包合入 v320 弹簧碰撞体补丁 DLL）
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
-- 壳程序：`whale3d.exe` SHA256 `ccb1277e68402f5f27072dfcb4a433f2fd11c8780ddcaddadd9267b113f928c6`（v315 壳：v308 Blink + v311 空投排队修复 + 可选 Toon 描边开关）；`wg3d.dll` 为 v0.153.0（`df7b1004…5d4b0dfb`）
+- 壳程序：`whale3d.exe` SHA256 `ccb1277e68402f5f27072dfcb4a433f2fd11c8780ddcaddadd9267b113f928c6`（v315 壳：v308 Blink + v311 空投排队修复 + 可选 Toon 描边开关）；`wg3d.dll` 为 v320 弹簧碰撞体补丁（`96f0da9a…f68b6a`）
 - 定位：**未签名开发测试包**（AppId `WhaleGirlPet3D-Test-MaidV218`，Suffix `-maid-v218-dev`），用于内部验收，不等同正式生产发布包。
 
 ## 1. 校验和
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,083,613 B | `95b53f02df5003c0723d8435475ea3095263cf43d654c160b65967fbf09a86ef` |
-| `whale3d-maid-v218-dev.zip` | 11,686,517 B | `d4613d2d3cbd35a6c11c7b6498d7970bd2fb389119bf5b97ac00c66d70414fb5`（32 条目） |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,110,869 B | `2f42fa00aba5e23bbecb5ad0afbff53e9e8ece4166268e3a3c01e0a9fd5bc5f2` |
+| `whale3d-maid-v218-dev.zip` | 11,902,078 B | `61394013dad0b867ecc608f7142df0aab35c5bcd2fe6a2fb4c80fa8972681d4a`（32 条目） |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.vrm` | 12,814,212 B | `2f3fe070fab3565fcdb1bc02634e3047694f306722dd803a108176b458e9d394` |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm` | 3,763,915 B | `7ec74a39d68a6b02f6bb13db4f63061e8bd33dc95d67934a9c8594dfad38beef` |
 
@@ -18,7 +18,7 @@
 
 ```powershell
 Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
-# 应为 95b53f02df5003c0723d8435475ea3095263cf43d654c160b65967fbf09a86ef
+# 应为 2f42fa00aba5e23bbecb5ad0afbff53e9e8ece4166268e3a3c01e0a9fd5bc5f2
 ```
 
 ## 2. 本版要点
@@ -52,6 +52,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 | chibi 下落抓取取消 + 双空投排队（v314） | 下落中真实抓取 → `drop: cancelled`，抓后无落地/压缩；松手后连续两次托盘 1015 → `from=3/landed=2/squash=2/cancelled=1`，回到拖拽后位置，exit 0 | 节 326，`build/route_b/v314_chibi_drag_dropin/` |
 | Toon 描边开关壳层 A/B（v315） | 新增 `WHALE3D_TOON_OUTLINE_PX` 可选环境开关（默认 0 关闭）；四档可见窗口抓帧 std/toon0/toon_px1/toon_px2，默认无 outline pass，1–2 px 描边有黑边噪点，发布默认保持无描边 | 节 327，`build/route_b/v315_toon_outline/` |
 | v315 安装副本双回归（v316） | 生产包安装副本 Blink 托盘/设置 `BLINK_FIX_OK` 12/12 + 空投排队 `DROPIN_QUEUE_OK`，exit 0 无残留 | 节 328，`build/route_b/v316_installed_v315/` |
+| v321 重打包（v320 DLL） | 包内 `wg3d.dll` `96f0da9a…f68b6a`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；安装副本日志 `Spring colliders: 13 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK` 12/12 + `DROPIN_QUEUE_OK`，exit 0 无残留 | 节 333，`build/route_b/v321_repack_v320/` |
 
 ## 4. 已知限制（如实说明）
 
