@@ -1,16 +1,16 @@
 # WhaleGirlPet 3D 女仆测试构建说明（3.4.3-maid-v218-dev）
 
-- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包；v309 再次重打包合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v315 合入可选 Toon 描边环境开关；v321 重打包合入 v320 弹簧碰撞体补丁 DLL；v324 重打包合入 v323 肩后双球（v0.156）DLL）
+- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包；v309 再次重打包合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v315 合入可选 Toon 描边环境开关；v321 重打包合入 v320 弹簧碰撞体补丁 DLL；v324 重打包合入 v323 肩后双球（v0.156）DLL；v326 重打包合入 v325 加宽肩后球（r0.085→0.092，v0.157）DLL）
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
-- 壳程序：`whale3d.exe` SHA256 `ccb1277e68402f5f27072dfcb4a433f2fd11c8780ddcaddadd9267b113f928c6`（v315 壳：v308 Blink + v311 空投排队修复 + 可选 Toon 描边开关）；`wg3d.dll` 为 v323 弹簧碰撞体补丁（`6ff7cf34…28b6`）
+- 壳程序：`whale3d.exe` SHA256 `ccb1277e68402f5f27072dfcb4a433f2fd11c8780ddcaddadd9267b113f928c6`（v315 壳：v308 Blink + v311 空投排队修复 + 可选 Toon 描边开关）；`wg3d.dll` 为 v325 弹簧碰撞体补丁（`0b3bde4a…1555`）
 - 定位：**未签名开发测试包**（AppId `WhaleGirlPet3D-Test-MaidV218`，Suffix `-maid-v218-dev`），用于内部验收，不等同正式生产发布包。
 
 ## 1. 校验和
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,120,712 B | `c2a5f494eb8c7610098d291cd0c2fa82abad32f9b6f60a53038a9d859175de5f` |
-| `whale3d-maid-v218-dev.zip` | 11,903,079 B | `fdbe82cf612048dce61e06c3af8267f2bd1196ea995d1e1b1c55d619a4f681fd`（32 条目） |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,057,238 B | `e6184955351350231791acfb63037a46900cec32b9bdb5770808e60827a2aedf` |
+| `whale3d-maid-v218-dev.zip` | 11,903,076 B | `56a10538099163b46ebaa0fb4026b8058bb36817caaa3e519ee531b93ee904fd`（32 条目） |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.vrm` | 12,814,212 B | `2f3fe070fab3565fcdb1bc02634e3047694f306722dd803a108176b458e9d394` |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm` | 3,763,915 B | `7ec74a39d68a6b02f6bb13db4f63061e8bd33dc95d67934a9c8594dfad38beef` |
 
@@ -18,7 +18,7 @@
 
 ```powershell
 Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
-# 应为 c2a5f494eb8c7610098d291cd0c2fa82abad32f9b6f60a53038a9d859175de5f
+# 应为 e6184955351350231791acfb63037a46900cec32b9bdb5770808e60827a2aedf
 ```
 
 ## 2. 本版要点
@@ -27,7 +27,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 - 资产硬约束保持不变：`meshes=15 prims=31 tris=119661 joints=188 morphs=95`；物理弹簧 36 条；manifest 3680 条。
 - 发布观感：壳层 `applyReleaseToon()` 为亮色 2-band Toon（shadow 0.10 / rim 0.20 / faceLift 0.95 / 无描边），`WHALE3D_TOON=0` 可退回 Standard 对照。
 - 认知链与动作：ASR→LLM→TTS→UDP 情绪总线、口型 RMS、ARKit 表情、8 链手指 IK 均沿用既有已验证版本。
-- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部触发右臂抬至头饰左缘 + 四指 IK 收拢，约 1.5 s 回落；chibi 回退 `UpperArm.R`；`wg3d.dll` 同步 v0.153.0。v309 重打包合入 v308 ARKit Blink 壳层修复（`40d99ca`）。v324 重打包合入 v323 引擎 DLL（`1bd0b67`）：fallback 实际命中 15 球（含左右上臂 r0.085 肩后双球），发×衣片静止交叉 885→707，±20°/±30° 新增交叉降 15.4%–20.7%。
+- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部触发右臂抬至头饰左缘 + 四指 IK 收拢，约 1.5 s 回落；chibi 回退 `UpperArm.R`；`wg3d.dll` 同步 v0.153.0。v309 重打包合入 v308 ARKit Blink 壳层修复（`40d99ca`）。v324 重打包合入 v323 引擎 DLL（`1bd0b67`）：fallback 实际命中 15 球（含左右上臂 r0.085 肩后双球），发×衣片总交叉静止 885→707、转头 1449→1347 / 2239→1958 / 1449→1338 / 1676→1554。v326 重打包合入 v325 引擎 DLL（`9156c86`）：肩后双球半径 0.085→0.092，总交叉静止 885→490、`head_Y±20°/±30°` 1347 / 1894 / 1324 / 1554（较 v320 降 7.0%–15.4%）。
 
 ## 3. 已完成的验收（证据索引）
 
@@ -54,11 +54,12 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 | v315 安装副本双回归（v316） | 生产包安装副本 Blink 托盘/设置 `BLINK_FIX_OK` 12/12 + 空投排队 `DROPIN_QUEUE_OK`，exit 0 无残留 | 节 328，`build/route_b/v316_installed_v315/` |
 | v321 重打包（v320 DLL） | 包内 `wg3d.dll` `96f0da9a…f68b6a`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；安装副本日志 `Spring colliders: 13 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK` 12/12 + `DROPIN_QUEUE_OK`，exit 0 无残留 | 节 333，`build/route_b/v321_repack_v320/` |
 | v324 重打包（v323 DLL） | 包内 `wg3d.dll` `6ff7cf34…28b6`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；安装副本日志 `Spring colliders: 15 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK` 12/12 + `DROPIN_QUEUE_OK`，exit 0 无残留；dev 安装/卸载 exit 0 | 节 335–336，`build/route_b/v324_release_v323/` |
+| v326 重打包（v325 DLL） | 包内 `wg3d.dll` `0b3bde4a…1555`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；安装副本日志 `Spring colliders: 15 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK` 12/12 + `DROPIN_QUEUE_OK`，exit 0 无残留；dev 安装/卸载 exit 0 | 节 337–338，`build/route_b/v326_release_v325/` |
 
 ## 4. 已知限制（如实说明）
 
 - 安装包未签名（SignPath 申请被拒），首次运行可能触发 SmartScreen；请先按上表校验 SHA256。
-- 前侧长发束与女仆装前胸/肩线为模型自带贴合（v323 肩后球后静止 707 对交叉，v320 静态 885 对，约占头发 2.2% 顶点），属造型层叠，不计划用局部推点硬清零；极端甩窗时会有有限滑动换对（峰值约 +10%），尾×衣片始终零新增。
+- 前侧长发束与女仆装前胸/肩线为模型自带贴合（v325 r0.092 肩后球后静止 490 对交叉，v323 r0.085 为 707 对，v320 静态 885 对，约占头发 1.6% 顶点），属造型层叠，不计划用局部推点硬清零；极端甩窗时会有有限滑动换对（峰值约 +10%），尾×衣片始终零新增。
 - 身体大角度急摆已有离线 LBS 上界扫描（台账节 254）；引擎内实时大角度急摆仍无逐帧碰撞体定量，且 self 采样路径跳过 `applyNodeRotationOverrides()`（`usesOzz=0`），需私有仓修引擎后再补测。
 - 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；运行侧手势已接入摸头（右臂 + 四指 IK），其他手势/双手互动尚未接入。
 - 许可口径：公开 `main` 分支为 MIT 历史归档，3D 引擎源码在私有仓、后续版本为 PolyForm Noncommercial；B 类署名/演示素材核准前不入公开仓。
