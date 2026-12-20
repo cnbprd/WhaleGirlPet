@@ -3016,3 +3016,11 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **隐藏 harness 16 点复测（x=210，clickAt=0.6，`--duration=1.7`，Head 投影 NDC `(-0.017,0.599)`）.** `y=20/30/40` 不命中不触发；`y=50/60/70` 全部 `pick: joint=Head(proximity) kind=head` 且 `triggered by head pat` 1 次；`y=75/84` Hair1、`95/105` Hair2、`115/125` Head、`135` Hair3_03_end 仍走原关节命中并触发；`y=150/170/190/210` 分别命中 CollarRibbon/CollarRibbon_03/UpperChest/Chest，均 kind=body 不触发；`y=300` 不命中。v269 的顶部缺口已闭合。
 
 **连续点击回归（y=60，16.5 s，每 1.6 s 一次）.** `shellbuild_fallbackrep` 实跑 exit 0，`ticks=494 elapsed=16.4667`；10 次点击全部 `Head(proximity)` → `kind=head` → `triggered by head pat` → `RightArm ready` → `finger chains 4/4 ready` 10/10，`no usable` 0；末段 trace `wave_left=0.03 pos=1 (-0.201,1.701,0.081)`、`wave_left=0.63 pos=1 (-0.201,1.697,0.050)` 手位到目标；抓帧 `build/route_b/v270_click60_f58.png` 可见右臂抬起摸头。报告 `build/route_b/v270_fallback_report.txt`，原始日志 `v270_y*.log` / `v270_rep_y60.log` / `v270_click60.log` 未入库。**边界不变**：仍是隐藏窗口合成 SDL 事件，不是真实桌面可见窗口 OS 级鼠标 E2E。下一节号 284。
+
+## 284. v271 v270 兜底热区横向边界复测 — 头饰顶 y=60 命中带 x=170–240，y=135 两侧为发丝/肩饰关节球交替（2026-12-20）
+
+**场景.** 把临时 harness `shellsrc_fallbackh` 的点击坐标扩展为 `WHALE3D_CLICK_X` / `WHALE3D_CLICK_Y`（仅 harness，不属于补丁），`shellbuild_fallbackh` 重编 0；`clickAt=0.6`、`--duration=1.7 --fixed-dt=1/30`、隐藏窗口、Head 投影 NDC `(-0.017,0.599)`。
+
+**y=60（头饰顶部）横向扫描.** `x=120/140/160` 无命中不触发；`x=170,180,190,210,230,240` 全部 `Head(proximity) kind=head` 并触发摸头；`x=250/260/280` 无命中不触发。观察到的有效带为 `x=170–240`（宽 70 px，基本落在 420 宽窗口中央头饰区域），带外不误触。
+
+**y=135（脸下缘/侧发/肩饰高度）横向扫描.** `x=120` 无命中；`x=140/160` 命中 `J_Sec_Hair3_12_end` / `J_Sec_Hair3_12`（head，触发）；`x=180` 命中 `J_Sec_R_ShoulderRuffle_01`（body，不触发）；`x=200/220` 命中 `J_Sec_Hair3_04_end` / `J_Sec_Hair3_03_end`（head，触发）；`x=240` 命中 `J_Sec_L_ShoulderRuffle_02`（body，不触发）；`x=260` 命中 `J_Sec_Hair3_13_end`（head，触发）；`x=280/300` 无命中。此处均为原有 `pickJoint` 关节球命中，兜底未接管；两侧发丝与肩饰按关节球交替属既有行为，不计入 v270 回归。全部运行 exit 0；报告 `build/route_b/v271_hscan_report.txt`，日志 `v271_y{60,135}_x*.log` 未入库。无代码改动，v270 补丁/合集不变。下一节号 285。

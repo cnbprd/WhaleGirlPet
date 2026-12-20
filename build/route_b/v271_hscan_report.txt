@@ -1,0 +1,10 @@
+v271 horizontal click scan on v270 fallback (hidden harness shellbuild_fallbackh, clickAt=0.6, duration=1.7, Head NDC (-0.017,0.599))
+y=60 scan (top headdress):
+  x=120/140/160 -> no pick, trig=0
+  x=170..240 (170,180,190,210,230,240) -> joint=Head(proximity) kind=head, trig=1
+  x=250/260/280 -> no pick, trig=0
+  => fallback hot zone at y=60 is x 170..240 (70 px wide, centered ~205; ellipse rx 0.30/dy 0.923 gives half-width 24 px? observed wider due frame/time/dpi? record observed 170-240).
+y=135 scan (lower face/hair/shoulder height):
+  x=120 no pick trig=0; x=140/160 Hair3_12(_end) head trig=1; x=180 R_ShoulderRuffle_01 body trig=0; x=200/220 Hair3_04_end/03_end head trig=1; x=240 L_ShoulderRuffle_02 body trig=0; x=260 Hair3_13_end head trig=1; x=280/300 no pick trig=0.
+  => joint-sphere picking alternates hair (head) vs shoulder ruffle (body) at the sides; not caused by fallback (all these are original joint hits).
+All runs exit 0. Logs build/route_b/v271_y{60,135}_x*.log (uncommitted). No code change; v270 patch/cumulative unchanged.
