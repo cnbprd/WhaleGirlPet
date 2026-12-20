@@ -3119,3 +3119,7 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 - 单次：adult v218 `(210,60)` 0.8 s 点击、4.5 s 采样（日志 `build/route_b/v284_fingertrace_adult.log`）：静止（t=0）→ 摸头保持（t=2.0，四指链于 t≈1.1 安装）→ 释放后（t=4.0）。四指 `pat_*` 链弯曲角均减小 73.6°–92.2°（即显著收拢），松手后 4 指弯曲角与弦长恢复到静止值（误差 ≤0.6° / ≤0.1 mm）。
 - 连续点击：adult `(210,60)` 0.8 s 起每 0.4 s 点击至 2.8 s（6 次点击），日志 `HARNESS click down`=6、`triggered by head pat`=6、`RightArm ready`=1、`finger chains 4/4 ready`=1（链复用无重复安装）；摸头保持期间四指持续收拢（t=2.47），3.0 s 停止续点后于 4.5 s 释放淡出、5.97 s 四指回到静止角（Δ≤0.2°）。
 - 汇总数据 `build/route_b/v284_fingertrace_summary.json`；解析脚本 `build/body/_v284_parse2.py`。结论：v251 四指 IK 在非对称 v270 壳实收的 0.97 版本上姿态与释放回弹均闭合，无残留变形。
+
+## 298. v285 摸头抬手逐帧轨迹与手指开合目视复核（2026-12-20）
+
+在隐藏 harness 增加仅用于抓帧的 `WHALE3D_SHOT_EXTRA`（逗号分隔帧号，不属于补丁），adult v218 `(210,60)` 0.8 s 点击后抓取 20 帧（f23–f78）：f23 静止 → f25–f29 手臂由体侧抬起/外展（f29 肘部在外、手在肩高外侧，未穿脸）→ f31–f33 手到达头饰左缘，f33（手指 IK 安装前）四指张开；f35 起指链生效，f50 四指已向头饰方向收拢（目视开→合与 v284 关节角度/弦长定量一致）→ f58 保持摸头 → f64–f70 保持稳定；全序列未见手穿脸部/头顶穿模。图 `build/route_b/v285_raise_montage.png`（16 帧上身拼图）、`v285_hand_wide_cmp.png`（f33 开手 vs f50 收指 2× 对照）、`v285_raise_zoom.png`（f27–f33 左上 2× 局部）。日志 `build/route_b/v285_raise.log`：`Head(proximity)`、`RightArm ready target=(-0.201,1.701,0.081)`、`finger chains 4/4 ready`、`trace pos=1 (-0.201,1.701,0.081)`。
