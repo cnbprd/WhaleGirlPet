@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "26d74c9aea70658f9c06a390a4d82f7f671507f5",
-  "source_commit_subject": "release: v0.155.0 preview operator v34 progressive JPEG (SOF2) still verification",
-  "source_tag": "v0.155.0",
+  "source_commit": "d3254adb7dac4ae1b41a1445f0f60f98f15017e6",
+  "source_commit_subject": "fix(v0.156.0): bump remaining MINOR assertion and whalepreview docstring",
+  "source_tag": "v0.156.0",
   "source_branch": "main",
-  "api_version": "0.155.0",
-  "api_version_int": 15500,
+  "api_version": "0.156.0",
+  "api_version_int": 15600,
   "c_abi_version": 1,
-  "built_at": "2026-12-21T02:31:22+08:00",
+  "built_at": "2026-12-21T04:57:23+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4060010,
-    "sha256": "216DDE53922C68237B53CC4679DC4D5480BC1291BDC32C3C192E92EE1605086A"
+    "sha256": "25D63CFD4A5152E75D243B059543959810647BBC8D65EA2CE79407EBD8ABE345"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 602460,
-    "sha256": "8778DF20D21B40B07B51B884CA2B90D15DADF23E3C3A3270831EFEBEE5CFB190"
+    "sha256": "E51BE56699155A5386A98955EBB3CD5CA80CF615DDB7D80E0855D8DBC961439C"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
