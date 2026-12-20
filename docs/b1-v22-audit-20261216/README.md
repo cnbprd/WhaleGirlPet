@@ -3078,3 +3078,7 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **做法与结果.** `Start-Process` 启动 `shellbuild_fallbackh`（`hidden=true`，adult v218，`--duration=5.0 --fixed-dt=1/30`，`WHALE3D_WAVE_TRACE=1`）；1.8 s 后按 PID `EnumWindows` 找到带标题的窗口句柄 `254937562`，依次 `PostMessage`：`WM_MOUSEMOVE(0x0200)`、`WM_LBUTTONDOWN(0x0201, wParam=1)`、`WM_LBUTTONUP(0x0202)`，坐标 `(210,84)`。进程 exit 0、`fixed-step ticks=144 elapsed=4.8000`，但日志 `build/route_b/v278_winmsg.log` 中没有 `pick:` / `Wave: triggered` / `RightArm ready` 任何一行——隐藏窗口不会把投递的 Win32 鼠标消息转成壳层点击事件（SDL 对隐藏/无鼠标焦点窗口的丢弃）。
 
 **结论.** `PostMessage` 不能在不弹真实窗口的条件下替代可见桌面窗口 E2E；逻辑级回归继续用隐藏 harness 的 `SDL_PushEvent`（v266–v277），真实 OS 级鼠标 E2E 仍需可见窗口与明确授权。报告 `build/route_b/v278_winmsg_report.txt`，日志未入库。无代码改动，私有仓未动。下一节号 292。
+
+## 292. v279 补丁索引完整性审计 — 11 个 `.patch` 哈希/大小全部对上，补登记遗漏的 v248–v262 旧合集（2026-12-20）
+
+**审计.** 对 `docs/patches/*.patch` 共 11 个文件计算大小与 SHA256，与 `docs/patches/README.md` 清单核对：v248(633 B / `2c1d99fb…bacc6`)、v251(6,901 B / `e8dbafa6…2c985`)、v254(1,028 B / `ca82d881…ae3a1`)、v255(957 B / `37826a77…170c3f`)、v262(1,785 B / `d8af00f4…69e6d0`)、v263(1,181 B / `226c9d47…18269`)、v270(2,500 B / `c02741b8…4b02e`)、合集 v255(8,919 B / `f0c22ed0…731d9e`)、合集 v263(10,297 B / `fd8af19d…f5e3b`)、合集 v270(12,428 B / `7194dc21…ea229`) 均一致；发现旧合集 `whale3d-shell-v248-v262-cumulative.patch`（9,277 B / `09ccd52a21f71e74def5001d075e21f8ccf14ed07ded46ba4bc97695d86e310f`，5 条 v248→v251→v254→v255→v262）在表里漏列，已补一行“合集（历史）”。无补丁内容改动、无代码改动；报告 `build/route_b/v279_patch_index_audit.txt`。下一节号 293。

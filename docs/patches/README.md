@@ -12,6 +12,7 @@
 | 4 | `v255-shell-ik-probe-bip-chains.patch` | 957 B / `37826a77…170c3f` | `WHALE3D_IK_PROBE` 候选表追加 5 条 VRM humanoid 链（armBip/armLBip/shoulderBip/legRBip/legLBip） |
 | 5 | `v262-shell-wave-weight-once.patch` | 1,785 B / `d8af00f4cb33c9751490b1136b3bb0840a7ab742fe893581a55a64c57869e6d0` | 修复 pat 每帧重置 `setTwoBoneIKWeight("wave",1.0,0.25)` 导致权重渐进爬升/手位不到目标：加 `waveWeightStarted`，每次安装只启动一次淡入 |
 | 合集（旧） | `whale3d-shell-v248-v255-cumulative.patch` | 8,919 B / `f0c22ed0…731d9e` | v248→v251→v254→v255，4 条合并 |
+| 合集（历史） | `whale3d-shell-v248-v262-cumulative.patch` | 9,277 B / `09ccd52a21f71e74def5001d075e21f8ccf14ed07ded46ba4bc97695d86e310f` | v248→v251→v254→v255→v262，5 条合并 |
 | 6 | `v263-shell-pat-target-near-head.patch` | 1,181 B / `226c9d47fa80136a97ea66f54312671e0f93a1ccd0eb5afb75e6fa703de18269` | 把 pat 目标从“头侧远端”调到“头饰左侧”：outX 0.62→0.43（clamp 0.14–0.30）、y +0.14→+0.19、z +0.08→+0.09 |
 | 合集（旧） | `whale3d-shell-v248-v263-cumulative.patch` | 10,297 B / `fd8af19d937d3d6a2bc0535303d70d2059b6cb524afa9d91a8baae4838af5e3b` | v248→v251→v254→v255→v262→v263，6 条合并 |
 | 7 | `v270-shell-head-click-fallback.patch` | 2,500 B / `c02741b83baea983e435f3d02c7fddce7504c67f919f30c1df06f0ea4aa4b02e` | 点击未命中关节球时，若 NDC 落在 Head 投影椭圆（rx 0.30 / ry 0.26）内，按 `Head(proximity)` 判 head 并触发摸头；修复头饰顶部 y=50–70 点不到的问题 |
