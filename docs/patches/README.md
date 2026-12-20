@@ -113,6 +113,10 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 
 说明：v299 尝试在 chibi 漫步中同时做身体拖拽，因 chibi 躯干关节球命中半径窄、行进窗口 0.1 s 位移导致点选偏移（`run1`、run2 留存作 harness 时序对照），未作为产品缺陷；成人 v298 已验证「行走中拖拽 + 继续行走」，chibi 拆为 v300 行走 + v301 静止拖拽分别通过。证据 `build/route_b/v300_chibi_wander/`、`build/route_b/v301_chibi_drag_static/`、`build/route_b/v299_chibi_wander_drag/`。
 
+## 真实可见窗口空投落地（v302）
+
+`WHALE3D_DROPIN=1`、`WHALE3D_DROPIN_TRACE=1` 启动产品壳（成人 v218 与 chibi v47 各一轮，脚本 `build/route_b/v302_dropin/dropin_e2e.py`，输出 `DROPIN_ALL_OK`）：窗口由目标 `y=430` 先移到屏幕上方 `y=-580`（`DropIn: initial=1 gravity=2600`），沿固定步长自由落体 1010 px 回到 `y=430`，轨迹日志严格单调加速（chibi 25 条、成人 21 条 trace）；落地 `impact=2340 px/s`（成人）/`2297 px/s`（chibi），触发 `squash impulse=1.00 fx=on`；落地后窗口 rect 精确停在 `(1420,430,1840,1050)` 且不再漂移，点击头部触发摸头 1/1（成人 `RightArm ready=1 / fingers 4/4=1`，chibi `UpperArm.R ready=1 / finger frame unavailable=1`，`no usable=0`），`WM_CLOSE` exit 0。证据 `build/route_b/v302_dropin/dropin_*_summary.json`、`dropin_*_fall_*.png`、`dropin_*_landed.png`、`dropin_*_pat.png`。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。

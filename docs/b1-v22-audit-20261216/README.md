@@ -3284,3 +3284,22 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **v299 合并尝试（harness 时序对照，非产品缺陷）.** 在 chibi 漫步中同时做身体拖拽，run1 因 `SetCursorPos` 后睡 0.10 s 窗口左移 ~9 px，超过 `Chest` 关节球命中半径：拖拽成功但无 body pick；run2 把延迟缩到 0.02 s 后 mouse down 未落到窗口（窗口继续自行行走 `-81 px`、无拖动）。遂拆为 v300（行走 + 摸头）与 v301（静止拖拽）分别通过；成人 v298 已覆盖「行走中拖拽 → 暂停 → 恢复行走」。证据 `build\route_b\v299_chibi_wander_drag\`（含 `run1\`）。
 
 **文档.** `docs\patches\README.md` 增 chibi 漫步/拖拽节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 314。
+
+## 314. 真实可见窗口空投落地（drop-in）+ 落地后摸头 — 成人 / chibi 通过（v302，2026-12-20）
+
+**场景.** 验证已有「空投落地」功能在真实产品壳可见窗口的行为：`3d\whale3d.exe`（`E86551B0…4C7B` + `wg3d.dll` v0.152.0）带 `WHALE3D_DROPIN=1`、`WHALE3D_DROPIN_TRACE=1` 启动；脚本 `build\route_b\v302_dropin\dropin_e2e.py` 不移动窗口（避免测试 launcher 把下落中的窗口拉回屏内），以 12 ms 轮询 `GetWindowRect` 并抓下落帧，落地后点击头部验证交互，输出 `DROPIN_ALL_OK`。
+
+| 项 | adult v218 | chibi v47 |
+|---|---|---|
+| 启动参数（日志） | `drop: from y=-580 to y=430 (1010 px)`，`DropIn initial=1 gravity=2600` | 同左 |
+| 下落轨迹（日志 trace） | 21 条，严格单调加速（`y` 从 -577.1 到 332.9，`vy` 43→…） | 25 条，严格单调加速（`y` -579.3→397.9，`vy` 43→2210） |
+| 落地 | `drop: landed at y=430 impact=2340 px/s`，`squash impulse=1.00 fx=on` | `y=430 impact=2297 px/s`，`squash impulse=1.00 fx=on` |
+| 窗口位置 | 落地后 `rect=(1420,430,1840,1050)`，摸头后仍为同一 rect（dx=0/dy=0） | 同左 |
+| 落地后摸头 | 点击 `(210,60)`：`head_picks=1 / triggered=1 / RightArm ready=1 / fingers 4/4=1`，`no usable=0`，`Dynamics release=1` | 点击 `(210,100)`：`head_picks=1 / triggered=1 / UpperArm.R ready=1 / finger frame unavailable=1`，`no usable=0`，`Dynamics release=1` |
+| 退出 | exit 0 | exit 0 |
+
+**抓帧.** adult `dropin_adult_fall_1.png`（下落中）、`dropin_adult_landed.png`、`dropin_adult_pat.png`；chibi `dropin_chibi_fall_1/2.png`（可见角色位于屏幕中部下落）、`dropin_chibi_landed.png`、`dropin_chibi_pat.png`。
+
+**迭代说明（harness 修正，非产品缺陷）.** run1（留存 `run1\`）在窗口刚创建时 `GetWindowRect` 读到其初始目标位 `y=430`，误判为已落地并提前 0.8 s 后取 rect（此时窗口已在下落至 y=-110），导致随后点击落空、`exit_code=1`；改为先等日志出现 `drop: from y=` 再开始采样，并以日志 `drop: landed at y=` 且 rect 回到 `y=430` 为落地判据，run2 双模型全绿。另：`fall` 汇总里的 `sample_monotonic_down` 字段受 OS 窗口 rect 采样抖动影响未写入断言，轨迹单调性以引擎日志 `drop: y=…` 为准。
+
+**文档.** `docs\patches\README.md` 增空投落地节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 315。
