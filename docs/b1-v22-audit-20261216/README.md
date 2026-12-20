@@ -2971,3 +2971,11 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **场景.** 用 `shellbuild_soak263h`（v263 源码 + hidden/auto-wave/capture 钩子）在隐藏窗口下跑 `--duration=2.2 --fixed-dt=1/30 --model v218`、`WHALE3D_WAVE_AUTO=1`，分别设 `WHALE3D_CAM_YAW=35` 与 `-35` 抓帧 20/58；两轮 exit 0（`build/route_b/v265_views_report.txt`、原始日志 `build/route_b/v265_yawp35.log` / `v265_yawm35.log` 未入库）。
 
 **观察（`build/route_b/v265_pat_views.png`，左 front / 中 yaw+35 / 右 yaw−35）.** 正面：右臂抬起、腕在头饰左缘、四指收拢在头饰上方；`yaw=-35`（相机看角色右侧）：手清晰落在头饰/头发左上方，轮廓读作摸头；`yaw=+35`（相机看角色左侧）：可见抬起的上臂，手被头/头发遮挡在远侧，与手在头右侧一致。未见手穿入脸部；手指与头饰边缘轻微重叠属接触贴合。v265 无需新补丁，最新合集仍为 `whale3d-shell-v248-v263-cumulative.patch`。私有仓 `main.cpp` 未动。下一节号 279。
+
+## 279. v266 点击命中 → 摸头触发路径实跑（隐藏窗口合成鼠标事件）— 命中头骨并触发 pat（2026-12-20）
+
+**改动范围.** 新建临时 harness `build/route_b/shellsrc_clickh`（复制 `shellsrc_soak263h`，仅在事件循环前加 1 段 `WHALE3D_CLICK_HEAD_AT` / `WHALE3D_CLICK_Y` 钩子：到时刻把 `SDL_EVENT_MOUSE_BUTTON_DOWN/UP` 打到窗口 `(210, y)` 并 `SDL_PushEvent`）；构建 `shellbuild_clickh` exit 0。**无新补丁**，私有仓未动。
+
+**结果.** 首次试 `y=150`：`pick: joint=J_Sec_L_CollarRibbon_01 dist=3.136 kind=body`，未触发 wave（位置偏低，符合预期）。第二次 `WHALE3D_CLICK_Y=84`、`WHALE3D_CLICK_HEAD_AT=0.8`、不设 `WHALE3D_WAVE_AUTO`、`--duration=2.6 --fixed-dt=1/30`：exit 0，`ticks=77 elapsed=2.5667`；日志时序为 `HARNESS click down at t=0.833` → `pick: joint=J_Sec_Hair1_01 dist=3.196 kind=head` → `Wave: triggered by head pat` → `Wave: chain RightArm ready target=(-0.201,1.701,0.081)` → `Wave: finger chains 4/4 ready`；帧 58 trace `wave_left=0.40 hand=1 (-0.291,0.839) pos=1 (-0.201,1.701,0.081) elbow=(-0.291,1.520,0.009) spring0=1 (0.087,0.053)`。抓帧 `build/route_b/v266_click84_f58.ppm`（PNG 同前缀）可见右臂上抬、腕贴头饰左缘、四指收拢。报告 `build/route_b/v266_click_report.txt`，日志 `v266_click84.log` / `v266_click.log`。
+
+**边界.** 这是壳内 SDL 事件队列注入，验证了 `pickJoint → head 分类 → waveUntil → IK/手指` 的真实点击处理分支；仍**不是**真实桌面上 OS 级可见窗口的鼠标 E2E。最新合集仍为 `whale3d-shell-v248-v263-cumulative.patch`。下一节号 280。
