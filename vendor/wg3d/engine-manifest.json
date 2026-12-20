@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "aea2d8748b727e1e3c9bda8c43caa6328a5e819f",
-  "source_commit_subject": "release: v0.140.0 preview operator v19 WebP VP8L subtract-green transform",
-  "source_tag": "v0.140.0",
+  "source_commit": "8404358f99660f466a39b49e8dc4ccbf8ac92881",
+  "source_commit_subject": "release: v0.141.0 preview operator v20 WebP VP8L predictor transform",
+  "source_tag": "v0.141.0",
   "source_branch": "main",
-  "api_version": "0.140.0",
-  "api_version_int": 14000,
+  "api_version": "0.141.0",
+  "api_version_int": 14100,
   "c_abi_version": 1,
-  "built_at": "2026-12-20T06:25:42+08:00",
+  "built_at": "2026-12-20T07:47:00+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "B57E45E3F26FA07F32D86BCC09C4FF486C4653D962FD7665DF48FD1FB9080B6A"
+    "sha256": "1ECC6C49CC396EEF53822400B8CF4C0569292E649199D34FAFAE8EF459ECCBC9"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "31D94E3559667300A560A7D2CFC6ED2F1FB9DF50EC0E6DFFA7CE72253032C210"
+    "sha256": "7DE82C98D3B2F33F61B1B441B7FA9FCDD47229EE78EA0BDFD5359B2C58AB1607"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
