@@ -3453,3 +3453,25 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **证据.** `build\route_b\v310_chibi_tray\`：`chibi_tray_e2e.py`、`chibi_settings_blink_e2e.py`、`runner.log`、`tray_submenus_summary.json`、`face_zoom.png`、`tray2_idle.png`、`tray2_face_smile.png`、`tray2_face_blink.png`、`tray2_face_open.png`、`tray2_face_auto.png`、`tray2_menu_root.png`、`tray2_menu_face.png`、`tray2_menu_clip.png`、`tray2_clip_walk.png`、`tray2_clip_idle.png`、`tray2_hidden_desktop.png`、`tray2_shown_again.png`、`chibi_settings_summary.json`、`settings_face_blink.png`、`settings_face_open.png`、`zoom_settings_face_open.png`、`run1\`、`run2\`。
 
 **文档与发布.** 更新 `docs\patches\README.md`、`docs\release-3.4.3-maid-v218.md`、`-dev.md`、`CHANGELOG.md` 并同步 `v3.4.3-test` 正文；无代码/资产/安装包改动，产品二进制仍为 v308 壳（`C86E9F7D…242AFECF`）+ 0.153.0 DLL。下一节号 323。
+
+## 323. 空投下落中再次请求丢失修复（`DropInState`）与真实可见窗口复验 — 通过（v311，2026-12-21）
+
+**问题与修复.** 旧 `DropInState::step()` 在开始下落时未消费 `flag`（`flag.load()` 后仍保持 true），落地时 `flag.store(false)` 把下落期间再次点击托盘「空投下来」的请求一并清掉，导致第二次空投被吞。私有仓 `hosts\win-shell\main.cpp` 改为：`!active` 启动下落时 `flag.exchange(false)` 消费本次请求；落地分支不再清 `flag`，让下落期间重新置位的请求保持 pending，下一帧 `!active` 立即开始第二次空投。仅改 `main.cpp`，私有仓提交 `2dd7810` 已推送 `origin/main`；在 `build\win-shell-0153` 重编 `whale3d.exe`：3,615,011 B / SHA256 `F5EB30D2E441C63B82A7FE2791C09179F6BD7B181E4C57984D446D21C949822F`，部署到 `F:\WhaleGirlPet\3d\whale3d.exe`；`wg3d.dll` 仍 0.153.0 `DF7B1004…0BDFB`；旧壳备份 `build\route_b\v311_dropin_queue\whale3d_v308_backup.exe`。
+
+**可见窗口 E2E（`build\route_b\v311_dropin_queue\dropin_queue_e2e.py`，`DROPIN_QUEUE_OK`）.** 成人 v218 测试模型、`WHALE3D_DROPIN_GRAVITY=700` 放慢下落；真实右键托盘图标 → 菜单第 4 项触发第一次 `1015`，`drop: from y=-580 to y=430 (1010 px)` 后 0.12 s 再经托盘菜单触发第二次 `1015`（距首次开始 1.128 s，此时首次尚未落地），两次日志顺序为 `1015 → from → 1015 → landed/squash → from → landed/squash`；`two_drop_starts` / `two_drop_landings` / `two_squash_impulses` 均 true，最终窗口 rect `[1420,430,1840,1050]` 回原位，exit 0、无残留。证据 `dropin_queue_summary.json`、`dropin_queue.log`、`runner.log`、`dropin_landed_final.png`。
+
+**后续.** v312 将新壳重新打入安装包并在安装副本上复验（节 324）。下一节号 324。
+
+## 324. v312 重打安装包（v311 壳 + 0.153.0 DLL）与安装副本回归 — 通过（2026-12-21）
+
+**备份与重打.** 旧 zip/生产包/dev 包备份到 `build\route_b\v312_release_refresh\backup\`；按 v309 同一 32 条目基准只替换 `whale3d.exe` 为 v311 壳（3,615,011 B / `f5eb30d2…949822f`），`wg3d.dll` 仍 0.153.0 `df7b1004…5d4b0dfb`，`whale_girl.wgm` 仍 canonical 3,763,265 B `0ef77d6a…e52975`。重压 zip 11,685,201 B / `597c3f857c44bb1165a0b1edcc69276ede3d286ba02d387956b98c1e42ad9f67`；`build_3d_installers.ps1 -Only` 重打两包：
+
+| 文件 | 大小 | SHA256 |
+|---|---|---|
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,078,290 B | `417f5c6fdffd6f6f141c802759ed916890d245986547dc93ffcf635e3bf291fe` |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,078,295 B | `f66d077b5a9d99891c22589cb2a3a54e4ab33af25b9298b0384b81af5367933c` |
+| `whale3d-maid-v218-dev.zip` | 11,685,201 B | `597c3f857c44bb1165a0b1edcc69276ede3d286ba02d387956b98c1e42ad9f67` |
+
+**安装副本复验.** 生产包静默安装 exit 0，四项哈希一致（exe `f5eb30d2…`、dll `df7b1004…`、wgm `0ef77d6a…`、SDL3 `66dd7dd2…`）；安装副本运行 `installed_blink_e2e.py` 输出 `BLINK_FIX_OK`（12/12，原有托盘/表情/隐藏显示/退出回归通过），运行 `installed_dropin_queue_e2e.py` 输出 `DROPIN_QUEUE_OK`（两次 `1015`、两次 from/landed/squash、rect 回原位、exit 0、无残留）；dev 包静默安装 exit 0、三项哈希一致、卸载 exit 0；生产/dev 卸载均 exit 0 且卸载键移除，临时安装目录已清理。证据 `build\route_b\v312_release_refresh\installed_e2e\`、`install_prod.log`、`install_dev.log`、`build_prod.log`、`build_dev.log`。
+
+**发布与文档.** 5 个 Release 资产已 `--clobber` 覆盖，GitHub digest 与本地一致；`docs\release-3.4.3-maid-v218.md`、`-dev.md`、`README.md`、`CHANGELOG.md`、`docs\patches\README.md` 同步，`v3.4.3-test` 正文同步。私有仓最新 `2dd7810`；`wg3d.dll` 仍 0.153.0。下一节号 325。

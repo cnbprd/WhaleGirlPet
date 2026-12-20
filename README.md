@@ -52,7 +52,7 @@
 | 文件 | 用途 |
 |---|---|
 | `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | Windows 安装包（3D 女仆主线，生产 AppId `WhaleGirlPet3D`，内置摸头手势壳）；未签名，先校验 SHA256 |
-| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe.sha256` | 安装包校验值（SHA256 应为 `a1942b6f31ae1e6e6ca7f3faf503d9e97e72ef9686f60fd01db67c1330852d2d`） |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe.sha256` | 安装包校验值（SHA256 应为 `417f5c6fdffd6f6f141c802759ed916890d245986547dc93ffcf635e3bf291fe`） |
 | `whale3d-maid-v218-dev.zip` | 便携包；解压后运行包内 `whale3d.exe` |
 
 该预发布包未签名，SmartScreen 可能提示“未知发布者”；请先 `Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256` 核对，再决定是否运行。完整说明、已知限制与验证证据见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。

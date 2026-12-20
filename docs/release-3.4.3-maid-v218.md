@@ -1,26 +1,26 @@
 # WhaleGirlPet 3D 女仆候选发布说明（3.4.3-maid-v218）
 
-- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包；v309 再次重打包合入 v308 Blink 修复与 v0.153.0 DLL）
+- 构建日期：2026-12-19（2026-12-20 v309 合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v312 合入 v311 空投二次请求排队修复壳）
 - 版本标识：`3.4.3-maid-v218`
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
 - 安装程序 AppId：`WhaleGirlPet3D`（生产 AppId；dev 测试包为 `WhaleGirlPet3D-Test-MaidV218`）
-- 状态：**已作为 GitHub Pre-release（tag `v3.4.3-test`，2026-12-19 发布；2026-12-20 刷新资产）公开测试发布**；安装包未签名
+- 状态：**已作为 GitHub Pre-release（tag `v3.4.3-test`，2026-12-19 发布；2026-12-21 刷新资产）公开测试发布**；安装包未签名
 
 ## 1. 产物与校验和
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,108,344 B | `a1942b6f31ae1e6e6ca7f3faf503d9e97e72ef9686f60fd01db67c1330852d2d` |
-| `whale3d-maid-v218-dev.zip`（便携包） | 11,685,225 B | `bfe1aa8496b6ef1ffc1cd7969c885b354dc85ceaecf82aa84f2ab48248aaf2d7` |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,078,290 B | `417f5c6fdffd6f6f141c802759ed916890d245986547dc93ffcf635e3bf291fe` |
+| `whale3d-maid-v218-dev.zip`（便携包） | 11,685,201 B | `597c3f857c44bb1165a0b1edcc69276ede3d286ba02d387956b98c1e42ad9f67` |
 | `whale_girl.wgm`（包内 canonical cook） | 3,763,265 B | `0ef77d6a94819b37616c898c04433c5e0d5c8fbb55c33204804ae773d4e52975` |
-| `whale3d.exe`（包内壳） | 3,615,011 B | `c86e9f7d9ffe078d0ddf09b9ebf5e26395319d1a6b7fc67401a72fd242afecf`（v308） |
+| `whale3d.exe`（包内壳） | 3,615,011 B | `f5eb30d2e441c63b82a7fe2791c09179f6bd7b181e4c57984d446d21c949822f`（v311） |
 | `wg3d.dll`（包内引擎） | 4,047,598 B | `df7b100480f8a6c1947703c12a4c66b0e23efe0a336e5220612963885d4b0dfb`（v0.153.0） |
 
 同目录 `.sha256` 侧车内容与实算一致；安装程序经由 `Get-AuthenticodeSignature` 检查为 `NotSigned`，请先校验哈希再运行：
 
 ```powershell
 Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
-# 应为 a1942b6f31ae1e6e6ca7f3faf503d9e97e72ef9686f60fd01db67c1330852d2d
+# 应为 417f5c6fdffd6f6f141c802759ed916890d245986547dc93ffcf635e3bf291fe
 ```
 
 ## 2. 本版内容
@@ -29,7 +29,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 - 资产硬约束保持不变：`meshes=15 prims=31 tris=119661 joints=188 morphs=95`；物理弹簧 36 条；manifest 3680 条。
 - 发布观感：壳层 `applyReleaseToon()` 为亮色 2-band Toon（shadow 0.10 / rim 0.20 / faceLift 0.95 / 无描边）；`WHALE3D_TOON=0` 可退回 Standard 对照。
 - 认知链与动作沿用既有已验证版本：ASR→LLM→TTS→UDP 情绪总线、口型 RMS、ARKit 表情、8 链手指 IK。
-- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部会抬起右臂至头饰左缘、四指 IK 收拢，约 1.5 s 后回落；chibi 回退 `UpperArm.R` 并跳过指骨；`wg3d.dll` 同步为 v0.153.0。v309 重打包合入 v308 ARKit Blink 壳层修复（`40d99ca`，`face_mode.h` 用 EyeBlink morph 覆盖锁定闭眼），安装副本已实测托盘 Blink 闭眼、Open/Auto 恢复睁眼。
+- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部会抬起右臂至头饰左缘、四指 IK 收拢，约 1.5 s 后回落；chibi 回退 `UpperArm.R` 并跳过指骨；`wg3d.dll` 同步为 v0.153.0。v309 重打包合入 v308 ARKit Blink 壳层修复（`40d99ca`，`face_mode.h` 用 EyeBlink morph 覆盖锁定闭眼）；v311 修复空投下落中再次请求被落地清零吞掉的问题（`2dd7810`，`DropInState` 启动时消费请求、落地不再清 pending），v312 重打安装包并完成安装副本 Blink 与空投排队双回归。
 
 ## 3. 已完成验证
 
@@ -48,6 +48,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 候选包端到端冒烟 | 临时目录静默安装 exit 0 → 安装后 wgm/exe 哈希一致 → 包内 headless exit 0、抓帧 vs `v218_0.png` diff>30=0 px / maxabs=1 → 静默卸载 exit 0、生产卸载键已删除 | 台账节 247，`v233_prod_candidate_report.txt` |
 | 刷新包端到端冒烟（v294 历史） | 包内壳 `e86551b0…74c7b` / `wg3d.dll` v0.152.0；静默安装 exit 0 → 包内 headless 0 号机位 diff>30=0 px / maxabs=1 → 安装副本真实可见窗口点击 `(210,60)`：`Head(proximity)` → `triggered` → `RightArm ready target=(-0.201,1.697,0.050)` → `finger chains 4/4 ready` → `Dynamics release`，`no usable=0` → 静默卸载 exit 0、卸载键删除 | 台账节 309，`build/route_b/v294_release_refresh/` |
 | v309 重打包与安装副本复验 | 包内 `whale3d.exe` `c86e9f7d…242afecf`（v308）与 `wg3d.dll` `df7b1004…5d4b0dfb`（v0.153.0），`whale_girl.wgm` `0ef77d6a…e52975`；生产包静默安装 exit 0、哈希逐项一致 → 安装副本真实托盘 E2E `BLINK_FIX_OK`（12/12，虹膜蓝像素基线 24→Blink 0→Open 22→Auto 24，动画/隐藏显示/退出通过）→ 静默卸载 exit 0、卸载键移除；dev 包静默安装 exit 0、哈希一致、卸载 exit 0 | 台账节 321，`build/route_b/v309_release_refresh/` |
+| v312 重打包与安装副本回归 | 包内 `whale3d.exe` `f5eb30d2…949822f`（v311）与 `wg3d.dll` `df7b1004…0adbf`（v0.153.0）；生产包静默安装 exit 0、四项哈希一致 → 安装副本 `installed_blink_e2e.py` 输出 `BLINK_FIX_OK`（12/12）且 `installed_dropin_queue_e2e.py` 输出 `DROPIN_QUEUE_OK`（两次 `1015`、两次 from/landed/squash、rect 回原位、exit 0）→ 卸载 exit 0、卸载键移除；dev 包静默安装 exit 0、哈希一致、卸载 exit 0；GitHub 5 资产 digest 与本地一致 | 台账节 324，`build/route_b/v312_release_refresh/` |
 | 可见窗口 10 分钟 soak | 600 s（35952 ticks）真实可见窗口、30 次 OS 鼠标点击 `(210,60)`：`pick/proximity/triggered/RightArm ready/fingers 4/4/release` 均 30，`no usable=0`；fps 中位 27.8（末 29.0），稳态 RSS 174.7→175.1 MB（峰值 175.2），句柄首 379/末 367（峰值 379），窗口响应 40/40、可见 40/40，WM_CLOSE exit 0 | 台账节 310，`build/route_b/v295_visible_soak/soak_summary.json` |
 | chibi 可见窗口 soak | 300 s 真实可见窗口、15 次 OS 点击 `(210,100)`：逐次核对 15/15，`pick/triggered/UpperArm.R ready/finger frame unavailable/release` 均 15，`no usable=0`；fps 中位 30.0，稳态 RSS 111.6→111.4 MB，句柄 386→374，响应/可见 20/20，exit 0 | 台账节 311，`build/route_b/v297_chibi_soak_clean/chibi_soak_summary.json` |
 | 可见窗口漫步 / 拖拽 | 漫步 88 px/s 右缘折返（x 最高 1496/上限 1500）、拖动 `(-140,-90)` 精确跟随、按住 1.2 s 漂移 `(0,0)`、松开 1.5 s 恢复漫步 `-144 px`；拖拽 body 命中不触发摸头，漫步中快速点脸触发摸头 1/1（右臂+四指 4/4），`no usable=0`，exit 0 | 台账节 312，`build/route_b/v298_wander_drag/wander_drag_summary.json` |
