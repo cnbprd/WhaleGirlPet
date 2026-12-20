@@ -1,8 +1,8 @@
 diff --git a/hosts/win-shell/main.cpp b/hosts/win-shell/main.cpp
-index 42a8cd9..07f9e30 100644
+index 42a8cd9..7ad1a71 100644
 --- a/hosts/win-shell/main.cpp
 +++ b/hosts/win-shell/main.cpp
-@@ -1882,9 +1882,21 @@ int main(int argc, char** argv) {
+@@ -1882,9 +1882,24 @@ int main(int argc, char** argv) {
                      // Part feedback: the engine only says which bone was hit;
                      // the host decides that a head pat gets hearts.
                      Model::JointHit hit;
@@ -15,7 +15,10 @@ index 42a8cd9..07f9e30 100644
 +                        float headNdcX = 0.0f, headNdcY = 0.0f;
 +                        if (model.projectJoint("Head", headNdcX, headNdcY)) {
 +                            const float dx = (nx - headNdcX) / 0.30f;
-+                            const float dy = (ny - headNdcY) / 0.26f;
++                            // Upward reaches the top headdress; downward stays tight so
++                            // a chest/apron click on a short chibi body is not a head pat.
++                            const float radiusY = ny >= headNdcY ? 0.26f : 0.10f;
++                            const float dy = (ny - headNdcY) / radiusY;
 +                            headHint = dx * dx + dy * dy <= 1.0f;
 +                        }
 +                    }
@@ -27,7 +30,7 @@ index 42a8cd9..07f9e30 100644
                                            joint.find("Neck") != std::string::npos ||
                                            joint.find("Hair") != std::string::npos ||
                                            joint.find("Face") != std::string::npos;
-@@ -1892,7 +1904,7 @@ int main(int argc, char** argv) {
+@@ -1892,7 +1907,7 @@ int main(int argc, char** argv) {
                                        head ? FxSystem::Heart : FxSystem::Circle,
                                        head ? 9 : 5);
                          SDL_Log("pick: joint=%s dist=%.3f kind=%s", joint.c_str(),

@@ -1,0 +1,12 @@
+v282 v270 fallback asymmetry fix (supersedes symmetric v270 patch before any private-repo application)
+Found: on chibi v47 x=210, y=205 (chest/apron area where pickJoint misses before Chest sphere) fell inside symmetric ry=0.26 ellipse around Head NDC 0.476 and triggered Head(proximity) head pat (false positive).
+Fix: keep rx=0.30 and upward ry=0.26 (to reach adult top headdress y=50..70), but use downward ry=0.10 when ny < headNdcY.
+New patch: docs/patches/v270-shell-head-click-fallback.patch 2730 B SHA256 ade08f181a223f1c4a18ab8ab11af84fbb73a9cd6bc17a192f5d92deedaf5cc7 (19 insertions / 4 deletions after v263).
+New cumulative: docs/patches/whale3d-shell-v248-v270-cumulative.patch 12696 B SHA256 543a13851844ef350966041ead1ae50cb2bbe2a0f0d0715784cfb66f28b7d4d2 (119 insertions / 12 deletions).
+Verification:
+ - pure shellsrc_v270/shellbuild_v270 build 0; fallbackh/fallbackrep rebuilt 0.
+ - fresh baseline: cumulative apply=0; sequential 7 patches all rc=0; both result SHA256 88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396 identical=True; private repo git apply --check cumulative=0; host main.cpp untouched.
+ - adult v218 vertical x=210: y20/40 no trigger; y50/60/70 Head(proximity) head trigger; y75/84 Hair1, y135 Hair3_03_end head; y150/170/190/205/210 body no trigger; y300 none. y60 horizontal: x160 no, x170/180/240 Head(proximity), x250 no (same band 170-240).
+ - chibi v47 vertical x=210: y80 no; y88/90/100/120 Head(proximity) head trigger; y160 Head head; y180/200 Neck head; y205 no pick/no trigger (fixed); y208/210/220 Chest body; y250 Spine body.
+ - soak: adult y60 16.5s interval1.6 -> 10 clicks/10 prox/10 trig/10 RightArm ready/10 finger chains; last trace wave_left=0.74 pos=1 (-0.201,1.697,0.050). chibi y100 16.5s -> 10 clicks/10 prox/10 trig/10 UpperArm.R ready/10 finger unavailable (once per cycle).
+Logs: build/route_b/v282_adult_y*.log, v282_adult_y60_x*.log, v282_chibi_y*.log, v282_rep_y60.log, v282_chibi_rep.log (uncommitted).

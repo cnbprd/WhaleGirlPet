@@ -15,8 +15,8 @@
 | 合集（历史） | `whale3d-shell-v248-v262-cumulative.patch` | 9,277 B / `09ccd52a21f71e74def5001d075e21f8ccf14ed07ded46ba4bc97695d86e310f` | v248→v251→v254→v255→v262，5 条合并 |
 | 6 | `v263-shell-pat-target-near-head.patch` | 1,181 B / `226c9d47fa80136a97ea66f54312671e0f93a1ccd0eb5afb75e6fa703de18269` | 把 pat 目标从“头侧远端”调到“头饰左侧”：outX 0.62→0.43（clamp 0.14–0.30）、y +0.14→+0.19、z +0.08→+0.09 |
 | 合集（旧） | `whale3d-shell-v248-v263-cumulative.patch` | 10,297 B / `fd8af19d937d3d6a2bc0535303d70d2059b6cb524afa9d91a8baae4838af5e3b` | v248→v251→v254→v255→v262→v263，6 条合并 |
-| 7 | `v270-shell-head-click-fallback.patch` | 2,500 B / `c02741b83baea983e435f3d02c7fddce7504c67f919f30c1df06f0ea4aa4b02e` | 点击未命中关节球时，若 NDC 落在 Head 投影椭圆（rx 0.30 / ry 0.26）内，按 `Head(proximity)` 判 head 并触发摸头；修复头饰顶部 y=50–70 点不到的问题 |
-| 合集（最新） | `whale3d-shell-v248-v270-cumulative.patch` | 12,428 B / `7194dc21a54a82b5650877e8c9a3b7fe840be50fbd62e1df6a24fb4581eea229` | 上述 7 条合并，1 file changed / 116 insertions / 12 deletions |
+| 7 | `v270-shell-head-click-fallback.patch` | 2,730 B / `ade08f181a223f1c4a18ab8ab11af84fbb73a9cd6bc17a192f5d92deedaf5cc7` | 点击未命中关节球时，若 NDC 落在 Head 投影椭圆（rx 0.30；向上 ry 0.26 / 向下 ry 0.10 非对称）内，按 `Head(proximity)` 判 head 并触发摸头；修复头饰顶部 y=50–70 点不到，同时避免 chibi 胸/围裙区误触发 |
+| 合集（最新） | `whale3d-shell-v248-v270-cumulative.patch` | 12,696 B / `543a13851844ef350966041ead1ae50cb2bbe2a0f0d0715784cfb66f28b7d4d2` | 上述 7 条合并，1 file changed / 119 insertions / 12 deletions |
 
 ## 应用方式（二选一）
 
@@ -37,7 +37,7 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 ## 验证口径
 
-- 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270b` 实测 `apply=0`；对私有仓直接 `git -C F:\whale3d\WhaleGirl3DEngine apply --check` 返回 0，且 `hosts/win-shell/main.cpp` 工作树状态为空）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`applycheck_seq270` 按顺序逐条应用 7 个补丁全部 `rc=0`，结果文件 SHA256 `4EE70105313B302BB8A11FAB57E58AB8EA45B003A6E7A49F28C4189D270043D2` 与合集 v270 应用结果完全一致。
+- 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270c` 实测 `apply=0`；对私有仓直接 `git -C F:\whale3d\WhaleGirl3DEngine apply --check` 返回 0，且 `hosts/win-shell/main.cpp` 工作树状态为空）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`applycheck_seq270c` 按顺序逐条应用 7 个补丁全部 `rc=0`，结果文件 SHA256 `88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396` 与合集 v270 应用结果完全一致。
 - 编译与实跑在公开仓 `build/route_b/shellsrc_v270` / `shellsrc_*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + 合成点击等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
 - 台账节 261/264/267/268/269/275/276/277/278/279/282/283 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
 
@@ -59,7 +59,8 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 - **头部点击命中图（v269，x=210）**：y=50/60/70 no pick（v270 前的缺口）；y=75/84 `J_Sec_Hair1_01`、y=95/105 `J_Sec_Hair2_01`、y=115/125 `J_Bip_C_Head`、y=135 `J_Sec_Hair3_03_end` 全部 kind=head 并触发；y=150 `CollarRibbon` kind=body 不触发。
 - **v270 头部附近兜底热区**：`v270-shell-head-click-fallback.patch` 纯源码 `shellsrc_v270` / `shellbuild_v270` 构建 0。隐藏 harness 测 16 点：Head 投影 NDC `(-0.017,0.599)`；y=20/30/40 不命中；y=50/60/70 命中 `Head(proximity)` 并触发摸头；y=75–135 仍走原关节命中；y=150/170/190/210 判 body，y=300 不命中。y=60 连续 10 次合成点击 16.5 s：`Head(proximity)` 10、`triggered` 10、`RightArm ready` 10、`finger chains 4/4 ready` 10，`no usable` 0；末段 trace 手位到达 `(-0.201,1.701,0.081)` / `(-0.201,1.697,0.050)`；抓帧 `build/route_b/v270_click60_f58.png` 可见右臂抬起摸头。
 - **v270 横向边界（v271）**：`y=60` 兜底有效带 `x=170–240`（`x≤160` / `x≥250` 不触发）；`y=135` 两侧为原关节球的发丝（head）/肩饰（body）交替。
-- **chibi v47 跨模型复核（v272–v274）**：点击 `(210,100)` 命中 `Head(proximity)` → `UpperArm.R ready`，`finger frame unavailable` 按既有 Q 体逻辑跳过；16.5 s 连续 10 次点击 10/10 抬臂、每轮仅一条 finger 提示、无崩溃；纵向命中图 y=90–120 为兜底、y=140–200 为 Head/Neck（head）、y≥220 为 Chest/Spine/Hips（body），上方 y≤80 不触发。
+- **v270 非对称修正（v282）**：原对称椭圆（ry 0.26）在 chibi v47 上把 `y=205`（胸/围裙区、pickJoint 漏命中）误判为 `Head(proximity)` 并触发摸头。改为向上 ry 0.26、向下 ry 0.10 后：adult 的 y=50/60/70 兜底与 y=60 横向带 x=170–240 全部保持；chibi y=88–120 兜底、y=160 Head、y=180/200 Neck、**y=205 不再触发**、y=208+ Chest/Spine 判 body。adult y60 与 chibi y100 各 16.5 s 连点 10 次仍 10/10 触发。
+- **chibi v47 跨模型复核（v272–v274）**：点击 `(210,100)` 命中 `Head(proximity)` → `UpperArm.R ready`，`finger frame unavailable` 按既有 Q 体逻辑跳过；16.5 s 连续 10 次点击 10/10 抬臂、每轮仅一条 finger 提示、无崩溃；纵向命中图 y=88–120 为兜底、y=160 为 Head、y=180–200 为 Neck（head）、y=205 不触发、y≥208 为 Chest/Spine（body），y≤80 不触发。
 
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 

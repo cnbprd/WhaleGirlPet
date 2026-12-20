@@ -1,5 +1,5 @@
 diff --git a/hosts/win-shell/main.cpp b/hosts/win-shell/main.cpp
-index 990ab84..07f9e30 100644
+index 990ab84..7ad1a71 100644
 --- a/hosts/win-shell/main.cpp
 +++ b/hosts/win-shell/main.cpp
 @@ -441,6 +441,29 @@ static std::string resolveAssetPath(const std::string& base, const std::string&
@@ -55,7 +55,7 @@ index 990ab84..07f9e30 100644
          // Q body (28cj) is authored in Blender and keeps dot names.
          {"q_arm", "UpperArm.R", "ForeArm.R", "Hand.R"},
          {"q_armL", "UpperArm.L", "ForeArm.L", "Hand.L"},
-@@ -1850,9 +1882,21 @@ int main(int argc, char** argv) {
+@@ -1850,9 +1882,24 @@ int main(int argc, char** argv) {
                      // Part feedback: the engine only says which bone was hit;
                      // the host decides that a head pat gets hearts.
                      Model::JointHit hit;
@@ -68,7 +68,10 @@ index 990ab84..07f9e30 100644
 +                        float headNdcX = 0.0f, headNdcY = 0.0f;
 +                        if (model.projectJoint("Head", headNdcX, headNdcY)) {
 +                            const float dx = (nx - headNdcX) / 0.30f;
-+                            const float dy = (ny - headNdcY) / 0.26f;
++                            // Upward reaches the top headdress; downward stays tight so
++                            // a chest/apron click on a short chibi body is not a head pat.
++                            const float radiusY = ny >= headNdcY ? 0.26f : 0.10f;
++                            const float dy = (ny - headNdcY) / radiusY;
 +                            headHint = dx * dx + dy * dy <= 1.0f;
 +                        }
 +                    }
@@ -80,7 +83,7 @@ index 990ab84..07f9e30 100644
                                            joint.find("Neck") != std::string::npos ||
                                            joint.find("Hair") != std::string::npos ||
                                            joint.find("Face") != std::string::npos;
-@@ -1860,7 +1904,7 @@ int main(int argc, char** argv) {
+@@ -1860,7 +1907,7 @@ int main(int argc, char** argv) {
                                        head ? FxSystem::Heart : FxSystem::Circle,
                                        head ? 9 : 5);
                          SDL_Log("pick: joint=%s dist=%.3f kind=%s", joint.c_str(),
@@ -89,7 +92,7 @@ index 990ab84..07f9e30 100644
                          if (head && waveOn) {
                              waveUntil = static_cast<float>(SDL_GetTicks() - start) /
                                              1000.0f + 1.5f;
-@@ -2124,12 +2168,21 @@ int main(int argc, char** argv) {
+@@ -2124,12 +2171,21 @@ int main(int argc, char** argv) {
                          const char* end;
                      };
                      static const BodyRig kRigs[] = {
@@ -112,7 +115,7 @@ index 990ab84..07f9e30 100644
                      for (const BodyRig& rig : kRigs) {
                          float rx = 0.0f, ry = 0.0f, rz = 0.0f;
                          if (!aimModel->jointPosition(rig.root, rx, ry, rz)) continue;
-@@ -2147,10 +2200,10 @@ int main(int argc, char** argv) {
+@@ -2147,10 +2203,10 @@ int main(int argc, char** argv) {
                              ? std::sqrt((sx - rx) * (sx - rx) + (sy - ry) * (sy - ry) +
                                          (sz - rz) * (sz - rz)) * 2.0f
                              : 0.42f;
@@ -126,7 +129,7 @@ index 990ab84..07f9e30 100644
                          if (aimModel->setTwoBoneIK("wave", rig.root, rig.mid,
                                                     rig.end, tx, ty, tz, 0.001f)) {
                              waveChainOk = true;
-@@ -2165,13 +2218,64 @@ int main(int argc, char** argv) {
+@@ -2165,13 +2221,64 @@ int main(int argc, char** argv) {
                      }
                  }
                  if (waveChainOk) {
@@ -193,7 +196,7 @@ index 990ab84..07f9e30 100644
                  waveInstalledOn = nullptr;
              }
          }
-@@ -2300,10 +2404,10 @@ int main(int argc, char** argv) {
+@@ -2300,10 +2407,10 @@ int main(int argc, char** argv) {
              static int traceFrame = 0;
              if (traceFrame++ % 30 == 0) {
                  float hx = 0.0f, hy = 0.0f;
