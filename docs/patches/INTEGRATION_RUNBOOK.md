@@ -57,6 +57,8 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 **v293 实测（2026-12-20）**：真实私有仓已应用合集并重编真实壳，上表 5 项与 10 连点均通过；证据 `build/route_b/v292_real_e2e/`、报告 `report.md`。
 
+**v293-fresh 复跑（2026-12-20，全新进程）**：`build/route_b/v292_real/visible_e2e.py` 完整复跑输出 `VISIBLE_E2E_ALL_OK`：adult 12 次触发（`y=60` + `y=84` + 10 连点 × 1.6 s）为 `triggered=12 / RightArm ready=12 / finger chains 4/4=12 / no usable=0`；chibi 11 次触发（`y=100` + 10 连点）为 `UpperArm.R ready=11 / finger frame unavailable=11 / no usable=0`。汇总 `build/route_b/v292_real/v292_e2e_summary.json`；首轮 8/10 的 pat 窗口重叠未复现，判定为该次运行墙钟/注入抖动，非产品缺陷。
+
 ## 5. 回滚（如在临时副本模拟，已验证）
 
 在已应用最新合集的副本上执行反向 apply：

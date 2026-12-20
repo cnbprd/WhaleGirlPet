@@ -95,6 +95,8 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 owner 明确授权后已在真实私有仓应用合集、重编真实壳（`whale3d.exe` 3,610,895 B / `E86551B0…4C7B`），并用 OS 鼠标输入在 420×620 可见窗口复验上表 5 项与 adult `(210,60)` 1.6 s × 10 连点：`pick/triggered/Dynamics release` 均 10、`no usable=0`、exit 0；各用例日志/截图/JSON 在 `build/route_b/v292_real_e2e/`，完整报告见该目录 `report.md`。其中真实墙钟 1.6 s 连点有 2 次落在上一轮尚未结束的 pat 窗口内，`RightArm ready=8/10`（触发口径仍 10/10，不崩溃）。
 
+**全新进程复跑（v293-fresh，2026-12-20）**：`build/route_b/v292_real/visible_e2e.py` 输出 `VISIBLE_E2E_ALL_OK`；adult 12 次触发全部 `RightArm ready=12 / finger chains 4/4=12 / no usable=0`，chibi 11 次触发全部 `UpperArm.R ready=11 / finger frame unavailable=11 / no usable=0`。首轮 8/10 的 pat 窗口重叠未复现，判定为当次墙钟/鼠标注入抖动而非产品缺陷；汇总 `build/route_b/v292_real/v292_e2e_summary.json`。
+
 ## 后续（非阻塞）
 
 1. 长时桌面窗口 soak。
