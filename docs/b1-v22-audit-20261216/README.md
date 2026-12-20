@@ -3514,3 +3514,9 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 - 极端 Tail01 X+40（尾顶点位移 486.8 mm）会使尾×头发由 10 升至 48（新增 38）；Spine X-30 叠加 Tail+40 时尾×头发 214（+214），属极端合成姿态，实时弹簧有阻尼与幅度限制，需实测确认是否达到该位移。
 
 **收口.** 尾-裙摆/围裙/蕾丝/饰带在当前极端姿态下交叉为 0，暂不新增尾/裙碰撞体；头发-肩部在正常转头与抬手附近新增交叉明显，登记为下一项低风险候选优化。无源码/资产/安装包改动；证据与台账见下。下一节号 330。
+
+## 330. 工作树 canonical 模型同步到 v218 119,661 tris（v318，2026-12-21）
+
+**问题与改动.** 工作树 `3d\assets\models\whale_girl.wgm` 长期为旧 67,928 tris（7,548,477 B / `61bad078…db5de`），且没有任何 `whale_girl.tex*.msz` 侧车；而 v3.4.3-test 安装包 payload 为 119,661 tris（3,763,265 B / `0ef77d6a…e52975`）并带 25 个 `.msz` 侧车（共 5,990,365 B）。本轮从 `build\3d-installer-stage\3.4.3-maid-v218-dev\assets\models\` 复制 `whale_girl.wgm` + `whale_girl.tex0..24.msz` 到 `3d\assets\models\`，并更新 `3d\assets_manifest.json` 中 `models/whale_girl.wgm` 的 sha256 为 `0ef77d6a94819b37616c898c04433c5e0d5c8fbb55c33204804ae773d4e52975`；旧文件与旧 manifest 备份在 `build\route_b\v318_sync_canonical\backup\`。旧 `whale_girl.glb/vrm` 未动，作为历史源文件保留。
+
+**壳层实收.** 直接用工作树 `3d\whale3d.exe`（v315 壳 `CCB1277E…F928C6`）+ 工作树 `3d\wg3d.dll`（0.153.0）+ 同步后的 `assets/models/whale_girl.wgm` 真实可见窗口启动：日志 `Cooked model loaded: assets\models\whale_girl.wgm (119661 triangles, 208 nodes, 15 meshes)`，`Release toon: bands=2 shadow=0.10 rim=0.20 outlinePx=0.00 faceLift=0.95`，无 outline pass，exit 0；抓帧 `v318_worktree_default.png` 目视为完整女仆装、蓝白耳鳍、蓝鲸围裙标、黑白裙摆、白袜黑鞋的正常亮色模型。证据 `build\route_b\v318_sync_canonical\`（`v318_worktree.log`、`v318_smoke_summary.json`、`runner.log`），脚本 `build\body\_smoke_v318_worktree.py`。下一节号 331。
