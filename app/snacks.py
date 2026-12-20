@@ -8,7 +8,11 @@
   防止"花 5 金币回 40 饱食"这种破坏经济的选择。
 """
 import hashlib
+import json
 import random
+import sys
+from datetime import date
+from pathlib import Path
 
 # 分类：主食 / 肉鱼 / 甜点 / 饮品 / 水果 / 高档
 BASE = [
@@ -90,6 +94,12 @@ for _r in BASE:
 # 新品（联网补货 / 内置彩蛋）单独存，可在商城里出现但不进旧的投喂网格
 NEW_ITEMS = {}
 
+# 厂家合作商品（广告位，2026-12-20 归属底座）：
+# 只能由 owner 审核后写入 data/shop/sponsor_snacks.json；客户端只读，不联网改清单。
+# 条目必须带 ad 元数据（is_ad / label / partner / disclosure），商城 UI 后续据此标“广告”。
+SPONSOR_ITEMS = {}
+SPONSOR_LOAD_ERRORS = []
+
 # 联网抓不到时也保证「新品」货架有东西（价格同样走 _stable_price，不随刷新变）
 FALLBACK_NEW = [
     ("辣条", "🌶️", 8, 12), ("锅巴", "🍘", 12, 10), ("薯片", "🥔", 10, 14),
@@ -99,12 +109,97 @@ FALLBACK_NEW = [
 ]
 
 
+def _sponsor_catalog_path():
+    """定位只读的赞助商品清单；PyInstaller 下优先 _MEIPASS。"""
+    candidates = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.append(Path(meipass) / "data" / "shop" / "sponsor_snacks.json")
+    candidates.append(Path(__file__).resolve().parent.parent / "data" / "shop" / "sponsor_snacks.json")
+    for p in candidates:
+        if p.is_file():
+            return p
+    return None
+
+
+def _load_sponsors():
+    """只读载入 owner 已审核的厂家合作商品；文件缺失/坏条目一律跳过，不影响基础货架。"""
+    path = _sponsor_catalog_path()
+    if not path:
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        SPONSOR_LOAD_ERRORS.append(f"{path}: {e}")
+        return
+    items = data.get("items") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        SPONSOR_LOAD_ERRORS.append(f"{path}: items 不是数组")
+        return
+    today = date.today().isoformat()
+    for idx, raw in enumerate(items):
+        if not isinstance(raw, dict):
+            continue
+        if raw.get("status") != "active":
+            continue
+        contract = raw.get("contract") if isinstance(raw.get("contract"), dict) else {}
+        start = contract.get("start") or ""
+        end = contract.get("end") or ""
+        if start and today < start:
+            continue
+        if end and today > end:
+            continue
+        key = raw.get("key")
+        ad = raw.get("ad")
+        if not isinstance(key, str) or not key.startswith("sp_") or not isinstance(ad, dict):
+            SPONSOR_LOAD_ERRORS.append(f"items[{idx}]: 缺少 key 或 ad")
+            continue
+        if ad.get("is_ad") is not True or not ad.get("label") or not ad.get("partner") or not ad.get("disclosure"):
+            SPONSOR_LOAD_ERRORS.append(f"items[{idx}]({key}): 广告披露字段不完整")
+            continue
+        name = raw.get("name")
+        emoji = raw.get("emoji")
+        cat = raw.get("cat")
+        if not isinstance(name, str) or not name.strip() or not isinstance(emoji, str) or not isinstance(cat, str) or not cat:
+            SPONSOR_LOAD_ERRORS.append(f"items[{idx}]({key}): 基础字段不完整")
+            continue
+        try:
+            cost = max(MIN_COST, min(MAX_COST, int(raw.get("cost", MIN_COST))))
+            item = {
+                "key": key, "name": name.strip()[:12], "emoji": emoji,
+                "cost": cost,
+                "hunger": max(0, int(raw.get("hunger", 0))),
+                "mood": max(0, int(raw.get("mood", 0))),
+                "intimacy": max(0, int(raw.get("intimacy", 0))),
+                "exp": max(0, int(raw.get("exp", 0))),
+                "water": max(0, int(raw.get("water", 0))),
+                "cat": cat, "kind": "sponsor",
+                "ad": {
+                    "is_ad": True,
+                    "label": str(ad.get("label")),
+                    "partner": str(ad.get("partner")),
+                    "disclosure": str(ad.get("disclosure")),
+                    "landing_url": str(ad.get("landing_url") or ""),
+                },
+            }
+        except (TypeError, ValueError) as e:
+            SPONSOR_LOAD_ERRORS.append(f"items[{idx}]({key}): {e}")
+            continue
+        if key in SNACKS or key in TOYS or key in NEW_ITEMS:
+            SPONSOR_LOAD_ERRORS.append(f"items[{idx}]({key}): key 与内置条目冲突")
+            continue
+        SPONSOR_ITEMS[key] = item
+        if cat not in CATEGORIES:
+            CATEGORIES.append(cat)
+
+
 def by_key(key: str):
-    return SNACKS.get(key) or TOYS.get(key) or NEW_ITEMS.get(key)
+    return SNACKS.get(key) or TOYS.get(key) or NEW_ITEMS.get(key) or SPONSOR_ITEMS.get(key)
 
 
 def all_items() -> list:
-    return list(SNACKS.values()) + list(TOYS.values()) + list(NEW_ITEMS.values())
+    return (list(SNACKS.values()) + list(TOYS.values()) + list(NEW_ITEMS.values())
+            + list(SPONSOR_ITEMS.values()))
 
 
 def items_of(cat: str) -> list:
@@ -207,5 +302,6 @@ def price_note() -> str:
             f"零食 {MIN_COST}~{MAX_COST} 金币，最贵的一顿约等于三四次打工，价格不会随刷新上涨。")
 
 
+_load_sponsors()
 ensure_fallback_new()
 

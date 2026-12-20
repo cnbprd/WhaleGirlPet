@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "owner": "cnbprd",
+  "roots": [
+    "assets/skins"
+  ],
+  "generated_at": "2026-12-20T20:54:15+08:00",
+  "approved_by": "cnbprd",
+  "count": 62,
+  "total_bytes": 17308667,
+  "files": {
+    "assets/skins/blackgown.png": {
+      "sha256": "2abca7efeaf3e91f37571b944e0eae70af85c0f77fcbc1ae4498d4e650f0b9d5",
+      "bytes": 158828
+    },
+    "assets/skins/blackgown@2x.png": {
+      "sha256": "63f5aa22fc999ab1d4f0419ddfb69965821b15d3025084e7b8d332be9d3df75e",
+      "bytes": 466298
+    },
+    "assets/skins/blackgown_sleep.png": {
+      "sha256": "e575580cf0737cbc48880144718af501ab4faafcf083042bbcf93036edade64a",
+      "bytes": 177435
+    },
+    "assets/skins/blackgown_sleep@2x.png": {
+      "sha256": "8e10c7ba98a0783f595eb7067afacbb3f007aef799470a766da400da004d43bd",
+      "bytes": 443399
+    },
+    "assets/skins/blackgreen.png": {
+      "sha256": "195bc0901e56105d6884bbf2c2c10bf2450aa095f8b21afb8b675953e58c423a",
+      "bytes": 157910
+    },
+    "assets/skins/blackgreen@2x.png": {
+      "sha256": "17f081b3234482f315934ed7f0dd10adef099261f3f2b0cfc78911ef07962227",
+      "bytes": 399811
+    },
+    "assets/skins/blackgreen_sleep.png": {
+      "sha256": "86cb2ab8e75c760ff257e4b91c0c4bf86a30b5a11320a7e89e393011f1b27aed",
+      "bytes": 138373
+    },
+    "assets/skins/blackgreen_sleep@2x.png": {
+      "sha256": "a577890ba9f718cdff15e5f3e6cd2919c479e5de7ce0d2e98bc7e52e784d86e4",
+      "bytes": 408783
+    },
+    "assets/skins/blackred.png": {
+      "sha256": "3aae8f00f6d9ee1cb4eaecfdcf33a4f59fd94bdbaab3cd5f6b02b1508bac6bda",
+      "bytes": 141947
+    },
+    "assets/skins/blackred@2x.png": {
+      "sha256": "28b066d5bf184c24ac5edcb6d64204e9a166b760bd9e022fbb89c51f4286e18b",
+      "bytes": 424599
+    },
+    "assets/skins/blackred_sleep.png": {
+      "sha256": "4ffcea39930d5d4df30b6db626691fb917b3deb0172e8ab9ae927cddfc428f13",
+      "bytes": 171277
+    },
+    "assets/skins/blackred_sleep@2x.png": {
+      "sha256": "cdc91256949495c7a8299349b073ac64e6ab1fb83523f2d148348e347fbb521f",
+      "bytes": 422288
+    },
+    "assets/skins/default.png": {
+      "sha256": "52c451567567d7d68d2bb069fb0c284aaee619dd40c0da79bb8bb8d620e8b188",
+      "bytes": 139857
+    },
+    "assets/skins/default@2x.png": {
+      "sha256": "420c95473a17722f831d883e08849c3417ef191094d3b6db35fac4a825ed2d77",
+      "bytes": 443711
+    },
+    "assets/skins/default_sleep.png": {
+      "sha256": "49a4c84061403890be4155642285616311996afd68969685528c18f813bc5c7a",
+      "bytes": 149039
+    },
+    "assets/skins/default_sleep@2x.png": {
+      "sha256": "cd06a788448e956f20266d3a167703a12dac8d9d11e2de3c5b16957d3c4ca97f",
+      "bytes": 400715
+    },
+    "assets/skins/hanfu.png": {
+      "sha256": "7a7ce018e1b15b694777763b7d3a43be6bebdc37a4291dd48ce1019a1064d6d2",
+      "bytes": 196772
+    },
+    "assets/skins/hanfu@2x.png": {
+      "sha256": "39fdbfe22876127dfdeb033132377bc9b8181acbd96b00a533dbc628328501a9",
+      "bytes": 623750
+    },
+    "assets/skins/hanfu_sleep.png": {
+      "sha256": "c54713022ecb1daeea77ee5d60e18cddaa957ac7632fb11ce12f700893a68785",
+      "bytes": 200003
+    },
+    "assets/skins/hanfu_sleep@2x.png": {
+      "sha256": "2bdcec90bc275c8ee1d7d382ad6cfd7429db76a21ad91e0e2a3f904315660efd",
+      "bytes": 613218
+    },
+    "assets/skins/jk.png": {
+      "sha256": "092b76c04c01e19e681f711f3e2727943cfe88b4aecad5f5946e1cf8db66ff42",
+      "bytes": 139178
+    },
+    "assets/skins/jk@2x.png": {
+      "sha256": "d61583197883df4884c8bb99ece59580913934825a4d8435e05afa972873c3f3",
+      "bytes": 423583
+    },
+    "assets/skins/jk_sleep.png": {
+      "sha256": "faa88ddc7c8a76e32830e9e5f52cc1bb5cf355117cb16db5aacee01de6459749",
+      "bytes": 143032
+    },
+    "assets/skins/jk_sleep@2x.png": {
+      "sha256": "6f22929f5c13f568696137eacc96e281f81bcf5ef5c9f45a4a918e0851cf7fc1",
+      "bytes": 431921
+    },
+    "assets/skins/layers/default_base.png": {
+      "sha256": "75e1e5443503169cf457c8c136f83dcbcc28e226d89597a84c2d188ebe6c0c7c",
+      "bytes": 145559
+    },
+    "assets/skins/layers/default_base@2x.png": {
+      "sha256": "00090d7802511784b43185bf83af128724c7853d67bc79ae6f65791615436574",
+      "bytes": 472426
+    },
+    "assets/skins/layers/default_hair_l.png": {
+      "sha256": "73566b6c201c83ab9ea198b0c38575fccf7d661d4e6d21ef8ac2cc45484d64c1",
+      "bytes": 133871
+    },
+    "assets/skins/layers/default_hair_l@2x.png": {
+      "sha256": "7cc65db45170a40637f2f0144e049ab64921e503a0cb7e5b8f29a6328d7c87ae",
+      "bytes": 432938
+    },
+    "assets/skins/layers/default_hair_r.png": {
+      "sha256": "8177af2fc024ca168e8120e2744e52aa78e5795e56146e2f3a68c56e4b4c64ba",
+      "bytes": 133312
+    },
+    "assets/skins/layers/default_hair_r@2x.png": {
+      "sha256": "31fa3dd785808d36fbd4bab713f40b93615d87f586a22752a61a0a2ef649fa94",
+      "bytes": 430618
+    },
+    "assets/skins/layers/default_skirt.png": {
+      "sha256": "a90f913a46f40b4ceb2ef6f408a903a630a16b6498b650d512bcbdff36216b09",
+      "bytes": 137985
+    },
+    "assets/skins/layers/default_skirt@2x.png": {
+      "sha256": "ead6a61d76647e8f20cce77175487535a7cffef94af4f3ef179fc8aebd871efb",
+      "bytes": 441663
+    },
+    "assets/skins/layers/default_tail.png": {
+      "sha256": "6450d6011a90a42fa8cfb8c26d12c03efdcd262dfe963351a9971b75a2f91768",
+      "bytes": 133087
+    },
+    "assets/skins/layers/default_tail@2x.png": {
+      "sha256": "d6007c629104010c005b6dca4e8e0c43b27a954ee440033debe9fcd6fc83c1b9",
+      "bytes": 428821
+    },
+    "assets/skins/layers/jk_base.png": {
+      "sha256": "7cb3cd1aa676054ea923c7a7c6e8ea5fd060335e9a316dff3c9939705042247e",
+      "bytes": 141173
+    },
+    "assets/skins/layers/jk_base@2x.png": {
+      "sha256": "fdf0042e645c9b60ff608af8a6e323ad12f5189dcafb0446bdce80945d6854e5",
+      "bytes": 449509
+    },
+    "assets/skins/layers/jk_skirt.png": {
+      "sha256": "6413e3d5458ab202a0dcee14ffaef6a575e379c40bca801f26c5fde6d38c7eb6",
+      "bytes": 130840
+    },
+    "assets/skins/layers/jk_skirt@2x.png": {
+      "sha256": "a0d738f9a75c20fddef209b4f920510ccf16560f5abdf94db8e2ecb56b56483c",
+      "bytes": 420937
+    },
+    "assets/skins/layers/jk_tail.png": {
+      "sha256": "5cd9b77aa8b96b1a9dea6c058611e6e5098eb2e5e3262ad16d2a185e49f22f40",
+      "bytes": 128295
+    },
+    "assets/skins/layers/jk_tail@2x.png": {
+      "sha256": "26cdf8bff6fa39c44554d4e0ec89015a2d618aa4294087f1942b4846ab0fc3d9",
+      "bytes": 413584
+    },
+    "assets/skins/layers/layers.json": {
+      "sha256": "b950d8d5178f985a232b30e93586e67afd4f5179fcb4be7cbc2fc8275257c5d0",
+      "bytes": 1401
+    },
+    "assets/skins/layers/tomie_skirt.png": {
+      "sha256": "cd3a56e2b30851a5f09f4ef6f2cef57865394236c6325ae08e7fdcd456a862d4",
+      "bytes": 128058
+    },
+    "assets/skins/layers/tomie_skirt@2x.png": {
+      "sha256": "e451e22ebc8bb41c311753daed6c39aa5c429288d7cade959bffbb201c952e5f",
+      "bytes": 436949
+    },
+    "assets/skins/layers/tomie_tail.png": {
+      "sha256": "3efa9cb33c91feeefd41673134acfefa6236f5ac5a812ead9184717ed756f117",
+      "bytes": 124738
+    },
+    "assets/skins/layers/tomie_tail@2x.png": {
+      "sha256": "51fa661206ebf6cc8051d82f16c76176bb4ae69c15bb45fe3b01d18f9fb8623b",
+      "bytes": 427483
+    },
+    "assets/skins/layers_trial/default_base_cut.png": {
+      "sha256": "697d466b0daf03d458263caf2815f960fc6120dbd3fab75e7cce4854d19109c0",
+      "bytes": 146872
+    },
+    "assets/skins/layers_trial/default_hair_l.png": {
+      "sha256": "eeb6a841187efe4825fa01a45a65efc6ec4f5169de549cc7263753a504d0a5a4",
+      "bytes": 134100
+    },
+    "assets/skins/layers_trial/default_hair_r.png": {
+      "sha256": "5c5112112b361a120f962dcf3ae599fa7411d6c200d3fd5786f18f6bba0c0516",
+      "bytes": 133411
+    },
+    "assets/skins/layers_trial/hair_trial.json": {
+      "sha256": "90c0e1e9acaeb657bc1c2c6c6aa386457d440fc079b4f1d7107cdc13c7e13308",
+      "bytes": 553
+    },
+    "assets/skins/longmaid.png": {
+      "sha256": "7e8d9d28b15d16102d7aeaf8ee4604ee11d9f23a9d509b665c11f5865fd77a75",
+      "bytes": 190356
+    },
+    "assets/skins/longmaid@2x.png": {
+      "sha256": "418895e3a25b06dbbaf080b816a68f57487b8d8fa5f45c87dd2a09644281b6db",
+      "bytes": 532116
+    },
+    "assets/skins/longmaid_sleep.png": {
+      "sha256": "fc53741dcf24b07fd10c0be9bbe1b780358b97cbed2b484379fb25cc1e3a8cb1",
+      "bytes": 214878
+    },
+    "assets/skins/longmaid_sleep@2x.png": {
+      "sha256": "d3beb092ee696ef3156b7499c83c66f2b8428e238a89273f7f841074fdf8d814",
+      "bytes": 543933
+    },
+    "assets/skins/mature.png": {
+      "sha256": "f4c198f39064f148b71e2e82fd8d06fc4a4bf7d008d1b31941cb7edd1146c263",
+      "bytes": 141503
+    },
+    "assets/skins/mature@2x.png": {
+      "sha256": "b00dd2d9a8ec3fd35b2d8787a28d25d8eb2e5215b501aeb3b636b5ae00dcb80f",
+      "bytes": 434588
+    },
+    "assets/skins/mature_sleep.png": {
+      "sha256": "dff38e23f7749426d0af5de626387188ade3f0127931cc064d73f180889b22a0",
+      "bytes": 160556
+    },
+    "assets/skins/mature_sleep@2x.png": {
+      "sha256": "a07c900d37ab95761ed737a01bdf96c05ba1cc47d4cab834ed4f12530f5931b6",
+      "bytes": 408280
+    },
+    "assets/skins/rig/default_rig.json": {
+      "sha256": "cd47bd4ae62940135196c8b904c58648162ef20702efc289d3af5ebd3ce37830",
+      "bytes": 3446
+    },
+    "assets/skins/tomie.png": {
+      "sha256": "d43cf54338b231599b63e304efec56939dfa8d46eb689d8337a32b93ccd34cd3",
+      "bytes": 133128
+    },
+    "assets/skins/tomie@2x.png": {
+      "sha256": "89d4211d7f0f55dfa603965a0602f44052dc5f43504d14e31b48cddfb0b7f1bd",
+      "bytes": 447650
+    },
+    "assets/skins/tomie_sleep.png": {
+      "sha256": "d158a74f64eb442a1230ee11cffc7c43663251a1d7ee9f1729b26f4e28c90ef6",
+      "bytes": 135158
+    },
+    "assets/skins/tomie_sleep@2x.png": {
+      "sha256": "4480abb4553fd4e21ee96191ec911e62f66c11d2793bbb6e2aa52f455a916218",
+      "bytes": 439165
+    }
+  }
+}

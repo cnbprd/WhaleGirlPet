@@ -1,0 +1,25 @@
+# 鲸鱼娘桌宠 · 归属保护（2026-12-20）
+# owner 之外的人只能通过 PR 提交，必须经 @cnbprd（Code Owner）审核并由 owner 合并。
+# 配合 GitHub 仓库规则集（main / feat/v3.3-observe）使用；单独 CODEOWNERS 不会阻止直推。
+* @cnbprd
+
+# 衣橱 / 换装资产
+assets/skins/ @cnbprd
+data/wardrobe/ @cnbprd
+
+# 零食商城广告位与主人策略
+data/shop/ @cnbprd
+data/ownership/ @cnbprd
+
+# 3D 模型（换装/身体资产）：只允许 owner 合入和发布
+3d/assets/models/ @cnbprd
+
+# 衣橱/商城相关源码与门禁
+app/paths.py @cnbprd
+app/snacks.py @cnbprd
+app/care_ui.py @cnbprd
+.github/CODEOWNERS @cnbprd
+.github/workflows/ownership-guard.yml @cnbprd
+.github/workflows/release-assets.yml @cnbprd
+tools/owner_guard.py @cnbprd
+docs/ownership-and-ad-slots.md @cnbprd

@@ -1,0 +1,40 @@
+name: Ownership Guard
+
+# 归属门禁：校验衣橱哈希清单没有被绕过、赞助商品带有 owner 审核记录。
+# 注意：这不是权限本身；真正的“只有 owner 能改”由分支规则集 + CODEOWNERS 保证。
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - feat/v3.3-observe
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify ownership policy, wardrobe manifest, sponsor catalog
+        run: python tools/owner_guard.py verify
+
+      - name: Smoke-test sponsor catalog loader
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, 'app')
+          import snacks
+          print('categories=', snacks.CATEGORIES)
+          print('sponsors=', len(snacks.SPONSOR_ITEMS))
+          assert len(snacks.SPONSOR_ITEMS) == 0 or '零食' in snacks.CATEGORIES
+          assert not snacks.SPONSOR_LOAD_ERRORS, snacks.SPONSOR_LOAD_ERRORS
+          PY
