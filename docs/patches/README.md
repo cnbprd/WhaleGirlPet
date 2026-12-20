@@ -67,6 +67,8 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 - **抬手逐帧轨迹（v285）**：隐藏 harness 抓取 adult `(210,60)` f23–f78 二十帧：f25–f29 抬臂外展不穿脸，f33 手到头饰左缘（手指 IK 前四指张开），f50 四指收拢贴向头饰，f58 保持摸头；拼图 `build/route_b/v285_raise_montage.png`、开/合手对照 `v285_hand_wide_cmp.png`。
 
+- **释放淡出期间重点击（v286）**：adult `(210,60)` 间隔 1.7 s 两次点击，第二次落在第一次 1.5 s 结束后的淡出窗口：`triggered`/`RightArm ready`/`finger chains 4/4 ready` 均 2 次（重新安装成功），四指先收拢、最终释放后回到 160° 静止角（Δ≤0.8°），无残留权重。日志 `build/route_b/v286_refade.log`。
+
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 
 ## 真实可见窗口 E2E 快速坐标（420×620 客户区，x=210）
