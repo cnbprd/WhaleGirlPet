@@ -37,7 +37,7 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 ## 验证口径
 
-- 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270b` 实测 `apply=0`；对私有仓直接 `git -C F:\whale3d\WhaleGirl3DEngine apply --check` 返回 0，且 `hosts/win-shell/main.cpp` 工作树状态为空）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`build/route_b/patch270` 临时 git 仓库验证逐条后 `v270` 应用返回 0。
+- 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270b` 实测 `apply=0`；对私有仓直接 `git -C F:\whale3d\WhaleGirl3DEngine apply --check` 返回 0，且 `hosts/win-shell/main.cpp` 工作树状态为空）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`applycheck_seq270` 按顺序逐条应用 7 个补丁全部 `rc=0`，结果文件 SHA256 `4EE70105313B302BB8A11FAB57E58AB8EA45B003A6E7A49F28C4189D270043D2` 与合集 v270 应用结果完全一致。
 - 编译与实跑在公开仓 `build/route_b/shellsrc_v270` / `shellsrc_*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + 合成点击等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
 - 台账节 261/264/267/268/269/275/276/277/278/279/282/283 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
 

@@ -1,0 +1,12 @@
+v280 sequential vs cumulative equivalence check (v248-v270)
+Fresh baseline copy at build/route_b/applycheck_seq270; applied in order:
+ v248 rc=0
+ v251 rc=0
+ v254 rc=0
+ v255 rc=0
+ v262 rc=0
+ v263 rc=0
+ v270 rc=0
+Result sha256 = 4EE70105313B302BB8A11FAB57E58AB8EA45B003A6E7A49F28C4189D270043D2
+Cumulative v248-v270 applycheck_v270b sha256 = 4EE70105313B302BB8A11FAB57E58AB8EA45B003A6E7A49F28C4189D270043D2
+Identical=True. Private repo untouched. README verification updated.
