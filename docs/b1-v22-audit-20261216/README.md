@@ -3393,3 +3393,23 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **迭代说明（harness 修正，非产品缺陷）.** run1（留存 `run1\`）断言把 Blink 视觉闭眼与菜单链路混在一个检查里导致整体 FAIL；run2 改为链路 10 项检查 + 独立 `observations`（`blink_visual_closed` 以 `eye_white < baseline*0.5` 判定，最终 false）；run3 同脚本复跑全绿（链路通过，Blink 视觉缺口保留为待修项）。
 
 **文档.** `docs\patches\README.md` 增托盘子菜单节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 320。
+
+## 320. ARKit 模型 `Blink` 壳层修复（`face_mode.h`）与真实可见窗口复验 — 通过（v308，2026-12-20）
+
+**问题与修复.** 上一轮（节 319）成人 v218 在托盘选 `Blink` 后仅状态变 `face=blink`、眼睛未闭：`Model::setFace("blink")` 只设 `forcedFace=1/faceFrame=1`，ARKit 路径的 `EyeBlinkLeft/Right` 权重由 `blinkUntil`/`WHALE3D_BLINK_HOLD` 驱动。无需改引擎（仍用已安装 0.153.0 DLL）：在私有仓 `hosts\win-shell\face_mode.h` 新增 `applyFaceModeWithBlinkHold(Model*, face)`——先 `clearMorph("EyeBlinkLeft/Right")`，再调用 `setFace(face)`，若成功且 `face=="blink"` 则 `setMorph("EyeBlinkLeft", 1.0)` + `setMorph("EyeBlinkRight", 1.0)`，利用 `morphOverrideMask` 最后覆盖层锁定闭眼；切到其他表情时清空覆盖释放。调用点已替换：`shell_ui.cpp` 托盘表情 4 个命令（1000–1013 中 1010–1013）与设置页 `applySettings`、`main.cpp` 启动参数 `WHALE3D_FACE`。私有仓提交 `40d99ca` 已推送 `origin/main`（仅 add 上述 3 个文件，未触碰并行 0.154.0 脏工作树）。
+
+**构建与部署.** 在 `build\win-shell-0153` 用 `ninja` 重编 `shell_ui.cpp`/`main.cpp` 并链接 `whale3d.exe`：3,615,011 B、SHA256 `C86E9F7D…242AFECF`（完整 `C86E9F7D9FFE078D0DDF09B9EBF5E26395319D1A6B7FC67401A72FD242AFECF`）；已覆盖部署到 `F:\WhaleGirlPet\3d\whale3d.exe` 且哈希一致；`wg3d.dll` 仍 `DF7B1004…0BDFB`（0.153.0），`SDL3.dll` 未变。
+
+**真实可见窗口 E2E（成人 v218，`WHALE3D_MULTI_INSTANCE=1`）.**
+
+| 路径 | 实测结果 |
+|---|---|
+| 托盘表情子菜单（v308 复跑 `blink_fix_e2e.py`，`BLINK_FIX_OK`） | 12 项检查全 true、exit 0、无残留；`Smile` 笑口 `mouth_red` 仍达标；`Blink` 抓帧闭眼且眼虹膜蓝像素 `eye_cyan` 由基线 27→0；随后 `Open` `eye_cyan=25`、`Auto=25` 正常睁眼；动画 `walk/idle`、隐藏/托盘左键恢复、退出均通过 |
+| 设置窗路径（`settings_blink_e2e.py`，`SETTINGS_BLINK_OK`） | 托盘第 6 项打开真实「鲸鱼娘 · 设置」窗（420×390）两次：表情下拉真实点选 `Blink`（索引 2）并点「应用」→ fps `face=blink`、抓帧 `eye_cyan=0`（基线 27）；再选 `Open`（索引 1）应用 → `face=open`、`eye_cyan=25` 恢复睁眼；`WM_CLOSE` exit 0 |
+| 启动参数路径（`WHALE3D_FACE=blink` 跑 `3d\whale3d.exe`） | 启动日志 `Animator: self; clip: idle; face: blink`，fps `face=blink`，抓帧 `eye_cyan=0`、`eye_white=37`；exit 0、无残留 |
+
+**视觉判据修正（harness）. ** 旧的宽眼区 `eye_white`（182,85–238,112）同时框进了蓝色头发高光，闭眼后也有 30 左右，因此仅凭旧阈值误报；放大裁图 `crop_tray2_idle.png` / `crop_tray2_face_blink.png` 可直接看到瞳孔/虹膜消失、眼睑闭合。v308 脚本新增更紧的虹膜条带 `eye_cyan`（185,95–240,112，`b>180 & g>120 & r<110 & b>g+40`），闭眼时归零；run1 留存 `run1\` 为旧指标下的 harness 误报。
+
+**证据.** `build\route_b\v308_blink_fix\blink_fix_e2e.py`、`blink_fix.log`、`tray_submenus_summary.json`、`tray2_idle.png`、`tray2_face_blink.png`、`tray2_face_open.png`、`tray2_face_auto.png`、`crop_tray2_idle.png`、`crop_tray2_face_blink.png`、`settings_blink_e2e.py`、`settings_blink.log`、`settings_blink_summary.json`、`settings_face_blink.png`、`settings_face_open.png`、`env_blink.png`、`env_blink_summary.json`。
+
+**文档与发布.** 已更新 `docs\patches\README.md`、`docs\release-3.4.3-maid-v218.md`（移除 Blink 已知限制并加 v308 实测行）、`CHANGELOG.md`，并同步 GitHub `v3.4.3-test` 正文。无资产/引擎/安装包改动；预发布安装包仍为 v294 产物（未重打）。下一节号 321。
