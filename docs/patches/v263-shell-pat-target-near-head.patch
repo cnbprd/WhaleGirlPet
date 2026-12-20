@@ -1,0 +1,18 @@
+diff --git a/hosts/win-shell/main.cpp b/hosts/win-shell/main.cpp
+index eb40df4..42a8cd9 100644
+--- a/hosts/win-shell/main.cpp
++++ b/hosts/win-shell/main.cpp
+@@ -2188,10 +2188,10 @@ int main(int argc, char** argv) {
+                             ? std::sqrt((sx - rx) * (sx - rx) + (sy - ry) * (sy - ry) +
+                                         (sz - rz) * (sz - rz)) * 2.0f
+                             : 0.42f;
+-                        const float outX = std::clamp(reach * 0.62f, 0.20f, 0.44f);
++                        const float outX = std::clamp(reach * 0.43f, 0.14f, 0.30f);
+                         const float tx = headOk ? hx + side * outX : side * 0.42f;
+-                        const float ty = headOk ? hy + 0.14f : 1.70f;
+-                        const float tz = headOk ? hz + 0.08f : 0.10f;
++                        const float ty = headOk ? hy + 0.19f : 1.72f;
++                        const float tz = headOk ? hz + 0.09f : 0.10f;
+                         if (aimModel->setTwoBoneIK("wave", rig.root, rig.mid,
+                                                    rig.end, tx, ty, tz, 0.001f)) {
+                             waveChainOk = true;

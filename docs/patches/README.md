@@ -1,4 +1,4 @@
-# win-shell 手势/QA 补丁集（v248–v262）
+# win-shell 手势/QA 补丁集（v248–v263）
 
 适用对象：私有仓 `F:\whale3d\WhaleGirl3DEngine` 的 `hosts/win-shell/main.cpp`（基线 `main.cpp` 未改动状态）。本目录所有补丁均**尚未应用**到私有仓，公开仓仅提供补丁与验证证据。
 
@@ -12,7 +12,8 @@
 | 4 | `v255-shell-ik-probe-bip-chains.patch` | 957 B / `37826a77…170c3f` | `WHALE3D_IK_PROBE` 候选表追加 5 条 VRM humanoid 链（armBip/armLBip/shoulderBip/legRBip/legLBip） |
 | 5 | `v262-shell-wave-weight-once.patch` | 1,785 B / `d8af00f4cb33c9751490b1136b3bb0840a7ab742fe893581a55a64c57869e6d0` | 修复 pat 每帧重置 `setTwoBoneIKWeight("wave",1.0,0.25)` 导致权重渐进爬升/手位不到目标：加 `waveWeightStarted`，每次安装只启动一次淡入 |
 | 合集（旧） | `whale3d-shell-v248-v255-cumulative.patch` | 8,919 B / `f0c22ed0…731d9e` | v248→v251→v254→v255，4 条合并 |
-| 合集（最新） | `whale3d-shell-v248-v262-cumulative.patch` | 9,277 B / `09ccd52a21f71e74def5001d075e21f8ccf14ed07ded46ba4bc97695d86e310f` | 上述 5 条合并，1 file changed / 97 insertions / 5 deletions |
+| 6 | `v263-shell-pat-target-near-head.patch` | 1,181 B / `226c9d47fa80136a97ea66f54312671e0f93a1ccd0eb5afb75e6fa703de18269` | 把 pat 目标从“头侧远端”调到“头饰左侧”`: outX 0.62→0.43（clamp 0.14–0.30）、y +0.14→+0.19、z +0.08→+0.09 |
+| 合集（最新） | `whale3d-shell-v248-v263-cumulative.patch` | 10,297 B / `fd8af19d937d3d6a2bc0535303d70d2059b6cb524afa9d91a8baae4838af5e3b` | 上述 6 条合并，1 file changed / 100 insertions / 8 deletions |
 
 ## 应用方式（二选一）
 
@@ -23,17 +24,18 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v251-shel
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v254-shell-wave-trace-names.patch
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v255-shell-ik-probe-bip-chains.patch
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v262-shell-wave-weight-once.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v263-shell-pat-target-near-head.patch
 ```
 或一次应用最新合集：
 ```powershell
-git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-shell-v248-v262-cumulative.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-shell-v248-v263-cumulative.patch
 ```
 
 ## 验证口径
 
-- 最新合集（v248–v262）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0；逐条顺序应用与合集应用结果一致（换行标准化后 SHA256 `CD79D45F5B681ADFBE1FEC9DA929F79BA9D3CCBA10F97A3372D3800F2FC24892`）。
+- 最新合集（v248–v263）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0；逐条顺序应用与合集应用结果一致（换行标准化后 SHA256 `5BDA6FF7F756DDC300B244AFDE6C17514016831CF13515B09885B0EC37A6A095`）。
 - 编译与实跑在公开仓 `build/route_b/shellsrc_v*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + `WHALE3D_WAVE_AUTO` 等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
-- 台账节 261/264/267/268/269/275 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
+- 台账节 261/264/267/268/269/275/276 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
 
 ## 已验证证据（临时副本）
 
@@ -45,6 +47,7 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
   - 像素差（RGB 和>12）：前后 pat 帧 4,386 px；修复后 pat vs 释放 21,015 px；bbox (62,12)-(335,386)。
 - **IK probe**：`WHALE3D_IK_PROBE=1` 下 5 条新候选全部 `chain=1 rootPos=1`；旧 8 条仍 0（保留对照）。
 - **LookAt**：`WHALE3D_FORCE_GAZE=1` 时 `setLookAt("Head")` 返回 `active=1`、`jointAxis=1`，引擎有 Head 别名，无需改骨名。
+- **v263 目标调近（2.2 s harness）**：`Wave: chain RightArm ready target=(-0.200,1.699,0.065)`；帧 20 trace `pos=1 (-0.200,1.699,0.065) elbow=(-0.298,1.517,0.007)`、`hand=1 (-0.288,0.795)`；释放后 `pos=1 (-0.354,1.026,-0.019)`；`shellbuild_v263` 构建 0。
 - **v262 重复 pat 20 s 长跑**：10 轮全部 `RightArm ready` + `finger chains 4/4 ready`；`no usable` 0、`finger frame unavailable` 0；第 1/2 轮 trace 手位 `(-0.284,1.649,0.055)`、`(-0.285,1.648,0.044)`；`ticks=599 elapsed=19.9667`，exit 0。
 
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
