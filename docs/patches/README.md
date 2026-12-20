@@ -1,4 +1,4 @@
-# win-shell 手势/QA 补丁集（v248–v255）
+# win-shell 手势/QA 补丁集（v248–v262）
 
 适用对象：私有仓 `F:\whale3d\WhaleGirl3DEngine` 的 `hosts/win-shell/main.cpp`（基线 `main.cpp` 未改动状态）。本目录所有补丁均**尚未应用**到私有仓，公开仓仅提供补丁与验证证据。
 
@@ -10,7 +10,9 @@
 | 2 | `v251-shell-pat-fingers.patch` | 6,901 B / `e8dbafa6…2c985` | pat 时给右手 Index/Middle/Ring/Little 4 指装两骨 IK、按当前手架算方向，结束先淡出再释放 |
 | 3 | `v254-shell-wave-trace-names.patch` | 1,028 B / `ca82d881…ae3a1` | `WHALE3D_WAVE_TRACE` 采样 `projectJoint/jointPosition` 骨名改为 `J_Bip_R_Hand` |
 | 4 | `v255-shell-ik-probe-bip-chains.patch` | 957 B / `37826a77…170c3f` | `WHALE3D_IK_PROBE` 候选表追加 5 条 VRM humanoid 链（armBip/armLBip/shoulderBip/legRBip/legLBip） |
-| 合集 | `whale3d-shell-v248-v255-cumulative.patch` | 8,919 B / `f0c22ed0134cc66d9209e038281f18b12c2e7965719980dd05394ae0a4731d9e` | 上述 4 条合并为一条，1 file changed / 90 insertions / 4 deletions |
+| 5 | `v262-shell-wave-weight-once.patch` | 1,785 B / `d8af00f4cb33c9751490b1136b3bb0840a7ab742fe893581a55a64c57869e6d0` | 修复 pat 每帧重置 `setTwoBoneIKWeight("wave",1.0,0.25)` 导致权重渐进爬升/手位不到目标：加 `waveWeightStarted`，每次安装只启动一次淡入 |
+| 合集（旧） | `whale3d-shell-v248-v255-cumulative.patch` | 8,919 B / `f0c22ed0…731d9e` | v248→v251→v254→v255，4 条合并 |
+| 合集（最新） | `whale3d-shell-v248-v262-cumulative.patch` | 9,277 B / `09ccd52a21f71e74def5001d075e21f8ccf14ed07ded46ba4bc97695d86e310f` | 上述 5 条合并，1 file changed / 97 insertions / 5 deletions |
 
 ## 应用方式（二选一）
 
@@ -20,32 +22,35 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v248-shel
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v251-shell-pat-fingers.patch
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v254-shell-wave-trace-names.patch
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v255-shell-ik-probe-bip-chains.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v262-shell-wave-weight-once.patch
 ```
-或一次应用合集：
+或一次应用最新合集：
 ```powershell
-git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-shell-v248-v255-cumulative.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-shell-v248-v262-cumulative.patch
 ```
 
 ## 验证口径
 
-- 合集与逐条顺序应用后的 `main.cpp` SHA256 完全一致：`9A9E9FB3B6E62208D55C6F1BDBC446EA1C52F8C49C8C9D03E7847CC5AA1960F1`。
-- 已用私有仓只读状态对本目录每个补丁执行 `git apply --check`（合集 = 0；逐条需按顺序）。应用前建议确认私有仓 `git status --porcelain` 仍为基线 29 行。
-- 编译与实跑是在公开仓 `build/route_b/shellsrc_v*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + `WHALE3D_WAVE_AUTO` 钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
-- 台账节 261/264/267/268/269 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
+- 最新合集（v248–v262）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0；逐条顺序应用与合集应用结果一致（换行标准化后 SHA256 `CD79D45F5B681ADFBE1FEC9DA929F79BA9D3CCBA10F97A3372D3800F2FC24892`）。
+- 编译与实跑在公开仓 `build/route_b/shellsrc_v*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + `WHALE3D_WAVE_AUTO` 等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
+- 台账节 261/264/267/268/269/275 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
 
-## 已验证证据（临时副本，私有仓只读）
+## 已验证证据（临时副本）
 
-- **编译**：v248→v251→v254→v255 顺序源码 + `stage-0.133.0` 只读 SDK + 公开 w64devkit，`shellbuild_v255` 构建 0。
-- **pat 实跑**：虚拟窗口 harness（额外 hidden + `WHALE3D_WAVE_AUTO=1`）2.2 s：`Wave: chain RightArm ready`、`Wave: finger chains 4/4 ready`、`fixed-step ticks=65`，exit 0。
-- **trace**：`WHALE3D_WAVE_TRACE=1` 输出 `hand=0→1`、`pos=1`，抬臂手位 y≈1.04→1.51，释放后回到 y≈1.03。
+- **编译**：v248→v251→v254→v255 顺序源码 `shellbuild_v255` 构建 0；再加 v262 后 `shellbuild_v262` 构建 0。
+- **pat 实跑（v262 前）**：虚拟窗口 harness 2.2 s：`Wave: chain RightArm ready`、`Wave: finger chains 4/4 ready`、`fixed-step ticks=65`，exit 0。
+- **v262 权重修复前后 trace（2.2 s，帧 20/58）**：
+  - 修复前：`wave_left=0.23 hand=1 (-0.427,0.602) pos=1 (-0.300,1.507,0.036) elbow=(-0.313,1.295,0.006)`（未到目标 y=1.649，低约 142 mm）。
+  - 修复后：`wave_left=0.23 hand=1 (-0.407,0.744) pos=1 (-0.284,1.649,0.055) elbow=(-0.330,1.446,0.006)`（手位与目标完全一致）；释放后 `pos=1 (-0.354,1.026,-0.019)`。
+  - 像素差（RGB 和>12）：前后 pat 帧 4,386 px；修复后 pat vs 释放 21,015 px；bbox (62,12)-(335,386)。
 - **IK probe**：`WHALE3D_IK_PROBE=1` 下 5 条新候选全部 `chain=1 rootPos=1`；旧 8 条仍 0（保留对照）。
-- **LookAt**：`WHALE3D_FORCE_GAZE=1` 强制 gaze 时 `setLookAt("Head")` 返回 `active=1`、`jointAxis=1`，引擎有 Head 别名，无需改骨名。
-- **重复 pat 20 s 长跑**：`WHALE3D_PAT_REPEAT=1` 每 2 s 触发 1.2 s pat，10 轮全部 `RightArm ready` + `finger chains 4/4 ready`；`no usable` 0、`finger frame unavailable` 0；`fps` 28.5–30.3，`triangles=119661` 恒定。
+- **LookAt**：`WHALE3D_FORCE_GAZE=1` 时 `setLookAt("Head")` 返回 `active=1`、`jointAxis=1`，引擎有 Head 别名，无需改骨名。
+- **v262 重复 pat 20 s 长跑**：10 轮全部 `RightArm ready` + `finger chains 4/4 ready`；`no usable` 0、`finger frame unavailable` 0；第 1/2 轮 trace 手位 `(-0.284,1.649,0.055)`、`(-0.285,1.648,0.044)`；`ticks=599 elapsed=19.9667`，exit 0。
 
-以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
+以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 
 ## 待授权后才能做（真实私有仓）
 
-1. 应用合集/逐条补丁到 `F:\whale3d\WhaleGirl3DEngine`，重编 `hosts\win-shell`。
-2. 在真实可见桌面窗口做鼠标摸头 E2E：鼠标移到头顶 → 观察右臂抬至头侧 + 右手四指收拢 → 离开 1.5 s 后回落；同时看 `WHALE3D_WAVE_TRACE=1` 的 `trace:` 日志。
+1. 应用最新合集/逐条补丁到 `F:\whale3d\WhaleGirl3DEngine`，重编 `hosts\win-shell`。
+2. 在真实可见桌面窗口做鼠标摸头 E2E：鼠标移到头顶 → 观察右臂抬至头侧 + 右手四指收拢 → 离开 1.5 s 后回落；同时看 `WHALE3D_WAVE_TRACE=1` 的 `trace:` 日志（手位应到目标 y≈1.649）。
 3. 长时桌面窗口 soak、重新打未签名安装包并附 SHA256/手动校验说明。
