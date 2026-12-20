@@ -41,6 +41,7 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 - 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270c` 实测 `apply=0`；对私有仓直接 `git -C F:\whale3d\WhaleGirl3DEngine apply --check` 返回 0，且 `hosts/win-shell/main.cpp` 工作树状态为空）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`applycheck_seq270c` 按顺序逐条应用 7 个补丁全部 `rc=0`，结果文件 SHA256 `88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396` 与合集 v270 应用结果完全一致。
 - 编译与实跑在公开仓 `build/route_b/shellsrc_v270` / `shellsrc_*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + 合成点击等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
+- 干净重建（v290）：完整复制私有 `hosts/win-shell` 到 `build/route_b/v290_clean`，应用最新合集后结果 `main.cpp` SHA256 与上项一致；用副本 `build.ps1` + w64devkit + stage-0.133.0 在 `build/route_b/v290_build` 全新 CMake/Ninja 编译成功（exit 0，10 个 target 含 RC 与链接），`--headless --duration=1.0` 加载 adult v218 exit 0（`gl_error=0x0`、`center_alpha=255`）。日志 `build/route_b/v290_clean_build.log` / `v290_clean_headless.log`。
 - 台账节 261/264/267/268/269/275/276/277/278/279/282/283 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
 
 ## 已验证证据（临时副本）
