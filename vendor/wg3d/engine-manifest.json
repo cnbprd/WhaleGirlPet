@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "61396145163a2cf5a1c05546d01a7f1fa0f8a772",
-  "source_commit_subject": "release: v0.146.0 preview operator v25 transform/subimage entropy payload reuse",
-  "source_tag": "v0.146.0",
+  "source_commit": "eb93955182e2e330d3e2ba3ecf3e52ce8d7cb1c9",
+  "source_commit_subject": "release: v0.147.0 preview operator v26 WebP VP8L hot-path optimization",
+  "source_tag": "v0.147.0",
   "source_branch": "main",
-  "api_version": "0.146.0",
-  "api_version_int": 14600,
+  "api_version": "0.147.0",
+  "api_version_int": 14700,
   "c_abi_version": 1,
-  "built_at": "2026-12-20T14:55:33+08:00",
+  "built_at": "2026-12-20T15:56:02+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "0EFEAC00B020399E574FAF93C09A42C03F4ADC2CEEDC33DE42A25EDA575C9757"
+    "sha256": "3E430C38D54BC2E96A354D9AE2F0E49826B96434C1B3F2D6A1B73582538E4867"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "D0777EC5C39EB52DF4F10867FB4FBD8427890E36A9B3F3AB9E97BA035EA2A7C6"
+    "sha256": "5C15947902A94623CD5728D49750DA76D5921572ED1548AFBEA3D1A3F1BB9727"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
