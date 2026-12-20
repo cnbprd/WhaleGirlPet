@@ -12,6 +12,7 @@
 - chibi v47 真实可见窗口补齐：漫步 x 1420→右缘 1500 折返（采样 1176–1500），行进中点击面部 `(210,100)` 触发摸头 1/1（`UpperArm.R ready=1 / finger frame unavailable=1 / no usable=0`）并继续行走 `-84 px`；静止身体 `(210,220)` 命中 `Chest kind=body` 不触发摸头，拖动 `(-140,-90)` 精确跟随、按住 1.2 s 漂移 `(0,0)`，exit 0；证据 `build/route_b/v300_chibi_wander/chibi_wander_summary.json`、`build/route_b/v301_chibi_drag_static/chibi_drag_static_summary.json`。
 - 真实可见窗口空投落地：`WHALE3D_DROPIN=1` 下成人 v218 与 chibi v47 均从屏幕上方 `y=-580` 自由落体 1010 px 回到 `y=430`，落地 impact 2340/2297 px/s，触发 `squash impulse=1.00 fx=on`，落地后窗口位置稳定、点击头部摸头 1/1（`no usable=0`），exit 0；证据 `build/route_b/v302_dropin/dropin_*_summary.json`。
 - 真实可见窗口托盘菜单：右键身体打开原生菜单并逐项选择——`让她走走` on（x 1420→右缘 1500 折返 1418）/ off（`dx=0`）；`空投下来` 从 `y=-580` 落 1010 px 回 `y=430`，落地后摸头 1/1；`设置…` 弹出 `鲸鱼娘 · 设置` 窗口并可关闭恢复；`退出` exit 0、无残留；证据 `build/route_b/v303_tray_menu/tray_menu_summary.json`。
+- 真实可见窗口 UDP 情绪链：向 `127.0.0.1:47842` 发送 happy/neutral×3/sad/surprised 均被 `Emotion:` 应用（surprised 未被白名单忽略，睁眼抓帧 eye_white 73 vs 中性 55），surprised+`speaking=true level=0.8` 同时口型 `mouth=0.76`、抓帧大张嘴（mouth_red 61 vs 中性 8）；非法 `bogus` 被 `Emotion ignored` 拒绝，exit 0；证据 `build/route_b/v304_emotion_udp/emotion_udp_summary.json`、`emo_face_zoom.png`。
 - 已知限制不变：安装包未签名；拇指 6 骨零权重；运行侧仅摸头手势（右臂 + 四指 IK）接入，其他手势/双手互动未接；详见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。
 
 ## 2026-12-19：v3.4.3-test 3D 女仆预发布

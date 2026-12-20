@@ -53,6 +53,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 可见窗口 chibi 漫步 / 拖拽 | 漫步 x 1420→右缘 1500 折返（采样 1176–1500），行进中点击面部 `(210,100)` 触发摸头 1/1（`UpperArm.R ready=1 / finger frame unavailable=1`）并继续行走 `-84 px`；静止身体 `(210,220)` 命中 `Chest kind=body` 不触发摸头，拖动 `(-140,-90)` 精确跟随、按住 1.2 s 漂移 `(0,0)`，exit 0 | 台账节 313，`build/route_b/v300_chibi_wander/chibi_wander_summary.json`、`build/route_b/v301_chibi_drag_static/chibi_drag_static_summary.json` |
 | 可见窗口空投落地 | `WHALE3D_DROPIN=1`：成人/chibi 均从屏幕上方 `y=-580` 自由落体 1010 px 回 `y=430`，轨迹单调加速，落地 `impact=2340/2297 px/s` 并触发 `squash impulse=1.00 fx=on`；落地后窗口 rect 稳定不漂移，点击头部摸头 1/1（`no usable=0`），exit 0 | 台账节 314，`build/route_b/v302_dropin/dropin_adult_summary.json`、`dropin_chibi_summary.json` |
 | 可见窗口托盘菜单 | 真实右键打开原生菜单并逐项选择：`让她走走` on（x 1420→右缘 1500 折返 1418）/ off（`dx=0`）；`空投下来` 从 `y=-580` 落 1010 px 回 `y=430`（impact 2253 px/s、squash fx=on）后摸头 1/1；`设置…` 弹出真实设置窗并可关闭恢复；`退出` exit 0、无残留 | 台账节 315，`build/route_b/v303_tray_menu/tray_menu_summary.json` |
+| 可见窗口 UDP 情绪链 | 真实 UDP 发送 happy/neutral×3/sad/surprised 均 `Emotion:` 应用成功，surprised 未被白名单忽略且 `speaking=true level=0.8` 同时口型 `mouth=0.76`（抓帧睁眼/张嘴可见）；非法 `bogus` 被 `Emotion ignored` 拒绝，exit 0 | 台账节 316，`build/route_b/v304_emotion_udp/emotion_udp_summary.json` |
 
 ## 4. 已知限制
 

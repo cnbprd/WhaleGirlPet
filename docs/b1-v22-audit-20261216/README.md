@@ -3319,3 +3319,23 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **观察（非阻塞）.** 设置窗模型下拉共枚举出 140 个 `.wgm`（日志 `Settings models: 140 [...]`，含 v66–v218 历代测试模型），功能可用但列表冗长；是否只保留发布模型/分组折叠待产品拍板，本轮不改。
 
 **文档.** `docs\patches\README.md` 增托盘菜单 E2E 节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 316。
+
+## 316. 真实可见窗口 UDP 情绪链 E2E（happy / neutral / sad / surprised + speaking + 非法输入）— 通过（v304，2026-12-20）
+
+**场景.** 成人 v218 正常启动，`WHALE3D_EMOTION_PORT=47842`（日志 `Emotion bus: udp://127.0.0.1:47842`）；脚本 `build\route_b\v304_emotion_udp\emotion_udp_e2e.py` 以真实 UDP socket 发 8 个 JSON 包并逐帧抓图；本地 `3d\wg3d.dll` 为当前落盘版本（SHA256 `DF7B1004…0BDFB`）。
+
+| 包 | 实测结果 |
+|---|---|
+| `{"emotion":"happy","intensity":0.9,...}` | `Emotion: happy intensity=0.90 … source=v304 face=smile`；抓帧笑口（mouth_red 56，中性 6–8） |
+| `{"emotion":"neutral","intensity":0.8,...}` ×3 | `Emotion: neutral intensity=0.80` 共 3 条；用于 happy/sad/surprised 之间复位 |
+| `{"emotion":"sad","intensity":0.9,...}` | `Emotion: sad intensity=0.90 … face=sad`（后续 neutral 行确认）；抓帧垂眼闭嘴可见（eye_white 40） |
+| `{"emotion":"surprised","intensity":0.9,...}` | `Emotion: surprised intensity=0.90 … source=v304`，**未被白名单忽略**；抓帧睁大眼睛（eye_white 73，中性/neutral2 为 51/55） |
+| `{"emotion":"surprised","intensity":0.9,"speaking":true,"level":0.8,...}` | 同一行 `Emotion: surprised … speaking=1 level=0.80`；日志当时 `mouth=0.00` 是平滑前采样，下一帧日志 `mouth=0.76`，抓帧睁眼+大张嘴（mouth_red 61 vs 中性 8） |
+| `{"emotion":"bogus","intensity":0.5,...}` | `Emotion ignored: bogus (raw {...})` 1 条，无崩溃 |
+| 汇总 | 7 条 `Emotion:` 有效 + 1 条 `Emotion ignored`；exit 0，无残留进程 |
+
+**视觉证据.** `emo_face_zoom.png` 五人脸对比（neutral / happy 0.9 / sad 0.9 / surprised 0.9 / surprised+speak）可辨：neutral 小闭口、happy 笑口、sad 垂眼、surprised 瞪眼小张口、surprised+speak 瞪眼大张口；另有 `emo_contact_sheet.png` 全身五联与 `emo_*.png` 单帧。
+
+**迭代说明（harness 修正，非产品缺陷）.** run1（留存 `run1\`）两项断言失败：① 用整帧 diff 判惊讶可见，但 idle 呼吸/摆动使 baseline 差异（~6004 px）大于表情差异，后改为固定区域特征指标（眼白/口部红色像素）并在脚本内生成 `emo_face_zoom.png` 人工复核；② 断言发送当刻日志 `mouth>0.02`，但口型在日志打印之后才平滑更新（该行 0.00，下一帧 0.74–0.76），改为校验 `speaking=1 level=0.80` 且后续帧 `mouth>0.10`。run2 全绿（`EMOTION_UDP_OK`）。
+
+**文档.** `docs\patches\README.md` 增 UDP 情绪链节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 317。

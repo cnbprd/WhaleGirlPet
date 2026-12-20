@@ -121,6 +121,10 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 
 产品壳成人 v218 启动后，用真实 OS **右键点击身体** `(210,150)` 打开原生托盘菜单（截图 `tray_menu_open.png`：隐藏窗口 / 动画 / 让她走走 / 空投下来 / 表情 / 设置… / 退出），用真实键盘方向键+回车逐项选择，脚本 `build/route_b/v303_tray_menu/tray_menu_e2e.py` 输出 `TRAY_MENU_OK`：① `让她走走` → 日志 `Tray menu command=1014 foreground=1`、`Wander: on`，窗口 x 1420 走到右缘 1500 后折返至 1418（`dx=-82`）；② 行进中再次右键选 `让她走走` → `Wander: off`，窗口静止 `dx=0`；③ `空投下来` → `Tray menu command=1015`、`DropIn: requested from the tray`，从 `y=-580` 落 1010 px 回 `y=430`（`impact=2253 px/s`、`squash impulse=1.00 fx=on`），x 保持在 1398，落地后点击头部摸头 1/1（`RightArm ready=1 / fingers 4/4=1 / no usable=0`）；④ `设置…` → `Tray menu command=1003`，弹出真实 Win32 设置窗 `鲸鱼娘 · 设置`（`tray_settings_open.png`，可见模型/动画/表情/采样器下拉与当前状态），`WM_CLOSE` 后设置窗消失、主窗口恢复可按；⑤ `退出` → `Tray menu command=1004 foreground=1`，进程 exit 0、无残留。证据 `build/route_b/v303_tray_menu/tray_menu_summary.json`、`tray_menu.log`、`tray_*.png`。
 
+## 真实可见窗口 UDP 情绪链 E2E（v304）
+
+成人 v218 正常启动（`WHALE3D_EMOTION_PORT=47842`，日志 `Emotion bus: udp://127.0.0.1:47842`），用真实 UDP 包向 `127.0.0.1:47842` 发送情绪帧并抓帧，脚本 `build/route_b/v304_emotion_udp/emotion_udp_e2e.py` 输出 `EMOTION_UDP_OK`：① `happy 0.9` → `Emotion: happy intensity=0.90 … source=v304 face=smile`，笑口可见（mouth_red 56）；② `neutral` ×3 → `Emotion: neutral intensity=0.80` 共 3 条；③ `sad 0.9` → `Emotion: sad intensity=0.90`，垂眼/闭嘴可见；④ `surprised 0.9` → `Emotion: surprised intensity=0.90 … source=v304`（**未被白名单吞掉**，`Emotion ignored` 仅 1 条且为 bogus），睁大眼睛可见（eye_white 73，对照 neutral/neutral2 为 51/55）；⑤ `surprised 0.9 + speaking=true level=0.8` → 同一帧表情被接受且 `speaking=1 level=0.80`，下一帧口型 `mouth=0.76`、抓帧大张嘴（mouth_red 61，对照 neutral2 8）；⑥ 非法 `{"emotion":"bogus"}` → `Emotion ignored: bogus (raw ...)`，无崩溃；共 8 包（7 有效 + 1 拒绝），exit 0。截图 `emo_face_zoom.png`（五人脸对比：neutral / happy / sad / surprised / surprised+speak）、`emo_contact_sheet.png`、`emo_*.png`；证据 `build/route_b/v304_emotion_udp/emotion_udp_summary.json`、`emotion_udp.log`。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。
