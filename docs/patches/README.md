@@ -129,6 +129,10 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 
 产品壳带 `--form2=assets/models/whale_girl_chibi_v47.wgm` 启动（日志 `Form: second body ready … (0.72x, y=0.00, 34533 triangles, 25 joints)`），`WHALE3D_EMOTION_PORT=47843`；脚本 `build/route_b/v305_emotion_form/emotion_form_e2e.py` 输出 `EMOTION_FORM_OK`：① 仅发 `{"form":"chibi"}`（无 `emotion`）→ 被 `parseFrame` 丢弃，`Form:` 计数不变、画面不变（`form_only_packet.png`）；② `{"emotion":"neutral","form":"chibi"}` → `Emotion: neutral …` + `Form: chibi`，抓帧切换为 0.72x chibi（与成人初始全帧差异 68,226 px，`form_chibi.png`）；③ chibi 上发 `surprised 0.9` → `Emotion: surprised …`，抓帧 `form_chibi_surprised.png`；④ 三个同义词 `surprise/shock/shocked`（各 0.9）均生成 `Emotion: <alias> intensity=0.90 …`，无 `Emotion ignored`；⑤ `{"emotion":"neutral","form":"adult"}` → `Form: adult`，画面切回成人（与初始差异 11,108 px，远小于形态差异），`form_adult_back.png`；⑥ `{"emotion":"neutral","form":"dragon"}` → `Form ignored: dragon (expected adult|chibi)` 且不崩溃；exit 0。证据 `build/route_b/v305_emotion_form/emotion_form_summary.json`、`form_contact_sheet.png`、`form_*.png`。
 
+## 真实可见窗口 UDP 高级字段（v306）
+
+成人 v218 启动，`WHALE3D_EMOTION_PORT=47844`；脚本 `build/route_b/v306_emotion_extras/emotion_extras_e2e.py` 输出 `EMOTION_EXTRAS_OK`：① 单个 UDP 包携带 `gaze={"x":0.6,"y":0.3,"weight":0.9}`、`lean={"x":0.4,"y":-0.2,"weight":0.8}`、`performance={"breath_rate":1.5,"breath_depth":1.4,"sway_amp":1.7,"head_tilt":0.5,"spring_stiffness":1.3,"spring_drag":0.8}` → 日志 `Emotion: happy intensity=0.80 … gaze=(0.60,0.30)@0.90 lean=(0.40,-0.20)@0.80 source=v306 … perf=1.50x/1.40/1.70/0.50/1.30x/0.80x`，抓帧 `extras_pose_perf.png` 可见头部倾斜与身体侧倾。② `speaking=true level=0.55` + `viseme=aa/ou/ee`（`viseme_weight=1.0`）三包依次被接受（`speaking=1 level=0.55` 共 3 行）；抓帧口部红像素分别为 50/15/60（中性基线 8、复位后 9），人脸放大图可辨 `aa` 圆张、`ou` 小圆收拢、`ee` 宽张。③ `card="expression/pat"`、`card_ttl_ms=1500` → `Sprite card: expression/pat ttl=1500ms`，抓帧 `extras_card_pat.png` 右下角出现 2D 摸头角色卡片，TTL 结束后 `extras_card_after_ttl.png` 卡片消失。全程 `Emotion ignored` 0 条，exit 0、无残留。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。

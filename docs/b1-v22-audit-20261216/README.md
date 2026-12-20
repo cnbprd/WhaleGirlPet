@@ -3357,3 +3357,21 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **视觉证据.** `form_contact_sheet.png` 四联：成人初始 / `form=chibi` / chibi surprised / `form=adult` 回到成人，可见第二形态 0.72x 缩放、站位与成人互斥显示正常。
 
 **文档.** `docs\patches\README.md` 增形态切换节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 318。
+
+## 318. 真实可见窗口 UDP 高级字段（gaze / lean / performance / viseme / card）— 通过（v306，2026-12-20）
+
+**场景.** 成人 v218 正常启动，`WHALE3D_EMOTION_PORT=47844`；脚本 `build\route_b\v306_emotion_extras\emotion_extras_e2e.py` 通过真实 UDP socket 发包并逐帧抓图，输出 `EMOTION_EXTRAS_OK`。当前落盘 `wg3d.dll` SHA256 `DF7B1004…0BDFB` 未变。
+
+| 包 | 实测结果 |
+|---|---|
+| 单包 `happy 0.8` + `gaze {0.6,0.3,w0.9}` + `lean {0.4,-0.2,w0.8}` + `performance {breath_rate:1.5,breath_depth:1.4,sway_amp:1.7,head_tilt:0.5,spring_stiffness:1.3,spring_drag:0.8}` | 日志 `Emotion: happy … gaze=(0.60,0.30)@0.90 lean=(0.40,-0.20)@0.80 source=v306 … perf=1.50x/1.40/1.70/0.50/1.30x/0.80x`；抓帧 `extras_pose_perf.png` 可见头部倾斜与身体侧倾（对照 `extras_baseline.png` 站姿） |
+| `neutral 0.8` 复位 | 日志回显 `gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 … perf=1.00x/1.00/1.00/0.00/1.00x/1.00x` |
+| `neutral 0.8` + `speaking:true level:0.55` + `viseme:aa/ou/ee` + `viseme_weight:1.0` 三包 | 三包均被接受，日志 `speaking=1 level=0.55` 共 3 行（后两行平滑后 `mouth=0.54`）；口部红像素 `aa` 50 / `ou` 15 / `ee` 60（基线 8、复位 9）；`extras_face_zoom.png` 可辨 `aa` 圆张、`ou` 小圆、`ee` 宽张 |
+| `happy 0.7` + `card:"expression/pat"` + `card_ttl_ms:1500` | 日志 `Sprite card: expression/pat ttl=1500ms`；抓帧 `extras_card_pat.png` 窗口右下角出现 2D 摸头角色卡片；1.55 s 后 `extras_card_after_ttl.png` 卡片消失 |
+| 汇总 | 6 条 `Emotion:` 均有效、`Emotion ignored` 0 条；exit 0，无残留进程 |
+
+**视觉证据.** `extras_face_zoom.png` 六联（baseline / pose+perf / viseme aa / viseme ou / viseme ee / card pat）与 `extras_contact_sheet.png` 四联全身；`pose+perf` 头部明显向画面右倾斜并带笑口；`aa` 张口最大、`ou` 收圆、`ee` 横向张开；`card pat` 右下角显示 2D 卡片。
+
+**迭代说明（harness 修正，非产品缺陷）.** run1（留存 `run1\`）仅自动断言 `three_viseme_packets_applied` 自写错误（用同一个全局 `speaking=1 level=0.55` 计数分别填入三个键，实际每键为 3 而断言写 `==1`）；run2 改为全局计数 `==3` 并补 `viseme_visible_features`（aa/ee 口部红像素 ≥40、ou ≤25）后全绿。
+
+**文档.** `docs\patches\README.md` 增 UDP 高级字段节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 319。

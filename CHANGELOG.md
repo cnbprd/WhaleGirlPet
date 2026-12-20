@@ -14,6 +14,7 @@
 - 真实可见窗口托盘菜单：右键身体打开原生菜单并逐项选择——`让她走走` on（x 1420→右缘 1500 折返 1418）/ off（`dx=0`）；`空投下来` 从 `y=-580` 落 1010 px 回 `y=430`，落地后摸头 1/1；`设置…` 弹出 `鲸鱼娘 · 设置` 窗口并可关闭恢复；`退出` exit 0、无残留；证据 `build/route_b/v303_tray_menu/tray_menu_summary.json`。
 - 真实可见窗口 UDP 情绪链：向 `127.0.0.1:47842` 发送 happy/neutral×3/sad/surprised 均被 `Emotion:` 应用（surprised 未被白名单忽略，睁眼抓帧 eye_white 73 vs 中性 55），surprised+`speaking=true level=0.8` 同时口型 `mouth=0.76`、抓帧大张嘴（mouth_red 61 vs 中性 8）；非法 `bogus` 被 `Emotion ignored` 拒绝，exit 0；证据 `build/route_b/v304_emotion_udp/emotion_udp_summary.json`、`emo_face_zoom.png`。
 - 真实可见窗口 UDP 形态切换：`--form2=chibi` 下仅 `form` 包被丢弃；`neutral+form=chibi` 切到 0.72x chibi（全帧差 68,226 px），`surprised / surprise / shock / shocked` 四种写法均被接受，`form=adult` 切回成人（与初始差 11,108 px）；`form=dragon` 记录 `Form ignored`，exit 0；证据 `build/route_b/v305_emotion_form/emotion_form_summary.json`、`form_contact_sheet.png`。
+- 真实可见窗口 UDP 高级字段：单个 UDP 包携带 `gaze/lean/performance`，日志逐项回显 `gaze=(0.60,0.30)@0.90 lean=(0.40,-0.20)@0.80 perf=1.50x/1.40/1.70/0.50/1.30x/0.80x`，抓帧可见头倾/侧身；`viseme` 的 `aa/ou/ee` 三个口型均生效（口部红像素 50/15/60，中性 8），抓帧圆张/小圆/宽张可辨；`card=expression/pat ttl=1500ms` 输出 `Sprite card: expression/pat ttl=1500ms` 并在窗口右下角显示 2D 摸头卡片，TTL 后消失；exit 0，证据 `build/route_b/v306_emotion_extras/emotion_extras_summary.json`、`extras_face_zoom.png`、`extras_contact_sheet.png`。
 - 已知限制不变：安装包未签名；拇指 6 骨零权重；运行侧仅摸头手势（右臂 + 四指 IK）接入，其他手势/双手互动未接；详见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。
 
 ## 2026-12-19：v3.4.3-test 3D 女仆预发布

@@ -55,6 +55,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 可见窗口托盘菜单 | 真实右键打开原生菜单并逐项选择：`让她走走` on（x 1420→右缘 1500 折返 1418）/ off（`dx=0`）；`空投下来` 从 `y=-580` 落 1010 px 回 `y=430`（impact 2253 px/s、squash fx=on）后摸头 1/1；`设置…` 弹出真实设置窗并可关闭恢复；`退出` exit 0、无残留 | 台账节 315，`build/route_b/v303_tray_menu/tray_menu_summary.json` |
 | 可见窗口 UDP 情绪链 | 真实 UDP 发送 happy/neutral×3/sad/surprised 均 `Emotion:` 应用成功，surprised 未被白名单忽略且 `speaking=true level=0.8` 同时口型 `mouth=0.76`（抓帧睁眼/张嘴可见）；非法 `bogus` 被 `Emotion ignored` 拒绝，exit 0 | 台账节 316，`build/route_b/v304_emotion_udp/emotion_udp_summary.json` |
 | 可见窗口 UDP 形态切换 | `--form2=chibi` 启动：仅 `form` 包被丢弃；`neutral+form=chibi` 切到 0.72x chibi（全帧差 68,226 px），`surprised` 及 `surprise/shock/shocked` 四个写法均被接受，`form=adult` 切回成人（与初始差 11,108 px）；`form=dragon` 记录 `Form ignored`，exit 0 | 台账节 317，`build/route_b/v305_emotion_form/emotion_form_summary.json` |
+| 可见窗口 UDP 高级字段 | 一次 UDP 包带 `gaze/lean/performance`：日志 `gaze=(0.60,0.30)@0.90 lean=(0.40,-0.20)@0.80 perf=1.50x/1.40/1.70/0.50/1.30x/0.80x`，抓帧头倾侧身可见；`viseme aa/ou/ee` 三个口型各生效（口部红像素 50/15/60 vs 中性 8），抓帧圆张/小圆/宽张可辨；`card=expression/pat ttl=1500` 输出 `Sprite card: expression/pat ttl=1500ms` 且右下角出现 2D 摸头卡片，TTL 后消失，exit 0 | 台账节 318，`build/route_b/v306_emotion_extras/emotion_extras_summary.json` |
 
 ## 4. 已知限制
 
