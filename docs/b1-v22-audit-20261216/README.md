@@ -3070,3 +3070,11 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **场景.** 临时 harness `shellsrc_fallbackrep` 增加 `WHALE3D_CLICK_STOP_AT`（仅 harness）；adult v218、`WHALE3D_CLICK_HEAD_AT=0.8`、`WHALE3D_CLICK_Y=84`、`WHALE3D_CLICK_REPEAT_INTERVAL=0.15`、`WHALE3D_CLICK_STOP_AT=1.8`、`WHALE3D_WAVE_TRACE=1`、`--duration=5.0 --fixed-dt=1/30`、隐藏窗口。
 
 **结果.** exit 0，`ticks=149 elapsed=4.9667`；`clicks=7`、`triggered=7`、`RightArm ready=1`、`finger chains 4/4 ready=1`、`no usable=0`。trace 时间线：触发前 `wave_left=-1.00 pos=1 (-0.354,1.028,-0.023)`；上升中 `wave_left=1.47 pos=1 (-0.228,1.583,0.062)`；保持 `wave_left=1.20 hand=1 (-0.292,0.912) pos=1 (-0.201,1.701,0.081)`；临近释放 `wave_left=0.24 pos=1 (-0.201,1.701,0.081)`；释放后 `wave_left=-0.80 hand=1 (-0.491,0.141) pos=1 (-0.354,1.030,-0.028) elbow=(-0.245,1.216,-0.023)`。最后一次连点在约 1.8 s，pat 保持到约 3.3 s 后正常淡出释放，臂/手回到静息位，无 IK 卡死。日志 `build/route_b/v277_burst_release.log`、报告 `build/route_b/v277_burst_release_report.txt`（日志未入库）。无代码改动，v270 补丁/合集不变；仍为隐藏窗口合成点击。下一节号 291。
+
+## 291. v278 Win32 PostMessage 对隐藏窗口无效 — OS 消息注入不能替代真实可见窗口 E2E（2026-12-20）
+
+**目的.** 试探不弹真实窗口的前提下，用 Win32 `PostMessage` 向隐藏 SDL 窗口投递鼠标消息，能否替代 `SDL_PushEvent` 覆盖 OS 消息泵层。
+
+**做法与结果.** `Start-Process` 启动 `shellbuild_fallbackh`（`hidden=true`，adult v218，`--duration=5.0 --fixed-dt=1/30`，`WHALE3D_WAVE_TRACE=1`）；1.8 s 后按 PID `EnumWindows` 找到带标题的窗口句柄 `254937562`，依次 `PostMessage`：`WM_MOUSEMOVE(0x0200)`、`WM_LBUTTONDOWN(0x0201, wParam=1)`、`WM_LBUTTONUP(0x0202)`，坐标 `(210,84)`。进程 exit 0、`fixed-step ticks=144 elapsed=4.8000`，但日志 `build/route_b/v278_winmsg.log` 中没有 `pick:` / `Wave: triggered` / `RightArm ready` 任何一行——隐藏窗口不会把投递的 Win32 鼠标消息转成壳层点击事件（SDL 对隐藏/无鼠标焦点窗口的丢弃）。
+
+**结论.** `PostMessage` 不能在不弹真实窗口的条件下替代可见桌面窗口 E2E；逻辑级回归继续用隐藏 harness 的 `SDL_PushEvent`（v266–v277），真实 OS 级鼠标 E2E 仍需可见窗口与明确授权。报告 `build/route_b/v278_winmsg_report.txt`，日志未入库。无代码改动，私有仓未动。下一节号 292。

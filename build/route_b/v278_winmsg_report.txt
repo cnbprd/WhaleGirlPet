@@ -1,0 +1,5 @@
+v278 Win32 PostMessage probe to hidden shell window (shellbuild_fallbackh, hidden=true, adult v218, --duration=5.0 --fixed-dt=1/30)
+Method: Start-Process shellbuild_fallbackh; after 1.8s EnumWindows by PID found window hwnd=254937562 (title non-empty); PostMessage WM_MOUSEMOVE(0x0200), WM_LBUTTONDOWN(0x0201, wParam=1), WM_LBUTTONUP(0x0202) at client (210,84); wait exit.
+Result: process exit 0, fixed-step ticks=144 elapsed=4.8000; log v278_winmsg.log contains NO "pick:" / "Wave: triggered" / "RightArm ready" lines.
+Interpretation: hidden SDL window does not translate posted Win32 mouse messages into shell click events (likely hidden/non-mouse-focus discard inside SDL), so OS-message injection cannot substitute for real visible-window E2E. Use SDL_PushEvent harness for logic regression; real OS click E2E still requires a visible desktop window (and explicit go-ahead).
+No code change; private repo untouched; v270 patch/cumulative unchanged.
