@@ -3135,3 +3135,27 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 ## 301. v288 默认 60 Hz 步进复核 — adult/chibi 16.5 s 连点 10 次仍 10/10，单次 trace 到目标（2026-12-20）
 
 此前多数隐藏 harness 用 `--fixed-dt=1/30`；本轮改用壳默认 `--fixed-dt=1/60`（step=0.016667）复跑非对称 v270 补丁：①adult v218 `(210,60)` 单次 2.5 s：`Head(proximity)` → `RightArm ready target=(-0.201,1.701,0.081)` → `finger chains 4/4 ready`，trace `pos=1 (-0.201,1.701,0.081)`，`fixed-step ticks=148 elapsed=2.4667`；②adult 每 1.6 s 连点 16.5 s：`clicks=10 prox=10 trig=10 ready=10 fingers=10 unavail=0 no_usable=0`，`ticks=989 elapsed=16.4833`，末段 `pos=(-0.201,1.697,0.050)`；③chibi v47 `(210,100)` 每 1.6 s 连点 16.5 s：`clicks=10 prox=10 trig=10 UpperArm.R ready=10 finger_unavail=10 no_usable=0`，`ticks=988 elapsed=16.4667`。日志 `build/route_b/v288_adult60_dt60.log`、`v288_rep_adult60_dt60.log`、`v288_rep_chibi100_dt60.log`。结论：60 Hz 默认步进下 arm/四指链时序与 30 Hz 一致。
+
+## 302. v289 chibi v47 二维命中图（7×13=91 点）— 头区 P/H 连续，胸/围裙/肩均 body 或无命中（2026-12-20）
+
+用隐藏 harness `shellbuild_fallbackh` 对 chibi v47 在 420×620 窗口扫 `x∈{150,170,190,210,230,250,270}` × `y∈{70,80,88,100,120,140,160,180,190,200,205,210,220}` 共 91 点，每点 0.22 s、0.05 s 合成点击，记录 `pick: joint=... kind=...`（`P`=`Head(proximity)|head`、`H`=关节 head、`B`=body、`.`=无命中）：
+
+```
+      150  170  190  210  230  250  270
+  70    .    .    .    .    .    .    .
+  80    .    .    .    .    .    .    .
+  88    .    .    P    P    P    .    .
+ 100    .    P    P    P    P    .    .
+ 120    .    P    P    P    P    P    .
+ 140    P    P    H    H    P    P    .
+ 160    P    P    H    H    H    P    .
+ 180    .    B    H    H    H    B    .
+ 190    .    B    P    H    P    B    .
+ 200    .    B    .    H    .    .    .
+ 205    .    .    .    .    .    .    .
+ 210    .    .    .    B    .    .    .
+ 220    .    .    B    B    .    .    .
+Counts: P=21, H=10, B=8, .=52
+```
+
+结论：头顶/脸区（y=88–200）全部为 head（P/H，含既有 Head/Neck 关节与兜底）；y≥205 已无任何 head（y=205 全无命中，y=210–220 仅 Chest/body）；肩部 y=180–190 两侧 x=170/250 正确判 body（UpperArm.L/R），未被兜底椭圆吞成 head。完整表 `build/route_b/v289_chibi_grid.txt` / `v289_chibi_grid_map.txt`（每点单独日志未入库）。
