@@ -3131,3 +3131,7 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 ## 300. v287 补丁链一键校验脚本 — `docs/patches/verify_patch_chain.ps1` 实测 VERIFY OK（2026-12-20）
 
 新增只读校验脚本 `docs/patches/verify_patch_chain.ps1`（参数 `-BaseRepo` 默认 `F:\whale3d\WhaleGirl3DEngine`，`-PatchDir` 默认脚本目录）。执行 5 步：①校验 7 个分补丁 + 最新合集的大小/SHA256（其中 v270、合集、结果 hash 为硬编码期望值）；②在临时 git 目录从私有基线 `main.cpp` 副本应用最新合集；③在另一临时目录按 v248→v251→v254→v255→v262→v263→v270 顺序逐条 check+apply；④比较两者结果 SHA256；⑤只读检查私有仓 `hosts/win-shell/main.cpp` 无未提交改动，且对私有仓 `git apply --check` 最新合集返回 0。实测退出码 0，输出 `VERIFY OK`：合集/逐条结果均 `88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396`，`identical=True`，`private main.cpp dirty=[]`，`private apply --check rc=0`。原始输出 `build/route_b/v287_verify_script.out`。
+
+## 301. v288 默认 60 Hz 步进复核 — adult/chibi 16.5 s 连点 10 次仍 10/10，单次 trace 到目标（2026-12-20）
+
+此前多数隐藏 harness 用 `--fixed-dt=1/30`；本轮改用壳默认 `--fixed-dt=1/60`（step=0.016667）复跑非对称 v270 补丁：①adult v218 `(210,60)` 单次 2.5 s：`Head(proximity)` → `RightArm ready target=(-0.201,1.701,0.081)` → `finger chains 4/4 ready`，trace `pos=1 (-0.201,1.701,0.081)`，`fixed-step ticks=148 elapsed=2.4667`；②adult 每 1.6 s 连点 16.5 s：`clicks=10 prox=10 trig=10 ready=10 fingers=10 unavail=0 no_usable=0`，`ticks=989 elapsed=16.4833`，末段 `pos=(-0.201,1.697,0.050)`；③chibi v47 `(210,100)` 每 1.6 s 连点 16.5 s：`clicks=10 prox=10 trig=10 UpperArm.R ready=10 finger_unavail=10 no_usable=0`，`ticks=988 elapsed=16.4667`。日志 `build/route_b/v288_adult60_dt60.log`、`v288_rep_adult60_dt60.log`、`v288_rep_chibi100_dt60.log`。结论：60 Hz 默认步进下 arm/四指链时序与 30 Hz 一致。

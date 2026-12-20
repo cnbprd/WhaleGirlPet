@@ -71,6 +71,8 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 - **释放淡出期间重点击（v286）**：adult `(210,60)` 间隔 1.7 s 两次点击，第二次落在第一次 1.5 s 结束后的淡出窗口：`triggered`/`RightArm ready`/`finger chains 4/4 ready` 均 2 次（重新安装成功），四指先收拢、最终释放后回到 160° 静止角（Δ≤0.8°），无残留权重。日志 `build/route_b/v286_refade.log`。
 
+- **默认 60 Hz 步进（v288）**：不带 `--fixed-dt=1/30` 复跑：adult `(210,60)` 单次到达 `(-0.201,1.701,0.081)`、`finger chains 4/4 ready`；adult 16.5 s 连点 10 次 `clicks/triggered/RightArm ready/finger chains` 均 10、`no usable` 0；chibi `(210,100)` 10 次均 `UpperArm.R ready`、`finger frame unavailable` 每轮一条。日志 `build/route_b/v288_*.log`。
+
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 
 ## 真实可见窗口 E2E 快速坐标（420×620 客户区，x=210）
