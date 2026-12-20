@@ -3475,3 +3475,11 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **安装副本复验.** 生产包静默安装 exit 0，四项哈希一致（exe `f5eb30d2…`、dll `df7b1004…`、wgm `0ef77d6a…`、SDL3 `66dd7dd2…`）；安装副本运行 `installed_blink_e2e.py` 输出 `BLINK_FIX_OK`（12/12，原有托盘/表情/隐藏显示/退出回归通过），运行 `installed_dropin_queue_e2e.py` 输出 `DROPIN_QUEUE_OK`（两次 `1015`、两次 from/landed/squash、rect 回原位、exit 0、无残留）；dev 包静默安装 exit 0、三项哈希一致、卸载 exit 0；生产/dev 卸载均 exit 0 且卸载键移除，临时安装目录已清理。证据 `build\route_b\v312_release_refresh\installed_e2e\`、`install_prod.log`、`install_dev.log`、`build_prod.log`、`build_dev.log`。
 
 **发布与文档.** 5 个 Release 资产已 `--clobber` 覆盖，GitHub digest 与本地一致；`docs\release-3.4.3-maid-v218.md`、`-dev.md`、`README.md`、`CHANGELOG.md`、`docs\patches\README.md` 同步，`v3.4.3-test` 正文同步。私有仓最新 `2dd7810`；`wg3d.dll` 仍 0.153.0。下一节号 325。
+
+## 325. chibi v47 漫步中真实拖拽 + 恢复行走 + 行走中摸头闭环 — 通过（v313，2026-12-21）
+
+**目标.** 补上 v299 因测试时序未合并成功的「chibi 漫步中拖拽」场景，不改产品代码。使用产品壳当前二进制（v311 壳 `F5EB30D2…949822F` + `wg3d.dll` 0.153.0）与 `whale_girl_chibi_v47.wgm`，通过已有测试环境变量 `WHALE3D_WANDER=1`、`WHALE3D_WANDER_SPEED=24` 放慢漫步速度（仍保持行走与拖拽暂停/恢复状态机），让真实 OS 鼠标在移动窗口上稳定命中身体并完成拖拽。
+
+**实测（`build\route_b\v313_chibi_wander_drag\chibi_wander_drag_e2e.py`，`CHIBI_WANDER_DRAG_OK` 10/10、exit 0、无残留）.** 采样 2.4 s 窗口 x 1421→1489（`wander_x_lines=157`、`wander_gait_lines=19`、折返/步态重置 1）；真实拖拽身体点 `(210,220)` 命中 `pick: joint=Chest dist=3.253 kind=body`（不触发摸头），拖动 `(-140,-90)` 窗口位移精确 `(-140,-90)`；按住 1.0 s 漂移 `(0,0)`、`wander` 暂停；松开后恢复向右行走 `resume_dx=33 px`；行走中真实点击 `(210,100)` 命中 `pick: joint=Head(proximity) dist=0.000 kind=head` → `Wave: triggered by head pat` → `Wave: chain UpperArm.R ready target=(0.182,1.544,0.085)` → `Wave: finger frame unavailable on this body`，`no usable=0`，`Dynamics release=2`（拖拽+摸头各一次），抓帧 `w313_walk.png`、`w313_drag_hold.png`、`w313_after_release.png`、`w313_walk_pat.png`。run1 留存 `run1\`（移动目标点击时序导致摸头未命中，非产品缺陷；run2 对头部点击坐标做最多 4 个邻近点重试后一次命中）。
+
+**收口.** v299 遗留的 chibi 漫步+拖拽合并项已由本场景覆盖；成人 v298 与 chibi v313 现均具备「漫步→拖拽暂停→释放恢复→行走中摸头」真实可见窗口证据。无源码/资产/安装包改动；公开仓提交见下。下一节号 326。

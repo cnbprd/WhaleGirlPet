@@ -48,6 +48,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 | v309 重打包（v308 壳 + 0.153.0） | 生产包与 dev 包均静默安装/卸载 exit 0、安装后 exe/dll/wgm 哈希一致；生产包安装副本真实托盘 E2E `BLINK_FIX_OK`（12/12，Blink `eye_cyan` 24→0，Open 22、Auto 24） | 节 321，`build/route_b/v309_release_refresh/` |
 | chibi v47 托盘/设置复验（v310） | 托盘 `CHIBI_TRAY_OK` 12/12（表情/动画子菜单、隐藏/托盘左键恢复、退出），纯白眼像素 `eye_white` 基线 32→Blink 0→Open 38；设置窗 `CHIBI_SETTINGS_OK` 8/8（Blink `eye_pupil` 14→5，Open 32） | 节 322，`build/route_b/v310_chibi_tray/` |
 | v312 重打包与安装副本回归 | 包内 `whale3d.exe` `f5eb30d2…949822f`（v311）与 `wg3d.dll` `df7b1004…0adbf`；生产包/dev 包静默安装/卸载 exit 0、哈希一致；安装副本 `BLINK_FIX_OK`（12/12）+ `DROPIN_QUEUE_OK`（两次空投排队与落地） | 节 324，`build/route_b/v312_release_refresh/` |
+| chibi 漫步中拖拽（v313） | `WHALE3D_WANDER_SPEED=24`：拖拽身体命中 `Chest kind=body`、位移 `(-140,-90)`、按住漂移 `(0,0)`、松开恢复 `+33 px`；行走中点击头部 `Head(proximity)` → `UpperArm.R ready`、`no usable=0`，exit 0 | 节 325，`build/route_b/v313_chibi_wander_drag/` |
 
 ## 4. 已知限制（如实说明）
 

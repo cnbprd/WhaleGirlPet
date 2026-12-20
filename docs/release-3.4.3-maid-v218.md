@@ -61,6 +61,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 可见窗口托盘子菜单与隐藏/显示 | 真实右键+键盘逐项：表情 Auto/Open/Blink/Smile 四项各命中 1 次（`face=smile` 抓帧笑口 mouth_red 67 vs 基线 14）；动画 walk/idle 各命中 1 次（`Tray clip:`/`clip=` 均切换）；隐藏窗口后进程存活，真实左键点击托盘图标恢复可见且 rect 精确回原位；退出 exit 0 | 台账节 319，`build/route_b/v307_tray_submenus/tray_submenus_summary.json` |
 | 可见窗口 ARKit Blink 修复（v308） | 壳层 `face_mode.h` 用 `setMorph("EyeBlinkLeft/Right",1.0)` 锁定闭眼、切其他表情释放。真实托盘子菜单 `BLINK_FIX_OK`（12 项检查全 true：Blink 眼虹膜蓝像素 `eye_cyan` 27→0，Open/Auto 回 25）；真实设置窗路径 `SETTINGS_BLINK_OK`（下拉选 Blink 后 `eye_cyan=0`，改选 Open 后 25）；`WHALE3D_FACE=blink` 启动 `eye_cyan=0`；均 exit 0、无残留 | 台账节 320，`build/route_b/v308_blink_fix/` |
 | 可见窗口 chibi v47 托盘/设置复验（v310） | chibi 托盘主脚本 `CHIBI_TRAY_OK`（12/12）：表情 Smile/Blink/Open/Auto 与动画 walk/idle 子菜单逐项命中（`face=blink` 抓帧纯白眼像素 `eye_white` 基线 32→0、Open 38 恢复，Smile 34 睁眼），隐藏窗口/托盘左键恢复 rect 回原位、退出 exit 0；设置窗路径 `CHIBI_SETTINGS_OK`（8/8）：选 Blink 应用 `eye_pupil` 14→5，改选 Open 后 32，exit 0 | 台账节 322，`build/route_b/v310_chibi_tray/` |
+| 可见窗口 chibi v47 漫步中拖拽（v313） | `WHALE3D_WANDER=1`、`WHALE3D_WANDER_SPEED=24`：x 1421→1489 漫步；真实拖拽身体 `(210,220)` 命中 `Chest kind=body`、位移 `(-140,-90)` 精确、按住 1.0 s 漂移 `(0,0)`（wander 暂停）、松开恢复行走 `+33 px`；行走中点击 `(210,100)` 命中 `Head(proximity)` → `UpperArm.R ready target=(0.182,1.544,0.085)`、`finger frame unavailable`，`no usable=0`、`Dynamics release=2`，exit 0 无残留 | 台账节 325，`build/route_b/v313_chibi_wander_drag/` |
 
 ## 4. 已知限制
 
