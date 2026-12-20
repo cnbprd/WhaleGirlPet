@@ -38,6 +38,7 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 ## 验证口径
 
 - 一键校验（只读）：`pwsh -File F:\WhaleGirlPet\docs\patches\verify_patch_chain.ps1`（可加 `-BaseRepo <私有仓路径>`）；自动核对补丁/合集 SHA256、临时目录合集与逐条应用结果一致、私有仓 `main.cpp` 未改动及 `git apply --check`。v287 实测输出 `VERIFY OK`。
+- 回滚校验（v291）：在临时副本 `git apply -R` 最新合集返回 0，`main.cpp` 恢复为私有基线 SHA256 `94A02BEAE793644CA25F0C803B550705A8720E90F6416AF511FC2C5E095825B4`（`restored_exact=True`）。
 
 - 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270c` 实测 `apply=0`；对私有仓直接 `git -C F:\whale3d\WhaleGirl3DEngine apply --check` 返回 0，且 `hosts/win-shell/main.cpp` 工作树状态为空）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`applycheck_seq270c` 按顺序逐条应用 7 个补丁全部 `rc=0`，结果文件 SHA256 `88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396` 与合集 v270 应用结果完全一致。
 - 编译与实跑在公开仓 `build/route_b/shellsrc_v270` / `shellsrc_*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + 合成点击等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
@@ -91,6 +92,9 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 提示：真实窗口的坐标是客户区像素；若桌面缩放或窗口大小变化，以窗口客户区 420×620 为基准按比例换算。
 
 ## 待授权后才能做（真实私有仓）
+
+完整命令、期望日志与回滚步骤见 `INTEGRATION_RUNBOOK.md`。
+
 
 1. 应用最新合集/逐条补丁到 `F:\whale3d\WhaleGirl3DEngine`，重编 `hosts\win-shell`。
 2. 在真实可见桌面窗口做鼠标摸头 E2E：鼠标移到头顶 → 观察右臂抬至头侧 + 右手四指收拢 → 离开 1.5 s 后回落；同时看 `WHALE3D_WAVE_TRACE=1` 的 `trace:` 日志（手位应到目标 y≈1.70）。

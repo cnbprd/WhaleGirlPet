@@ -3163,3 +3163,7 @@ Counts: P=21, H=10, B=8, .=52
 ## 303. v290 干净构建验证 — 从未改动私有基线完整复制 win-shell，应用最新合集后全新 CMake/Ninja 编译通过并隐藏运行 exit 0（2026-12-20）
 
 在公开仓临时目录 `build/route_b/v290_clean` 完整复制 `F:\whale3d\WhaleGirl3DEngine\hosts\win-shell`（不含 build 目录，未写私有仓），`git init` 后对最新合集 `whale3d-shell-v248-v270-cumulative.patch`：`git apply --check=0`、`apply=0`，结果 `main.cpp` SHA256 `88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396`。用副本自带 `build.ps1` + 公开 w64devkit + 只读 SDK `stage-0.133.0` 在 `build/route_b/v290_build` 全新配置编译（10 个 target，含 RC 对象/全部 shell cpp/main.cpp 链接）：`build_exit=0`，生成 `whale3d.exe` 3,610,895 B SHA256 `E86551B0464DD4BAB23AD1D8E4BD9F82226402B39D0D9965F68D7B5238C74C7B`，并复制 `wg3d.dll`/`SDL3.dll`。用 `--headless --duration=1.0 --fixed-dt=1/30`（`headless=true` 时主窗口 `hidden`，不弹可见窗口）加载 adult v218：exit 0，`summary mode=headless frames=60 gl_error=0x0 center_alpha=255`。日志 `build/route_b/v290_clean_build.log`、`v290_clean_headless.log`。说明：这是干净编译与隐藏加载验证，不等于真实可见桌面窗口交互 E2E；产品壳应用补丁仍待明确授权。
+
+## 304. v291 集成 Runbook 与回滚验证 — 合集反向 apply 精确还原私有基线 hash（2026-12-20）
+
+新增 `docs/patches/INTEGRATION_RUNBOOK.md`：汇总基线/应用后 hash（`94A02BEAE793644CA25F0C803B550705A8720E90F6416AF511FC2C5E095825B4` → `88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396`）、预检、授权后备份/应用、`build.ps1` 重编参数、可见窗口 E2E 坐标与日志判据、回滚与发布注意事项。回滚实测：临时副本 `build/route_b/v291_rollback` 先 `git apply` 最新合集（结果 88CA…），再 `git apply -R` 返回 0，恢复后 `main.cpp` SHA256 为 `94A02BEAE793644CA25F0C803B550705A8720E90F6416AF511FC2C5E095825B4`，与私有基线当前 `main.cpp` 完全一致（`restored_exact=True`）；私有仓未被写入。
