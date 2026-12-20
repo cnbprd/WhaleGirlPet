@@ -3339,3 +3339,21 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **迭代说明（harness 修正，非产品缺陷）.** run1（留存 `run1\`）两项断言失败：① 用整帧 diff 判惊讶可见，但 idle 呼吸/摆动使 baseline 差异（~6004 px）大于表情差异，后改为固定区域特征指标（眼白/口部红色像素）并在脚本内生成 `emo_face_zoom.png` 人工复核；② 断言发送当刻日志 `mouth>0.02`，但口型在日志打印之后才平滑更新（该行 0.00，下一帧 0.74–0.76），改为校验 `speaking=1 level=0.80` 且后续帧 `mouth>0.10`。run2 全绿（`EMOTION_UDP_OK`）。
 
 **文档.** `docs\patches\README.md` 增 UDP 情绪链节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 317。
+
+## 317. 真实可见窗口 UDP 形态切换（`--form2` adult/chibi）与 `surprised` 同义词 — 通过（v305，2026-12-20）
+
+**场景.** 成人 v218 + `--form2=assets/models/whale_girl_chibi_v47.wgm` 启动，`WHALE3D_EMOTION_PORT=47843`；脚本 `build\route_b\v305_emotion_form\emotion_form_e2e.py` 发真实 UDP 包并抓帧，输出 `EMOTION_FORM_OK`。启动日志确认 `Form: second body ready … (0.72x, y=0.00, 34533 triangles, 25 joints)`。
+
+| 包 | 实测结果 |
+|---|---|
+| `{"form":"chibi"}`（无 emotion） | `parseFrame` 丢弃：`Form:` 计数不变、画面仅 idle 呼吸差 6,292 px（`form_only_packet.png`） |
+| `{"emotion":"neutral","form":"chibi","source":"v305"}` | `Emotion: neutral intensity=1.00 … source=v305` + `Form: chibi`；抓帧切换 0.72x chibi（与成人初始全帧差 68,226 px，`form_chibi.png`） |
+| `{"emotion":"surprised","intensity":0.9,"source":"v305"}` | 在 chibi 上 `Emotion: surprised intensity=0.90`；抓帧 `form_chibi_surprised.png` |
+| `surprise` / `shock` / `shocked`（各 0.9） | 分别生成 `Emotion: surprise/shock/shocked intensity=0.90` 各 1 条；`Emotion ignored` 0 条 |
+| `{"emotion":"neutral","form":"adult"}` | `Form: adult`；抓帧切回成人，与初始差 11,108 px（远小于形态差 68,226 px；含 idle 摆动），`form_adult_back.png` |
+| `{"emotion":"neutral","form":"dragon"}` | `Form ignored: dragon (expected adult|chibi)`，无崩溃；`Emotion: neutral` 仍正常应用 |
+| 退出 | exit 0，无残留进程 |
+
+**视觉证据.** `form_contact_sheet.png` 四联：成人初始 / `form=chibi` / chibi surprised / `form=adult` 回到成人，可见第二形态 0.72x 缩放、站位与成人互斥显示正常。
+
+**文档.** `docs\patches\README.md` 增形态切换节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 318。

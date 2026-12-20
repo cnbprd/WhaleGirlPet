@@ -125,6 +125,10 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 
 成人 v218 正常启动（`WHALE3D_EMOTION_PORT=47842`，日志 `Emotion bus: udp://127.0.0.1:47842`），用真实 UDP 包向 `127.0.0.1:47842` 发送情绪帧并抓帧，脚本 `build/route_b/v304_emotion_udp/emotion_udp_e2e.py` 输出 `EMOTION_UDP_OK`：① `happy 0.9` → `Emotion: happy intensity=0.90 … source=v304 face=smile`，笑口可见（mouth_red 56）；② `neutral` ×3 → `Emotion: neutral intensity=0.80` 共 3 条；③ `sad 0.9` → `Emotion: sad intensity=0.90`，垂眼/闭嘴可见；④ `surprised 0.9` → `Emotion: surprised intensity=0.90 … source=v304`（**未被白名单吞掉**，`Emotion ignored` 仅 1 条且为 bogus），睁大眼睛可见（eye_white 73，对照 neutral/neutral2 为 51/55）；⑤ `surprised 0.9 + speaking=true level=0.8` → 同一帧表情被接受且 `speaking=1 level=0.80`，下一帧口型 `mouth=0.76`、抓帧大张嘴（mouth_red 61，对照 neutral2 8）；⑥ 非法 `{"emotion":"bogus"}` → `Emotion ignored: bogus (raw ...)`，无崩溃；共 8 包（7 有效 + 1 拒绝），exit 0。截图 `emo_face_zoom.png`（五人脸对比：neutral / happy / sad / surprised / surprised+speak）、`emo_contact_sheet.png`、`emo_*.png`；证据 `build/route_b/v304_emotion_udp/emotion_udp_summary.json`、`emotion_udp.log`。
 
+## 真实可见窗口 UDP 形态切换与惊讶同义词（v305）
+
+产品壳带 `--form2=assets/models/whale_girl_chibi_v47.wgm` 启动（日志 `Form: second body ready … (0.72x, y=0.00, 34533 triangles, 25 joints)`），`WHALE3D_EMOTION_PORT=47843`；脚本 `build/route_b/v305_emotion_form/emotion_form_e2e.py` 输出 `EMOTION_FORM_OK`：① 仅发 `{"form":"chibi"}`（无 `emotion`）→ 被 `parseFrame` 丢弃，`Form:` 计数不变、画面不变（`form_only_packet.png`）；② `{"emotion":"neutral","form":"chibi"}` → `Emotion: neutral …` + `Form: chibi`，抓帧切换为 0.72x chibi（与成人初始全帧差异 68,226 px，`form_chibi.png`）；③ chibi 上发 `surprised 0.9` → `Emotion: surprised …`，抓帧 `form_chibi_surprised.png`；④ 三个同义词 `surprise/shock/shocked`（各 0.9）均生成 `Emotion: <alias> intensity=0.90 …`，无 `Emotion ignored`；⑤ `{"emotion":"neutral","form":"adult"}` → `Form: adult`，画面切回成人（与初始差异 11,108 px，远小于形态差异），`form_adult_back.png`；⑥ `{"emotion":"neutral","form":"dragon"}` → `Form ignored: dragon (expected adult|chibi)` 且不崩溃；exit 0。证据 `build/route_b/v305_emotion_form/emotion_form_summary.json`、`form_contact_sheet.png`、`form_*.png`。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。
