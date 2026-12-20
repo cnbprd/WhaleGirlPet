@@ -143,6 +143,16 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 
 真实可见窗口实测（脚本 `build\route_b\v308_blink_fix\`）：① `blink_fix_e2e.py` 输出 `BLINK_FIX_OK`，12 项检查全 true、exit 0：托盘 `Smile` 笑口仍达标，`Blink` 抓帧虹膜蓝像素 `eye_cyan` 基线 27→0，随后 `Open/Auto` 回 25 睁眼，动画/隐藏显示/退出均通过；② `settings_blink_e2e.py` 输出 `SETTINGS_BLINK_OK`：真实设置窗下拉选 `Blink` 应用后 `face=blink`、`eye_cyan=0`，再选 `Open` 应用后 `face=open`、`eye_cyan=25`，exit 0；③ `WHALE3D_FACE=blink` 启动 `3d\whale3d.exe` 日志 `face: blink`、`eye_cyan=0`。视觉判据 `eye_cyan` 取更紧的虹膜条带（185,95–240,112）；旧 `eye_white` 宽框含头发高光，闭眼时仍有 ~30，run1 留存 `run1\` 属旧指标误报；放大裁图 `crop_tray2_idle.png` / `crop_tray2_face_blink.png` 可见眼睑闭合。
 
+## 安装包重打与安装副本复验（v309）
+
+- 以旧 `whale3d-maid-v218-dev.zip` 32 条目为基准，只替换 `whale3d.exe`（v308，3,615,011 B / `c86e9f7d…242afecf`）与 `wg3d.dll`（v0.153.0，4,047,598 B / `df7b1004…5d4b0dfb`），重打：
+  - 生产包 `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` 12,108,344 B / `a1942b6f31ae1e6e6ca7f3faf503d9e97e72ef9686f60fd01db67c1330852d2d`
+  - dev 包 `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` 12,108,349 B / `2dea5ea826d08ee181214458dd6af92f9b235c76e7e721fab237b325d482b8e8`
+  - 便携包 `whale3d-maid-v218-dev.zip` 11,685,225 B / `bfe1aa8496b6ef1ffc1cd7969c885b354dc85ceaecf82aa84f2ab48248aaf2d7`
+- 生产包/dev 包均静默安装 exit 0、安装后 exe/dll/wgm/SDL3 哈希与包内一致、卸载 exit 0 且卸载键移除。
+- 生产包安装副本真实可见窗口托盘 E2E `BLINK_FIX_OK`（12/12）：`eye_cyan` 基线 24 → Blink 0 → Open 22 → Auto 24；Smile、walk/idle、隐藏/托盘左键恢复、退出 1004 全通过，exit 0、无残留。证据 `build/route_b/v309_release_refresh/installed_e2e/` 与 `install_prod.log`/`install_dev.log`。
+- GitHub `v3.4.3-test` 5 个资产已覆盖上传，API digest 与本地实算一致；发布说明、CHANGELOG、README 校验值同步。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。

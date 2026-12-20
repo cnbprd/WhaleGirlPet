@@ -1,16 +1,16 @@
 # WhaleGirlPet 3D 女仆测试构建说明（3.4.3-maid-v218-dev）
 
-- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包）
+- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包；v309 再次重打包合入 v308 Blink 修复与 v0.153.0 DLL）
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
-- 壳程序：`whale3d.exe` SHA256 `e86551b0464dd4bab23ad1d8e4bd9f82226402b39d0d9965f68d7b5238c74c7b`（v293 摸头手势补丁壳）；`wg3d.dll` 为 v0.152.0（`b6d1d203…0fedfcf`）
+- 壳程序：`whale3d.exe` SHA256 `c86e9f7d9ffe078d0ddf09b9ebf5e26395319d1a6b7fc67401a72fd242afecf`（v308 Blink 修复壳）；`wg3d.dll` 为 v0.153.0（`df7b1004…5d4b0dfb`）
 - 定位：**未签名开发测试包**（AppId `WhaleGirlPet3D-Test-MaidV218`，Suffix `-maid-v218-dev`），用于内部验收，不等同正式生产发布包。
 
 ## 1. 校验和
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,078,440 B | `fecd7b5378e7ad80427ccde73ae6484d2527e54dc600612fd5bad246de1c16f8` |
-| `whale3d-maid-v218-dev.zip` | 11,893,358 B | `1b160368d86173d8448ef2dc403a4b83e8c18d230772f6286c1dc4b005b257ba`（32 条目） |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,108,349 B | `2dea5ea826d08ee181214458dd6af92f9b235c76e7e721fab237b325d482b8e8` |
+| `whale3d-maid-v218-dev.zip` | 11,685,225 B | `bfe1aa8496b6ef1ffc1cd7969c885b354dc85ceaecf82aa84f2ab48248aaf2d7`（32 条目） |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.vrm` | 12,814,212 B | `2f3fe070fab3565fcdb1bc02634e3047694f306722dd803a108176b458e9d394` |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm` | 3,763,915 B | `7ec74a39d68a6b02f6bb13db4f63061e8bd33dc95d67934a9c8594dfad38beef` |
 
@@ -18,7 +18,7 @@
 
 ```powershell
 Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
-# 应为 fecd7b5378e7ad80427ccde73ae6484d2527e54dc600612fd5bad246de1c16f8
+# 应为 2dea5ea826d08ee181214458dd6af92f9b235c76e7e721fab237b325d482b8e8
 ```
 
 ## 2. 本版要点
@@ -27,7 +27,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 - 资产硬约束保持不变：`meshes=15 prims=31 tris=119661 joints=188 morphs=95`；物理弹簧 36 条；manifest 3680 条。
 - 发布观感：壳层 `applyReleaseToon()` 为亮色 2-band Toon（shadow 0.10 / rim 0.20 / faceLift 0.95 / 无描边），`WHALE3D_TOON=0` 可退回 Standard 对照。
 - 认知链与动作：ASR→LLM→TTS→UDP 情绪总线、口型 RMS、ARKit 表情、8 链手指 IK 均沿用既有已验证版本。
-- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部触发右臂抬至头饰左缘 + 四指 IK 收拢，约 1.5 s 回落；chibi 回退 `UpperArm.R`；`wg3d.dll` 同步 v0.152.0。
+- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部触发右臂抬至头饰左缘 + 四指 IK 收拢，约 1.5 s 回落；chibi 回退 `UpperArm.R`；`wg3d.dll` 同步 v0.153.0。v309 重打包合入 v308 ARKit Blink 壳层修复（`40d99ca`）。
 
 ## 3. 已完成的验收（证据索引）
 
@@ -44,7 +44,8 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 | 发肩静态接触定位 | 后颈隐藏接触 65 对 + 前侧长发束贴衣 885 对（仅占肩区头发顶点 2.8%） | 节 240，v226 |
 | 安装包 | 静默安装/卸载 exit 0；包内 headless exit 0；包内 0 号机位 vs v218_0 diff=0 | 节 233，v219 |
 | 发布候选 QA | 12/12 PASS（哈希、lint、manifest、zip、壳、侧车、guard 全一致） | 节 241，v227 |
-| 刷新包冒烟（v294） | 静默安装/卸载 exit 0；包内壳 `e86551b0…74c7b` + `wg3d.dll` v0.152.0；headless 0 号机位 vs `v218_0.png` diff>30=0 px；安装副本可见窗口点击 `(210,60)` 摸头链全就绪 | 节 309，`build/route_b/v294_release_refresh/` |
+| 刷新包冒烟（v294 历史） | 静默安装/卸载 exit 0；包内壳 `e86551b0…74c7b` + `wg3d.dll` v0.152.0；headless 0 号机位 vs `v218_0.png` diff>30=0 px；安装副本可见窗口点击 `(210,60)` 摸头链全就绪 | 节 309，`build/route_b/v294_release_refresh/` |
+| v309 重打包（v308 壳 + 0.153.0） | 生产包与 dev 包均静默安装/卸载 exit 0、安装后 exe/dll/wgm 哈希一致；生产包安装副本真实托盘 E2E `BLINK_FIX_OK`（12/12，Blink `eye_cyan` 24→0，Open 22、Auto 24） | 节 321，`build/route_b/v309_release_refresh/` |
 
 ## 4. 已知限制（如实说明）
 

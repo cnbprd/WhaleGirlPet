@@ -3413,3 +3413,27 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **证据.** `build\route_b\v308_blink_fix\blink_fix_e2e.py`、`blink_fix.log`、`tray_submenus_summary.json`、`tray2_idle.png`、`tray2_face_blink.png`、`tray2_face_open.png`、`tray2_face_auto.png`、`crop_tray2_idle.png`、`crop_tray2_face_blink.png`、`settings_blink_e2e.py`、`settings_blink.log`、`settings_blink_summary.json`、`settings_face_blink.png`、`settings_face_open.png`、`env_blink.png`、`env_blink_summary.json`。
 
 **文档与发布.** 已更新 `docs\patches\README.md`、`docs\release-3.4.3-maid-v218.md`（移除 Blink 已知限制并加 v308 实测行）、`CHANGELOG.md`，并同步 GitHub `v3.4.3-test` 正文。无资产/引擎/安装包改动；预发布安装包仍为 v294 产物（未重打）。下一节号 321。
+
+## 321. v309 重打安装包（v308 壳 + 0.153.0 DLL）与安装副本 Blink 可见窗口复验 — 通过（2026-12-20）
+
+**目标与备份.** 把 v308 壳修复与 v0.153.0 DLL 真正装进 `v3.4.3-test` 安装包。先把旧 `dist\3d\whale3d-maid-v218-dev.zip`（11,893,358 B）、生产/dev 安装包与 `.sha256` 备份到 `build\route_b\v309_release_refresh\backup\`。以旧 zip 的 32 个条目为基准在 `v309\stage\` 解包，仅替换 `whale3d.exe`（v308，3,615,011 B / `c86e9f7d…242afecf`）与 `wg3d.dll`（v0.153.0，4,047,598 B / `df7b1004…5d4b0dfb`），`whale_girl.wgm` 仍为 canonical 3,763,265 B / `0ef77d6a…e52975`，`README/SDL3/THIRD_PARTY_NOTICES/assets` 与旧包一致；重新压缩生成 11,685,225 B、SHA256 `bfe1aa8496b6ef1ffc1cd7969c885b354dc85ceaecf82aa84f2ab48248aaf2d7` 的 zip。
+
+**重打产物（`installer\build_3d_installers.ps1 -Only` 两次，日志 `build_prod.log`/`build_dev.log`）.**
+
+| 文件 | 大小 | SHA256 | 备注 |
+|---|---|---|---|
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,108,344 B | `a1942b6f31ae1e6e6ca7f3faf503d9e97e72ef9686f60fd01db67c1330852d2d` | 生产 AppId，`.sha256` 侧车一致，`NotSigned` |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,108,349 B | `2dea5ea826d08ee181214458dd6af92f9b235c76e7e721fab237b325d482b8e8` | dev AppId，`.sha256` 侧车一致，`NotSigned` |
+| `whale3d-maid-v218-dev.zip` | 11,685,225 B | `bfe1aa8496b6ef1ffc1cd7969c885b354dc85ceaecf82aa84f2ab48248aaf2d7` | 32 条目，WGM gate 通过 |
+
+**安装副本复验.**
+
+| 测试 | 结果 |
+|---|---|
+| 生产包静默安装 | `WhaleGirlPet-Setup-3.4.3-maid-v218.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=…` exit 0；安装目录 `whale3d.exe` 3,615,011 B `c86e9f7d…`、`wg3d.dll` 4,047,598 B `df7b1004…`、`assets\models\whale_girl.wgm` 3,763,265 B `0ef77d6a…`、`SDL3.dll` 5,385,103 B `66dd7dd2…` 哈希全部一致 |
+| 安装副本真实可见窗口 E2E | `installed_blink_e2e.py` 输出 `BLINK_FIX_OK`（12/12 检查 true，exit 0、无残留）：基线 `eye_cyan=24`；托盘表情 `Blink` 抓帧 `eye_cyan=0`，随后 `Open=22`、`Auto=24` 恢复睁眼；Smile 笑口、动画 walk/idle、隐藏窗口/托盘左键恢复、托盘退出 1004 全部通过；证据 `v309_release_refresh\installed_e2e\tray_submenus_summary.json`、`installed_blink.log` 及 `installed_e2e\tray2_*.png` |
+| 卸载清理 | 生产副本 `unins000.exe /VERYSILENT` exit 0，`HKCU\…\Uninstall\WhaleGirlPet3D_is1` 移除；空目录由测试脚本清理 |
+| dev 包冒烟 | 静默安装 exit 0，四项哈希一致；卸载 exit 0，`WhaleGirlPet3D-Test-MaidV218_is1` 移除 |
+| Release 上传 | 5 个资产已 `gh release upload --clobber` 覆盖；GitHub API digest 与本地 SHA256 逐项一致（生产包 `a1942b6f…`、dev 包 `2dea5ea8…`、zip `bfe1aa84…`） |
+
+**文档与发布.** `docs\release-3.4.3-maid-v218.md` 与 `-dev.md` 更新为 v309 产物哈希/包内版本与安装副本复验表；`CHANGELOG.md`、`README.md` 下载校验值同步；`docs\patches\README.md` 增 v309 节；`v3.4.3-test` 正文同步。无资产/源码改动；v308 源码提交 `40d99ca` 不变。下一节号 322。
