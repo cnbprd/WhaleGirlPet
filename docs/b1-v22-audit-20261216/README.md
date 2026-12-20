@@ -3024,3 +3024,11 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **y=60（头饰顶部）横向扫描.** `x=120/140/160` 无命中不触发；`x=170,180,190,210,230,240` 全部 `Head(proximity) kind=head` 并触发摸头；`x=250/260/280` 无命中不触发。观察到的有效带为 `x=170–240`（宽 70 px，基本落在 420 宽窗口中央头饰区域），带外不误触。
 
 **y=135（脸下缘/侧发/肩饰高度）横向扫描.** `x=120` 无命中；`x=140/160` 命中 `J_Sec_Hair3_12_end` / `J_Sec_Hair3_12`（head，触发）；`x=180` 命中 `J_Sec_R_ShoulderRuffle_01`（body，不触发）；`x=200/220` 命中 `J_Sec_Hair3_04_end` / `J_Sec_Hair3_03_end`（head，触发）；`x=240` 命中 `J_Sec_L_ShoulderRuffle_02`（body，不触发）；`x=260` 命中 `J_Sec_Hair3_13_end`（head，触发）；`x=280/300` 无命中。此处均为原有 `pickJoint` 关节球命中，兜底未接管；两侧发丝与肩饰按关节球交替属既有行为，不计入 v270 回归。全部运行 exit 0；报告 `build/route_b/v271_hscan_report.txt`，日志 `v271_y{60,135}_x*.log` 未入库。无代码改动，v270 补丁/合集不变。下一节号 285。
+
+## 285. v272 v270 兜底 + 摸头跨模型复核：chibi v47 — Head 兜底触发、UpperArm.R 链抬起、指骨按既有 Q 体逻辑跳过（2026-12-20）
+
+**场景.** 用 `shellbuild_fallbackh`（含 v270 兜底 + 可配置点击坐标 harness）加载 `3d/assets/models/whale_girl_chibi_v47.wgm`，`WHALE3D_CLICK_X=210`、`WHALE3D_CLICK_Y=100`、`WHALE3D_CLICK_HEAD_AT=0.8`、隐藏窗口；先跑 `--duration=1.0` 抓帧确认 chibi 头部位于约 `(210,100)`，再跑 `--duration=2.1/2.2 --fixed-dt=1/30` 做点击与抓帧。
+
+**结果.** 点击日志：`HARNESS head ndc=(-0.018,0.476)` → `pick: joint=Head(proximity) dist=0.000 kind=head` → `Wave: triggered by head pat` → `Wave: chain UpperArm.R ready target=(0.168,1.570,0.102)` → `Wave: finger frame unavailable on this body`（预期：chibi 无 `J_Bip_R_*` 指骨，走既有 Q 体跳过；无崩溃）。`--duration=2.1` exit 0、`ticks=62 elapsed=2.0667`。`WHALE3D_WAVE_TRACE` 在 chibi 上 `hand=0 pos=0`，因 trace 探针使用 VRM 骨名，chibi 无对应骨；改由抓帧验证：`build/route_b/v272_chibi_pat_f58.png` 可见 chibi 右臂抬起、手在头部右侧摸头姿态。报告 `build/route_b/v272_chibi_report.txt`，日志 `v272_chibi_click.log` / `v272_chibi_pat.log` 未入库。
+
+**结论与边界.** v270 的 `projectJoint("Head")` 兜底在第二套骨架（chibi）上同样生效，原 `UpperArm.R` 手臂链正常安装，指骨缺失按既有逻辑安全跳过。仍是隐藏窗口合成 SDL 点击，不是真实桌面可见窗口 E2E；无新补丁，v270/合集不变，私有仓未动。下一节号 286。

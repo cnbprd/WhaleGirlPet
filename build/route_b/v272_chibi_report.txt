@@ -1,0 +1,7 @@
+v272 v270 fallback + pat on chibi model whale_girl_chibi_v47.wgm (hidden harness shellbuild_fallbackh, clickAt=0.8, duration=2.1/2.2, private repo untouched)
+Model: 3d/assets/models/whale_girl_chibi_v47.wgm (rendered in 420x620 default camera; head at approx x=210,y=100).
+Click test: x=210,y=100 -> HARNESS head ndc=(-0.018,0.476) -> pick joint=Head(proximity) kind=head -> "Wave: triggered by head pat" -> "Wave: chain UpperArm.R ready target=(0.168,1.570,0.102)" -> "Wave: finger frame unavailable on this body" (expected: chibi has no J_Bip_R_* finger joints; known Q-body skip).
+Trace on chibi: wave_left=1.40 hand=0 pos=0 ...; wave_left=0.37 hand=0 pos=0 ... (trace probes VRM bone names absent on chibi; pose verified by capture instead).
+Capture: v272_chibi_pat_f58.png shows chibi right arm raised with wrist/hand beside right side of head (pat pose); exit 0, ticks=62 elapsed=2.0667 for 2.1s run.
+Conclusion: v270 proximity fallback works on second body (chibi) via Head alias; existing UpperArm.R rig still installs arm IK; fingers skipped gracefully with no crash.
+Logs: v272_chibi_click.log, v272_chibi_pat.log; captures v272_chibi_f1.png, v272_chibi_pat_f58.png.
