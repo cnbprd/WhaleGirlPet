@@ -103,6 +103,10 @@ owner 明确授权后已在真实私有仓应用合集、重编真实壳（`whal
 - **chibi v47（v297）**：干净 300 s 可见窗口，每 20 s 点击 `(210,100)` 共 15 次；逐次日志片段核对 15/15 成功，合计 `pick/triggered/UpperArm.R ready/finger frame unavailable/release` 均 15，`no usable=0`；fps 中位 30.0（末 30.0），稳态 RSS 111.6→111.4 MB，句柄 386→374，响应/可见 20/20，exit 0。证据 `build/route_b/v297_chibi_soak_clean/`。
 - **噪声记录（v296）**：首轮 600 s chibi soak 期间有外部鼠标在角色身上点了 24 次不同关节（Hips/Head/Neck/Chest/Spine/Tail/Thigh/Shin 等），日志 `pick=54 / triggered=33 / release=110`，我们的 30 次固定点头仍由逐次/后段核对，`no usable=0`、exit 0、无崩溃；因总计数断言不适用，追加 v297 干净复跑。
 
+## 真实可见窗口漫步 / 拖拽 E2E（v298）
+
+产品壳 `3d\whale3d.exe` 以 `WHALE3D_WANDER=1`、默认速度 88 px/s 启动，真实鼠标验证：① 窗口从 x=1420 向右走到边缘（采样最高 x=1496，屏幕 1920 − 窗宽 420 = 1500）后自动折返向左，`wander: gait` 正常 0→1 与回落；② 在身体 `(210,170)` 按下拖动 `(-140,-90)`，窗口精确跟随 `(-140,-90)`，按住 1.2 s 窗口漂移 `(0,0)`（漫步被拖拽暂停，gait 衰减、`cadence reset`）；③ 松开后 1.5 s 内恢复漫步（`resume_dx=-144`）；④ 拖拽的 body 命中 `RightArm kind=body` 不触发摸头；⑤ 漫步中快速点击面部 `(210,115)` 仍触发摸头（`triggered/RightArm ready/finger chains 4/4=1`，`no usable=0`），`WM_CLOSE` exit 0。证据 `build/route_b/v298_wander_drag/wander_drag_summary.json` 与 `w298_*.png`。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。

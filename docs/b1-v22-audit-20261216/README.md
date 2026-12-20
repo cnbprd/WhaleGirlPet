@@ -3239,3 +3239,23 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 | 抓帧 | `chibi_pat_mid.png`（第 4 次点击后 0.85 s，可见右臂抬至头侧）、`chibi_pat_released.png`、每 120 s 帧与 `chibi_final.png` |
 
 **文档修正.** `docs\patches\README.md`：顶部改为「v293 已应用到私有仓（`d2e71d3`）、v294 已重打进预发布包」，删除「真实窗口 E2E 尚未做」「公开 Release 未包含」旧表述；新增「真实可见窗口长时 soak（v295/v297）」小节。`docs\release-3.4.3-maid-v218.md`、`CHANGELOG.md` 增补 chibi soak 结果；GitHub `v3.4.3-test` release 正文再次同步。无代码/资产/私有仓改动。下一节号 312。
+
+## 312. v298 真实可见窗口漫步 + 拖拽 + 行走中摸头 E2E — 全部通过（2026-12-20）
+
+**场景.** 补足沉浸式验证：产品 `3d\whale3d.exe`（`E86551B0…4C7B` + `wg3d.dll` v0.152.0）以 `WHALE3D_WANDER=1`、`WHALE3D_WANDER_TRACE=1`、`WHALE3D_WAVE_TRACE=1`、默认速度 88 px/s 启动 adult v218；脚本 `build\route_b\v298_wander_drag\wander_drag_e2e.py` 用 OS `SetCursorPos`+`mouse_event` 做真实拖拽与点击，抓帧，`WM_CLOSE` 收尾。
+
+**结果（来源 `wander_drag_summary.json`、`wander_drag.log`，共 3 次迭代：run1/run2 留存；run3 全部检查通过 `WANDER_DRAG_OK`）.**
+
+| 项 | 结果 |
+|---|---|
+| 漫步与边缘折返 | 采样 x 从 1420 升至 1496（屏幕 1920 − 窗宽 420 = maxX 1500）后自动转向左行；`walk_direction_reversals=1`；日志 `wander: x=` 258 条、`wander: gait` 21 条、`wander: cadence reset` 1 次 |
+| 真实鼠标拖拽 | 在身体 `(210,170)` 按左键拖动 `(-140,-90)`：窗口 rect 从 `(1077,430)-(1497,1050)` 到 `(937,340)-(1357,960)`，`drag_dx=-140 / drag_dy=-90`（精确跟随） |
+| 拖拽暂停漫步 | 按住不动 1.2 s：窗口 rect 不变 `hold_drift=(0,0)`；日志 `wander: gait` 从 1.0 衰减至 0.05 并 `wander: cadence reset rate=1.00` |
+| 松开恢复漫步 | 松开后 1.5 s 窗口继续左行 `resume_dx=-144`；gait 重新 0.18→0.95 |
+| 拖拽 body 不误触 | 拖拽按下日志 `pick: joint=RightArm dist=3.293 kind=body`，位于 head pick/`Wave: triggered` 之前，无摸头触发 |
+| 漫步中摸头 | 漫步行进中点击面部 `(210,115)`（窗口在移动，使用 20 ms 最小延迟）：`head_picks=1 / triggered=1 / RightArm ready=1 / finger chains 4/4=1`，`no usable=0`，`releases=2`，抓帧可见右臂抬至头饰左缘 |
+| 退出 | 整段 `fixed-step: ticks=796 elapsed=13.2667 step=0.016667`；`WM_CLOSE` exit 0，无残留进程 |
+
+**迭代说明（harness 修正，非产品缺陷）.** run1：采样从启动 2.5 s 后才开始，错过右缘折返且未抓到；且漫步行进中点击用 `click_client`（SetCursorPos 后 sleep 80 ms）时，窗口以 88 px/s 左移导致 `y=60` 顶点落空（鼠标 up 仍收到 Dynamics release，日志无 pick/trigger）。run2：改为启动即 0.4 s 间隔采样抓到 x=1488 折返；改 y=115 并缩短 move→down 延迟到 20 ms 后 head pat 成功；两处断言公式修正后 run3 全绿。证据归档 `build\route_b\v298_wander_drag\`（`wander_drag_summary.json`、`wander_drag.log`、`w298_walk_early/mid/pat.png`、`w298_drag_hold/after_release.png`、`run1/`、`run2/`）。
+
+**文档.** `docs\patches\README.md` 增「真实可见窗口漫步 / 拖拽 E2E（v298）」；`docs\release-3.4.3-maid-v218.md` 与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文再同步。无代码/资产/私有仓改动。下一节号 313。

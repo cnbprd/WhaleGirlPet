@@ -49,6 +49,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 刷新包端到端冒烟 | 包内壳 `e86551b0…74c7b` / `wg3d.dll` v0.152.0；静默安装 exit 0 → 包内 headless 0 号机位 diff>30=0 px / maxabs=1 → 安装副本真实可见窗口点击 `(210,60)`：`Head(proximity)` → `triggered` → `RightArm ready target=(-0.201,1.697,0.050)` → `finger chains 4/4 ready` → `Dynamics release`，`no usable=0` → 静默卸载 exit 0、卸载键删除 | 台账节 309，`build/route_b/v294_release_refresh/` |
 | 可见窗口 10 分钟 soak | 600 s（35952 ticks）真实可见窗口、30 次 OS 鼠标点击 `(210,60)`：`pick/proximity/triggered/RightArm ready/fingers 4/4/release` 均 30，`no usable=0`；fps 中位 27.8（末 29.0），稳态 RSS 174.7→175.1 MB（峰值 175.2），句柄首 379/末 367（峰值 379），窗口响应 40/40、可见 40/40，WM_CLOSE exit 0 | 台账节 310，`build/route_b/v295_visible_soak/soak_summary.json` |
 | chibi 可见窗口 soak | 300 s 真实可见窗口、15 次 OS 点击 `(210,100)`：逐次核对 15/15，`pick/triggered/UpperArm.R ready/finger frame unavailable/release` 均 15，`no usable=0`；fps 中位 30.0，稳态 RSS 111.6→111.4 MB，句柄 386→374，响应/可见 20/20，exit 0 | 台账节 311，`build/route_b/v297_chibi_soak_clean/chibi_soak_summary.json` |
+| 可见窗口漫步 / 拖拽 | 漫步 88 px/s 右缘折返（x 最高 1496/上限 1500）、拖动 `(-140,-90)` 精确跟随、按住 1.2 s 漂移 `(0,0)`、松开 1.5 s 恢复漫步 `-144 px`；拖拽 body 命中不触发摸头，漫步中快速点脸触发摸头 1/1（右臂+四指 4/4），`no usable=0`，exit 0 | 台账节 312，`build/route_b/v298_wander_drag/wander_drag_summary.json` |
 
 ## 4. 已知限制
 
