@@ -173,3 +173,7 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 ## chibi v47 下落抓取取消 + 双空投排队组合回归（v314）
 
 当前产品壳（`whale3d.exe` `F5EB30D2…949822F` + `wg3d.dll` 0.153.0）+ `whale_girl_chibi_v47.wgm`，`WHALE3D_DROPIN_GRAVITY=700`。`build/route_b/v314_chibi_drag_dropin/chibi_drag_dropin_e2e.py` 输出 `CHIBI_DRAG_DROPIN_OK`（13/13、exit 0、无残留）：真实托盘 1015 首次下落，下落 0.86 s 时真实左键抓身体 `(210,220)` 命中 `Chest kind=body` → `drop: cancelled, the pet is in hand`，抓后 `landed=0/squash=0`；松手后托盘连续两次 1015（第二次在下落中）→ 总 `from=3 / landed=2 / squash=2 / cancelled=1`，`final_rect == post_drag_rect`（`[1310,-195,1730,425]`）。证据 `build/route_b/v314_chibi_drag_dropin/`（含 `run1/`、`run2/` 判据修正）。
+
+## Toon 描边环境开关与壳层 A/B（v315）
+
+私有仓 `hosts/win-shell/main.cpp`（`62b8cdf`）：`applyReleaseToon()` 增加 `WHALE3D_TOON_OUTLINE_PX=<0..4>`（默认 0 关闭）并打印 `Release toon: bands=2 shadow=0.10 rim=0.20 outlinePx=... faceLift=0.95`；重编壳 `CCB1277E…F928C6` 3,615,011 B。真实可见窗口 `build/route_b/v315_toon_outline/toon_outline_ab_e2e.py` 四档 `std/toon0/toon_px1/toon_px2` 全部 exit 0：默认 `toon0` 无 outline pass、亮色 2-band 最干净；px1/px2 在肩颈/头发内侧有黑边与点状噪点，**发布默认保持无描边**。v314 回归 `CHIBI_DRAG_DROPIN_OK`；v315 重打包生产包 `2192789683cf9f2e6d36a457c06b931120e58ce5331ee6865219cf1d01370942`（12,083,608 B）、dev 包 `95b53f02…ef`（12,083,613 B）、zip `d4613d2d…4fb5`（11,686,517 B），安装副本默认启动确认 `outlinePx=0.00` 退出 0。
