@@ -3064,3 +3064,9 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **场景.** `shellbuild_fallbackrep` 加载 adult v218（`whale_girl_b1_maid_v218_relaxedhands.wgm`），`WHALE3D_CLICK_Y=84`、`WHALE3D_CLICK_HEAD_AT=0.8`、`WHALE3D_CLICK_REPEAT_INTERVAL=0.15`、`--duration=3.0 --fixed-dt=1/30`、隐藏窗口。
 
 **结果.** exit 0，`ticks=89 elapsed=2.9667`；统计 `clicks=15`、`kind=head=15`、`triggered by head pat=15`、`RightArm ready=1`、`finger chains 4/4 ready=1`、`no usable=0`。15 次点击全部落在同一次激活的 pat 窗口内，仅反复延长 `waveUntil`，没有每次重建 IK 链（手臂链/指链各只装 1 次），未出现重复安装或链泄漏。末段 trace：`wave_left=1.47 hand=1 (-0.316,0.802) pos=1 (-0.217,1.631,0.069) elbow=(-0.327,1.457,0.008)`；`wave_left=1.51 hand=1 (-0.295,0.932) pos=1 (-0.201,1.701,0.081) elbow=(-0.290,1.520,0.009)`，手位达到目标。日志 `build/route_b/v276_rapid.log`、报告 `build/route_b/v276_rapid_report.txt`（日志未入库）。无代码改动，v270 补丁/合集不变；仍为隐藏窗口合成点击。下一节号 290。
+
+## 290. v277 快速连点后停止点击 — 连点只延长保持，停手后约 1.5 s 正常释放、手臂归位（2026-12-20）
+
+**场景.** 临时 harness `shellsrc_fallbackrep` 增加 `WHALE3D_CLICK_STOP_AT`（仅 harness）；adult v218、`WHALE3D_CLICK_HEAD_AT=0.8`、`WHALE3D_CLICK_Y=84`、`WHALE3D_CLICK_REPEAT_INTERVAL=0.15`、`WHALE3D_CLICK_STOP_AT=1.8`、`WHALE3D_WAVE_TRACE=1`、`--duration=5.0 --fixed-dt=1/30`、隐藏窗口。
+
+**结果.** exit 0，`ticks=149 elapsed=4.9667`；`clicks=7`、`triggered=7`、`RightArm ready=1`、`finger chains 4/4 ready=1`、`no usable=0`。trace 时间线：触发前 `wave_left=-1.00 pos=1 (-0.354,1.028,-0.023)`；上升中 `wave_left=1.47 pos=1 (-0.228,1.583,0.062)`；保持 `wave_left=1.20 hand=1 (-0.292,0.912) pos=1 (-0.201,1.701,0.081)`；临近释放 `wave_left=0.24 pos=1 (-0.201,1.701,0.081)`；释放后 `wave_left=-0.80 hand=1 (-0.491,0.141) pos=1 (-0.354,1.030,-0.028) elbow=(-0.245,1.216,-0.023)`。最后一次连点在约 1.8 s，pat 保持到约 3.3 s 后正常淡出释放，臂/手回到静息位，无 IK 卡死。日志 `build/route_b/v277_burst_release.log`、报告 `build/route_b/v277_burst_release_report.txt`（日志未入库）。无代码改动，v270 补丁/合集不变；仍为隐藏窗口合成点击。下一节号 291。
