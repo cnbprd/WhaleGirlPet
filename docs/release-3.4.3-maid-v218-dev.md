@@ -46,6 +46,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 | 发布候选 QA | 12/12 PASS（哈希、lint、manifest、zip、壳、侧车、guard 全一致） | 节 241，v227 |
 | 刷新包冒烟（v294 历史） | 静默安装/卸载 exit 0；包内壳 `e86551b0…74c7b` + `wg3d.dll` v0.152.0；headless 0 号机位 vs `v218_0.png` diff>30=0 px；安装副本可见窗口点击 `(210,60)` 摸头链全就绪 | 节 309，`build/route_b/v294_release_refresh/` |
 | v309 重打包（v308 壳 + 0.153.0） | 生产包与 dev 包均静默安装/卸载 exit 0、安装后 exe/dll/wgm 哈希一致；生产包安装副本真实托盘 E2E `BLINK_FIX_OK`（12/12，Blink `eye_cyan` 24→0，Open 22、Auto 24） | 节 321，`build/route_b/v309_release_refresh/` |
+| chibi v47 托盘/设置复验（v310） | 托盘 `CHIBI_TRAY_OK` 12/12（表情/动画子菜单、隐藏/托盘左键恢复、退出），纯白眼像素 `eye_white` 基线 32→Blink 0→Open 38；设置窗 `CHIBI_SETTINGS_OK` 8/8（Blink `eye_pupil` 14→5，Open 32） | 节 322，`build/route_b/v310_chibi_tray/` |
 
 ## 4. 已知限制（如实说明）
 

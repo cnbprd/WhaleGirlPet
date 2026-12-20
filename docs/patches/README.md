@@ -157,3 +157,7 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。
 2. ~~重新打未签名安装包并附 SHA256/手动校验说明~~ — v294 已完成刷新包并复验（见台账节 309）。
+
+## chibi v47 托盘子菜单 / 设置窗 Blink 可见窗口复验（v310）
+
+对象为 `whale_girl_chibi_v47.wgm`（Atlas 脸，25 joints，`clips=2 [idle walk]`，客户区 420×620），无代码/资产改动。`build/route_b/v310_chibi_tray/chibi_tray_e2e.py` 输出 `CHIBI_TRAY_OK`（12/12 true、exit 0、无残留）：托盘子菜单表情 `Smile/Blink/Open/Auto` 与动画 `walk/idle` 均逐项命中，日志 `face=smile/blink/open`、`Tray clip: walk/idle`、fps `clip=` 同步；第 1 项隐藏窗口后进程存活、真实左键点击托盘图标恢复可见且 rect 回到原位；第 7 项退出 1004 exit 0。视觉以纯白 `eye_white`（`r,g,b>200`，框 182,85–238,112）判定：基线 32 → Blink 0（闭眼）→ Open 38（恢复），Smile 34；放大五联 `face_zoom.png` 可见 Blink 眼睑闭合、其余睁眼。`chibi_settings_blink_e2e.py` 输出 `CHIBI_SETTINGS_OK`（8/8 true）：真实设置窗选 Blink 应用后 `face=blink`、暗瞳 `eye_pupil` 14→5，改选 Open 后 `face=open`、`eye_pupil=32`，exit 0。harness 留存 `run1/`、`run2/`（旧成人判据与 `b>190` 肤色误计入）。证据 `build/route_b/v310_chibi_tray/`。

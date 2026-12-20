@@ -3437,3 +3437,19 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 | Release 上传 | 5 个资产已 `gh release upload --clobber` 覆盖；GitHub API digest 与本地 SHA256 逐项一致（生产包 `a1942b6f…`、dev 包 `2dea5ea8…`、zip `bfe1aa84…`） |
 
 **文档与发布.** `docs\release-3.4.3-maid-v218.md` 与 `-dev.md` 更新为 v309 产物哈希/包内版本与安装副本复验表；`CHANGELOG.md`、`README.md` 下载校验值同步；`docs\patches\README.md` 增 v309 节；`v3.4.3-test` 正文同步。无资产/源码改动；v308 源码提交 `40d99ca` 不变。下一节号 322。
+
+## 322. chibi v47 托盘子菜单 / 隐藏显示与设置窗 Blink 真实可见窗口 E2E — 通过（v310，2026-12-20）
+
+**目标与对象.** 把 v307/v308 在成人 v218 上验证过的托盘子菜单、隐藏/托盘图标恢复、退出与设置窗 Blink 路径，在 chibi v47（`3d\assets\models\whale_girl_chibi_v47.wgm`，Atlas 脸，25 joints，`clips=2 [idle walk]`，客户区 420×620）上做一轮真实可见窗口 OS 输入复验；不改动引擎/壳/资产。
+
+**托盘主脚本（`build\route_b\v310_chibi_tray\chibi_tray_e2e.py`，最终 `CHIBI_TRAY_OK`）.** 12 项检查全 true、exit 0、无残留：表情子菜单 `Smile/Blink/Open/Auto`（命令 1013/1012/1011/1010）各 1 次命中且 fps 日志 `face=smile/blink/open` 均出现；动画子菜单 `walk/idle`（1101/1100）各 1 次命中且 `Tray clip: walk/idle` 与 fps `clip=` 同步；菜单第 1 项隐藏窗口使 `IsWindowVisible` true→false、进程存活，按启动日志托盘图标 rect `(1611,0)-(1643,48)` 真实左键点击中心 `(1627,24)` 恢复可见且窗口 rect 精确回到 `(1420,430,1840,1050)`；第 7 项退出 1004 exit 0。
+
+**视觉判据.** chibi 是 Atlas 脸，成人 ARKit 的 `eye_cyan` 恒 0、嘴部 `mouth_red` 不适用。最终用严格纯白 `r,g,b>200` 的 `eye_white`（框 182,85–238,112）区分睁闭眼：基线 32、Smile 34、Blink 0、Open 38、Auto 35；`face_blink_visual_closed` 要求 Blink ≤ 基线 35%，`face_reopens_after_blink` 要求 Open ≥ 基线 80%，`face_smile_visual_distinct` 要求 Smile 眼睛仍睁且比 Blink 高 20 以上。放大对照 `face_zoom.png`（idle/smile/blink/open/auto 五联）可见 Blink 眼睑完全闭合、其余睁眼、Smile 嘴线轻微上扬。
+
+**迭代与 harness 修正（非产品缺陷）.** run1（留存 `run1\`）沿用成人 `eye_cyan/mouth_red` 判据导致两个视觉断言 false；run2（留存 `run2\`）改 `eye_white` 但阈值 `b>190` 把亮面肤色计入，且首项 Smile 菜单选择偶发未命中（无 1013 日志）；最终版把纯白门槛收紧为 `b>200`，表情子菜单选择加最多 3 次重试与命令日志确认，复跑全绿。
+
+**设置窗路径（`chibi_settings_blink_e2e.py`，`CHIBI_SETTINGS_OK`）.** 真实右键托盘第 6 项打开「鲸鱼娘 · 设置」窗（420×390），表情下拉选 `Blink`（索引 2）点「应用」→ `Settings applied: ... face=blink ok=1`，抓帧 `settings_face_blink.png` 闭眼；再选 `Open`（索引 1）应用 → `face=open`，抓帧 `settings_face_open.png` 睁眼；`WM_CLOSE` exit 0。说明：关闭模态设置窗后主窗曾因 DWM ghosting 整体变暗（纯白 `eye_white=0`），脚本等待 `IsWindowEnabled=true` 且主循环恢复输出 3 条 fps 后仍偏暗，故设置窗路径的视觉断言采用眼条带 `(195,95,225,110)` 的暗瞳计数 `eye_pupil`：基线 14、Blink 5、Open 32，分别用 ≤基线 75% 与 ≥基线 90% 判定闭/睁眼；放大裁图 `zoom_settings_face_open.png` 可见瞳孔恢复。该偏暗是模态关闭后的 DWM 合成现象，并非模型状态缺陷（日志与重绘后的形状均确认 `face=open`）。
+
+**证据.** `build\route_b\v310_chibi_tray\`：`chibi_tray_e2e.py`、`chibi_settings_blink_e2e.py`、`runner.log`、`tray_submenus_summary.json`、`face_zoom.png`、`tray2_idle.png`、`tray2_face_smile.png`、`tray2_face_blink.png`、`tray2_face_open.png`、`tray2_face_auto.png`、`tray2_menu_root.png`、`tray2_menu_face.png`、`tray2_menu_clip.png`、`tray2_clip_walk.png`、`tray2_clip_idle.png`、`tray2_hidden_desktop.png`、`tray2_shown_again.png`、`chibi_settings_summary.json`、`settings_face_blink.png`、`settings_face_open.png`、`zoom_settings_face_open.png`、`run1\`、`run2\`。
+
+**文档与发布.** 更新 `docs\patches\README.md`、`docs\release-3.4.3-maid-v218.md`、`-dev.md`、`CHANGELOG.md` 并同步 `v3.4.3-test` 正文；无代码/资产/安装包改动，产品二进制仍为 v308 壳（`C86E9F7D…242AFECF`）+ 0.153.0 DLL。下一节号 323。
