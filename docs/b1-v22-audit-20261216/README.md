@@ -3201,3 +3201,21 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 | 静默卸载 | 生产包 exit 0，`WhaleGirlPet3D_is1` 键已删除（仅剩运行日志，已清理）；dev 包安装 exit 0、壳/引擎哈希同上、卸载 exit 0、`WhaleGirlPet3D-Test-MaidV218_is1` 键已删除 |
 
 **文档与发布.** 更新 `docs\release-3.4.3-maid-v218.md`、`docs\release-3.4.3-maid-v218-dev.md`、`README.md`、`CHANGELOG.md` 的新包大小/SHA256/包内壳与已知限制（摸头手势已接入，其他手势未接）；`installer\build_3d_installers.ps1` 无需改条目。已用 `gh release upload v3.4.3-test --clobber` 替换三个资产并 `gh release edit v3.4.3-test --notes-file docs/release-3.4.3-maid-v218.md` 同步正文；`gh release view` 核对 `isDraft=false`、`isPrerelease=true`，三资产 size/digest 与本地一致（exe `2b2a36a9…91fda4`、`.sha256` 侧车 `17c881e0…36a33`、zip `1b160368…57ba`），正文无本地/私有路径且含新哈希。说明：仍为未签名 Pre-release，未改版本号/tag 指向、未转 Latest；B 类素材与正式 Latest 决策不变。
+
+## 310. v295 真实可见窗口 10 分钟 soak — 30 次真实鼠标摸头全过，内存/句柄/fps 稳态（2026-12-20）
+
+**目的.** 此前长序列只覆盖 headless 1200 帧与 20 s 隐藏 harness；节 309 之后 `docs\patches\README.md` 只剩「长时桌面窗口 soak」一项。本轮对产品目录真实壳 `F:\WhaleGirlPet\3d\whale3d.exe`（SHA256 `E86551B0…74C7B`，`wg3d.dll` v0.152.0）在真实可见置顶透明窗口跑 600 s，脚本 `build\route_b\v295_visible_soak\visible_soak.py`：cwd `3d`、模型 `assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm`、`WHALE3D_WAVE_TRACE=1`、`WHALE3D_LOG` 重定向、`WHALE3D_MULTI_INSTANCE=1`；每 20 s 用 OS 鼠标（`SetCursorPos` + `mouse_event`）点击客户端 `(210,60)`，点击后光标移回 `(5,5)`；每 15 s 采样 RSS/USS/句柄/线程/CPU 与 `SendMessageTimeoutW(WM_NULL)` 响应；每 120 s 抓帧，另在第 4 次点击中/回落各抓一帧；结束用 `WM_CLOSE` 正常关闭。
+
+**结果（来源 `build\route_b\v295_visible_soak\soak_summary.json`、`soak_samples.json`、`visible_soak.log`）.**
+
+| 指标 | 结果 |
+|---|---|
+| 运行/退出 | 600 s，日志 `fixed-step: ticks=35952 elapsed=599.2000 step=0.016667`；`WM_CLOSE` 后 exit 0，无残留进程 |
+| 真实鼠标摸头 | 发送 30 次点击（4.0 s 起每 20 s；点击时刻 4.0…584.03 s）：`pick=30 / Head(proximity)=30 / triggered=30 / RightArm ready=30 / finger chains 4/4=30 / Dynamics release=30`，`no usable=0`、`finger frame unavailable=0` |
+| 窗口存活 | 40/40 次采样 `responsive=True`、`visible=True`；进程全程存活，未崩溃/未卡死 |
+| 帧率 | 日志 588 条 fps：min 15.7（瞬时，仅 1 条 < 20）/ median 27.8 / max 30.2 / 末值 29.0，无持续劣化 |
+| 内存 | 启动首样 63.5 MB（尚未完成资源加载），15 s 后稳态 174.5–175.2 MB；15 s→末端 174.7→175.1 MB（约 +0.4 MB / 585 s），无持续增长趋势 |
+| 句柄/线程 | 句柄 15 s 379 → 末 367（稳态峰 379，无增长）；线程随时间 4–13（异步加载完成后回落） |
+| 抓帧 | `soak_0001s.png`、`soak_pat_mid.png`（第 4 次点击后 0.85 s，可见右臂抬至头饰左缘）、`soak_pat_released.png`、`soak_0121s/0241s/0361s/0481s/final.png` |
+
+**收口.** `docs\patches\README.md` 两项非阻塞后续均标记完成；`docs\release-3.4.3-maid-v218.md` 与 `CHANGELOG.md` 增补 soak 结果；GitHub `v3.4.3-test` release 正文用更新后的发布说明重新同步。仍为未签名 Pre-release，无代码/资产改动，私有仓无改动。下一节号 311。

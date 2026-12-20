@@ -47,6 +47,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 候选包构建/门禁 | WGM gate 通过（WGM1，哈希见上） | 台账节 247，v233 |
 | 候选包端到端冒烟 | 临时目录静默安装 exit 0 → 安装后 wgm/exe 哈希一致 → 包内 headless exit 0、抓帧 vs `v218_0.png` diff>30=0 px / maxabs=1 → 静默卸载 exit 0、生产卸载键已删除 | 台账节 247，`v233_prod_candidate_report.txt` |
 | 刷新包端到端冒烟 | 包内壳 `e86551b0…74c7b` / `wg3d.dll` v0.152.0；静默安装 exit 0 → 包内 headless 0 号机位 diff>30=0 px / maxabs=1 → 安装副本真实可见窗口点击 `(210,60)`：`Head(proximity)` → `triggered` → `RightArm ready target=(-0.201,1.697,0.050)` → `finger chains 4/4 ready` → `Dynamics release`，`no usable=0` → 静默卸载 exit 0、卸载键删除 | 台账节 309，`build/route_b/v294_release_refresh/` |
+| 可见窗口 10 分钟 soak | 600 s（35952 ticks）真实可见窗口、30 次 OS 鼠标点击 `(210,60)`：`pick/proximity/triggered/RightArm ready/fingers 4/4/release` 均 30，`no usable=0`；fps 中位 27.8（末 29.0），稳态 RSS 174.7→175.1 MB（峰值 175.2），句柄首 379/末 367（峰值 379），窗口响应 40/40、可见 40/40，WM_CLOSE exit 0 | 台账节 310，`build/route_b/v295_visible_soak/soak_summary.json` |
 
 ## 4. 已知限制
 
