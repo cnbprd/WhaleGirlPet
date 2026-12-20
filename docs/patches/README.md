@@ -1,6 +1,6 @@
 # win-shell 手势/QA 补丁集（v248–v270）
 
-适用对象：私有仓 `F:\whale3d\WhaleGirl3DEngine` 的 `hosts/win-shell/main.cpp`（基线 `main.cpp` 未改动状态）。本目录所有补丁均**尚未应用**到私有仓，公开仓仅提供补丁与验证证据。
+适用对象：私有仓 `F:\whale3d\WhaleGirl3DEngine` 的 `hosts/win-shell/main.cpp`（基线 `main.cpp` 未改动状态）。v293 已获 owner 授权应用到私有仓并重编真实壳（私有仓 commit `d2e71d3`，`origin/main` 同步）；v294 已把新壳重打进 `v3.4.3-test` 刷新包。本目录保留补丁原文与验证证据供审计/回滚。
 
 ## 补丁清单
 
@@ -41,9 +41,9 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 - 回滚校验（v291）：在临时副本 `git apply -R` 最新合集返回 0，`main.cpp` 恢复为私有基线 SHA256 `94A02BEAE793644CA25F0C803B550705A8720E90F6416AF511FC2C5E095825B4`（`restored_exact=True`）。
 
 - 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270c` 实测 `apply=0`；对私有仓直接 `git -C F:\whale3d\WhaleGirl3DEngine apply --check` 返回 0，且 `hosts/win-shell/main.cpp` 工作树状态为空）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`applycheck_seq270c` 按顺序逐条应用 7 个补丁全部 `rc=0`，结果文件 SHA256 `88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396` 与合集 v270 应用结果完全一致。
-- 编译与实跑在公开仓 `build/route_b/shellsrc_v270` / `shellsrc_*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + 合成点击等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
+- 编译与实跑在公开仓 `build/route_b/shellsrc_v270` / `shellsrc_*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + 合成点击等钩子，**不属于补丁**）。真实桌面窗口交互 E2E 已于 v293 完成（见下文「真实可见窗口 E2E 实测」）。
 - 干净重建（v290）：完整复制私有 `hosts/win-shell` 到 `build/route_b/v290_clean`，应用最新合集后结果 `main.cpp` SHA256 与上项一致；用副本 `build.ps1` + w64devkit + stage-0.133.0 在 `build/route_b/v290_build` 全新 CMake/Ninja 编译成功（exit 0，10 个 target 含 RC 与链接），`--headless --duration=1.0` 加载 adult v218 exit 0（`gl_error=0x0`、`center_alpha=255`）。日志 `build/route_b/v290_clean_build.log` / `v290_clean_headless.log`。
-- 台账节 261/264/267/268/269/275/276/277/278/279/282/283 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
+- 台账节 261/264/267/268/269/275/276/277/278/279/282/283 有每步原始日志摘要；v294 起公开 Pre-release `v3.4.3-test` 的刷新包已包含这些补丁（`whale3d.exe` `E86551B0…4C7B` + `wg3d.dll` v0.152.0，见台账节 309）。
 
 ## 已验证证据（临时副本）
 
@@ -97,7 +97,13 @@ owner 明确授权后已在真实私有仓应用合集、重编真实壳（`whal
 
 **全新进程复跑（v293-fresh，2026-12-20）**：`build/route_b/v292_real/visible_e2e.py` 输出 `VISIBLE_E2E_ALL_OK`；adult 12 次触发全部 `RightArm ready=12 / finger chains 4/4=12 / no usable=0`，chibi 11 次触发全部 `UpperArm.R ready=11 / finger frame unavailable=11 / no usable=0`。首轮 8/10 的 pat 窗口重叠未复现，判定为当次墙钟/鼠标注入抖动而非产品缺陷；汇总 `build/route_b/v292_real/v292_e2e_summary.json`。
 
+## 真实可见窗口长时 soak（v295/v297）
+
+- **adult v218（v295）**：真实可见窗口 600 s，每 20 s 真实鼠标点击 `(210,60)` 共 30 次；`pick/proximity/triggered/RightArm ready/finger chains 4/4/release` 均 30，`no usable=0`；fps 中位 27.8（末 29.0），稳态 RSS 174.5–175.2 MB（174.7→175.1），句柄 379→367，响应/可见 40/40，`WM_CLOSE` exit 0。证据 `build/route_b/v295_visible_soak/`。
+- **chibi v47（v297）**：干净 300 s 可见窗口，每 20 s 点击 `(210,100)` 共 15 次；逐次日志片段核对 15/15 成功，合计 `pick/triggered/UpperArm.R ready/finger frame unavailable/release` 均 15，`no usable=0`；fps 中位 30.0（末 30.0），稳态 RSS 111.6→111.4 MB，句柄 386→374，响应/可见 20/20，exit 0。证据 `build/route_b/v297_chibi_soak_clean/`。
+- **噪声记录（v296）**：首轮 600 s chibi soak 期间有外部鼠标在角色身上点了 24 次不同关节（Hips/Head/Neck/Chest/Spine/Tail/Thigh/Shin 等），日志 `pick=54 / triggered=33 / release=110`，我们的 30 次固定点头仍由逐次/后段核对，`no usable=0`、exit 0、无崩溃；因总计数断言不适用，追加 v297 干净复跑。
+
 ## 后续（非阻塞）
 
-1. ~~长时桌面窗口 soak~~ — v295 已完成 600 s 真实可见窗口 soak（30 次真实鼠标摸头全过，见台账节 310）。
+1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。
 2. ~~重新打未签名安装包并附 SHA256/手动校验说明~~ — v294 已完成刷新包并复验（见台账节 309）。

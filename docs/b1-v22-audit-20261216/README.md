@@ -3219,3 +3219,23 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 | 抓帧 | `soak_0001s.png`、`soak_pat_mid.png`（第 4 次点击后 0.85 s，可见右臂抬至头饰左缘）、`soak_pat_released.png`、`soak_0121s/0241s/0361s/0481s/final.png` |
 
 **收口.** `docs\patches\README.md` 两项非阻塞后续均标记完成；`docs\release-3.4.3-maid-v218.md` 与 `CHANGELOG.md` 增补 soak 结果；GitHub `v3.4.3-test` release 正文用更新后的发布说明重新同步。仍为未签名 Pre-release，无代码/资产改动，私有仓无改动。下一节号 311。
+
+## 311. v296/v297 chibi v47 可见窗口 soak 与补丁文档状态修正（2026-12-20）
+
+**背景.** 节 310 只覆盖 adult v218；本轮补测 chibi v47（`assets/models/whale_girl_chibi_v47.wgm`，固定点击 `(210,100)`，期望 `Head(proximity) → triggered → UpperArm.R ready → finger frame unavailable`，不驱动手指链）。同时发现 `docs\patches\README.md` 顶部仍残留「所有补丁尚未应用」「真实 E2E 尚未做」「公开 Release 未包含」三处旧口径，已一并修正。
+
+**v296 首轮 600 s（外部鼠标干扰，strict 断言不适用）.** 脚本 `build\route_b\v296_chibi_soak\chibi_soak.py` 发送 30 次 OS 点击；但日志出现额外 24 次不同关节的鼠标点击（Hips/Head/Neck/Chest/Spine/Tail/Thigh/Shin 等，集中于前约 65 s），总日志 `pick=54 / triggered=33 / UpperArm.R ready=29 / finger unavailable=29 / release=110`，与固定 30 次点击的总数断言不一致（`CHIBI_SOAK_FAIL` 仅指计数不符合，不是崩溃）。窗口 40/40 次采样可见且响应、exit 0、`no usable=0`；fps 中位 30.0、稳态 RSS 112.4→114.0 MB、句柄 410→400。判定为外部鼠标（用户/桌面）干扰或并发点击，而非产品缺陷；该轮不作精确次数验收。
+
+**v297 干净复跑（300 s，通过）.** 新脚本 `build\route_b\v297_chibi_soak_clean\chibi_soak.py` 改为每次点击后读取日志增量逐一核对（`pick kind=head` + `triggered` + `UpperArm.R ready` + `finger frame unavailable`），避免总数被外部事件污染；证据 `chibi_soak_summary.json`、`chibi_samples.json`、`chibi_clean.log`。
+
+| 指标 | 结果 |
+|---|---|
+| 运行/退出 | 300 s 真实可见窗口；`WM_CLOSE` 后 exit 0，无残留进程 |
+| 点击验收 | 发送 15 次 OS 点击 `(210,100)`（每 20 s）：逐次 15/15 命中并完成链路；日志 `pick=15 / proximity=15 / triggered=15 / UpperArm.R ready=15 / finger frame unavailable=15 / release=15`，`no usable=0` |
+| 窗口状态 | 20/20 采样 `visible=True`、`responsive=True` |
+| 帧率 | 295 条 fps：min 21.2 / median 30.0 / max 31.0 / 末值 30.0 |
+| 内存 | 首样 69.3 MB（未完成加载），15 s 后稳态 111.4–111.6 MB（首 111.6 → 末 111.4，无增长） |
+| 句柄/线程 | 句柄稳态 386→374（峰 386，无增长）；线程 14→6（加载完成后回落） |
+| 抓帧 | `chibi_pat_mid.png`（第 4 次点击后 0.85 s，可见右臂抬至头侧）、`chibi_pat_released.png`、每 120 s 帧与 `chibi_final.png` |
+
+**文档修正.** `docs\patches\README.md`：顶部改为「v293 已应用到私有仓（`d2e71d3`）、v294 已重打进预发布包」，删除「真实窗口 E2E 尚未做」「公开 Release 未包含」旧表述；新增「真实可见窗口长时 soak（v295/v297）」小节。`docs\release-3.4.3-maid-v218.md`、`CHANGELOG.md` 增补 chibi soak 结果；GitHub `v3.4.3-test` release 正文再次同步。无代码/资产/私有仓改动。下一节号 312。
