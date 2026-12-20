@@ -36,7 +36,7 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 ## 验证口径
 
-- 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270b` 实测 `apply=0`）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`build/route_b/patch270` 临时 git 仓库验证逐条后 `v270` 应用返回 0。
+- 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270b` 实测 `apply=0`；对私有仓直接 `git -C F:\whale3d\WhaleGirl3DEngine apply --check` 返回 0，且 `hosts/win-shell/main.cpp` 工作树状态为空）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`build/route_b/patch270` 临时 git 仓库验证逐条后 `v270` 应用返回 0。
 - 编译与实跑在公开仓 `build/route_b/shellsrc_v270` / `shellsrc_*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + 合成点击等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
 - 台账节 261/264/267/268/269/275/276/277/278/279/282/283 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
 
@@ -57,6 +57,8 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 - **点击命中触发摸头（v266）**：隐藏 harness 用 `SDL_PushEvent` 在 `(210,84)` 合成左键点击，日志 `pick: joint=J_Sec_Hair1_01 kind=head` → `Wave: triggered by head pat` → `RightArm ready target=(-0.201,1.701,0.081)` → `finger chains 4/4 ready`，帧 58 trace 手位到达目标 `(-0.201,1.701,0.081)`；同 harness 点 `(210,150)` 命中 `CollarRibbon` 判 body、不触发（符合预期）。
 - **头部点击命中图（v269，x=210）**：y=50/60/70 no pick（v270 前的缺口）；y=75/84 `J_Sec_Hair1_01`、y=95/105 `J_Sec_Hair2_01`、y=115/125 `J_Bip_C_Head`、y=135 `J_Sec_Hair3_03_end` 全部 kind=head 并触发；y=150 `CollarRibbon` kind=body 不触发。
 - **v270 头部附近兜底热区**：`v270-shell-head-click-fallback.patch` 纯源码 `shellsrc_v270` / `shellbuild_v270` 构建 0。隐藏 harness 测 16 点：Head 投影 NDC `(-0.017,0.599)`；y=20/30/40 不命中；y=50/60/70 命中 `Head(proximity)` 并触发摸头；y=75–135 仍走原关节命中；y=150/170/190/210 判 body，y=300 不命中。y=60 连续 10 次合成点击 16.5 s：`Head(proximity)` 10、`triggered` 10、`RightArm ready` 10、`finger chains 4/4 ready` 10，`no usable` 0；末段 trace 手位到达 `(-0.201,1.701,0.081)` / `(-0.201,1.697,0.050)`；抓帧 `build/route_b/v270_click60_f58.png` 可见右臂抬起摸头。
+- **v270 横向边界（v271）**：`y=60` 兜底有效带 `x=170–240`（`x≤160` / `x≥250` 不触发）；`y=135` 两侧为原关节球的发丝（head）/肩饰（body）交替。
+- **chibi v47 跨模型复核（v272–v274）**：点击 `(210,100)` 命中 `Head(proximity)` → `UpperArm.R ready`，`finger frame unavailable` 按既有 Q 体逻辑跳过；16.5 s 连续 10 次点击 10/10 抬臂、每轮仅一条 finger 提示、无崩溃；纵向命中图 y=90–120 为兜底、y=140–200 为 Head/Neck（head）、y≥220 为 Chest/Spine/Hips（body），上方 y≤80 不触发。
 
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 
