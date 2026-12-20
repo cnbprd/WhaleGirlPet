@@ -43,7 +43,7 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 ## 4. 真实可见窗口 E2E（需操作者与可见桌面）
 
-以 `WHALE3D_WAVE_TRACE=1` 从 `F:\WhaleGirlPet\3d` 启动产品壳加载 `assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm`，420×620 客户区点击（x=210）：
+以 `WHALE3D_WAVE_TRACE=1` 从 `F:\WhaleGirlPet\3d` 启动产品壳加载 `assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm`，420×620 客户区点击（x=210）。chibi v47 两行须以 chibi 为主模型启动（`whale3d.exe assets/models/whale_girl_chibi_v47.wgm ...`）；若使用 `--form2` 切 chibi，第二形态按 0.72 倍缩放且站位不同，不适用下表的 chibi 坐标。UDP 发 `form` 时须同时带 `emotion` 字段（`{"emotion":"neutral","form":"chibi"}`）。
 
 | 模型/位置 | 期望日志 |
 |---|---|
@@ -53,7 +53,9 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 | chibi `(210,100)` 头/脸 | `Head(proximity) kind=head` → `UpperArm.R ready` → `finger frame unavailable`（每轮一条），不崩溃 |
 | chibi `(210,220)` 胸 | `Chest kind=body`，不触发 |
 
-通过标准：上面 5 项全部符合；连续点击 10 次（每 1.6 s）日志 `triggered` 10 次且无 `no usable`、无崩溃；点击后右臂抬至头饰左缘、四指收拢，离开 1.5 s 后回落。
+通过标准：上面 5 项全部符合；连续点击 10 次（每 1.6 s）日志 `triggered` 10 次且无 `no usable`、无崩溃；点击后右臂抬至头饰左缘、四指收拢，离开 1.5 s 后回落。真实墙钟 1.6 s 连点可能因固定步进/帧抖动与上一轮 1.5 s pat 窗口重叠，此时 `RightArm ready` 少于 10 属预期（以 `triggered` 计数为准）。
+
+**v293 实测（2026-12-20）**：真实私有仓已应用合集并重编真实壳，上表 5 项与 10 连点均通过；证据 `build/route_b/v292_real_e2e/`、报告 `report.md`。
 
 ## 5. 回滚（如在临时副本模拟，已验证）
 

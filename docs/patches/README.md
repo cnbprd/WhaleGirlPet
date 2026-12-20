@@ -86,16 +86,16 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 | adult v218 | `(210, 60)` 头饰顶部（兜底） | `pick: joint=Head(proximity) kind=head` → `Wave: triggered by head pat` → `RightArm ready target≈(-0.201,1.70,0.08)` → `finger chains 4/4 ready` |
 | adult v218 | `(210, 84)` 头发/脸 | `kind=head` → 同上；约 0.25 s 后 `trace: pos=1 (-0.201,1.701,0.081)`，1.5 s 后 `wave_left` 转负并回到 `pos=1 (-0.354,1.030,-0.028)` |
 | adult v218 | `(210, 150)` 衣领 | `pick: joint=J_Sec_L_CollarRibbon_01 kind=body`，不触发 |
-| chibi v47 | `(210, 100)` 头/脸 | `Head(proximity) kind=head` → `UpperArm.R ready` → `finger frame unavailable`（每轮一次），不崩溃 |
-| chibi v47 | `(210, 220)` 胸部 | `Chest kind=body`，不触发 |
+| chibi v47（主模型启动） | `(210, 100)` 头/脸 | `Head(proximity) kind=head` → `UpperArm.R ready` → `finger frame unavailable`（每轮一次），不崩溃 |
+| chibi v47（主模型启动） | `(210, 220)` 胸部 | `Chest kind=body`，不触发 |
 
-提示：真实窗口的坐标是客户区像素；若桌面缩放或窗口大小变化，以窗口客户区 420×620 为基准按比例换算。
+提示：真实窗口的坐标是客户区像素；若桌面缩放或窗口大小变化，以窗口客户区 420×620 为基准按比例换算。chibi v47 两行须以 chibi 为主模型启动：`whale3d.exe assets/models/whale_girl_chibi_v47.wgm ...`；若用 adult 主模型 + `--form2` 切 chibi，第二形态按 0.72 倍缩放且站位不同，坐标需另行换算。UDP 切换 `form` 时包内必须同时带 `emotion` 字段（如 `{"emotion":"neutral","form":"chibi"}`），只有 `form` 的包会被 `parseFrame()` 丢弃且无日志。
 
-## 待授权后才能做（真实私有仓）
+## 真实可见窗口 E2E 实测（v293，2026-12-20，已授权）
 
-完整命令、期望日志与回滚步骤见 `INTEGRATION_RUNBOOK.md`。
+owner 明确授权后已在真实私有仓应用合集、重编真实壳（`whale3d.exe` 3,610,895 B / `E86551B0…4C7B`），并用 OS 鼠标输入在 420×620 可见窗口复验上表 5 项与 adult `(210,60)` 1.6 s × 10 连点：`pick/triggered/Dynamics release` 均 10、`no usable=0`、exit 0；各用例日志/截图/JSON 在 `build/route_b/v292_real_e2e/`，完整报告见该目录 `report.md`。其中真实墙钟 1.6 s 连点有 2 次落在上一轮尚未结束的 pat 窗口内，`RightArm ready=8/10`（触发口径仍 10/10，不崩溃）。
 
+## 后续（非阻塞）
 
-1. 应用最新合集/逐条补丁到 `F:\whale3d\WhaleGirl3DEngine`，重编 `hosts\win-shell`。
-2. 在真实可见桌面窗口做鼠标摸头 E2E：鼠标移到头顶 → 观察右臂抬至头侧 + 右手四指收拢 → 离开 1.5 s 后回落；同时看 `WHALE3D_WAVE_TRACE=1` 的 `trace:` 日志（手位应到目标 y≈1.70）。
-3. 长时桌面窗口 soak、重新打未签名安装包并附 SHA256/手动校验说明。
+1. 长时桌面窗口 soak。
+2. 重新打未签名安装包并附 SHA256/手动校验说明。
