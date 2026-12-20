@@ -1,4 +1,4 @@
-# win-shell 手势/QA 补丁集（v248–v263）
+# win-shell 手势/QA 补丁集（v248–v270）
 
 适用对象：私有仓 `F:\whale3d\WhaleGirl3DEngine` 的 `hosts/win-shell/main.cpp`（基线 `main.cpp` 未改动状态）。本目录所有补丁均**尚未应用**到私有仓，公开仓仅提供补丁与验证证据。
 
@@ -13,7 +13,9 @@
 | 5 | `v262-shell-wave-weight-once.patch` | 1,785 B / `d8af00f4cb33c9751490b1136b3bb0840a7ab742fe893581a55a64c57869e6d0` | 修复 pat 每帧重置 `setTwoBoneIKWeight("wave",1.0,0.25)` 导致权重渐进爬升/手位不到目标：加 `waveWeightStarted`，每次安装只启动一次淡入 |
 | 合集（旧） | `whale3d-shell-v248-v255-cumulative.patch` | 8,919 B / `f0c22ed0…731d9e` | v248→v251→v254→v255，4 条合并 |
 | 6 | `v263-shell-pat-target-near-head.patch` | 1,181 B / `226c9d47fa80136a97ea66f54312671e0f93a1ccd0eb5afb75e6fa703de18269` | 把 pat 目标从“头侧远端”调到“头饰左侧”：outX 0.62→0.43（clamp 0.14–0.30）、y +0.14→+0.19、z +0.08→+0.09 |
-| 合集（最新） | `whale3d-shell-v248-v263-cumulative.patch` | 10,297 B / `fd8af19d937d3d6a2bc0535303d70d2059b6cb524afa9d91a8baae4838af5e3b` | 上述 6 条合并，1 file changed / 100 insertions / 8 deletions |
+| 合集（旧） | `whale3d-shell-v248-v263-cumulative.patch` | 10,297 B / `fd8af19d937d3d6a2bc0535303d70d2059b6cb524afa9d91a8baae4838af5e3b` | v248→v251→v254→v255→v262→v263，6 条合并 |
+| 7 | `v270-shell-head-click-fallback.patch` | 2,500 B / `c02741b83baea983e435f3d02c7fddce7504c67f919f30c1df06f0ea4aa4b02e` | 点击未命中关节球时，若 NDC 落在 Head 投影椭圆（rx 0.30 / ry 0.26）内，按 `Head(proximity)` 判 head 并触发摸头；修复头饰顶部 y=50–70 点不到的问题 |
+| 合集（最新） | `whale3d-shell-v248-v270-cumulative.patch` | 12,428 B / `7194dc21a54a82b5650877e8c9a3b7fe840be50fbd62e1df6a24fb4581eea229` | 上述 7 条合并，1 file changed / 116 insertions / 12 deletions |
 
 ## 应用方式（二选一）
 
@@ -25,17 +27,18 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v254-shel
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v255-shell-ik-probe-bip-chains.patch
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v262-shell-wave-weight-once.patch
 git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v263-shell-pat-target-near-head.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\v270-shell-head-click-fallback.patch
 ```
 或一次应用最新合集：
 ```powershell
-git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-shell-v248-v263-cumulative.patch
+git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-shell-v248-v270-cumulative.patch
 ```
 
 ## 验证口径
 
-- 最新合集（v248–v263）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0；逐条顺序应用与合集应用结果一致（换行标准化后 SHA256 `5BDA6FF7F756DDC300B244AFDE6C17514016831CF13515B09885B0EC37A6A095`）。
-- 编译与实跑在公开仓 `build/route_b/shellsrc_v*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + `WHALE3D_WAVE_AUTO` 等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
-- 台账节 261/264/267/268/269/275/276/277/278/279 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
+- 最新合集（v248–v270）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0（`applycheck_v270b` 实测 `apply=0`）；旧合集 `v248–v263` 对已含 v270 的结果再应用返回 1，说明合集已包含 v270。`build/route_b/patch270` 临时 git 仓库验证逐条后 `v270` 应用返回 0。
+- 编译与实跑在公开仓 `build/route_b/shellsrc_v270` / `shellsrc_*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + 合成点击等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
+- 台账节 261/264/267/268/269/275/276/277/278/279/282/283 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
 
 ## 已验证证据（临时副本）
 
@@ -52,6 +55,8 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 - **v262 重复 pat 20 s 长跑**：10 轮全部 `RightArm ready` + `finger chains 4/4 ready`；`no usable` 0、`finger frame unavailable` 0；第 1/2 轮 trace 手位 `(-0.284,1.649,0.055)`、`(-0.285,1.648,0.044)`；`ticks=599 elapsed=19.9667`，exit 0。
 - **v263 3/4 视角复核（v265）**：`WHALE3D_CAM_YAW=±35` 抓帧：`yaw=-35` 可见手落在头饰/头发左上方；`yaw=+35` 手被头挡在远侧；未见穿脸（`build/route_b/v265_pat_views.png`）。
 - **点击命中触发摸头（v266）**：隐藏 harness 用 `SDL_PushEvent` 在 `(210,84)` 合成左键点击，日志 `pick: joint=J_Sec_Hair1_01 kind=head` → `Wave: triggered by head pat` → `RightArm ready target=(-0.201,1.701,0.081)` → `finger chains 4/4 ready`，帧 58 trace 手位到达目标 `(-0.201,1.701,0.081)`；同 harness 点 `(210,150)` 命中 `CollarRibbon` 判 body、不触发（符合预期）。
+- **头部点击命中图（v269，x=210）**：y=50/60/70 no pick（v270 前的缺口）；y=75/84 `J_Sec_Hair1_01`、y=95/105 `J_Sec_Hair2_01`、y=115/125 `J_Bip_C_Head`、y=135 `J_Sec_Hair3_03_end` 全部 kind=head 并触发；y=150 `CollarRibbon` kind=body 不触发。
+- **v270 头部附近兜底热区**：`v270-shell-head-click-fallback.patch` 纯源码 `shellsrc_v270` / `shellbuild_v270` 构建 0。隐藏 harness 测 16 点：Head 投影 NDC `(-0.017,0.599)`；y=20/30/40 不命中；y=50/60/70 命中 `Head(proximity)` 并触发摸头；y=75–135 仍走原关节命中；y=150/170/190/210 判 body，y=300 不命中。y=60 连续 10 次合成点击 16.5 s：`Head(proximity)` 10、`triggered` 10、`RightArm ready` 10、`finger chains 4/4 ready` 10，`no usable` 0；末段 trace 手位到达 `(-0.201,1.701,0.081)` / `(-0.201,1.697,0.050)`；抓帧 `build/route_b/v270_click60_f58.png` 可见右臂抬起摸头。
 
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 
