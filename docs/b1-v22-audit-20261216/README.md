@@ -3375,3 +3375,21 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **迭代说明（harness 修正，非产品缺陷）.** run1（留存 `run1\`）仅自动断言 `three_viseme_packets_applied` 自写错误（用同一个全局 `speaking=1 level=0.55` 计数分别填入三个键，实际每键为 3 而断言写 `==1`）；run2 改为全局计数 `==3` 并补 `viseme_visible_features`（aa/ee 口部红像素 ≥40、ou ≤25）后全绿。
 
 **文档.** `docs\patches\README.md` 增 UDP 高级字段节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 319。
+
+## 319. 真实可见窗口托盘子菜单（表情 / 动画 / 隐藏窗口）E2E — 链路通过，发现 ARKit `Blink` 视觉缺口（v307，2026-12-20）
+
+**场景.** 成人 v218 正常启动；脚本 `build\route_b\v307_tray_submenus\tray_submenus_e2e.py` 用真实 OS 右键 `(210,150)` 打开原生托盘菜单，真实键盘方向键/右键/回车逐项选择，输出 `TRAY_SUBMENUS_OK_WITH_BLINK_GAP`，exit 0、无残留。截图 `tray2_menu_root.png` / `tray2_menu_face.png` / `tray2_menu_clip.png` 可见真实子菜单（表情：Auto✓/Open/Blink/Smile；动画：idle✓/walk）。
+
+| 操作 | 实测结果 |
+|---|---|
+| 表情子菜单 → `Auto/Open/Blink/Smile`（命令 1010–1013） | 四项各选中 1 次：日志 `Tray menu command=1010/1011/1012/1013 foreground=1` 各 1；fps 日志 `face=open/blink/smile` 均出现。`smile` 抓帧笑口 `mouth_red=67`（基线 14，放大图 `tray2_face_zoom5x.png` 可辨）；`open` 抓帧 `eye_white=32`、`auto` 回落 `face=open` |
+| 动画子菜单 → `walk` / `idle`（命令 1101 / 1100） | 各选中 1 次：日志 `Tray menu command=1101/1100 foreground=1` 各 1、`Tray clip: walk/idle` 均出现，fps 日志 `clip=walk` / `clip=idle` 均出现；抓帧 `tray2_clip_walk.png` / `tray2_clip_idle.png` |
+| 隐藏窗口（命令 1001） | 菜单关闭后 `IsWindowVisible(hwnd)` 由 true→false，进程存活（`proc_alive_hidden=true`），窗口原位置桌面快照 `tray2_hidden_desktop.png` 不再绘制桌宠 |
+| 真实左键点击托盘图标恢复 | 按启动日志 `Tray icon ready: rect=(1611,0)-(1643,48)` 真实左键点击中心 `(1627,24)`，窗口恢复可见（`shown_by_tray_click=true`），rect 回到 `(1420,430,1840,1050)`，抓帧 `tray2_shown_again.png` |
+| 退出（菜单第 7 项，命令 1004） | `Tray menu command=1004 foreground=1` 1 次，exit 0、无残留进程 |
+
+**新发现产品缺陷（未修复，待引擎侧处理）.** 成人 v218（ARKit/morph 模型）从托盘「表情 → Blink」选中后，命令 1012 被处理且状态日志变为 `face=blink`，但抓帧 `tray2_face_blink.png` 睁眼像素 `eye_white=49` 与基线 49 相同，未闭眼。源码核对：`Model::setFace("blink")` 仅设 `forcedFace=1/faceFrame=1`（`src\model.cpp` 2247–2252），而 ARKit 路径的 `EyeBlinkLeft/Right` 权重只由 `blinkUntil` 计时或 `WHALE3D_BLINK_HOLD` 环境变量驱动（同文件 4002–4016），`forcedFace==1` 未参与权重计算；故 Atlas 路径可闭眼，ARKit 模型托盘的 Blink 只改状态名。记录为 observations，`blink_visual_closed=false`。
+
+**迭代说明（harness 修正，非产品缺陷）.** run1（留存 `run1\`）断言把 Blink 视觉闭眼与菜单链路混在一个检查里导致整体 FAIL；run2 改为链路 10 项检查 + 独立 `observations`（`blink_visual_closed` 以 `eye_white < baseline*0.5` 判定，最终 false）；run3 同脚本复跑全绿（链路通过，Blink 视觉缺口保留为待修项）。
+
+**文档.** `docs\patches\README.md` 增托盘子菜单节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 320。

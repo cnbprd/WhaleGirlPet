@@ -133,6 +133,10 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 
 成人 v218 启动，`WHALE3D_EMOTION_PORT=47844`；脚本 `build/route_b/v306_emotion_extras/emotion_extras_e2e.py` 输出 `EMOTION_EXTRAS_OK`：① 单个 UDP 包携带 `gaze={"x":0.6,"y":0.3,"weight":0.9}`、`lean={"x":0.4,"y":-0.2,"weight":0.8}`、`performance={"breath_rate":1.5,"breath_depth":1.4,"sway_amp":1.7,"head_tilt":0.5,"spring_stiffness":1.3,"spring_drag":0.8}` → 日志 `Emotion: happy intensity=0.80 … gaze=(0.60,0.30)@0.90 lean=(0.40,-0.20)@0.80 source=v306 … perf=1.50x/1.40/1.70/0.50/1.30x/0.80x`，抓帧 `extras_pose_perf.png` 可见头部倾斜与身体侧倾。② `speaking=true level=0.55` + `viseme=aa/ou/ee`（`viseme_weight=1.0`）三包依次被接受（`speaking=1 level=0.55` 共 3 行）；抓帧口部红像素分别为 50/15/60（中性基线 8、复位后 9），人脸放大图可辨 `aa` 圆张、`ou` 小圆收拢、`ee` 宽张。③ `card="expression/pat"`、`card_ttl_ms=1500` → `Sprite card: expression/pat ttl=1500ms`，抓帧 `extras_card_pat.png` 右下角出现 2D 摸头角色卡片，TTL 结束后 `extras_card_after_ttl.png` 卡片消失。全程 `Emotion ignored` 0 条，exit 0、无残留。
 
+## 真实可见窗口托盘子菜单与隐藏/显示（v307）
+
+成人 v218 正常启动；脚本 `build/route_b/v307_tray_submenus/tray_submenus_e2e.py` 用真实 OS 右键 + 键盘逐项选择，输出 `TRAY_SUBMENUS_OK_WITH_BLINK_GAP`，exit 0：① 表情子菜单 `Auto/Open/Blink/Smile`（1010–1013）各 1 次命中，fps 日志 `face=open/blink/smile` 均出现，`smile` 抓帧笑口 `mouth_red=67`（基线 14）；截图 `tray2_menu_face.png` 可见 Auto✓/Open/Blink/Smile。② 动画子菜单 `walk/idle`（1101/1100）各 1 次命中，`Tray clip: walk/idle` 与 fps `clip=walk/idle` 均出现；截图 `tray2_menu_clip.png` 可见 idle✓/walk。③ 菜单第 1 项「隐藏窗口」（1001）使 `IsWindowVisible` true→false、进程存活；按日志托盘图标 rect `(1611,0)-(1643,48)` 真实左键点击中心恢复可见，rect 精确回到原位。④ 菜单第 7 项退出 1004，exit 0 无残留。**发现缺口**：成人 v218（ARKit 路径）选 `Blink` 后状态日志 `face=blink` 但抓帧未闭眼（`eye_white` 49 vs 基线 49），因 `setFace("blink")` 只设 `forcedFace=1`、ARKit `EyeBlink` 权重仅由 `blinkUntil`/`WHALE3D_BLINK_HOLD` 驱动；记录在 `observations.blink_visual_closed=false`，待后续引擎侧修复。证据 `build/route_b/v307_tray_submenus/tray_submenus_summary.json`、`tray2_menu_*.png`、`tray2_face_zoom5x.png`、`tray2_contact_sheet.png`。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。

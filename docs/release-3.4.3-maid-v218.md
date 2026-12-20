@@ -56,6 +56,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 可见窗口 UDP 情绪链 | 真实 UDP 发送 happy/neutral×3/sad/surprised 均 `Emotion:` 应用成功，surprised 未被白名单忽略且 `speaking=true level=0.8` 同时口型 `mouth=0.76`（抓帧睁眼/张嘴可见）；非法 `bogus` 被 `Emotion ignored` 拒绝，exit 0 | 台账节 316，`build/route_b/v304_emotion_udp/emotion_udp_summary.json` |
 | 可见窗口 UDP 形态切换 | `--form2=chibi` 启动：仅 `form` 包被丢弃；`neutral+form=chibi` 切到 0.72x chibi（全帧差 68,226 px），`surprised` 及 `surprise/shock/shocked` 四个写法均被接受，`form=adult` 切回成人（与初始差 11,108 px）；`form=dragon` 记录 `Form ignored`，exit 0 | 台账节 317，`build/route_b/v305_emotion_form/emotion_form_summary.json` |
 | 可见窗口 UDP 高级字段 | 一次 UDP 包带 `gaze/lean/performance`：日志 `gaze=(0.60,0.30)@0.90 lean=(0.40,-0.20)@0.80 perf=1.50x/1.40/1.70/0.50/1.30x/0.80x`，抓帧头倾侧身可见；`viseme aa/ou/ee` 三个口型各生效（口部红像素 50/15/60 vs 中性 8），抓帧圆张/小圆/宽张可辨；`card=expression/pat ttl=1500` 输出 `Sprite card: expression/pat ttl=1500ms` 且右下角出现 2D 摸头卡片，TTL 后消失，exit 0 | 台账节 318，`build/route_b/v306_emotion_extras/emotion_extras_summary.json` |
+| 可见窗口托盘子菜单与隐藏/显示 | 真实右键+键盘逐项：表情 Auto/Open/Blink/Smile 四项各命中 1 次（`face=smile` 抓帧笑口 mouth_red 67 vs 基线 14）；动画 walk/idle 各命中 1 次（`Tray clip:`/`clip=` 均切换）；隐藏窗口后进程存活，真实左键点击托盘图标恢复可见且 rect 精确回原位；退出 exit 0 | 台账节 319，`build/route_b/v307_tray_submenus/tray_submenus_summary.json` |
 
 ## 4. 已知限制
 
@@ -63,6 +64,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 - 前侧长发束与女仆装前胸/肩线为模型自带贴合（静态 885 对交叉，占头发 2.8% 顶点）；正常 idle/walk 不恶化，极端甩窗时存在有限滑动换对（峰值约 +10%），尾×衣片始终零新增。局部外推补丁已被离线模拟否决。
 - 身体大角度急摆已有离线 LBS 上界扫描（台账节 254）；引擎内实时大角度急摆仍无逐帧碰撞体定量，且 self 采样路径会跳过 `applyNodeRotationOverrides()`（`usesOzz=0`），需改私有仓引擎后再补测。
 - 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；运行侧手势已接入摸头（右臂 + 四指 IK），其他手势/双手互动尚未接入。
+- 托盘「表情 → Blink」在 ARKit 模型（成人 v218）上只更新状态名 `face=blink`，实际渲染未闭眼（`eye_white` 与基线相同）；原因是 `setFace("blink")` 仅设 `forcedFace=1`，ARKit 闭眼权重仍只由 `blinkUntil`/`WHALE3D_BLINK_HOLD` 驱动，待引擎侧修复。
 - 许可口径：公开 `main` 分支为 MIT 历史归档，3D 引擎源码在私有仓、后续版本为 PolyForm Noncommercial；B 类署名/演示素材核准前不入公开仓。
 
 ## 5. 发布状态与后续确认
