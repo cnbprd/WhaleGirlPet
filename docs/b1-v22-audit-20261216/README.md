@@ -2979,3 +2979,7 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **结果.** 首次试 `y=150`：`pick: joint=J_Sec_L_CollarRibbon_01 dist=3.136 kind=body`，未触发 wave（位置偏低，符合预期）。第二次 `WHALE3D_CLICK_Y=84`、`WHALE3D_CLICK_HEAD_AT=0.8`、不设 `WHALE3D_WAVE_AUTO`、`--duration=2.6 --fixed-dt=1/30`：exit 0，`ticks=77 elapsed=2.5667`；日志时序为 `HARNESS click down at t=0.833` → `pick: joint=J_Sec_Hair1_01 dist=3.196 kind=head` → `Wave: triggered by head pat` → `Wave: chain RightArm ready target=(-0.201,1.701,0.081)` → `Wave: finger chains 4/4 ready`；帧 58 trace `wave_left=0.40 hand=1 (-0.291,0.839) pos=1 (-0.201,1.701,0.081) elbow=(-0.291,1.520,0.009) spring0=1 (0.087,0.053)`。抓帧 `build/route_b/v266_click84_f58.ppm`（PNG 同前缀）可见右臂上抬、腕贴头饰左缘、四指收拢。报告 `build/route_b/v266_click_report.txt`，日志 `v266_click84.log` / `v266_click.log`。
 
 **边界.** 这是壳内 SDL 事件队列注入，验证了 `pickJoint → head 分类 → waveUntil → IK/手指` 的真实点击处理分支；仍**不是**真实桌面上 OS 级可见窗口的鼠标 E2E。最新合集仍为 `whale3d-shell-v248-v263-cumulative.patch`。下一节号 280。
+
+## 280. v267 补丁索引同步 v265/v266 证据并修正待办目标值（2026-12-20）
+
+**改动.** `docs/patches/README.md`：验证口径引用台账节补到 277/278/279；已验证证据追加 v265 3/4 视角复核与 v266 点击命中触发摸头两条；真实窗口待办里的手位目标从旧值 `y≈1.649` 改为 `y≈1.70`（v263 目标）。无代码/补丁改动，私有仓未动。下一节号 281。

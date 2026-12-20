@@ -35,7 +35,7 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 - 最新合集（v248–v263）对私有基线 `main.cpp` 只读 `git apply --check` 返回 0；逐条顺序应用与合集应用结果一致（换行标准化后 SHA256 `5BDA6FF7F756DDC300B244AFDE6C17514016831CF13515B09885B0EC37A6A095`）。
 - 编译与实跑在公开仓 `build/route_b/shellsrc_v*` 临时副本完成（stage-0.133.0 只读 SDK + 公开 w64devkit）；实跑使用隐藏窗口 harness（额外 `hidden=true` + `WHALE3D_WAVE_AUTO` 等钩子，**不属于补丁**），真实桌面窗口交互 E2E 尚未做。
-- 台账节 261/264/267/268/269/275/276 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
+- 台账节 261/264/267/268/269/275/276/277/278/279 有每步原始日志摘要；未签名的正式安装包与公开 Release 资产未包含这些补丁。
 
 ## 已验证证据（临时副本）
 
@@ -50,11 +50,13 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 - **v263 目标调近（2.2 s harness）**：`Wave: chain RightArm ready target=(-0.200,1.699,0.065)`；帧 20 trace `pos=1 (-0.200,1.699,0.065) elbow=(-0.298,1.517,0.007)`、`hand=1 (-0.288,0.795)`；释放后 `pos=1 (-0.354,1.026,-0.019)`；`shellbuild_v263` 构建 0。
 - **v263 重复 pat 20 s 长跑**：10 轮 `RightArm ready` + `finger chains 4/4 ready`；`no usable` 0、`finger frame unavailable` 0；目标首轮 `(-0.200,1.699,0.065)`、末轮 `(-0.200,1.697,0.050)`；第 2 轮手位 `(-0.201,1.698,0.054)`，释放 `(-0.354,1.030,-0.028)`；`ticks=599 elapsed=19.9667`，最低 `fps=29.9`，exit 0。
 - **v262 重复 pat 20 s 长跑**：10 轮全部 `RightArm ready` + `finger chains 4/4 ready`；`no usable` 0、`finger frame unavailable` 0；第 1/2 轮 trace 手位 `(-0.284,1.649,0.055)`、`(-0.285,1.648,0.044)`；`ticks=599 elapsed=19.9667`，exit 0。
+- **v263 3/4 视角复核（v265）**：`WHALE3D_CAM_YAW=±35` 抓帧：`yaw=-35` 可见手落在头饰/头发左上方；`yaw=+35` 手被头挡在远侧；未见穿脸（`build/route_b/v265_pat_views.png`）。
+- **点击命中触发摸头（v266）**：隐藏 harness 用 `SDL_PushEvent` 在 `(210,84)` 合成左键点击，日志 `pick: joint=J_Sec_Hair1_01 kind=head` → `Wave: triggered by head pat` → `RightArm ready target=(-0.201,1.701,0.081)` → `finger chains 4/4 ready`，帧 58 trace 手位到达目标 `(-0.201,1.701,0.081)`；同 harness 点 `(210,150)` 命中 `CollarRibbon` 判 body、不触发（符合预期）。
 
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 
 ## 待授权后才能做（真实私有仓）
 
 1. 应用最新合集/逐条补丁到 `F:\whale3d\WhaleGirl3DEngine`，重编 `hosts\win-shell`。
-2. 在真实可见桌面窗口做鼠标摸头 E2E：鼠标移到头顶 → 观察右臂抬至头侧 + 右手四指收拢 → 离开 1.5 s 后回落；同时看 `WHALE3D_WAVE_TRACE=1` 的 `trace:` 日志（手位应到目标 y≈1.649）。
+2. 在真实可见桌面窗口做鼠标摸头 E2E：鼠标移到头顶 → 观察右臂抬至头侧 + 右手四指收拢 → 离开 1.5 s 后回落；同时看 `WHALE3D_WAVE_TRACE=1` 的 `trace:` 日志（手位应到目标 y≈1.70）。
 3. 长时桌面窗口 soak、重新打未签名安装包并附 SHA256/手动校验说明。
