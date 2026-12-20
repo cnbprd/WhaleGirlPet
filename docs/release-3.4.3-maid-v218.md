@@ -1,24 +1,26 @@
 # WhaleGirlPet 3D 女仆候选发布说明（3.4.3-maid-v218）
 
-- 构建日期：2026-12-19
+- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包）
 - 版本标识：`3.4.3-maid-v218`
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
 - 安装程序 AppId：`WhaleGirlPet3D`（生产 AppId；dev 测试包为 `WhaleGirlPet3D-Test-MaidV218`）
-- 状态：**已作为 GitHub Pre-release（tag `v3.4.3-test`，2026-12-19）公开测试发布**；安装包未签名
+- 状态：**已作为 GitHub Pre-release（tag `v3.4.3-test`，2026-12-19 发布；2026-12-20 刷新资产）公开测试发布**；安装包未签名
 
 ## 1. 产物与校验和
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,093,143 B | `2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59` |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 12,078,435 B | `2b2a36a9c979c8bfcfd3a5a2aefa38d97d53e06baf61f02a72060a58d191fda4` |
+| `whale3d-maid-v218-dev.zip`（便携包） | 11,893,358 B | `1b160368d86173d8448ef2dc403a4b83e8c18d230772f6286c1dc4b005b257ba` |
 | `whale_girl.wgm`（包内 canonical cook） | 3,763,265 B | `0ef77d6a94819b37616c898c04433c5e0d5c8fbb55c33204804ae773d4e52975` |
-| `whale3d.exe`（包内壳） | 3,608,207 B | `2e32c29f9ca8cf3fc710dfccc57ab28817bf3c17341530ee2bd86818cc5e219f` |
+| `whale3d.exe`（包内壳） | 3,610,895 B | `e86551b0464dd4bab23ad1d8e4bd9f82226402b39d0d9965f68d7b5238c74c7b` |
+| `wg3d.dll`（包内引擎） | 4,047,598 B | `b6d1d2035fa2b1f4f47ed1038f7516b11798ba0a9869a385e612a49a30fedfcf`（v0.152.0） |
 
 同目录 `.sha256` 侧车内容与实算一致；安装程序经由 `Get-AuthenticodeSignature` 检查为 `NotSigned`，请先校验哈希再运行：
 
 ```powershell
 Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
-# 应为 2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59
+# 应为 2b2a36a9c979c8bfcfd3a5a2aefa38d97d53e06baf61f02a72060a58d191fda4
 ```
 
 ## 2. 本版内容
@@ -27,6 +29,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 - 资产硬约束保持不变：`meshes=15 prims=31 tris=119661 joints=188 morphs=95`；物理弹簧 36 条；manifest 3680 条。
 - 发布观感：壳层 `applyReleaseToon()` 为亮色 2-band Toon（shadow 0.10 / rim 0.20 / faceLift 0.95 / 无描边）；`WHALE3D_TOON=0` 可退回 Standard 对照。
 - 认知链与动作沿用既有已验证版本：ASR→LLM→TTS→UDP 情绪总线、口型 RMS、ARKit 表情、8 链手指 IK。
+- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部会抬起右臂至头饰左缘、四指 IK 收拢，约 1.5 s 后回落；chibi 回退 `UpperArm.R` 并跳过指骨；`wg3d.dll` 同步为 v0.152.0。
 
 ## 3. 已完成验证
 
@@ -43,18 +46,19 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 发肩静态接触定位 | 后颈隐藏接触 65 对 + 前侧长发束贴衣 885 对（仅占肩区头发顶点 2.8%）；离线外推 15 mm 仍剩 620+ 对，确认局部推点不可行 | 台账节 240、244，v226/v230 |
 | 候选包构建/门禁 | WGM gate 通过（WGM1，哈希见上） | 台账节 247，v233 |
 | 候选包端到端冒烟 | 临时目录静默安装 exit 0 → 安装后 wgm/exe 哈希一致 → 包内 headless exit 0、抓帧 vs `v218_0.png` diff>30=0 px / maxabs=1 → 静默卸载 exit 0、生产卸载键已删除 | 台账节 247，`v233_prod_candidate_report.txt` |
+| 刷新包端到端冒烟 | 包内壳 `e86551b0…74c7b` / `wg3d.dll` v0.152.0；静默安装 exit 0 → 包内 headless 0 号机位 diff>30=0 px / maxabs=1 → 安装副本真实可见窗口点击 `(210,60)`：`Head(proximity)` → `triggered` → `RightArm ready target=(-0.201,1.697,0.050)` → `finger chains 4/4 ready` → `Dynamics release`，`no usable=0` → 静默卸载 exit 0、卸载键删除 | 台账节 309，`build/route_b/v294_release_refresh/` |
 
 ## 4. 已知限制
 
 - 安装包未签名（SignPath 申请被拒），首次运行可能触发 SmartScreen；发布时必须附 SHA256 与手动校验说明。
 - 前侧长发束与女仆装前胸/肩线为模型自带贴合（静态 885 对交叉，占头发 2.8% 顶点）；正常 idle/walk 不恶化，极端甩窗时存在有限滑动换对（峰值约 +10%），尾×衣片始终零新增。局部外推补丁已被离线模拟否决。
-- 身体大角度急摆的穿模定量尚未测：当前引擎为 self 采样路径（`usesOzz=0`），`updateSelf()` 会提前返回并跳过 `applyNodeRotationOverrides()`，`setNodeRotation` 返回成功但不进入关节导出；需改私有仓引擎后再补测。
-- 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；8 链手指 IK 与运行侧手势壳层尚未接入产品。
+- 身体大角度急摆已有离线 LBS 上界扫描（台账节 254）；引擎内实时大角度急摆仍无逐帧碰撞体定量，且 self 采样路径会跳过 `applyNodeRotationOverrides()`（`usesOzz=0`），需改私有仓引擎后再补测。
+- 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；运行侧手势已接入摸头（右臂 + 四指 IK），其他手势/双手互动尚未接入。
 - 许可口径：公开 `main` 分支为 MIT 历史归档，3D 引擎源码在私有仓、后续版本为 PolyForm Noncommercial；B 类署名/演示素材核准前不入公开仓。
 
 ## 5. 发布状态与后续确认
 
-- 已发布：GitHub Pre-release `v3.4.3-test`（https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test），挂载候选安装包、`.sha256` 侧车与便携 zip。
+- 已发布：GitHub Pre-release `v3.4.3-test`（https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test），挂载刷新后的生产安装包、`.sha256` 侧车与便携 zip。
 - B 类署名/演示素材仍未入公开仓，需人工核准。
-- 是否修改私有仓壳（细描边、运行侧手势、self 采样器节点旋转修复）仍待拍板。
+- 私有仓壳已接入摸头手势（v293，`d2e71d3`）；细描边、self 采样器节点旋转修复等仍待拍板。
 - 若后续转为正式 Latest 发布，需再次确认版本号、签名状态说明与素材边界。

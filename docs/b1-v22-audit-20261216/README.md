@@ -3183,3 +3183,21 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 ## 308. v293-fresh 全新进程可见窗口 E2E 复跑 — 全量 12/12 与 11/11 通过，首轮连点漏触发未复现（2026-12-20）
 
 针对 v293 首轮 adult 10 连点出现 `RightArm ready=8/10`、重跑探针异常 17 次触发的问题，先确认无残留 whale3d 进程，再用单点/5 连点探针各测一遍（均严格 1:1），随后以全新进程完整复跑 `build\route_b\v292_real\visible_e2e.py`，输出 `VISIBLE_E2E_ALL_OK`：adult v218 13 个 pick（12 head + 1 body）、`triggered=12 / RightArm ready=12 / finger chains 4/4=12 / no usable=0 / finger unavailable=0`，`trace_count=30`；chibi v47 12 个 pick（11 head + 1 body）、`triggered=11 / UpperArm.R ready=11 / finger frame unavailable=11 / no usable=0`；固定步进正常收尾，无崩溃。首轮漏触发与 17 次异常未复现，根因未确认，不排除当次旧进程/鼠标注入重叠或窗口命中瞬时干扰，不作产品缺陷结论。证据归档 `build\route_b\v292_real\`（`e2e_adult.log`、`e2e_chibi.log`、`v292_e2e_summary.json` 与 10 张抓帧）；已将复跑结果补记 `docs\patches\README.md` 与 `INTEGRATION_RUNBOOK.md`。另发现私有仓 `hosts\win-shell\build\wg3d.dll` 为 0.133 stage 旧副本（产品目录 `3d\wg3d.dll` 已为 0.152.0 `B6D1D203…CFCF` 且 E2E 实测通过），已把 0.152.0 DLL 同步到私有构建目录，避免本地直接运行旧 DLL。
+
+## 309. v294 发布刷新 — v218 预发布包换上 v293 摸头手势壳 + wg3d v0.152.0，安装/画面/可见摸头/卸载全过（2026-12-20）
+
+**背景.** 节 307–308 完成真实壳补丁与可见 E2E 后，公开 Pre-release `v3.4.3-test` 的 3.4.3 安装包与便携 zip 仍装着旧壳 `2e32c29f…c5e219f` / 旧 `wg3d.dll`，用户下载后没有摸头手势。本轮按节 308 后续项重打未签名安装包并做包内实测。
+
+**操作.** 备份旧产物到 `build\route_b\v294_release_refresh\backup\`；保留 zip 原 32 条目与模型不变，仅替换 `whale3d.exe`（`E86551B0464DD4BAB23AD1D8E4BD9F82226402B39D0D9965F68D7B5238C74C7B`）与 `wg3d.dll`（v0.152.0，`B6D1D2035FA2B1F4F47ED1038F7516B11798BA0A9869A385E612A49A30FEDFCF`）；重算 zip 11,893,358 B / SHA256 `1b160368d86173d8448ef2dc403a4b83e8c18d230772f6286c1dc4b005b257ba`。执行 `installer\build_3d_installers.ps1 -Only '3.4.3-maid-v218'` 与 `-Only '3.4.3-maid-v218-dev'`：WGM gate 均通过（`whale_girl.wgm` 3,763,265 B / `0ef77d6a…e52975`），ISCC 均 exit 0。新产物：生产包 `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` 12,078,435 B / SHA256 `2b2a36a9c979c8bfcfd3a5a2aefa38d97d53e06baf61f02a72060a58d191fda4`（`Get-AuthenticodeSignature` = NotSigned）；dev 包 12,078,440 B / SHA256 `fecd7b5378e7ad80427ccde73ae6484d2527e54dc600612fd5bad246de1c16f8`；同名 `.sha256` 侧车已更新。
+
+**包内实测（来源：`build\route_b\v294_release_refresh\`）.**
+
+| 项 | 结果 |
+|---|---|
+| 生产包静默安装 | `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=%TEMP%\wg_pkg_v294` exit 0；`WhaleGirlPet3D_is1` 卸载键创建 |
+| 安装后哈希 | `whale3d.exe` `E86551B0…74C7B`、`wg3d.dll` `B6D1D203…FEDFCF`、`SDL3.dll` 未变、`assets\models\whale_girl.wgm` `0EF77D6A…D52975`，与包内/zip 一致 |
+| 包内 headless 0 号机位 | exit 0；抓帧 420×620 vs `build\route_b\v218_0.png`：diff>30=0 px，maxabs=1（`installed_headless.png`） |
+| 安装副本真实可见窗口摸头 | 以安装目录 `whale_girl.wgm` 启动，OS 鼠标点击 `(210,60)`：`pick: joint=Head(proximity)` → `Wave: triggered by head pat` → `RightArm ready target=(-0.201,1.697,0.050)` → `Wave: finger chains 4/4 ready` → `Dynamics release`，`no usable=0`；抓帧 `v294_installed_y60_pat.png` / `v294_installed_y60_released.png` |
+| 静默卸载 | 生产包 exit 0，`WhaleGirlPet3D_is1` 键已删除（仅剩运行日志，已清理）；dev 包安装 exit 0、壳/引擎哈希同上、卸载 exit 0、`WhaleGirlPet3D-Test-MaidV218_is1` 键已删除 |
+
+**文档与发布.** 更新 `docs\release-3.4.3-maid-v218.md`、`docs\release-3.4.3-maid-v218-dev.md`、`README.md`、`CHANGELOG.md` 的新包大小/SHA256/包内壳与已知限制（摸头手势已接入，其他手势未接）；`installer\build_3d_installers.ps1` 无需改条目。随后用 `gh release upload v3.4.3-test --clobber` 替换三个资产并同步 release 正文。说明：仍为未签名 Pre-release，未改版本号/tag 指向、未转 Latest；B 类素材与正式 Latest 决策不变。

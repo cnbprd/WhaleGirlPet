@@ -2,6 +2,13 @@
 
 只记录「用户能感知的变化」与对应的实测结果；内部重构不单独列。
 
+## 2026-12-20：v3.4.3-test 刷新（内置摸头手势壳）
+
+- GitHub Pre-release [`v3.4.3-test`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test) 资产刷新：生产安装包 `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` 12,078,435 B / SHA256 `2b2a36a9c979c8bfcfd3a5a2aefa38d97d53e06baf61f02a72060a58d191fda4`；便携包 `whale3d-maid-v218-dev.zip` 11,893,358 B / SHA256 `1b160368d86173d8448ef2dc403a4b83e8c18d230772f6286c1dc4b005b257ba`；安装包未签名。
+- 包内更新：`whale3d.exe` 换为 v293 摸头手势壳（私有仓 `d2e71d3`，3,610,895 B / SHA256 `e86551b0…74c7b`），`wg3d.dll` 同步 v0.152.0（`b6d1d203…0fedfcf`）；资产 `whale_girl.wgm` 仍为 v218 canonical（3,763,265 B / `0ef77d6a…e52975`）。
+- 实测：新包静默安装 exit 0 → 包内 headless 0 号机位 vs `v218_0.png` diff>30=0 px / maxabs=1 → 安装副本真实可见窗口点击 `(210,60)`：`Head(proximity)` → `triggered` → `RightArm ready target=(-0.201,1.697,0.050)` → `finger chains 4/4 ready` → `Dynamics release`，`no usable=0` → 静默卸载 exit 0、卸载键移除；dev 包安装/卸载与壳哈希一致。
+- 已知限制不变：安装包未签名；拇指 6 骨零权重；运行侧仅摸头手势（右臂 + 四指 IK）接入，其他手势/双手互动未接；详见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。
+
 ## 2026-12-19：v3.4.3-test 3D 女仆预发布
 
 - GitHub Pre-release [`v3.4.3-test`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test) 公开：资产基线 `v218`（`relaxedhands`），安装包 `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` 12,093,143 B / SHA256 `2915d341f9a8ffa0aba1c1ed7e98aeb326fc01e3be936a864bfd62aec5e3fe59`，另附 `.sha256` 与便携包 `whale3d-maid-v218-dev.zip`；安装包未签名。

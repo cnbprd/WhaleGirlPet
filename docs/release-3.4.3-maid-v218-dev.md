@@ -1,16 +1,16 @@
 # WhaleGirlPet 3D 女仆测试构建说明（3.4.3-maid-v218-dev）
 
-- 构建日期：2026-12-19
+- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包）
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
-- 壳程序：`whale3d.exe` SHA256 `2e32c29f9ca8cf3fc710dfccc57ab28817bf3c17341530ee2bd86818cc5e219f`（win-shell-0130/0131 同一二进制）
+- 壳程序：`whale3d.exe` SHA256 `e86551b0464dd4bab23ad1d8e4bd9f82226402b39d0d9965f68d7b5238c74c7b`（v293 摸头手势补丁壳）；`wg3d.dll` 为 v0.152.0（`b6d1d203…0fedfcf`）
 - 定位：**未签名开发测试包**（AppId `WhaleGirlPet3D-Test-MaidV218`，Suffix `-maid-v218-dev`），用于内部验收，不等同正式生产发布包。
 
 ## 1. 校验和
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,093,148 B | `fce117b38ddf690a9d7f386f348d2cf4bdae3352536994d13dac59ea1ebe8439` |
-| `whale3d-maid-v218-dev.zip` | 11,893,878 B | 见同目录文件（32 条目） |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,078,440 B | `fecd7b5378e7ad80427ccde73ae6484d2527e54dc600612fd5bad246de1c16f8` |
+| `whale3d-maid-v218-dev.zip` | 11,893,358 B | `1b160368d86173d8448ef2dc403a4b83e8c18d230772f6286c1dc4b005b257ba`（32 条目） |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.vrm` | 12,814,212 B | `2f3fe070fab3565fcdb1bc02634e3047694f306722dd803a108176b458e9d394` |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm` | 3,763,915 B | `7ec74a39d68a6b02f6bb13db4f63061e8bd33dc95d67934a9c8594dfad38beef` |
 
@@ -18,7 +18,7 @@
 
 ```powershell
 Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
-# 应为 fce117b38ddf690a9d7f386f348d2cf4bdae3352536994d13dac59ea1ebe8439
+# 应为 fecd7b5378e7ad80427ccde73ae6484d2527e54dc600612fd5bad246de1c16f8
 ```
 
 ## 2. 本版要点
@@ -27,6 +27,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 - 资产硬约束保持不变：`meshes=15 prims=31 tris=119661 joints=188 morphs=95`；物理弹簧 36 条；manifest 3680 条。
 - 发布观感：壳层 `applyReleaseToon()` 为亮色 2-band Toon（shadow 0.10 / rim 0.20 / faceLift 0.95 / 无描边），`WHALE3D_TOON=0` 可退回 Standard 对照。
 - 认知链与动作：ASR→LLM→TTS→UDP 情绪总线、口型 RMS、ARKit 表情、8 链手指 IK 均沿用既有已验证版本。
+- 运行侧摸头手势：2026-12-20 刷新包合入 v248–v270 壳补丁（私有仓 `d2e71d3`），点击头饰/头部触发右臂抬至头饰左缘 + 四指 IK 收拢，约 1.5 s 回落；chibi 回退 `UpperArm.R`；`wg3d.dll` 同步 v0.152.0。
 
 ## 3. 已完成的验收（证据索引）
 
@@ -43,11 +44,12 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 | 发肩静态接触定位 | 后颈隐藏接触 65 对 + 前侧长发束贴衣 885 对（仅占肩区头发顶点 2.8%） | 节 240，v226 |
 | 安装包 | 静默安装/卸载 exit 0；包内 headless exit 0；包内 0 号机位 vs v218_0 diff=0 | 节 233，v219 |
 | 发布候选 QA | 12/12 PASS（哈希、lint、manifest、zip、壳、侧车、guard 全一致） | 节 241，v227 |
+| 刷新包冒烟（v294） | 静默安装/卸载 exit 0；包内壳 `e86551b0…74c7b` + `wg3d.dll` v0.152.0；headless 0 号机位 vs `v218_0.png` diff>30=0 px；安装副本可见窗口点击 `(210,60)` 摸头链全就绪 | 节 309，`build/route_b/v294_release_refresh/` |
 
 ## 4. 已知限制（如实说明）
 
 - 安装包未签名（SignPath 申请被拒），首次运行可能触发 SmartScreen；请先按上表校验 SHA256。
 - 前侧长发束与女仆装前胸/肩线为模型自带贴合（静态 885 对交叉，占头发 2.8% 顶点），属造型层叠，不计划用局部推点硬清零；极端甩窗时会有有限滑动换对（峰值约 +10%），尾×衣片始终零新增。
-- 身体大角度急摆的穿模定量尚未测：引擎 self 采样路径跳过 `applyNodeRotationOverrides()`（`usesOzz=0`），`setNodeRotation` 不进入关节导出；需私有仓修引擎后再补测。
-- 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；8 链手指 IK 与运行侧手势壳层尚未接入产品。
+- 身体大角度急摆已有离线 LBS 上界扫描（台账节 254）；引擎内实时大角度急摆仍无逐帧碰撞体定量，且 self 采样路径跳过 `applyNodeRotationOverrides()`（`usesOzz=0`），需私有仓修引擎后再补测。
+- 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；运行侧手势已接入摸头（右臂 + 四指 IK），其他手势/双手互动尚未接入。
 - 许可口径：公开 `main` 分支为 MIT 历史归档，3D 引擎源码在私有仓、后续版本为 PolyForm Noncommercial；B 类署名/演示素材核准前不入公开仓。
