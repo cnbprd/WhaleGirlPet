@@ -9,6 +9,7 @@
 - 实测：新包静默安装 exit 0 → 包内 headless 0 号机位 vs `v218_0.png` diff>30=0 px / maxabs=1 → 安装副本真实可见窗口点击 `(210,60)`：`Head(proximity)` → `triggered` → `RightArm ready target=(-0.201,1.697,0.050)` → `finger chains 4/4 ready` → `Dynamics release`，`no usable=0` → 静默卸载 exit 0、卸载键移除；dev 包安装/卸载与壳哈希一致。
 - 可见窗口 soak：adult v218 600 s 真实桌面窗口 + 每 20 s 一次 OS 鼠标摸头共 30 次，`pick/triggered/RightArm/fingers 4/4/release` 均 30、`no usable=0`；fps 中位 27.8（末 29.0），稳态 RSS 174.7→175.1 MB、句柄 379→367，窗口响应/可见 40/40，正常退出 exit 0。chibi v47 干净复跑 300 s、15 次点击逐次 15/15 成功，`UpperArm.R ready / finger frame unavailable` 各 15、`no usable=0`，fps 中位 30.0、稳态 RSS 111.6→111.4 MB；证据 `build/route_b/v295_visible_soak/soak_summary.json`、`build/route_b/v297_chibi_soak_clean/chibi_soak_summary.json`。
 - 可见窗口漫步/拖拽：`WHALE3D_WANDER=1` 下从 x=1420 走到右缘折返（峰值 1496/1500），身体拖动 `(-140,-90)` 窗口精确跟随且按住 1.2 s 漂移 0，松开后恢复漫步；拖拽 body 不触发摸头，漫步中快速点脸仍触发右臂+四指摸头 1/1，`no usable=0`，exit 0；证据 `build/route_b/v298_wander_drag/wander_drag_summary.json`。
+- chibi v47 真实可见窗口补齐：漫步 x 1420→右缘 1500 折返（采样 1176–1500），行进中点击面部 `(210,100)` 触发摸头 1/1（`UpperArm.R ready=1 / finger frame unavailable=1 / no usable=0`）并继续行走 `-84 px`；静止身体 `(210,220)` 命中 `Chest kind=body` 不触发摸头，拖动 `(-140,-90)` 精确跟随、按住 1.2 s 漂移 `(0,0)`，exit 0；证据 `build/route_b/v300_chibi_wander/chibi_wander_summary.json`、`build/route_b/v301_chibi_drag_static/chibi_drag_static_summary.json`。
 - 已知限制不变：安装包未签名；拇指 6 骨零权重；运行侧仅摸头手势（右臂 + 四指 IK）接入，其他手势/双手互动未接；详见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。
 
 ## 2026-12-19：v3.4.3-test 3D 女仆预发布

@@ -3259,3 +3259,28 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **迭代说明（harness 修正，非产品缺陷）.** run1：采样从启动 2.5 s 后才开始，错过右缘折返且未抓到；且漫步行进中点击用 `click_client`（SetCursorPos 后 sleep 80 ms）时，窗口以 88 px/s 左移导致 `y=60` 顶点落空（鼠标 up 仍收到 Dynamics release，日志无 pick/trigger）。run2：改为启动即 0.4 s 间隔采样抓到 x=1488 折返；改 y=115 并缩短 move→down 延迟到 20 ms 后 head pat 成功；两处断言公式修正后 run3 全绿。证据归档 `build\route_b\v298_wander_drag\`（`wander_drag_summary.json`、`wander_drag.log`、`w298_walk_early/mid/pat.png`、`w298_drag_hold/after_release.png`、`run1/`、`run2/`）。
 
 **文档.** `docs\patches\README.md` 增「真实可见窗口漫步 / 拖拽 E2E（v298）」；`docs\release-3.4.3-maid-v218.md` 与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文再同步。无代码/资产/私有仓改动。下一节号 313。
+
+## 313. chibi v47 真实可见窗口漫步 + 行走中摸头 + 静止拖拽 — 通过（v299–v301，2026-12-20）
+
+**场景.** 补足成人 v298 未覆盖的 chibi 漫步与拖拽：同壳 `3d\whale3d.exe`（`E86551B0…4C7B` + `wg3d.dll` v0.152.0），模型 `assets/models/whale_girl_chibi_v47.wgm`，真实 OS 鼠标输入。
+
+**v300 漫步 + 行走中摸头（`CHIBI_WANDER_OK`，来源 `build\route_b\v300_chibi_wander\chibi_wander_summary.json`）.**
+
+| 项 | 结果 |
+|---|---|
+| 漫步与折返 | 0.4 s 采样 14 次：x 从 1420 升至右缘 1500 后自动折返左行至 1176，折返 1 次；日志 `wander: x=` 257 条、`wander: gait` 4 条 |
+| 行进中摸头 | 点击面部 `(210,100)`（20 ms 最小延迟）：`head_picks=1 / triggered=1 / UpperArm.R ready=1 / finger frame unavailable=1`，`no usable=0` |
+| 摸头后继续行走 | 抓帧后 0.9 s 窗口继续移动 `-84 px`；`Dynamics release=1` |
+| 退出 | 8.7 s / 522 ticks，`WM_CLOSE` exit 0，抓帧 `c300_walk_pat.png` 可见右臂抬至头侧 |
+
+**v301 静止拖拽（`CHIBI_DRAG_OK`，来源 `build\route_b\v301_chibi_drag_static\chibi_drag_static_summary.json`）.**
+
+| 项 | 结果 |
+|---|---|
+| 身体命中 | 点击 `(210,220)`：`pick: joint=Chest dist=3.253 kind=body`，`head_picks=0 / triggered=0`（不误触摸头） |
+| 拖拽 | 拖动 `(-140,-90)`：窗口位移精确 `(-140,-90)`；按住 1.2 s 漂移 `(0,0)` |
+| 松开后 | 位移 `(0,0)`（静止模式），`Dynamics release=1`，exit 0 |
+
+**v299 合并尝试（harness 时序对照，非产品缺陷）.** 在 chibi 漫步中同时做身体拖拽，run1 因 `SetCursorPos` 后睡 0.10 s 窗口左移 ~9 px，超过 `Chest` 关节球命中半径：拖拽成功但无 body pick；run2 把延迟缩到 0.02 s 后 mouse down 未落到窗口（窗口继续自行行走 `-81 px`、无拖动）。遂拆为 v300（行走 + 摸头）与 v301（静止拖拽）分别通过；成人 v298 已覆盖「行走中拖拽 → 暂停 → 恢复行走」。证据 `build\route_b\v299_chibi_wander_drag\`（含 `run1\`）。
+
+**文档.** `docs\patches\README.md` 增 chibi 漫步/拖拽节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 314。

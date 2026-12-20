@@ -107,6 +107,12 @@ owner 明确授权后已在真实私有仓应用合集、重编真实壳（`whal
 
 产品壳 `3d\whale3d.exe` 以 `WHALE3D_WANDER=1`、默认速度 88 px/s 启动，真实鼠标验证：① 窗口从 x=1420 向右走到边缘（采样最高 x=1496，屏幕 1920 − 窗宽 420 = 1500）后自动折返向左，`wander: gait` 正常 0→1 与回落；② 在身体 `(210,170)` 按下拖动 `(-140,-90)`，窗口精确跟随 `(-140,-90)`，按住 1.2 s 窗口漂移 `(0,0)`（漫步被拖拽暂停，gait 衰减、`cadence reset`）；③ 松开后 1.5 s 内恢复漫步（`resume_dx=-144`）；④ 拖拽的 body 命中 `RightArm kind=body` 不触发摸头；⑤ 漫步中快速点击面部 `(210,115)` 仍触发摸头（`triggered/RightArm ready/finger chains 4/4=1`，`no usable=0`），`WM_CLOSE` exit 0。证据 `build/route_b/v298_wander_drag/wander_drag_summary.json` 与 `w298_*.png`。
 
+## 真实可见窗口 chibi 漫步 / 拖拽（v299–v301）
+
+chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫步 + 行走中摸头（v300，`CHIBI_WANDER_OK`）**：8.7 s 内窗口 x 从 1420 走到右缘 1500 后折返，采样区间 1176–1500、折返 1 次，`wander: x=` 257 条、`wander: gait` 4 条；行进中快速点击面部 `(210,100)` 触发 1/1，`UpperArm.R ready=1 / finger frame unavailable=1 / no usable=0`，摸头后继续行走 `-84 px`，exit 0。② **静止拖拽（v301，`CHIBI_DRAG_OK`）**：身体 `(210,220)` 命中 `Chest dist=3.253 kind=body`（不触发摸头），拖动 `(-140,-90)` 窗口精确跟随 `(-140,-90)`，按住 1.2 s 漂移 `(0,0)`，松开后静止 `(0,0)`，exit 0。
+
+说明：v299 尝试在 chibi 漫步中同时做身体拖拽，因 chibi 躯干关节球命中半径窄、行进窗口 0.1 s 位移导致点选偏移（`run1`、run2 留存作 harness 时序对照），未作为产品缺陷；成人 v298 已验证「行走中拖拽 + 继续行走」，chibi 拆为 v300 行走 + v301 静止拖拽分别通过。证据 `build/route_b/v300_chibi_wander/`、`build/route_b/v301_chibi_drag_static/`、`build/route_b/v299_chibi_wander_drag/`。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。

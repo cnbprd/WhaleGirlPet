@@ -50,6 +50,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256
 | 可见窗口 10 分钟 soak | 600 s（35952 ticks）真实可见窗口、30 次 OS 鼠标点击 `(210,60)`：`pick/proximity/triggered/RightArm ready/fingers 4/4/release` 均 30，`no usable=0`；fps 中位 27.8（末 29.0），稳态 RSS 174.7→175.1 MB（峰值 175.2），句柄首 379/末 367（峰值 379），窗口响应 40/40、可见 40/40，WM_CLOSE exit 0 | 台账节 310，`build/route_b/v295_visible_soak/soak_summary.json` |
 | chibi 可见窗口 soak | 300 s 真实可见窗口、15 次 OS 点击 `(210,100)`：逐次核对 15/15，`pick/triggered/UpperArm.R ready/finger frame unavailable/release` 均 15，`no usable=0`；fps 中位 30.0，稳态 RSS 111.6→111.4 MB，句柄 386→374，响应/可见 20/20，exit 0 | 台账节 311，`build/route_b/v297_chibi_soak_clean/chibi_soak_summary.json` |
 | 可见窗口漫步 / 拖拽 | 漫步 88 px/s 右缘折返（x 最高 1496/上限 1500）、拖动 `(-140,-90)` 精确跟随、按住 1.2 s 漂移 `(0,0)`、松开 1.5 s 恢复漫步 `-144 px`；拖拽 body 命中不触发摸头，漫步中快速点脸触发摸头 1/1（右臂+四指 4/4），`no usable=0`，exit 0 | 台账节 312，`build/route_b/v298_wander_drag/wander_drag_summary.json` |
+| 可见窗口 chibi 漫步 / 拖拽 | 漫步 x 1420→右缘 1500 折返（采样 1176–1500），行进中点击面部 `(210,100)` 触发摸头 1/1（`UpperArm.R ready=1 / finger frame unavailable=1`）并继续行走 `-84 px`；静止身体 `(210,220)` 命中 `Chest kind=body` 不触发摸头，拖动 `(-140,-90)` 精确跟随、按住 1.2 s 漂移 `(0,0)`，exit 0 | 台账节 313，`build/route_b/v300_chibi_wander/chibi_wander_summary.json`、`build/route_b/v301_chibi_drag_static/chibi_drag_static_summary.json` |
 
 ## 4. 已知限制
 
