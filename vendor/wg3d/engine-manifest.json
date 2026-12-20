@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "66018aa5698f308a678037e1b8f333046739ed56",
-  "source_commit_subject": "release: v0.150.0 preview operator v29 unified offline verification",
-  "source_tag": "v0.150.0",
+  "source_commit": "276c1caba101ae9cb7078b70367ca59249b4a9ad",
+  "source_commit_subject": "release: v0.151.0 preview operator v30 lossless still WebP output",
+  "source_tag": "v0.151.0",
   "source_branch": "main",
-  "api_version": "0.150.0",
-  "api_version_int": 15000,
+  "api_version": "0.151.0",
+  "api_version_int": 15100,
   "c_abi_version": 1,
-  "built_at": "2026-12-20T18:47:23+08:00",
+  "built_at": "2026-12-20T19:25:15+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "BC61EE99630A84F98E21971A53839C71AC44ADFD7C14CA9B9DF4947BFAFC1570"
+    "sha256": "F7A70725CEE70CF3470F8D151C153E7A9C6FC91D090DA90D45B5F461FE7323F5"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "E0115E2E85619846AA2C790AC6B16F53D1DF6D1E9D870D28FEB8597BB95C8A48"
+    "sha256": "8CC6571B1DE8A110A630B7C90810FF4E232F59513FF2F36F03B22EB9D0A3961D"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
