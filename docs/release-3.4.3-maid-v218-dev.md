@@ -51,6 +51,7 @@ Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
 | chibi 漫步中拖拽（v313） | `WHALE3D_WANDER_SPEED=24`：拖拽身体命中 `Chest kind=body`、位移 `(-140,-90)`、按住漂移 `(0,0)`、松开恢复 `+33 px`；行走中点击头部 `Head(proximity)` → `UpperArm.R ready`、`no usable=0`，exit 0 | 节 325，`build/route_b/v313_chibi_wander_drag/` |
 | chibi 下落抓取取消 + 双空投排队（v314） | 下落中真实抓取 → `drop: cancelled`，抓后无落地/压缩；松手后连续两次托盘 1015 → `from=3/landed=2/squash=2/cancelled=1`，回到拖拽后位置，exit 0 | 节 326，`build/route_b/v314_chibi_drag_dropin/` |
 | Toon 描边开关壳层 A/B（v315） | 新增 `WHALE3D_TOON_OUTLINE_PX` 可选环境开关（默认 0 关闭）；四档可见窗口抓帧 std/toon0/toon_px1/toon_px2，默认无 outline pass，1–2 px 描边有黑边噪点，发布默认保持无描边 | 节 327，`build/route_b/v315_toon_outline/` |
+| v315 安装副本双回归（v316） | 生产包安装副本 Blink 托盘/设置 `BLINK_FIX_OK` 12/12 + 空投排队 `DROPIN_QUEUE_OK`，exit 0 无残留 | 节 328，`build/route_b/v316_installed_v315/` |
 
 ## 4. 已知限制（如实说明）
 

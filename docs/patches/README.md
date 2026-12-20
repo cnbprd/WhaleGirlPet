@@ -177,3 +177,7 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 ## Toon 描边环境开关与壳层 A/B（v315）
 
 私有仓 `hosts/win-shell/main.cpp`（`62b8cdf`）：`applyReleaseToon()` 增加 `WHALE3D_TOON_OUTLINE_PX=<0..4>`（默认 0 关闭）并打印 `Release toon: bands=2 shadow=0.10 rim=0.20 outlinePx=... faceLift=0.95`；重编壳 `CCB1277E…F928C6` 3,615,011 B。真实可见窗口 `build/route_b/v315_toon_outline/toon_outline_ab_e2e.py` 四档 `std/toon0/toon_px1/toon_px2` 全部 exit 0：默认 `toon0` 无 outline pass、亮色 2-band 最干净；px1/px2 在肩颈/头发内侧有黑边与点状噪点，**发布默认保持无描边**。v314 回归 `CHIBI_DRAG_DROPIN_OK`；v315 重打包生产包 `2192789683cf9f2e6d36a457c06b931120e58ce5331ee6865219cf1d01370942`（12,083,608 B）、dev 包 `95b53f02…ef`（12,083,613 B）、zip `d4613d2d…4fb5`（11,686,517 B），安装副本默认启动确认 `outlinePx=0.00` 退出 0。
+
+## v315 安装包安装副本双回归（v316）
+
+生产包 `WhaleGirlPet-Setup-3.4.3-maid-v218.exe`（`2192789683…42`）静默安装 exit 0，安装副本 `whale3d.exe` `CCB1277E…F928C6` / `wg3d.dll` `DF7B1004…0BDFB` / `whale_girl.wgm` `0EF77D6A…D52975` 一致；安装副本 `installed_blink_e2e.py` 输出 `BLINK_FIX_OK`（12/12）、`installed_dropin_queue_e2e.py` 输出 `DROPIN_QUEUE_OK`，均 exit 0 无残留；卸载 exit 0、目录清理。证据 `build/route_b/v316_installed_v315/`。
