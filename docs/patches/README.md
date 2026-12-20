@@ -117,6 +117,10 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 
 `WHALE3D_DROPIN=1`、`WHALE3D_DROPIN_TRACE=1` 启动产品壳（成人 v218 与 chibi v47 各一轮，脚本 `build/route_b/v302_dropin/dropin_e2e.py`，输出 `DROPIN_ALL_OK`）：窗口由目标 `y=430` 先移到屏幕上方 `y=-580`（`DropIn: initial=1 gravity=2600`），沿固定步长自由落体 1010 px 回到 `y=430`，轨迹日志严格单调加速（chibi 25 条、成人 21 条 trace）；落地 `impact=2340 px/s`（成人）/`2297 px/s`（chibi），触发 `squash impulse=1.00 fx=on`；落地后窗口 rect 精确停在 `(1420,430,1840,1050)` 且不再漂移，点击头部触发摸头 1/1（成人 `RightArm ready=1 / fingers 4/4=1`，chibi `UpperArm.R ready=1 / finger frame unavailable=1`，`no usable=0`），`WM_CLOSE` exit 0。证据 `build/route_b/v302_dropin/dropin_*_summary.json`、`dropin_*_fall_*.png`、`dropin_*_landed.png`、`dropin_*_pat.png`。
 
+## 真实可见窗口托盘菜单 E2E（v303）
+
+产品壳成人 v218 启动后，用真实 OS **右键点击身体** `(210,150)` 打开原生托盘菜单（截图 `tray_menu_open.png`：隐藏窗口 / 动画 / 让她走走 / 空投下来 / 表情 / 设置… / 退出），用真实键盘方向键+回车逐项选择，脚本 `build/route_b/v303_tray_menu/tray_menu_e2e.py` 输出 `TRAY_MENU_OK`：① `让她走走` → 日志 `Tray menu command=1014 foreground=1`、`Wander: on`，窗口 x 1420 走到右缘 1500 后折返至 1418（`dx=-82`）；② 行进中再次右键选 `让她走走` → `Wander: off`，窗口静止 `dx=0`；③ `空投下来` → `Tray menu command=1015`、`DropIn: requested from the tray`，从 `y=-580` 落 1010 px 回 `y=430`（`impact=2253 px/s`、`squash impulse=1.00 fx=on`），x 保持在 1398，落地后点击头部摸头 1/1（`RightArm ready=1 / fingers 4/4=1 / no usable=0`）；④ `设置…` → `Tray menu command=1003`，弹出真实 Win32 设置窗 `鲸鱼娘 · 设置`（`tray_settings_open.png`，可见模型/动画/表情/采样器下拉与当前状态），`WM_CLOSE` 后设置窗消失、主窗口恢复可按；⑤ `退出` → `Tray menu command=1004 foreground=1`，进程 exit 0、无残留。证据 `build/route_b/v303_tray_menu/tray_menu_summary.json`、`tray_menu.log`、`tray_*.png`。
+
 ## 后续（非阻塞）
 
 1. ~~长时桌面窗口 soak~~ — v295（adult 600 s）与 v297（chibi 300 s）均完成，见台账节 310/311。

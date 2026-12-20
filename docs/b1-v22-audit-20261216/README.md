@@ -3303,3 +3303,19 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **迭代说明（harness 修正，非产品缺陷）.** run1（留存 `run1\`）在窗口刚创建时 `GetWindowRect` 读到其初始目标位 `y=430`，误判为已落地并提前 0.8 s 后取 rect（此时窗口已在下落至 y=-110），导致随后点击落空、`exit_code=1`；改为先等日志出现 `drop: from y=` 再开始采样，并以日志 `drop: landed at y=` 且 rect 回到 `y=430` 为落地判据，run2 双模型全绿。另：`fall` 汇总里的 `sample_monotonic_down` 字段受 OS 窗口 rect 采样抖动影响未写入断言，轨迹单调性以引擎日志 `drop: y=…` 为准。
 
 **文档.** `docs\patches\README.md` 增空投落地节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 315。
+
+## 315. 真实可见窗口托盘菜单 E2E（右键 + 键盘）— 通过（v303，2026-12-20）
+
+**场景.** 成人 v218 正常启动（无环境变量触发）后用真实 OS 鼠标右键点击身体 `(210,150)` 弹出原生 `TrackPopupMenu` 菜单，再以真实键盘方向键+回车逐项触发；脚本 `build\route_b\v303_tray_menu\tray_menu_e2e.py`，输出 `TRAY_MENU_OK`。菜单实际可见项（`tray_menu_open.png`）：隐藏窗口 / 动画 / 让她走走 / 空投下来 / 表情 / 设置… / 退出（本资产 `Tray clips: 2 [idle walk]`，无「播放一次」）。
+
+| 菜单项 | 实测结果 |
+|---|---|
+| 让她走走（on） | `Tray menu command=1014 foreground=1`、`Wander: on`；窗口 x=1420 → 右缘 1500 后折返至 1418（采样 `dx=-82`），抓帧 `tray_wander_on.png` |
+| 让她走走（off） | 行进中再次真实右键选中：`Wander: off`；随后 0.65 s 窗口 rect 不动 `dx=0`，抓帧 `tray_wander_off.png` |
+| 空投下来 | `Tray menu command=1015 foreground=1`、`DropIn: requested from the tray`；从 `y=-580` 落 1010 px 回 `y=430`，`impact=2253 px/s`、`squash impulse=1.00 fx=on`；落点 x=1398 不变；抓帧 `tray_drop_fall_1/2.png`、`tray_drop_landed.png`；落地后点击头部 `(210,60)` 摸头 1/1（`RightArm ready=1 / fingers 4/4=1 / no usable=0`），之后 rect 仍为 `(1398,430,1818,1050)` |
+| 设置… | `Tray menu command=1003 foreground=1`，弹出真实 Win32 窗口 `鲸鱼娘 · 设置`（rect `(1395,530,1821,949)`，截图 `tray_settings_open.png`：模型/动画/表情/采样器下拉、交叉淡入、当前状态）；`WM_CLOSE` 后设置窗消失、主窗口恢复可用 |
+| 退出 | `Tray menu command=1004 foreground=1`，进程 exit 0，无残留 `whale3d` |
+
+**观察（非阻塞）.** 设置窗模型下拉共枚举出 140 个 `.wgm`（日志 `Settings models: 140 [...]`，含 v66–v218 历代测试模型），功能可用但列表冗长；是否只保留发布模型/分组折叠待产品拍板，本轮不改。
+
+**文档.** `docs\patches\README.md` 增托盘菜单 E2E 节；发布说明与 `CHANGELOG.md` 增补；GitHub `v3.4.3-test` 正文同步。无代码/资产/私有仓改动。下一节号 316。
