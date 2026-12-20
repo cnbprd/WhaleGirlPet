@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "85ba6ec13297990fbb9e0be403ba4634af6a7d46",
-  "source_commit_subject": "release: v0.149.0 preview operator v28 offline APNG and GIF verification",
-  "source_tag": "v0.149.0",
+  "source_commit": "66018aa5698f308a678037e1b8f333046739ed56",
+  "source_commit_subject": "release: v0.150.0 preview operator v29 unified offline verification",
+  "source_tag": "v0.150.0",
   "source_branch": "main",
-  "api_version": "0.149.0",
-  "api_version_int": 14900,
+  "api_version": "0.150.0",
+  "api_version_int": 15000,
   "c_abi_version": 1,
-  "built_at": "2026-12-20T18:07:38+08:00",
+  "built_at": "2026-12-20T18:47:23+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4047598,
-    "sha256": "0B969B476FA6F2E1F0E56EF63328292CA8D824EA05EF144CC8C484F6D1C0EEB1"
+    "sha256": "BC61EE99630A84F98E21971A53839C71AC44ADFD7C14CA9B9DF4947BFAFC1570"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 599288,
-    "sha256": "B7383F6F2E27C14FBB302BB4581C86FCF842CA6FA59B0FC0D166418B2903ED5D"
+    "sha256": "E0115E2E85619846AA2C790AC6B16F53D1DF6D1E9D870D28FEB8597BB95C8A48"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
