@@ -3520,3 +3520,14 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **问题与改动.** 工作树 `3d\assets\models\whale_girl.wgm` 长期为旧 67,928 tris（7,548,477 B / `61bad078…db5de`），且没有任何 `whale_girl.tex*.msz` 侧车；而 v3.4.3-test 安装包 payload 为 119,661 tris（3,763,265 B / `0ef77d6a…e52975`）并带 25 个 `.msz` 侧车（共 5,990,365 B）。本轮从 `build\3d-installer-stage\3.4.3-maid-v218-dev\assets\models\` 复制 `whale_girl.wgm` + `whale_girl.tex0..24.msz` 到 `3d\assets\models\`，并更新 `3d\assets_manifest.json` 中 `models/whale_girl.wgm` 的 sha256 为 `0ef77d6a94819b37616c898c04433c5e0d5c8fbb55c33204804ae773d4e52975`；旧文件与旧 manifest 备份在 `build\route_b\v318_sync_canonical\backup\`。旧 `whale_girl.glb/vrm` 未动，作为历史源文件保留。
 
 **壳层实收.** 直接用工作树 `3d\whale3d.exe`（v315 壳 `CCB1277E…F928C6`）+ 工作树 `3d\wg3d.dll`（0.153.0）+ 同步后的 `assets/models/whale_girl.wgm` 真实可见窗口启动：日志 `Cooked model loaded: assets\models\whale_girl.wgm (119661 triangles, 208 nodes, 15 meshes)`，`Release toon: bands=2 shadow=0.10 rim=0.20 outlinePx=0.00 faceLift=0.95`，无 outline pass，exit 0；抓帧 `v318_worktree_default.png` 目视为完整女仆装、蓝白耳鳍、蓝鲸围裙标、黑白裙摆、白袜黑鞋的正常亮色模型。证据 `build\route_b\v318_sync_canonical\`（`v318_worktree.log`、`v318_smoke_summary.json`、`runner.log`），脚本 `build\body\_smoke_v318_worktree.py`。下一节号 331。
+
+## 331. 运行时弹簧碰撞体覆盖审计（v319，2026-12-21）
+
+**目标与输入.** 承接 v317 索引出的“头发-肩部穿模更高发”，先审计当前运行时弹簧碰撞体与模型内置 VRM collider 的覆盖差异，不改引擎/资产。使用工作树 canonical v218 VRM + 真实可见窗口 `3d\whale3d.exe`（v315 壳）输出 `WHALE3D_DUMP_JOINTS=joints.tsv`（188 joints，idle 2.6 s）与日志；脚本 `build\body\_probe_v319_joints.py`、`build\body\_audit_v319_spring_colliders.py`，证据 `build\route_b\v319_hair_shoulder\`（`joints.tsv`、`v319_probe.log`、`v319_collider_audit.txt`、`runner_audit.log`）。
+
+**审计发现（实测 + 源码核对）.**
+- 模型 `VRMC_springBone` 自带 **28 个球碰撞体 / 12 个 colliderGroup / 36 条弹簧链**（15 条 Hair、6 条 Skirt、1 条 Tail、其余 14 条无组），头发组为 `[3,4,7,5,8,6,9,1,0,2]`（Head、左右 UpperArm、左右 LowerArm、左右 Hand、UpperChest、Spine、Neck）。
+- 运行时日志 `Spring colliders: 3 spheres`；私有仓 `src/model.cpp::initSprings()` 并未解析 `VRMC_springBone.colliders/colliderGroups`，只用硬编码名字做后缀查找：实际只命中 Head `J_Bip_C_Head` r0.080、Neck `J_Bip_C_Neck` r0.040、Chest→`J_Bip_C_Chest` r0.080（因为后缀 `chest` 先命中 Chest，未命中 y=1.305 的 `J_Bip_C_UpperChest`）。`LeftShoulder/RightShoulder` 对 `J_Bip_L/R_Shoulder` 后缀不匹配，**肩部球体为 0**。
+- 静止姿态 15 条 Hair 链的末端对旧 3 球全部在球外（最小净空 +14.4～+194.8 mm），`WHALE3D_SPRING_COLLIDE_TRACE=1` 无 pushes；但按模型自带 VRM 球，2 条发尾已位于 UpperChest 球内：`J_Sec_Hair3_06_end` 净空 **−20.9 mm**、`J_Sec_Hair3_08_end` 净空 **−6.1 mm**。即模型自带碰撞配置未被运行时使用，且现有 3 球也覆盖不到上胸/肩/臂。
+
+**判断与后续.** 这解释了头发-肩部在转头/抬手时更易穿：不是模型没配碰撞，而是运行时忽略了 28 个 VRM 球与 per-spring colliderGroups。下一步候选修复：在 `initSprings()` 解析 VRMC colliders/groups（含 offset/radius 和按链绑定），并可额外补 ShoulderRuffle/肩部球；改完需重编 DLL + 壳层回归。本轮只读审计，无源码/资产/安装包改动。下一节号 332。
