@@ -63,6 +63,8 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 - **非对称修正抓帧（v283）**：2.5 s 隐藏 harness 重抓 `adult y=60`（帧 58 右手贴头饰左缘、四指链 4/4 ready）、`chibi y=100`（帧 58 右臂抬至头侧）与 `chibi y=205`（无 `pick:`/`triggered`、帧 58 垂臂站姿，确认不再误触发）；拼图 `build/route_b/v283_contact_sheet.png`、手部 4× 裁图 `v283_adult60_hand4x.png`。
 - **chibi v47 跨模型复核（v272–v274）**：点击 `(210,100)` 命中 `Head(proximity)` → `UpperArm.R ready`，`finger frame unavailable` 按既有 Q 体逻辑跳过；16.5 s 连续 10 次点击 10/10 抬臂、每轮仅一条 finger 提示、无崩溃；纵向命中图 y=88–120 为兜底、y=160 为 Head、y=180–200 为 Neck（head）、y=205 不触发、y≥208 为 Chest/Spine（body），y≤80 不触发。
 
+- **四指 IK 定量复核（v284）**：在隐藏 harness 采样右手指关节坐标（`WHALE3D_FINGER_TRACE=1`，非补丁）：摸头保持时 Index/Middle/Ring/Little 弯曲角由静止约 160° 收至 68°/71°/77°/86°（Δ −92°/−88°/−83°/−74°），指根-指尖弦长缩至 66%–75%；释放后弯曲角与弦长恢复到静止值（≤0.6° / ≤0.1 mm）。`0.4 s` 连点 6 次 `RightArm ready`/`finger chains 4/4 ready` 各仅 1 次（链复用），停止续点并释放后四指回到静止角（Δ≤0.2°）。汇总 `build/route_b/v284_fingertrace_summary.json`。
+
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 
 ## 真实可见窗口 E2E 快速坐标（420×620 客户区，x=210）
