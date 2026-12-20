@@ -2959,3 +2959,9 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 **合集与索引.** 新增 `docs/patches/whale3d-shell-v248-v263-cumulative.patch`（10,297 B，SHA256 `fd8af19d937d3d6a2bc0535303d70d2059b6cb524afa9d91a8baae4838af5e3b`，1 file changed / 100 insertions / 8 deletions），对私有基线 `git apply --check` = 0；`docs/patches/README.md` 更新到 v248–v263。
 
 **私有仓观察.** 本轮结束 `git status --porcelain` 显示 29 行（28 个 M + 1 个未跟踪 docs 文件），为外部工作区状态；`hosts/win-shell/main.cpp` 未变，本轮只读取未写入。下一节号 277。
+
+## 277. v264 v263 重复 pat 20 s 长跑 — 10 轮全到新目标，最低 fps 29.9（2026-12-20）
+
+**场景.** 临时 harness `shellsrc_soak263h`（= v263 源码 + hidden/auto-wave/repeat 钩子；`WHALE3D_PAT_REPEAT=1` 每 2.0 s 触发 1.2 s pat），`--duration=20 --fixed-dt=1/30 --model v218`，`WHALE3D_WAVE_AUTO=1`、`WHALE3D_PAT_REPEAT=1`、`WHALE3D_WAVE_TRACE=1`，隐藏窗口。exit 0，`fixed-step ticks=599 elapsed=19.9667`（`build/route_b/v264_soak263_report.txt`）。
+
+**结果.** `Wave: chain RightArm ready` ×10；`Wave: finger chains 4/4 ready` ×10；`no usable` 0；`finger frame unavailable` 0；最低 `fps=29.9`。目标首轮 `(-0.200,1.699,0.065)`、末轮 `(-0.200,1.697,0.050)`；trace：第 1 轮 pat `hand=1 (-0.288,0.795) pos=1 (-0.200,1.699,0.065) elbow=(-0.298,1.517,0.007)`→释放 `(-0.354,1.026,-0.020)`；第 2 轮 pat `pos=1 (-0.201,1.698,0.054) elbow=(-0.297,1.515,-0.004)`→释放 `(-0.354,1.030,-0.028)`。`docs/patches/README.md` 同步补入该证据并修正表格标点。私有仓 `main.cpp` 未动。下一节号 278。
