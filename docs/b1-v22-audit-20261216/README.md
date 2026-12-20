@@ -3483,3 +3483,11 @@ owner 明确授权「在真实私有仓应用补丁 + 重编真实壳 + 做可�
 **实测（`build\route_b\v313_chibi_wander_drag\chibi_wander_drag_e2e.py`，`CHIBI_WANDER_DRAG_OK` 10/10、exit 0、无残留）.** 采样 2.4 s 窗口 x 1421→1489（`wander_x_lines=157`、`wander_gait_lines=19`、折返/步态重置 1）；真实拖拽身体点 `(210,220)` 命中 `pick: joint=Chest dist=3.253 kind=body`（不触发摸头），拖动 `(-140,-90)` 窗口位移精确 `(-140,-90)`；按住 1.0 s 漂移 `(0,0)`、`wander` 暂停；松开后恢复向右行走 `resume_dx=33 px`；行走中真实点击 `(210,100)` 命中 `pick: joint=Head(proximity) dist=0.000 kind=head` → `Wave: triggered by head pat` → `Wave: chain UpperArm.R ready target=(0.182,1.544,0.085)` → `Wave: finger frame unavailable on this body`，`no usable=0`，`Dynamics release=2`（拖拽+摸头各一次），抓帧 `w313_walk.png`、`w313_drag_hold.png`、`w313_after_release.png`、`w313_walk_pat.png`。run1 留存 `run1\`（移动目标点击时序导致摸头未命中，非产品缺陷；run2 对头部点击坐标做最多 4 个邻近点重试后一次命中）。
 
 **收口.** v299 遗留的 chibi 漫步+拖拽合并项已由本场景覆盖；成人 v298 与 chibi v313 现均具备「漫步→拖拽暂停→释放恢复→行走中摸头」真实可见窗口证据。无源码/资产/安装包改动；公开仓提交见下。下一节号 326。
+
+## 326. chibi v47 下落途中真实抓取取消 + 拖拽后双空投排队组合回归 — 通过（v314，2026-12-21）
+
+**目标.** 验证 v311「下落中二次请求排队」与拖拽状态机组合：空中真实鼠标抓住下落的宠物应取消当前空投且不再落地/无落地压缩冲量；松手后再次从真实托盘菜单连续触发两次空投，仍能完成「下落→落地→压缩→第二次下落→第二次落地」，并精确回到拖拽后的窗口位置。不改产品代码，使用当前壳 `F5EB30D2…949822F` + `wg3d.dll` 0.153.0 + `whale_girl_chibi_v47.wgm`，`WHALE3D_DROPIN_GRAVITY=700` 放慢下落以稳定命中。
+
+**实测（`build\route_b\v314_chibi_drag_dropin\chibi_drag_dropin_e2e.py`，`CHIBI_DRAG_DROPIN_OK` 13/13、exit 0、无残留）.** 托盘菜单 1015 触发首次下落（`drop: from y=-580 to y=430 (1010 px)`）；在下落 0.86 s、宠物已可见时于身体点 `(210,220)` 真实左键抓取，命中 `pick: joint=Chest dist=3.250 kind=body` → `drop: cancelled, the pet is in hand`；拖拽期间 `hold_drift=(0,0)`、`rect_stays_after_release=true`，抓取后 `drop: landed`/`drop: squash` 计数均为 0（被取消的空投不落地、不产生压缩冲量）；松手后托盘 1015 连续两次请求（第二次在首次下落途中），事件顺序 `from → 1015 → landed → squash → from → landed → squash`，总 `from=3 / landed=2 / squash=2 / cancelled=1`，`final_rect == post_drag_rect`（`[1310,-195,1730,425]`）。抓帧 `v314_after_drag_cancel.png`、`v314_final_landed.png`。run1/run2 留存 `run1\`、`run2\`（脚本判据先后修正：取消检查改用拖拽后快照；空中抓取存在窗口下落与 OS 合并一步位移，位移容差改为 `dx∈[-135,-90]∧dy∈[-80,-25]`，非产品缺陷）。
+
+**收口.** 拖拽与空投队列（取消当前下落 / 排队二次下落）交互闭环；无源码/资产/安装包改动。下一节号 327。

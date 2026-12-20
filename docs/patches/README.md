@@ -169,3 +169,7 @@ chibi v47 同壳（`3d\whale3d.exe` + `wg3d.dll` v0.152.0）补齐：① **漫�
 ## chibi v47 漫步中拖拽与行走中摸头闭环（v313）
 
 补足 v299 测试时序遗留。当前产品壳（`whale3d.exe` `F5EB30D2…949822F` + `wg3d.dll` 0.153.0）+ `whale_girl_chibi_v47.wgm`，以 `WHALE3D_WANDER=1`、`WHALE3D_WANDER_SPEED=24` 放慢移动让真实 OS 鼠标在移动窗口上稳定命中：`build/route_b/v313_chibi_wander_drag/chibi_wander_drag_e2e.py` 输出 `CHIBI_WANDER_DRAG_OK`（10/10、exit 0、无残留）——采样 x 1421→1489（`wander_x_lines=157`），真实拖拽 `(210,220)` 命中 `Chest kind=body`、窗口位移 `(-140,-90)` 精确、按住 1.0 s 漂移 `(0,0)`、松开恢复行走 `+33 px`；行走中点击 `(210,100)` 命中 `Head(proximity)` → `UpperArm.R ready target=(0.182,1.544,0.085)` → `finger frame unavailable`，`no usable=0`、`Dynamics release=2`。证据 `build/route_b/v313_chibi_wander_drag/`（含 `run1/` 时序误报）。
+
+## chibi v47 下落抓取取消 + 双空投排队组合回归（v314）
+
+当前产品壳（`whale3d.exe` `F5EB30D2…949822F` + `wg3d.dll` 0.153.0）+ `whale_girl_chibi_v47.wgm`，`WHALE3D_DROPIN_GRAVITY=700`。`build/route_b/v314_chibi_drag_dropin/chibi_drag_dropin_e2e.py` 输出 `CHIBI_DRAG_DROPIN_OK`（13/13、exit 0、无残留）：真实托盘 1015 首次下落，下落 0.86 s 时真实左键抓身体 `(210,220)` 命中 `Chest kind=body` → `drop: cancelled, the pet is in hand`，抓后 `landed=0/squash=0`；松手后托盘连续两次 1015（第二次在下落中）→ 总 `from=3 / landed=2 / squash=2 / cancelled=1`，`final_rect == post_drag_rect`（`[1310,-195,1730,425]`）。证据 `build/route_b/v314_chibi_drag_dropin/`（含 `run1/`、`run2/` 判据修正）。
