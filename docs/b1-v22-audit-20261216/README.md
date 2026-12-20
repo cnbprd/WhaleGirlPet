@@ -3086,3 +3086,7 @@ R 各指 x 取镜像（+10.5 / +10.8 / +9.4 / +7.7），y/z 同左。
 ## 293. v280 逐条 7 补丁 vs v248–v270 合集等价复核 — 结果文件 SHA256 完全一致（2026-12-20）
 
 **做法.** 复制私有基线 `hosts/win-shell/main.cpp` 到 `build/route_b/applycheck_seq270`，按顺序应用 v248→v251→v254→v255→v262→v263→v270，7 个补丁全部 `rc=0`。结果文件 SHA256 `4EE70105313B302BB8A11FAB57E58AB8EA45B003A6E7A49F28C4189D270043D2`，与 `applycheck_v270b`（直接应用 `whale3d-shell-v248-v270-cumulative.patch`）的结果文件 SHA256 完全相同（`identical=True`）。`docs/patches/README.md` 验证口径已更新。报告 `build/route_b/v280_seq_vs_cum.txt`。无代码/补丁改动，私有仓未动。下一节号 294。
+
+## 294. v281 补丁索引新增真实窗口 E2E 快速坐标表（2026-12-20）
+
+**改动.** `docs/patches/README.md` 增加“真实可见窗口 E2E 快速坐标（420×620 客户区，x=210）”表：adult v218 `(210,60)` 头饰兜底、`(210,84)` 头发/脸（含目标手位与释放归位 trace 预期）、`(210,150)` 衣领 body；chibi v47 `(210,100)` 头/脸（`UpperArm.R ready` + 每轮一次 finger 提示）、`(210,220)` 胸部 body。并注明坐标为 420×620 客户区像素、缩放时同比例换算。仅文档更新，无代码/补丁改动，私有仓未动。下一节号 295。

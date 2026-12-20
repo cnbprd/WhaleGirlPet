@@ -63,6 +63,18 @@ git -C F:\whale3d\WhaleGirl3DEngine apply F:\WhaleGirlPet\docs\patches\whale3d-s
 
 以上 harness 环境变量（`WHALE3D_FORCE_GAZE` / `WHALE3D_PAT_REPEAT` / `WHALE3D_SHOT_PREFIX` / hidden / auto-wave）只存在于 `build/route_b/shellsrc_*` 临时源码，不属于本目录任何补丁。
 
+## 真实可见窗口 E2E 快速坐标（420×620 客户区，x=210）
+
+| 模型 | 点击位置 | 预期（`WHALE3D_WAVE_TRACE=1` 日志） |
+|---|---|---|
+| adult v218 | `(210, 60)` 头饰顶部（兜底） | `pick: joint=Head(proximity) kind=head` → `Wave: triggered by head pat` → `RightArm ready target≈(-0.201,1.70,0.08)` → `finger chains 4/4 ready` |
+| adult v218 | `(210, 84)` 头发/脸 | `kind=head` → 同上；约 0.25 s 后 `trace: pos=1 (-0.201,1.701,0.081)`，1.5 s 后 `wave_left` 转负并回到 `pos=1 (-0.354,1.030,-0.028)` |
+| adult v218 | `(210, 150)` 衣领 | `pick: joint=J_Sec_L_CollarRibbon_01 kind=body`，不触发 |
+| chibi v47 | `(210, 100)` 头/脸 | `Head(proximity) kind=head` → `UpperArm.R ready` → `finger frame unavailable`（每轮一次），不崩溃 |
+| chibi v47 | `(210, 220)` 胸部 | `Chest kind=body`，不触发 |
+
+提示：真实窗口的坐标是客户区像素；若桌面缩放或窗口大小变化，以窗口客户区 420×620 为基准按比例换算。
+
 ## 待授权后才能做（真实私有仓）
 
 1. 应用最新合集/逐条补丁到 `F:\whale3d\WhaleGirl3DEngine`，重编 `hosts\win-shell`。
