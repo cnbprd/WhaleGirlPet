@@ -1,0 +1,27 @@
+[1/5] patch file hashes
+  v248-shell-wave-endbone.patch  633 B  2c1d99fb0fab964b3a898a4b10d6ab5da59e53dc6b7c53903e984e58ed2bacc6
+  v251-shell-pat-fingers.patch  6901 B  e8dbafa6155b6dcbf8cb1b009f0d8e774cc7347b579eb81090b5194605a2c985
+  v254-shell-wave-trace-names.patch  1028 B  ca82d88149a1b46f2afd205c15026f6464f6c1b8f7b5584dd7f702f3f48ae3a1
+  v255-shell-ik-probe-bip-chains.patch  957 B  37826a77459b3b6ca7610e238dd9cf72b09bab4fd7e5574d5386ce1fb2170c3f
+  v262-shell-wave-weight-once.patch  1785 B  d8af00f4cb33c9751490b1136b3bb0840a7ab742fe893581a55a64c57869e6d0
+  v263-shell-pat-target-near-head.patch  1181 B  226c9d47fa80136a97ea66f54312671e0f93a1ccd0eb5afb75e6fa703de18269
+  v270-shell-head-click-fallback.patch  2730 B  ade08f181a223f1c4a18ab8ab11af84fbb73a9cd6bc17a192f5d92deedaf5cc7
+  whale3d-shell-v248-v270-cumulative.patch  12696 B  543a13851844ef350966041ead1ae50cb2bbe2a0f0d0715784cfb66f28b7d4d2
+[2/5] cumulative apply
+  rc=0
+[3/5] sequential apply
+  ok v248-shell-wave-endbone.patch
+  ok v251-shell-pat-fingers.patch
+  ok v254-shell-wave-trace-names.patch
+  ok v255-shell-ik-probe-bip-chains.patch
+  ok v262-shell-wave-weight-once.patch
+  ok v263-shell-pat-target-near-head.patch
+  ok v270-shell-head-click-fallback.patch
+[4/5] result comparison
+  cumulative=88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396
+  sequential=88CA5F9A4330910C1BA36020070A444E438D681C9F4740768C9156B1B02B7396
+  identical=True
+[5/5] read-only private repo check
+  private main.cpp dirty=[]
+  private apply --check rc=0
+VERIFY OK
