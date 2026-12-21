@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `9251A3A92A6792686DDE0A49364B5480D211CDDFE6653A731F931B386CAF06B9` |
+| 壳 SHA256 | `3607BFEC56253B1639395B2D8D56FD06EBCA1EAE4D314535C46CAA99648912D1` |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -293,6 +293,17 @@ v3.5.9 的惯性上线后，本轮补做了动作包络下的尾/发/裙逐三�
   - 审计复跑（最坏目标包络 16 姿态）：hair 对裙/躯干/腿新增均为 0（`hair-arms` 只增不减基线 258 对，不计）；`tail3` 对裙命中 0、tail3 最小间距 0.0679–0.0885 m（≥0.030）、裙重叠 380–398 对（基线 394，≤1.2×=472）、裙最大穿入 0.0585–0.0629 m（≤基线+5 mm=0.0691 m）；`GATE: PASS`，退出码 0。tail-hair 重叠仅作信息记录（最坏符号组合 332 对，旧尾/裙门禁不含），非门禁项。
   - 演示 GIF 重录：`qban_actions.gif` 112 帧 / 330×480 / 2,383,178 B（SHA-256 `4E65B0614BEA71AD66AF413BD884A7F8AC4A3AD97791C50195DD7203FE74DF3E`）。
 - 边界说明：hair.R 为 2 节链、响应比 3 节尾链更猛（实测同输入下 hair 角位移约为尾链 2 倍），且待机摆动本身已占 hair 目标的大部分；按最坏目标包络把 hair |z| 压到 ≤0.114 后，尾巴惯性仍可见但幅度明显小于 v3.5.9 原增益。若后续想要更强惯性，需要引擎提供分链增益或裙体碰撞，而不是继续加全局系数。
+
+## 惊讶表情的 Q 版“一缩”冲量（2026-12-22，v3.5.11-qban）
+
+`surprised` 的白名单与引擎 morph 链路此前已实证可用，但相对 neutral 的像素差偏弱（早期 450×660 约 1.46–2.02）；本轮在不改 `wg3d.dll`、不改模型 morph 权重的前提下，给惊讶到达时补一个 Q 版身体的“一缩 + 回弹”表现层冲量，提高 150×220 小尺寸下的辨识度。
+
+- 改动（只改 `hosts/win-shell/main.cpp`，引擎 `9b1752e`）：UDP emotion 成功应用且名称为 `surprised`/`surprise`、`intensity > 0.05` 且 dynamics 开启时，调用 `dynamics.applyImpulse(0, 0, clamp(0.45·intensity, 0.08, 0.55))`；日志 `Emotion startle: surprised intensity=0.90 squashImpulse=0.40`。纯壳层表现，不改表情白名单、打盹/低打扰/动作互斥逻辑。
+- 实测（`_test_surprised_strength.py`，标签 `startle`；`ignored_count 0`，日志两条 `Emotion startle`）：
+  - 450×660 `surprised_face_compare_450x660_startle.png`：相对 neutral 全帧平均像素差 surprised `2.30 / 2.40 / 2.72`（happy `2.43 / 2.64 / 2.98`、sad `1.88 / 2.36 / 2.95`）；面部 ROI `14.89 / 13.60 / 13.54`。
+  - 150×220 `surprised_face_compare_150x220_startle.png`：全帧平均像素差 surprised `4.84 / 5.12 / 5.96`（happy `4.29 / 4.50 / 5.02`、sad `1.86 / 1.97 / 2.51`）；面部 ROI `33.49 / 31.20 / 33.96`。对比此前 450 口径的 1.46–2.02，惊讶辨识度已不低于 happy。
+- 新壳：`3,760,187 B / 3607BFEC56253B1639395B2D8D56FD06EBCA1EAE4D314535C46CAA99648912D1`；演示 GIF 重录 `2,458,971 B / 69CCFF40C78A70211D53E385F688AC29B5B659BDB9141F2068939EDBB95D4BF1`。
+- 边界说明：冲量由 dynamics 弹簧回弹，0.85 s 采样帧仍可见轻微压缩/倾斜；未加汗滴或漫画冲击符号，强度只按 packet 的 `intensity` 线性缩放，不持久化。
 
 ## 重新烘焙（三步）
 
