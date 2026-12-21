@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `BB47A27E04D77B2F35D4EC98D6356991F7E49F200DB5239AAEE73DFC860647C6`（`3,776,599 B`，v3.5.24） |
+| 壳 SHA256 | `289D0F5EE48E6676E0F22A10BC30D9A00F33EB6D4B9DCD0DC22C27F5CF4E0780`（`3,777,111 B`，v3.5.25） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -39,7 +39,7 @@
 ## 交互与动作
 
 - 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
-- 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）；若前 4 秒内已手动打盹/躺睡，则取消本次自动问好（日志 `Wave: greeting skipped (sleeping)`），不在睡眠中冒爱心或强行唤醒（v3.5.22）
+- 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）；若前 4 秒内已手动打盹/躺睡，则取消本次自动问好（日志 `Wave: greeting skipped (sleeping)`），不在睡眠中冒爱心或强行唤醒（v3.5.22）；若 4 秒时正处免打扰/输入/全屏低打扰，则取消本次自动问好并记 `Wave: greeting skipped (low-disturb dnd=… typing=… fullscreen=…)`，解除低打扰后也不会补发（v3.5.25）
 - 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）
 - 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
@@ -100,9 +100,9 @@
 
 本阶段只打一个主矛盾：日常桌面下“主动行为不打扰用户，但用户主动交互仍可用”。实现分为三条，全部有正反实测：
 
-- **免打扰开关（托盘，手动优先级最高）**：托盘菜单新增可勾选「免打扰（隐藏桌宠）」（命令 ID `1022`，文案保留旧名以免用户找不到，实际语义为静默主动行为而不隐藏窗口）。开启后：环境微动作、启动问好、自动漫步、光标注视全部暂停；**桌宠窗口保持可见、可点击**，用户主动摸头、托盘「打个招呼 / 照顾她」、UDP 显式情绪仍生效。托盘提示追加 `· 免打扰`。状态持久化到 `%APPDATA%\WhaleGirlQBan\dnd_state.txt`（自动化 `WHALE3D_MULTI_INSTANCE=1` 默认不读写，可用 `WHALE3D_DND_FILE` 指向临时文件测试），重启后自动恢复。日志：`LowDisturb: dnd on/off`、`LowDisturb: dnd saved=0/1 path=...`、`LowDisturb: dnd restored=1 path=...`。
+- **免打扰开关（托盘，手动优先级最高）**：托盘菜单新增可勾选「免打扰（隐藏桌宠）」（命令 ID `1022`，文案保留旧名以免用户找不到，实际语义为静默主动行为而不隐藏窗口）。开启后：环境微动作、自动漫步、光标注视全部暂停，启动问好在 4 秒触发点若处于免打扰则取消本次且不补发（v3.5.25）；**桌宠窗口保持可见、可点击**，用户主动摸头、托盘「打个招呼 / 照顾她」、UDP 显式情绪仍生效。托盘提示追加 `· 免打扰`。状态持久化到 `%APPDATA%\WhaleGirlQBan\dnd_state.txt`（自动化 `WHALE3D_MULTI_INSTANCE=1` 默认不读写，可用 `WHALE3D_DND_FILE` 指向临时文件测试），重启后自动恢复。日志：`LowDisturb: dnd on/off`、`LowDisturb: dnd saved=0/1 path=...`、`LowDisturb: dnd restored=1 path=...`。
 - **全屏应用自动让位**：壳每 0.35 秒检测前台窗口（排除自身进程与 `Progman` / `WorkerW` / 任务栏等桌面壳类）；窗口矩形覆盖所属显示器全屏时 `ShellUi::setAutoHidden(true)` 隐藏桌宠，离开全屏后自动恢复，不抢焦点、不重载模型。日志：`LowDisturb: fullscreen=1 class=<类名> pid=<pid>` / `fullscreen=0`。
-- **输入状态避让**：对前台线程调用 `GetGUIThreadInfo`，检测到文本光标（caret 矩形非空）时进入 `typing`：暂停环境微动作、自动漫步与光标注视，启动问好顺延到输入结束；输入结束后下一次环境动作顺延 6 秒。用户显式托盘命令与点击不受影响。日志：`LowDisturb: typing=1 class=... pid=...` / `typing=0`。
+- **输入状态避让**：对前台线程调用 `GetGUIThreadInfo`，检测到文本光标（caret 矩形非空）时进入 `typing`：暂停环境微动作、自动漫步与光标注视，启动问好若在 4 秒触发点遇到输入状态则取消本次、不延后补发（v3.5.25 前为挂起顺延，会在输入结束/解除免打扰/退出全屏后突然补发问好）；输入结束后下一次环境动作顺延 6 秒。用户显式托盘命令与点击不受影响。日志：`LowDisturb: typing=1 class=... pid=...` / `typing=0`。
 - **自动化兼容**：`WHALE3D_MULTI_INSTANCE=1` 默认关闭自动检测，保证回归帧稳定；`WHALE3D_LOWDISTURB=1` 可强制开启（托盘免打扰开关不受此限制）。
 
 **正反实测证据**（`build/qban_v1/_test_low_disturb_v2.py` → `actions/low_disturb_v2_run.txt`、`actions/low_disturb_v2_phase1.log`、`actions/low_disturb_v2_phase2.log`）：
@@ -488,6 +488,21 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_test_nap_explicit.py nap_explicit_v3524` 仍通过（打盹→空投 `reason=drop poseOut=clear` 直立落地；落地后躺睡 `Lie: on`；躺睡→打招呼 `reason=greet poseOut=blend` + 挥手）；`_test_greet_nap.py greet_nap_v3524` 仍 `Wave: greeting skipped (sleeping)`；`_release_e2e.py` 8 场景全部 `exit=0`（`actions_release/summary.json` 已更新，日志 `actions/release_e2e_v3524.txt`）。
 - **边界**：本轮只修“打盹/躺睡时照顾命令的唤醒条件”；成功喂食/洗澡/玩球/打工的缓出唤醒行为保持（现日志顺序为 `Care: ... ok` → `Nap: off reason=care ...`）；满值仍可互动、被拒绝不唤醒；`surprised` 强度、低打扰、计时与姿态参数未动；托盘双击隐藏态、DropIn 顶部边缘、设置模态打开时托盘退出立即性仍未实测/未修。
 
+## 启动问好在低打扰解除后滞后补发（v3.5.25-qban）
+
+「深挖bug」沿「启动问好 × 低打扰」链路审计：`greetPending` 只有在 napping 时才被清掉，被免打扰/输入/全屏抑制时保持挂起，条件解除后会补发启动问好。
+
+- **缺陷（实测）**：脚本 `_probe_greet_dnd.py`（修复前 tag `bug_greet_dnd`，预置 `dnd=1`，`WHALE3D_MULTI_INSTANCE=0` + `WHALE3D_GREET=1` + `WHALE3D_LOWDISTURB=0`）：
+  - 免打扰开启启动，等到 6.5 秒：没有 `Wave: triggered by greeting`，也没有任何“已跳过”日志（正确保持静默，但 `greetPending` 仍挂起）；
+  - 投递 1022 关闭免打扰后 0.8 秒：日志立即出现 `Wave: triggered by greeting`、`Wave: chain RightArm ready`，抓帧 `actions/bug_greet_dnd_sheet.png` 第 2 帧冒出爱心、角色开始挥手——启动 7 秒后才突然补发“启动问好”。
+  - 代码同样覆盖 typing / fullscreen 分支：任何在 4 秒触发点被低打扰抑制的情况都会留下挂起的问候。
+- **修复**：`hosts/win-shell/main.cpp` 启动问好块改为到点必清 `greetPending=false`：已打盹 → `Wave: greeting skipped (sleeping)`；低打扰（DND / typing / fullscreen）→ `Wave: greeting skipped (low-disturb dnd=%d typing=%d fullscreen=%d)`；否则照常爱心+挥手 `Wave: triggered by greeting`。12 增 3 删，不改低打扰判定/走位/计时/模型/`wg3d.dll`。
+- **正反实测**：
+  - 修复后 `actions/greet_dnd_fixed.log` / `greet_dnd_fixed_sheet.png`：DND 开启到 6.5 秒日志含 `Wave: greeting skipped (low-disturb dnd=1 typing=0 fullscreen=0)`，无 `Wave: triggered`；投递 1022 关闭 DND 后 0.8 s / 1.8 s 仍无 `Wave: triggered`、无爱心/挥手（3 帧均站立待机）。
+  - 正向对照 `_test_greet_normal.py greet_normal_v3525`：普通桌面启动仍在 4 秒触发 `Wave: triggered by greeting` → `Wave: chain RightArm ready`，抓帧正常挥手+爱心。
+  - 回归：`_test_greet_nap.py greet_nap_v3525` 仍 `Wave: greeting skipped (sleeping)`；`_test_nap_explicit.py nap_explicit_v3525` 通过（`reason=drop poseOut=clear` 落地、`Lie: on`、`reason=greet poseOut=blend` + 挥手）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3525.txt`，`actions_release/summary.json` 更新）。
+- **边界**：本轮只把“启动问好”明确为 4 秒处一次性事件：被低打扰抑制时取消并留日志，不再延后补发；环境微动作/漫步/注视的低打扰暂停逻辑、托盘显式「打个招呼」、打盹计时、模型与 `wg3d.dll` 均未动；托盘双击隐藏态、DropIn 顶部边缘、设置模态打开时托盘退出立即性仍未实测/未修。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -530,6 +545,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.22 边界修复：启动约 4 秒的自动问好若撞上已开始的打盹/躺睡，会取消并记录 `Wave: greeting skipped (sleeping)`，不再在睡眠姿态上只冒爱心、不挥手；同时修正轻养成表格与 `pet_care.h` 实际数值不一致
 - v3.5.23 边界修复：空投坠落途中请求打盹/躺睡会被拒绝（`Nap: ignored (busy)` / `Lie: ignored (busy)`），不会半空坐睡或带 Zzz 落地；轻养成说明修正“属性已满会提示”旧文案（实际无满值拒绝）
 - v3.5.24 打盹/躺睡边界修复：只有成功执行的喂食/洗澡/玩球/打工才会唤醒打盹（`Nap: off reason=care ... poseOut=blend`）；被拒绝的照顾请求与「换个性格」不再无意义叫醒角色
+- v3.5.25 启动问好边界修复：4 秒触发点若处于免打扰/输入/全屏低打扰，取消本次自动问好并记 `Wave: greeting skipped (low-disturb ...)`，解除后不再滞后补发；打盹时仍 `Wave: greeting skipped (sleeping)`
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
 ## 展示素材与干净抓帧
