@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `97B0E06F5E7C33FA2DAE3C7FDFE7C84E3475BEA4CCE3BE582CD0CB08F33D5A72`（`3,768,568 B`） |
+| 壳 SHA256 | `C21C4210F71CFAC5216C544E6923752ED08D456BD6EC88C616F9327A7E158135`（`3,777,107 B`，v3.5.18） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -398,7 +398,17 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 真实鼠标点击唤醒（150×220，`actions/nap_lie_click.log`）：点中躺姿头部 `pick: joint=Head ... kind=head` → `Nap: off reason=click ... poseOut=blend`；命中掩码随姿态同步；
   - `_test_nap_realmouse.py` 真实菜单枚举已出现 `(9, '躺下睡会儿')`；`_release_e2e.py` 8 场景 `exit=0`；
   - 成品：壳 `3,768,568 B / 97B0E06F...`；`wg3d.dll` 未变 `4,071,156 B / 9563EC14...`；模型未变 `B8D0FB5E...`；演示 GIF 追加躺睡段后 130 帧 / 330×480 / 7.8 s / `2,808,556 B / 1901FA27AE3BB945B126FE4C4C6FAEDD02EFDF40D1487B2986C73474F2BC4FF1`。
-- 边界：躺睡是「坐姿关节姿态 + 壳层 85° 整模倾斜/平移」的组合，不是独立动画 clip，没有被子/枕头/翻身；只验证 150×220 与 450×660；20 s 计时和唤醒仍沿用打盹逻辑；裙体独立弹簧仍缺。
+- 边界：躺睡是「坐姿关节姿态 + 壳层 85° 整模倾斜/平移」的组合，不是独立动画 clip，没有翻身；v3.5.18 起另有枕头/小被子 2D billboard 叠加（见下节）；只验证 150×220 与 450×660；20 s 计时和唤醒仍沿用打盹逻辑；裙体独立弹簧仍缺。
+
+## 躺睡枕头与小被子（v3.5.18-qban）
+
+在 v3.5.17 躺睡姿态上补两层随姿态淡入淡出的 2D 道具，只改壳 `hosts/win-shell/{fx.h,main.cpp}`，不改模型 / `wg3d.dll` / 菜单 / 计时：
+
+- 实现：`fx.h` 的 billboard 着色器新增 `Pillow`（椭圆软枕，浅蓝底 + 蓝色边圈）与 `Blanket`（椭圆小被子，蓝色主体 + 白色翻边 + 底部浅色被沿 + 轻微褶皱明暗）两种图元；枕头在模型**之前**绘制（被头部压住，只露出右侧枕角），小被子在模型**之后**、Zzz 粒子之前绘制（盖住腿与躯干左侧）。
+- 联动：`fx.setLieProps(liePropBlend, ...)` 每帧按 `lieBlend = smoothstep(napPoseBlend)` 设置透明度，入躺淡入、缓出淡出、站立/坐姿/其他动作完全为 0；`screenRects` 在道具可见时把枕头与小被子包围盒加入窗口区域，避免 150×220 透明窗口把道具裁掉。
+- 默认尺寸：枕头中心 `(0.65, 0.47)`、半宽高 `(0.25, 0.24)`；被子中心 `(-0.26, 0.50)`、半宽高 `(0.33, 0.245)`；调试旋钮 `WHALE3D_LIE_PILLOW_X/_Y/_W/_H` 与 `WHALE3D_LIE_BLANKET_X/_Y/_W/_H`。
+- 实测证据：`actions/nap_lie_props_450_sheet.png` / `nap_lie_props_150_sheet.png`（站立→入躺→被枕+Zzz→缓出回站，450×660 与 150×220 均完整不裁切，退出后道具归零）；日志 `actions/nap_lie_props_450.log` / `nap_lie_props_150.log` 含 `Lie: on duration=4.6s face=blink`、`Nap: off reason=timer elapsed=4.6s poseOut=blend`、`overrides cleared`；真实鼠标点被子区域 `actions/nap_lie_props_click.log`：`Lie: on` → 点击 → `Nap: off reason=press elapsed=1.7s poseOut=clear`（可唤醒）；`_release_e2e.py` 8 场景 `exit=0`；演示 GIF 重录后 128 帧 / 330×480 / 7.8 s / `2,699,174 B / 2D0FDF11ABA7E88FB388E405B324ED266E11D51FB00682DCD8FA86ECCAB09FA1`；成品壳 `3,777,107 B / C21C4210F71CFAC5216C544E6923752ED08D456BD6EC88C616F9327A7E158135`。
+- 边界：枕头/小被是屏幕朝向的 2D billboard 椭圆色块，不是 3D 布娃娃/蒙皮网格，不随呼吸起伏、不随视角透视变化；无翻身；在深色与浅色桌面上均为浅蓝/白配色；只在躺睡姿态显示。
 
 ## 重新烘焙（三步）
 
@@ -445,7 +455,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - `build/qban_v1/_backdrop.py`：全屏纯色背景布（`#232a38`，25 秒后自动销毁），配合透明桌宠窗口抓帧可排除桌面干扰
 - `build/qban_v1/_clean_hi.py`：在背景布上以 450×660 启动真实桌宠，抓取 `actions/hi_clean_idle/happy/surprised.png`
 - `build/qban_v1/_make_clean_face_sheet.py` + `_make_showcase.py`：生成 `actions/hi_clean_face_sheet.png` 与总览 `qban_current_showcase.png`
-- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（130 帧 / 330×480 / 7.8 秒，2,808,556 B），依次展示待机 → 点击摸头挥手 → happy → surprised → 托盘「转个圈」360° 旋转（含下蹲/小跳/落地缓冲；关键帧 `actions/qban_spin_contact.png`）→ 「蹦一下」→ 「打个盹」（坐姿）→ 「躺下睡会儿」（侧卧）→ 托盘唤醒
+- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（128 帧 / 330×480 / 7.8 秒，2,699,174 B），依次展示待机 → 点击摸头挥手 → happy → surprised → 托盘「转个圈」360° 旋转（含下蹲/小跳/落地缓冲；关键帧 `actions/qban_spin_contact.png`）→ 「蹦一下」→ 「打个盹」（坐姿）→ 「躺下睡会儿」（侧卧 + 枕头小被子）→ 托盘唤醒
 - `build/qban_v1/_test_spin.py`、`_test_tray_spin_realmouse.py`、`_test_spin_clean.py`、`_test_dnd_spin_realmouse.py`：验证托盘「转个圈」命令链路、真实鼠标路径、450×660 干净背景逐帧、DND 下旋转；证据 `actions/spin_yaw_sheet.png`、`actions/tray_menu_spin.png`、`actions/tray_spin_realmouse_v354_sheet.png`、`actions/spin_clean_450_sheet.png`、`actions/dnd_spin_realmouse_sheet.png`、`actions/qban_spin_contact.png`
 - `build/qban_v1/_cap_greet.py`：等待启动问好日志后抓取 `actions/hi_greet.png`（450×660，右手抬起挥手 + 头顶爱心）
 - `build/qban_v1/_cap_live_greet.py`：以实际桌面尺寸 150×220 在问好触发后抓取 `actions/live_greet.png`（头顶爱心、张嘴笑、右手抬起，小尺寸下仍可辨识）
