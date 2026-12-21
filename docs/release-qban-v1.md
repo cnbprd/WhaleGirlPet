@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.2-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.3-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版汇总 `v3.5.0-qban` 的 Q版模型表现修订与演示素材同步；`v3.5.0-qban` / `v3.5.1-qban` 原资产保留作历史版本。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版在 `v3.5.2-qban` 基础上新增托盘「转个圈」原地 360° 旋转主动作，并重新录制包含该动作的演示 GIF；`v3.5.0-qban` / `v3.5.1-qban` / `v3.5.2-qban` 原资产保留作历史版本。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（7,893,499 字节，约 7.89 MB，13 个条目）
-- SHA-256：`1611f14dfa41885c8683ca0b95c25676de5d6d5d3891c2dcdea02754f0716ce8`
+- 文件：`WhaleGirlQBan_v1.zip`（8,308,122 字节，约 8.31 MB，13 个条目）
+- SHA-256：`761eb22d832f9d87f2e5938be94d9c1ab20229d4d490d8cb9bdea5b5bb8cbe6a`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 1611F14DFA41885C8683CA0B95C25676DE5D6D5D3891C2DCDEA02754F0716CE8
+# 输出应为 761EB22D832F9D87F2E5938BE94D9C1AB20229D4D490D8CB9BDEA5B5BB8CBE6A
 ```
 
 ## ⚠️ 未签名说明
@@ -33,22 +33,22 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.0-qban` 的变化
+## 相对 `v3.5.2-qban` 的变化
 
-- **`surprised` 表情强度打磨（只改 Q版模型形状键，未改引擎/壳）**：
-  - `EyeWide` 竖直因子 `1.14 → 1.30`、横向 `1.06 → 1.08`（仅 surprised 使用），morph 最大位移 `0.01344 → 0.02880 m`（2.14×）；
-  - `BrowOuterUp` 抬升 `0.032 → 0.055`（仅 surprised 使用），morph 最大位移 `0.032 → 0.055 m`（1.72×）；
-  - `BrowOuterUpLeft/Right` 新增惊讶专用嘴部形变（大 O 形张嘴/收窄），不依赖 `JawOpen`；`JawOpen` / `MouthFunnel` / `BrowInnerUp` 均保持原值，TTS 说话与 happy/sad/neutral 路径不变（GLB 对照最大位移 1.00×）。
-- 真实壳抓帧：450×660 下 surprised 眼睛明显更大、眉毛抬高、O 形张嘴更明显；150×220 仍可区分但较细腻。证据见 `build/qban_v1/actions/surprised_face_compare_450x660_{old,new}.png` 与 `150x220` 对照，以及 `_test_surprised_strength.py` 四情绪 UDP 实测（`Emotion ignored=0`）。
-- 回归：`_release_e2e.py` 发布目录新模型 8 场景 `exit=0`；`audit_tail_skirt.py` 重跑 `GATE: PASS`（顶点/三角数未变）。
-- **演示素材同步**：重新实拍/录制 `演示/总览海报.png` 与 `演示/动作演示.gif`（含新 `surprised`）；`启动问好.gif` 与 `尺寸对照.png` 不含 `surprised` 变化，保持不变。
+- **新增托盘「转个圈」原地 360° 旋转主动作**：
+  - 菜单在「打个招呼」后新增「转个圈」（`ID_TRAY_SPIN=1023`）；点击后约 1.15 秒 `smoothstep` 平滑旋转一周，结束时无残留姿态；日志 `Spin: requested from the tray` / `Spin: start duration=1.15s nodes=30 self_path=1` / `Spin: done elapsed=1.15s`。
+  - 工程实现：QBan 走引擎程序化 `animator=self` 路径，`Model::setNodeRotation` 在该路径会被 `updateSelf()` 提前返回绕过（实测 `ok=1` 但画面不转）；因此改在壳的绘制循环中对节点世界矩阵左乘绕竖直 Y 轴四元数。命中掩码由同一 GL 渲染回读，自动同步旋转，旋转后可正常点击/拖拽。
+  - 显式托盘触发在免打扰（DND）下也允许，不自动触发；旋转期间纳入 `busy`，不与其它主动作叠加。
+  - 真实托盘鼠标路径实测：真实右键桌宠弹出 `#32768` 菜单 13 项 → 第 6 项「转个圈」→ 真实左键点击 → 日志完整 `Spin: requested/start/done`，抓帧可见正面→侧面→背面→侧面→正面；`_release_e2e.py` 8 场景回归 `exit=0`。
+- **演示素材同步**：`演示/动作演示.gif` 重新录制为 76 帧 / 330×480 / 1,552,227 B（SHA-256 `CD72C047CF198005330B87681F48C373B11804C02743603F0558126AB2A72593`），在待机→摸头挥手→happy→surprised 之后追加「转个圈」360° 旋转片段；其余演示素材不变。
+- 本版沿用 `v3.5.2-qban` 的 `surprised` 表情强度打磨（`EyeWide` 1.30/1.08、`BrowOuterUp` +0.055、惊讶专用大 O 形嘴；未改 `JawOpen` 等说话/其它情绪路径）。
 
 ## 本版要点
 
 - 全年龄 Q版 3D 鲸鱼女仆，默认窗口 150×220；模型 35,488 三角 / 28 关节 / 408 morph targets。
 - 默认 Toon + 1px 描边；低打扰规则（输入区让位、全屏自动隐藏、托盘免打扰开关）；轻养成与托盘菜单。
 - `whale_girl_qban.wgm` SHA-256：`B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D`
-- `whale3d.exe` SHA-256：`12B4A56FF10933DDBF33186287DD0A838502A60FA5A6012F8ACE50DA7716F55A`
+- `whale3d.exe` SHA-256：`936DC997117801B295DEA8C76B10ECD5AFA4FEFCF214B3F5EE34551559960ABA`（3,744,672 字节，链接 `wg3d.dll` `60162C51...` 未变）
 - 尾/裙逐三角碰撞门禁：`GATE: PASS`（细节见 `Q版说明.md`）。
 
 ## 已知限制
@@ -56,4 +56,6 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - 未签名，SmartScreen 会提示未知发布者。
 - 解压/安装路径请使用纯英文或数字；中文路径下 2D 卡面层清单可能加载失败（核心 3D 与启动问好不受影响）。
 - 小尺寸下 `surprised` 仍偏细腻：150×220 可区分但不如 450×660 明显；未加汗滴/漫画冲击符号，后续如需更强可再评估。
+- 「转个圈」当前为整模型绕竖直 Y 轴的干转，没有裙摆/尾巴惯性滞后、起跳挤压或小跳；观感干净但偏机械，后续表现打磨可再增强，不影响现有接口。
+- 尚无独立跳跃、坐下/睡觉等其它新增主动作。
 - 许可：Q版应用层为 PolyForm Noncommercial 1.0.0（source-available，非 OSI 开源）；3D 引擎 `wg3d.dll` 为私有专有组件；角色与美术资产仅限个人非商业使用。历史 `main` 分支为 MIT 归档，不适用于本 Q版包。
