@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 8.3 MB，解压后目录约 19.1 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 8.6 MB，解压后目录约 19.1 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `6ECF6E4CF8C0515F78C874CFFB3AF75572E63D27C2960D758C8BB42509ECE234` |
+| 壳 SHA256 | `8C545A16115E570ED3B91AB90CD70BD874EC8C03B1F4F6598FC4A4D9B944EC9A` |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -198,6 +198,23 @@ v3.5.3 的旋转链路已通，但观感是匀速干转、偏机械；且上一�
 - 回归：发布目录新壳 `_release_e2e.py` 8 场景 `exit=0`；真实鼠标托盘路径 `_test_tray_spin_realmouse.py` 通过（菜单 13 项第 6 项「转个圈」，日志 `Spin: start duration=1.25s ...` → `done`）；模型未变（`B8D0FB5E...`，35,488 tris / 28 joints / 408 morph targets）。
 - 保留打磨点：仍无裙摆/尾巴惯性滞后（绘制期整体变换不会驱动引擎弹簧骨），也没有旋转角速度驱动粒子；若后续想要更夸张的“转圈带风/尾摆”，再考虑在引擎 self 路径给 spring 注入冲量。
 
+## 独立主动作「蹦一下」托盘小跳（2026-12-22，v3.5.5-qban）
+
+v3.5.4 已让「转个圈」带上起跳前下蹲、腾空小跳与落地缓冲，但独立跳跃仍是已知限制；本轮新增托盘「蹦一下」主动作，**未改模型、未改 `wg3d.dll`、未改低打扰/轻养成/Toon 逻辑**。
+
+- 改动（`hosts/win-shell/{main.cpp,shell_ui.cpp,shell_ui.h}`）：
+  - 新增 `ID_TRAY_JUMP = 1024`、`ShellUi::setJumpFlag`、`trayJump` 原子标志与 `jumpStart/jumpHopY/jumpScaleX/jumpScaleY` 状态量，`kJumpDuration = 0.78 s`；托盘菜单在「转个圈」之后追加「蹦一下」（共 14 项，第 7 项即「蹦一下」），`WM_COMMAND` 范围扩到 `ID_TRAY_JUMP`。
+  - 时间轴：0–18% 与 82–100% 走 `sin(π·t)` 下蹲/落地挤压（峰值 `sx=1.080 / sy=0.900`）；18–82% 走 `sin(π·t)` 腾空与轻微拉伸（峰值 `hop=0.150 m / sx=0.965 / sy=1.060`）；结束时 `jumpHopY=0 / sx=1 / sy=1` 全部归零，无残影。
+  - 绘制期与旋转共用同一矩阵族：`T(0, spinHopY+jumpHopY, 0)·S(spinScaleX·jumpScaleX, spinScaleY·jumpScaleY, …)·Ry(spinYaw)` 左乘节点世界矩阵；命中掩码与 `lastModel/lastViewProj` 同源，跳跃中点击仍跟随新姿态。
+  - `busy` 条件纳入 `jumpStart >= 0`，且双向忙保护：旋转中请求跳跃 → `Jump: ignored (busy)`；跳跃中请求旋转 → `Spin: ignored (busy)`；各自完成后正常结束。
+- 实测 trace（`WHALE3D_JUMP_TRACE=1`，新壳 `8C545A16...` / 3,749,108 B）：`u=0.00 hop=0.000 sx=1.000 sy=1.000` → `u=0.17 hop=0.000 sx=1.013 sy=0.984` → `u=0.34 hop=0.107 sx=0.975 sy=1.043` → `u=0.51 hop=0.150 sx=0.965 sy=1.060` → `u=0.68 hop=0.093 sx=0.978 sy=1.037` → `u=0.85 hop=-0.000 sx=1.046 sy=0.943` → `Jump: done elapsed=0.80s`。
+- 450×660 干净背景逐帧（`_test_jump_clean.py` → `actions/jump_clean_450_f00..f13.png` / `_sheet.png`）：阈值 `|ΔRGB|>30` 包围盒基线 `top=217 / bottom=611 / h=395 / w=327`；腾空峰值帧 `f05 top=161 / bottom=565`（整体上移约 49–56 px，对应 `hop=0.150 m`）；落地缓冲帧 `f07 h=352 / w=290`，`f08` 回稳 `h=396 / w=333`，无残影。
+- 真实鼠标托盘实测（`_test_tray_jump_realmouse.py` → `actions/tray_jump_realmouse.log`、`tray_jump_realmouse_sheet.png`、`tray_menu_jump.png`）：真实右键菜单列出 14 项，第 7 项「蹦一下」；真实左键点击后日志 `Jump: requested from the tray` → `start duration=0.78s nodes=30 self_path=1` → `done elapsed=0.80s`，联系表可见离地、腾空与落地缓冲。
+- DND 下真实鼠标（`_test_dnd_jump_realmouse.py` → `actions/dnd_jump_realmouse.log`、`_sheet.png`）：右键开免打扰 → `LowDisturb: dnd on`；同菜单点「蹦一下」→ `Jump: requested/start/done` 完整执行；测试用 `WHALE3D_MULTI_INSTANCE=1` 不写持久化偏好，最后关闭 `LowDisturb: dnd off`。
+- 主动作互斥（`_test_action_busy.py` → `actions/action_busy.log`）：旋转中立即点「蹦一下」得到 `Jump: ignored (busy)`，跳跃中立即点「转个圈」得到 `Spin: ignored (busy)`，各自动作不受影响正常完成。
+- 演示素材刷新：`_make_action_gif.py` 追加跳跃段后 `qban_actions.gif` 为 91 帧 / 330×480 / 1,858,840 B（SHA-256 `A4F07EE064AE145BB3FC68DC4801A157D71BD1CE0BCF50FAE470D544186B12D2`），旋转段 56–74、跳跃段 76–90；发布目录 `演示/动作演示.gif` 同步，关键帧 `actions/qban_jump_contact.png`。
+- 回归：发布目录新壳 `_release_e2e.py` 8 场景 `exit=0`；模型未变（`B8D0FB5E...`，35,488 tris / 28 joints / 408 morph targets）；`wg3d.dll` 未变（`60162C51...`）。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -232,7 +249,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（v3.5.4 起带起跳前下蹲、腾空小跳与落地挤压缓冲）；尚无独立跳跃、坐下/睡觉等其它新增主动作，仍无裙摆/尾巴惯性滞后或旋转风粒子（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（v3.5.4 起带起跳前下蹲、腾空小跳与落地挤压缓冲）与托盘「蹦一下」独立原地跳跃（v3.5.5，0.78 s 下蹲/腾空/落地缓冲，峰值 0.15 m）；尚无坐下/睡觉等其它新增主动作，仍无裙摆/尾巴惯性滞后或旋转/跳跃风粒子（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 

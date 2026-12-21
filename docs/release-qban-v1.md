@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.4-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.5-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版在 `v3.5.3-qban` 基础上打磨托盘「转个圈」表现：加入起跳前下蹲、腾空小跳与落地挤压缓冲，并补齐 DND 下旋转、旋转中点击的真实鼠标实测；`v3.5.0-qban` / `v3.5.1-qban` / `v3.5.2-qban` / `v3.5.3-qban` 原资产保留作历史版本。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版在 `v3.5.4-qban` 基础上新增托盘独立主动作「蹦一下」（原地小跳：下蹲 / 腾空 / 落地缓冲），并补齐真实鼠标、DND 与主动作互斥实测；`v3.5.0-qban` ~ `v3.5.4-qban` 原资产保留作历史版本。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（8,326,037 字节，约 8.33 MB，13 个条目）
-- SHA-256：`315b195bdce5f4c8d352bda85f77c4704b92a8e95de4385e57e4c735d91f144a`
+- 文件：`WhaleGirlQBan_v1.zip`（8,614,247 字节，约 8.61 MB，13 个条目）
+- SHA-256：`060e326d53589e1239fac0951cbe8727be05085c93939ff5eee7ef4a5e8a2162`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 315B195BDCE5F4C8D352BDA85F77C4704B92A8E95DE4385E57E4C735D91F144A
+# 输出应为 060E326D53589E1239FAC0951CBE8727BE05085C93939FF5EEE7EF4A5E8A2162
 ```
 
 ## ⚠️ 未签名说明
@@ -33,30 +33,31 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.3-qban` 的变化
+## 相对 `v3.5.4-qban` 的变化
 
-- **「转个圈」表现打磨（只改 Q版壳 `main.cpp` 的旋转时间轴）**：
-  - 时长 `1.15 → 1.25 s`；新增 `spinScaleX/spinScaleY/spinHopY` 三个绘制期变换量，按 `T(0,hop,0)·S(sx,sy,sx)·Ry(yaw)` 左乘节点世界矩阵。
-  - 起跳前 0–16% 与落地 84–100% 走 `sin(π·t)` 挤压包络（峰值 `sx=1.055 / sy=0.925`）；腾空 12–88% 走 `sin(π·t)` 抬升与轻微拉伸（峰值 `hop=0.045 m`、`sx=0.975 / sy=1.040`）；结束时全部归零，无残影。
-  - 450×660 干净背景逐帧测得：基线包围盒 `top=218 / bottom=612 / h=395 / w=327`；腾空帧 `top=189 / bottom=595`（整体上移约 17–29 px）；落地缓冲帧 `h=374 / w=313` 后回到基线。
-  - 命中掩码与 `Model::draw()` 的 `lastModel/lastViewProj` 同源：旋转开始时约 0.28 s 对头部连点 3 次真实左键，日志均命中 `pick: joint=Head(proximity/Head) ... kind=head` 并触发 `Wave: triggered by head pat`、`Care: pat ok`，证明旋转中点击跟随新姿态而不是旧坐标。
-  - DND 下真实鼠标实测：右键菜单点「免打扰」→ 日志 `LowDisturb: dnd on`；再次右键点「转个圈」→ `Spin: requested/start/done` 完整执行；测试后再次点击关闭 `dnd off`。显式托盘触发在 DND 下仍可用，不自动触发。
-  - 330×480 演示 GIF 重录：`演示/动作演示.gif` 为 76 帧 / 1,568,010 B（SHA-256 `A0FCE44611B85FC589494BB2D7AA8EFA551BB41E60FE2172BB49BE60A8F694E0`），旋转段已含下蹲/小跳；其余演示素材不变。
-- 继续沿用 `v3.5.3-qban` 的托盘「转个圈」旋转链路与 `v3.5.2-qban` 的 `surprised` 表情强度打磨。
+- **新增托盘独立主动作「蹦一下」**（改 Q版壳 `main.cpp`、`shell_ui.cpp`、`shell_ui.h`，未改模型与 `wg3d.dll`）：
+  - 新增 `ID_TRAY_JUMP = 1024`、`setJumpFlag`、`trayJump` 与 `jumpStart/jumpHopY/jumpScaleX/jumpScaleY`，`kJumpDuration = 0.78 s`；托盘菜单在「转个圈」后追加「蹦一下」（共 14 项，第 7 项即「蹦一下」）。
+  - 时间轴：0–18% 与 82–100% 走 `sin(π·t)` 下蹲/落地挤压（峰值 `sx=1.080 / sy=0.900`）；18–82% 腾空与轻微拉伸（峰值 `hop=0.150 m / sx=0.965 / sy=1.060`）；结束全部归零，无残影。
+  - 绘制期与旋转共用矩阵族：`T(0, spinHopY+jumpHopY, 0)·S(spinScaleX·jumpScaleX, spinScaleY·jumpScaleY, …)·Ry(spinYaw)` 左乘节点世界矩阵；命中掩码与 `lastModel/lastViewProj` 同源，跳跃中点击跟随新姿态。
+  - 实测 trace：`u=0.51 hop=0.150 sx=0.965 sy=1.060` → `Jump: done elapsed=0.80s`；450×660 干净背景逐帧包围盒基线 `top=217 / bottom=611`，腾空峰值帧 `top=161 / bottom=565`（上移约 49–56 px），落地缓冲帧 `h=352 / w=290`，随后回稳无残影。
+  - 真实鼠标托盘：14 项菜单第 7 项「蹦一下」点击后日志 `Jump: requested/start/done`；DND 下真实鼠标路径再次验证 `LowDisturb: dnd on` → `Jump: requested/start/done` → `dnd off`。
+  - 双向忙保护：旋转中请求跳跃 → `Jump: ignored (busy)`；跳跃中请求旋转 → `Spin: ignored (busy)`；各自动作完成后正常结束。
+  - 330×480 演示 GIF 重录：`演示/动作演示.gif` 为 91 帧 / 1,858,840 B（SHA-256 `A4F07EE064AE145BB3FC68DC4801A157D71BD1CE0BCF50FAE470D544186B12D2`），旋转段 56–74、跳跃段 76–90；其余演示素材不变。
+- 继续沿用 `v3.5.4-qban` 的「转个圈」下蹲/小跳/缓冲、`v3.5.2-qban` 的 `surprised` 强度打磨与全部低打扰/轻养成/Toon 逻辑。
 
 ## 本版要点
 
 - 全年龄 Q版 3D 鲸鱼女仆，默认窗口 150×220；模型 35,488 三角 / 28 关节 / 408 morph targets。
 - 默认 Toon + 1px 描边；低打扰规则（输入区让位、全屏自动隐藏、托盘免打扰开关）；轻养成与托盘菜单。
 - `whale_girl_qban.wgm` SHA-256：`B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D`
-- `whale3d.exe` SHA-256：`6ECF6E4CF8C0515F78C874CFFB3AF75572E63D27C2960D758C8BB42509ECE234`（3,747,528 字节，链接 `wg3d.dll` `60162C51...` 未变）
-- 尾/裙逐三角碰撞门禁：`GATE: PASS`（细节见 `Q版说明.md`）。
+- `whale3d.exe` SHA-256：`8C545A16115E570ED3B91AB90CD70BD874EC8C03B1F4F6598FC4A4D9B944EC9A`（3,749,108 字节，链接 `wg3d.dll` `60162C51...` 未变）
+- 尾/裙逐三角碰撞门禁：`GATE: PASS`（模型未变；细节见 `Q版说明.md`）。
 
 ## 已知限制
 
 - 未签名，SmartScreen 会提示未知发布者。
 - 解压/安装路径请使用纯英文或数字；中文路径下 2D 卡面层清单可能加载失败（核心 3D 与启动问好不受影响）。
 - 小尺寸下 `surprised` 仍偏细腻：150×220 可区分但不如 450×660 明显；未加汗滴/漫画冲击符号，后续如需更强可再评估。
-- 「转个圈」已带起跳前下蹲、腾空小跳与落地挤压缓冲，但仍无裙摆/尾巴惯性滞后或旋转风粒子（绘制期整体变换不会驱动引擎弹簧骨）；后续如需更夸张演出可再增强。
-- 尚无独立跳跃、坐下/睡觉等其它新增主动作。
+- 「转个圈」已带起跳前下蹲、腾空小跳与落地挤压缓冲，「蹦一下」为独立原地跳；仍无裙摆/尾巴惯性滞后或旋转/跳跃风粒子（绘制期整体变换不会驱动引擎弹簧骨）；后续如需更夸张演出可再增强。
+- 尚无坐下/睡觉等其它新增主动作。
 - 许可：Q版应用层为 PolyForm Noncommercial 1.0.0（source-available，非 OSI 开源）；3D 引擎 `wg3d.dll` 为私有专有组件；角色与美术资产仅限个人非商业使用。历史 `main` 分支为 MIT 归档，不适用于本 Q版包。
