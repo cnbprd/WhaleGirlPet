@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `53B73552531DB1241790F1C1C7F013F7159FCB54CE909E380C1357988C7DF355` |
+| 壳 SHA256 | `9251A3A92A6792686DDE0A49364B5480D211CDDFE6653A731F931B386CAF06B9` |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -285,13 +285,14 @@ v3.5.9 的惯性上线后，本轮补做了动作包络下的尾/发/裙逐三�
 
 - 审计脚本：`build/qban_v1/audit_action_springs.py`（Blender 4.5，基于 `whale_girl_qban.vrm`，与引擎 `applySpringBonesSelf` 相同的 local-rotation 分布数学建模；输出 `actions/action_spring_audit.txt/.json`）。门禁口径与旧 `audit_tail_skirt.py` 一致：tail 侧要求 legs/torso/arms=0、`tail3` 对裙 0 命中、tail3 最小间距 ≥0.030 m、裙重叠 ≤ 基线 1.20 倍且最大穿入 ≤ 基线 +5 mm；hair 侧要求相对 rest 对裙/躯干/腿的新增对为 0（rest 时头发贴臂的 258 对为固有基线，不计违规）；tail-hair 重叠仅作信息记录（旧尾/裙门禁从未含头发）。
 - 原增益实测（v3.5.9）：`spin_mid` hair-skirt 63 对、hair-torso 34 对；幅值 ×0.65 起头发再切入裙；2 节发束链在角度 >约 0.16 rad 时会切入裙/躯干。
-- 最终调参（只改 `hosts/win-shell/main.cpp`，引擎 `6455ddb`）：`virtX += spinRate * 0.8f`、`virtY += hopV * 12.0f`、`virtY += jumpV * 3.5f`；同时 `WHALE3D_INERTIA_TRACE=1` 日志扩展为三条链：`Inertia: ... tail=(ax,az) hairL=(ax,az) hairR=(ax,az)`。
-- 实测证据（新壳 `3,759,163 B / 53B73552531DB1241790F1C1C7F013F7159FCB54CE909E380C1357988C7DF355`，`wg3d.dll` 未变）：
-  - 450×660 干净转圈 `_test_spin_clean.py` → `inertia4_spin_450.log` + `inertia4_spin_450_sheet.png`：虚拟位移峰值 `virt=(6.0,-0.2)`，采样峰值 `tail=(0.075,0.149)`、`hairL=(-0.100,0.029)`、`hairR=(-0.044,0.105)`（对比 v3.5.9 `tail az=0.2896 / hair.L 0.2496 / hair.R 0.3156`）；联系表 f02–f05 仍可见发束侧后甩起回落。
-  - 450×660 干净跳跃 `_test_jump_clean.py` → `inertia4_jump_450.log` + `inertia4_jump_450_sheet.png`：起跳/下落 `virtY=+2.3 / -2.6`，`hairL` 峰值 `-0.131`、`hairR` 峰值 `0.096`、`tail` 峰值 `(-0.021,-0.029)`；联系表可见落地缓冲与发梢尾巴滞后。
-  - 审计复跑（以实测峰值为 `spin_obs` / `jump_obs`，并各加 ×1.25 裕量）：`tail:skirt` 402→404 对（基线 394，≤1.2×=472）、`tail3` 对裙命中 0、tail3 最小间距 0.0661–0.0819 m、裙最大穿入 0.0583–0.0639 m（基线 0.0641 m，≤+5 mm）；hair 对裙/躯干/腿新增均为 0；`GATE: PASS`，退出码 0。tail-hair 转圈时信息值 204 对（相邻几何、旧门禁不含），非门禁项。
-  - 演示 GIF 重录：`qban_actions.gif` 112 帧 / 330×480 / 2,363,746 B（SHA-256 `CC380612761723AF8C7B31999182E77A8A3EAF609A5796609AC8B48AFCEBF83A`）。
-- 边界说明：hair.R 为 2 节链、响应比 3 节尾链更猛；若继续单压全局增益会把尾巴惯性压到几乎不可见，因此本轮以“全动作包络无新增发-裙/发-躯干穿插、尾巴仍保留可见滞后（az 峰值约 0.15 rad）”为收口线。
+- 最终调参（只改 `hosts/win-shell/main.cpp`，引擎 `e0396ea`）：`virtX += spinRate * 0.25f`、`virtY += hopV * 8.0f`、`virtY += jumpV * 3.0f`；同时 `WHALE3D_INERTIA_TRACE=1` 日志扩展为三条链：`Inertia: ... tail=(ax,az) hairL=(ax,az) hairR=(ax,az)`。
+- 审计按引擎 `applySpringBonesSelf` 的真实目标公式（`target = 运动项 + 待机摆动`，待机幅值 hair 0.10 / tail 0.14）取**最坏目标包络**并遍历左右发束 x/z 全符号组合（16 个姿态），不依赖单次采样相位：spin 下 hair |x|≤0.1214、|z|≤0.1138，tail |x|≤0.1614、|z|≤0.1458；jump 下 hair |x|≤0.1509、|z|≤0.080，tail |x|≤0.1909、|z|≤0.112。
+- 实测证据（新壳 `3,759,163 B / 9251A3A92A6792686DDE0A49364B5480D211CDDFE6653A731F931B386CAF06B9`，`wg3d.dll` 未变）：
+  - 450×660 干净转圈 `_test_spin_clean.py` → `inertia6_spin_450.log` + `inertia6_spin_450_sheet.png`：虚拟位移峰值 `virt=(1.9,-0.2)`；`tail` 由待机 `(0.126,0.079)` 摆到 `(-0.013,-0.010)`（ax 摆幅约 0.14、az 约 0.07），`hairL` 峰值 `-0.106`，`hairR` az 峰值 `0.055`；联系表可见发束与尾巴随转圈滞后摆动、落地回落。
+  - 450×660 干净跳跃 `_test_jump_clean.py` → `inertia6_jump_450.log` + `inertia6_jump_450_sheet.png`：起跳/下落 `virtY=+2.0 / -2.4`，`hairL` 峰值 `-0.127`、`hairR` 峰值 `0.075`、`tail` ax 由 `0.083` 摆到 `0.001`；联系表可见落地缓冲与发梢尾巴滞后。
+  - 审计复跑（最坏目标包络 16 姿态）：hair 对裙/躯干/腿新增均为 0（`hair-arms` 只增不减基线 258 对，不计）；`tail3` 对裙命中 0、tail3 最小间距 0.0679–0.0885 m（≥0.030）、裙重叠 380–398 对（基线 394，≤1.2×=472）、裙最大穿入 0.0585–0.0629 m（≤基线+5 mm=0.0691 m）；`GATE: PASS`，退出码 0。tail-hair 重叠仅作信息记录（最坏符号组合 332 对，旧尾/裙门禁不含），非门禁项。
+  - 演示 GIF 重录：`qban_actions.gif` 112 帧 / 330×480 / 2,383,178 B（SHA-256 `4E65B0614BEA71AD66AF413BD884A7F8AC4A3AD97791C50195DD7203FE74DF3E`）。
+- 边界说明：hair.R 为 2 节链、响应比 3 节尾链更猛（实测同输入下 hair 角位移约为尾链 2 倍），且待机摆动本身已占 hair 目标的大部分；按最坏目标包络把 hair |z| 压到 ≤0.114 后，尾巴惯性仍可见但幅度明显小于 v3.5.9 原增益。若后续想要更强惯性，需要引擎提供分链增益或裙体碰撞，而不是继续加全局系数。
 
 ## 重新烘焙（三步）
 

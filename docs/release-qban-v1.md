@@ -4,13 +4,13 @@
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,120,888 字节，约 9.12 MB，13 个条目）
-- SHA-256：`20c1cae34228383f241020c8cd0ec1d5085eb186d85f3bb0ff171ffe5e001c16`
+- 文件：`WhaleGirlQBan_v1.zip`（9,140,061 字节，约 9.14 MB，13 个条目）
+- SHA-256：`350928fa20ea99b18599d4000b56c59375dc24baf89ef039117b71a78b9ea7b7`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 20C1CAE34228383F241020C8CD0EC1D5085EB186D85F3BB0FF171FFE5E001C16
+# 输出应为 350928FA20EA99B18599D4000B56C59375DC24BAF89EF039117B71A78B9EA7B7
 ```
 
 ## ⚠️ 未签名说明
@@ -35,12 +35,12 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 ## 相对 `v3.5.9-qban` 的变化
 
-- **动作惯性幅值收敛（只改 Q版壳 `main.cpp`，引擎仓提交 `6455ddb`，未改 `wg3d.dll`、未改模型、未改唤醒/互斥/低打扰/轻养成逻辑）**：
-  - 新增 `build/qban_v1/audit_action_springs.py`（Blender 4.5，逐三角 BVH 交叉检测）：以 `whale_girl_qban.vrm` 与引擎相同的 local-rotation 分布数学建模，审计 rest + 转圈/跳跃实测峰值 + ×1.25 裕量 + 16 组信息性 clamp 姿态。
-  - 审计发现：v3.5.9 原增益（`spinRate×3.0 / hopV×40 / jumpV×12`）下 `spin_mid` hair-skirt 63 对、hair-torso 34 对；幅值 ×0.65 起头发再切入裙；2 节发束链角度 >约 0.16 rad 即切入裙/躯干。tail 侧按旧尾/裙门禁（`tail3` 对裙 0 命中、间距 ≥0.030 m、裙重叠 ≤1.2× 基线且穿入 ≤基线+5 mm），hair 侧按对裙/躯干/腿新增 0（rest 贴臂 258 对为基线）判定。
-  - 调参后：`virtX += spinRate * 0.8f`、`virtY += hopV * 12.0f`、`virtY += jumpV * 3.5f`；`WHALE3D_INERTIA_TRACE=1` 日志扩展为三条链 `tail=(ax,az) hairL=(ax,az) hairR=(ax,az)`。
-  - 实测：450×660 转圈 `inertia4_spin_450.log` 峰值 `tail=(0.075,0.149)`、`hairL=(-0.100,0.029)`、`hairR=(-0.044,0.105)`；跳跃 `inertia4_jump_450.log` 峰值 `hairL=-0.131`、`hairR=0.096`、`tail=(-0.021,-0.029)`。审计复跑 `actions/action_spring_audit.txt`：`tail3` 对裙 0 命中、tail3 最小间距 0.0661–0.0819 m、裙最大穿入 0.0583–0.0639 m（基线 0.0641 m）、hair 对裙/躯干/腿新增均为 0，`GATE: PASS`（退出码 0）；tail-hair 重叠仅作信息记录（旧门禁不含）。
-  - 演示 GIF 重录：`演示/动作演示.gif` 112 帧 / 2,363,746 B（SHA-256 `CC380612761723AF8C7B31999182E77A8A3EAF609A5796609AC8B48AFCEBF83A`）。
+- **动作惯性幅值收敛（只改 Q版壳 `main.cpp`，引擎仓提交 `e0396ea`，未改 `wg3d.dll`、未改模型、未改唤醒/互斥/低打扰/轻养成逻辑）**：
+  - 新增 `build/qban_v1/audit_action_springs.py`（Blender 4.5，逐三角 BVH 交叉检测）：以 `whale_girl_qban.vrm` 与引擎相同的 local-rotation 分布数学建模，按引擎真实目标公式（运动项 + 待机摆动，hair 幅值 0.10 / tail 0.14）取最坏目标包络并遍历左右发束 x/z 全符号组合（16 个姿态）审计。
+  - 审计发现：v3.5.9 原增益（`spinRate×3.0 / hopV×40 / jumpV×12`）下 `spin_mid` hair-skirt 63 对、hair-torso 34 对；2 节发束链对角度非常敏感（一轮中间调参 `spin 0.8/hop 12` 在 150×220 回下载实测 hair.R az 达 0.170，最坏包络下 hair-skirt 17–40 对）。tail 侧按旧尾/裙门禁（`tail3` 对裙 0 命中、间距 ≥0.030 m、裙重叠 ≤1.2× 基线且穿入 ≤基线+5 mm），hair 侧按对裙/躯干/腿新增 0（rest 贴臂 258 对为基线）判定。
+  - 调参后：`virtX += spinRate * 0.25f`、`virtY += hopV * 8.0f`、`virtY += jumpV * 3.0f`；`WHALE3D_INERTIA_TRACE=1` 日志扩展为三条链 `tail=(ax,az) hairL=(ax,az) hairR=(ax,az)`。
+  - 实测：450×660 转圈 `inertia6_spin_450.log` `virt=(1.9,-0.2)`，`tail` 由 `(0.126,0.079)` 摆到 `(-0.013,-0.010)`，`hairL` 峰值 `-0.106`，`hairR` az 峰值 `0.055`；跳跃 `inertia6_jump_450.log` `virtY=+2.0/-2.4`，`hairL -0.127`、`hairR 0.075`、`tail ax 0.083→0.001`。审计复跑 `actions/action_spring_audit.txt`：hair 对裙/躯干/腿新增均为 0、`tail3` 对裙 0 命中、tail3 最小间距 0.0679–0.0885 m、裙重叠 380–398 对（基线 394，≤472）、裙最大穿入 0.0585–0.0629 m（≤0.0691），`GATE: PASS`（退出码 0）；tail-hair 重叠仅作信息记录（旧门禁不含）。
+  - 演示 GIF 重录：`演示/动作演示.gif` 112 帧 / 2,383,178 B（SHA-256 `4E65B0614BEA71AD66AF413BD884A7F8AC4A3AD97791C50195DD7203FE74DF3E`）。
 - 继续沿用 `v3.5.9-qban` 的转圈/跳跃惯性滞后、`v3.5.8-qban` 的打盹可辨识度打磨（蓝色加粗 Zzz + 轻摆）、`v3.5.7-qban` 的托盘「打个盹」、`v3.5.6-qban` 的水环/气泡粒子及全部低打扰/轻养成/Toon/`surprised` 逻辑。
 
 ## 本版要点
@@ -48,7 +48,7 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - 全年龄 Q版 3D 鲸鱼女仆，默认窗口 150×220；模型 35,488 三角 / 28 关节 / 408 morph targets。
 - 默认 Toon + 1px 描边；低打扰规则（输入区让位、全屏自动隐藏、托盘免打扰开关）；轻养成与托盘菜单。
 - `whale_girl_qban.wgm` SHA-256：`B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D`
-- `whale3d.exe` SHA-256：`53B73552531DB1241790F1C1C7F013F7159FCB54CE909E380C1357988C7DF355`（3,759,163 字节，链接 `wg3d.dll` `60162C51...` 未变）
+- `whale3d.exe` SHA-256：`9251A3A92A6792686DDE0A49364B5480D211CDDFE6653A731F931B386CAF06B9`（3,759,163 字节，链接 `wg3d.dll` `60162C51...` 未变）
 - 尾/裙逐三角碰撞门禁：`GATE: PASS`；动作惯性包络审计：`GATE: PASS`（模型未变；细节见 `Q版说明.md`）。
 
 ## 已知限制
