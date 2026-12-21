@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.2 MB，解压后目录约 19.9 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 8.9 MB，解压后目录约 19.9 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -22,8 +22,8 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `C43B12F0F15695EDE43E71A8C1E07C87EC8E4620D649CEA9E09BFF06C71BCD96` |
-| 引擎 DLL | `3d/wg3d.dll` 4,070,832 B / SHA-256 `DB67086E60740DBDF4792C14749180B00BBFF5D65C2A0B89347E6901AF4750EC`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重） |
+| 壳 SHA256 | `1CBEE4AC689397E2A07D14E36418C55E9F2D7EE963278183423168F0588897E9` |
+| 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -366,6 +366,22 @@ v3.5.11/v3.5.2 的模型侧形状键已经把 `EyeWide`、`BrowOuterUp`、嘴部
 - 成品与回归：模型 `whale_girl_qban.wgm` 未变 `B8D0FB5E...`；壳 `3,766,398 B / C43B12F0...` 未变；`wg3d.dll` `4,070,832 B / DB67086E60740DBDF4792C14749180B00BBFF5D65C2A0B89347E6901AF4750EC`；`_release_e2e.py` 8 场景 `exit=0`；GIF 重录 `2,346,436 B / B7DD3F5B00B892D37293D18C7FA3606A0D7C529B246D80A9C1C6C0877D8F5C54`（112 帧，含 surprised 段）。
 - 边界：未加汗滴/震惊符号/镜头抖动；攻击仍沿用 160 ms 壳层曲线与 startle squash；`surprised` 强度足够强后，不再把表情强弱列为主矛盾。
 
+## 尾巴分链惯性增益与审计包络更新（2026-12-22，v3.5.16-qban）
+
+v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共用同一运动增益，尾巴在转圈/跳跃中的甩动偏保守。本轮只改引擎 spring 的逐链运动增益参数并让 Q版壳默认放大尾链，**不改模型、不改表情/打盹/低打扰/轻养成逻辑**：
+
+- 引擎改动（`src/model_impl.h` + `src/model.cpp`）：
+  - `SpringState` 新增 `float motionGain = 1.0f`；
+  - 弹簧初始化时对名称含 `tail` 的链读取 `WHALE3D_SPRING_TAIL_GAIN`（clamp `0..3`，默认 `1.0`），发束链保持 `1.0`；
+  - `applySpringBonesSelf` 的 `motionX/motionY` 项乘 `spring.motionGain`，idle 摆动项与硬钳位不变；`WHALE3D_SPRING_TRACE` 输出追加 `gain=%.2f`。
+- 壳改动（`hosts/win-shell/main.cpp` 启动默认值区，紧邻 `WHALE3D_IDLE_POSE`）：未显式设置时写入 `WHALE3D_SPRING_TAIL_GAIN=3.0`（调用方仍可覆盖，便于 A/B）。
+- 实测证据：
+  - 默认启动日志（未设 `WHALE3D_SPRING_TAIL_GAIN`）`actions/v3516_spin.log`：`spring[0] tail angleX=0.0000 angleZ=0.0027 gain=3.00 root=4 tip=14`，确认壳默认生效且只作用于尾链；
+  - 同环境 A/B（`WHALE3D_INERTIA_TRACE`）：跳跃 `virt=(0,2.0)` 帧尾链 x 响应由 gain=1 的 `0.042 → -0.002`（Δ≈0.044）扩大到 gain=3 的 `0.014 → -0.077`（Δ≈0.091，约 2×）；转圈全程尾链 x 摆幅约 `0.067 → -0.072`；测试联系表 `actions/tailg1/g2/g3_{spin,jump}_sheet.png` 与 `actions/v3516_{spin,jump}_sheet.png`。注：idle 相位每次启动不同，起止绝对值有噪声，故用同帧虚拟位移段对比响应量。
+- 审计包络同步（`audit_action_springs.py`）：按 `WHALE3D_SPRING_TAIL_GAIN=3.0` 更新最坏目标包络——转圈尾链 `|x|≤0.2043, |z|≤0.2134`、跳跃 `|x|≤0.2928, |z|≤0.112`（`0.2928` 仍在硬钳位 `0.30` 内；发束包络不变）。Blender 4.5 headless 复跑结果 `violations: none`、`GATE: PASS`（`actions/action_spring_audit.txt` / `.json`）。
+- 成品与回归：模型未变 `B8D0FB5E...`；壳 `3,766,398 B / 1CBEE4AC...`；`wg3d.dll` `4,071,156 B / 9563EC14...`；`_release_e2e.py` 8 场景 `exit=0`；GIF 重录 112 帧写入（GIF 实际 108 帧 / 6.72 s）/ `2,257,168 B / 75E427291AD6B6246BDCD65688168A4B2A23A3F9C3F8A45B167D9FF281D4B0D7`。
+- 边界：只调尾链运动增益，不改刚度/阻尼/振幅；裙体独立弹簧仍缺；`surprised` 强度打磨已关闭，不混入本轮。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -395,14 +411,14 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - `build/qban_v1/_make_showcase.py`：总览图 `qban_current_showcase.png`
 - `build/qban_v1/_make_poster.py`：最终汇总海报 `qban_final_poster.png`（1500×1190，四视图 + 实机待机 + 实机启动问好 + 三表情 + 规格要点）
 - `build/qban_v1/audit_tail_skirt.py`：尾/裙逐三角碰撞定量门禁（25 组弹簧极限 + 2 组步行摆腿），最近一次 `GATE: PASS`、退出码 `0`，记录见 `actions/tail_skirt_audit.txt`
-- `build/qban_v1/audit_action_springs.py`：动作惯性包络下尾/左右发束逐三角穿插审计（rest + 实测峰值姿态 + ×1.25 裕量 + 16 组信息性 clamp），最近一次 `GATE: PASS`、退出码 `0`，记录见 `actions/action_spring_audit.txt`
+- `build/qban_v1/audit_action_springs.py`：动作惯性包络下尾/左右发束逐三角穿插审计（rest + 转圈/跳跃最坏包络 + 16 组信息性 clamp；v3.5.16 按尾链 gain=3.0 更新包络），最近一次 `GATE: PASS`、退出码 `0`，记录见 `actions/action_spring_audit.txt`
 - 摸头日志：`Wave: triggered by head pat`、`Wave: chain RightArm ready target=(-0.150,0.890,0.081)`
 
 ## 已知限制
 
-- 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
+- `surprised` 在小尺寸下已由 v3.5.15 加强到可一眼辨认（150×220 面部 ROI 相对 neutral 约 `30.74–33.62`，约为旧权重 `18.92–20.69` 的 1.6 倍，高于同次 happy/sad）；仍未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；尚无躺下主动作，坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，v3.5.14 起打盹时双臂内收 `-0.60 rad` 双手放在膝上（与缓动同步收放）；直接点击/拖动/旋转/跳跃唤醒仍即时清除姿态；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；尚无躺下主动作，坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，v3.5.14 起打盹时双臂内收 `-0.60 rad` 双手放在膝上（与缓动同步收放）；直接点击/拖动/旋转/跳跃唤醒仍即时清除姿态；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，v3.5.16 起尾链运动增益 `motionGain=3.0`（发束 `1.0`），但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
@@ -411,7 +427,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - `build/qban_v1/_backdrop.py`：全屏纯色背景布（`#232a38`，25 秒后自动销毁），配合透明桌宠窗口抓帧可排除桌面干扰
 - `build/qban_v1/_clean_hi.py`：在背景布上以 450×660 启动真实桌宠，抓取 `actions/hi_clean_idle/happy/surprised.png`
 - `build/qban_v1/_make_clean_face_sheet.py` + `_make_showcase.py`：生成 `actions/hi_clean_face_sheet.png` 与总览 `qban_current_showcase.png`
-- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（76 帧 / 330×480 / 约 4.6 秒，1,568,010 B），依次展示待机 → 点击摸头挥手 → happy → surprised → 托盘「转个圈」360° 旋转（含下蹲/小跳/落地缓冲；关键帧 `actions/qban_spin_contact.png`）
+- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（写入 112 帧，GIF 实际 108 帧 / 330×480 / 6.72 秒，2,257,168 B），依次展示待机 → 点击摸头挥手 → happy → surprised → 托盘「转个圈」360° 旋转（含下蹲/小跳/落地缓冲；关键帧 `actions/qban_spin_contact.png`）
 - `build/qban_v1/_test_spin.py`、`_test_tray_spin_realmouse.py`、`_test_spin_clean.py`、`_test_dnd_spin_realmouse.py`：验证托盘「转个圈」命令链路、真实鼠标路径、450×660 干净背景逐帧、DND 下旋转；证据 `actions/spin_yaw_sheet.png`、`actions/tray_menu_spin.png`、`actions/tray_spin_realmouse_v354_sheet.png`、`actions/spin_clean_450_sheet.png`、`actions/dnd_spin_realmouse_sheet.png`、`actions/qban_spin_contact.png`
 - `build/qban_v1/_cap_greet.py`：等待启动问好日志后抓取 `actions/hi_greet.png`（450×660，右手抬起挥手 + 头顶爱心）
 - `build/qban_v1/_cap_live_greet.py`：以实际桌面尺寸 150×220 在问好触发后抓取 `actions/live_greet.png`（头顶爱心、张嘴笑、右手抬起，小尺寸下仍可辨识）
