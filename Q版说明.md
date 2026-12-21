@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `936DC997117801B295DEA8C76B10ECD5AFA4FEFCF214B3F5EE34551559960ABA` |
+| 壳 SHA256 | `6ECF6E4CF8C0515F78C874CFFB3AF75572E63D27C2960D758C8BB42509ECE234` |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -40,7 +40,7 @@
 - 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
 - 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）
 - 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）
-- 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.15 秒原地平滑 360° 旋转（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转在渲染世界矩阵上绕竖直 Y 轴生效，命中掩码同步旋转，旋转后可正常点击/拖拽
+- 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
 - 点击头部触发摸头爱心与右手挥手 IK
 - UDP 情绪端口 `47832`：`happy / surprised / neutral` 等表情切换（24 项 ARKit morph）
@@ -182,6 +182,22 @@
 - 新壳二进制：`build/win-shell-0165/whale3d.exe` = 3,744,672 B，SHA-256 `936DC997117801B295DEA8C76B10ECD5AFA4FEFCF214B3F5EE34551559960ABA`，链接 `stage-0.165.0`（`wg3d.dll` 未变，`60162C51...`）；已同步到 `release/WhaleGirlQBan/3d/whale3d.exe` 与 `3d/whale3d.exe`。常驻旧进程未结束，仍持有重命名后的 `3d/whale3d.exe.pre-spin-old` 句柄，重启后即使用新壳；启动前如看到该旧文件可直接删除。
 - 已知打磨点：当前旋转是整模型绕世界 Y 轴的干转（无裙摆/尾巴惯性滞后、无起跳挤压或小跳），观感干净但偏机械；后续若增强演出，可在 `Spin` 状态机上加一个短促 squash/小跳或让尾/裙弹簧吃到角速度冲量，不改变现有接口。
 
+## 「转个圈」表现打磨：下蹲 / 小跳 / 落地缓冲 + 组合路径实测（2026-12-22，v3.5.4-qban）
+
+v3.5.3 的旋转链路已通，但观感是匀速干转、偏机械；且上一轮标了两个未单独实测项：DND 下旋转、旋转中点击。本轮只改 Q版壳 `main.cpp` 的旋转时间轴，**未改模型、未改引擎 DLL、未动托盘命令 ID/菜单/低打扰逻辑**。
+
+- 改动（`hosts/win-shell/main.cpp`，仅此一个文件）：
+  - `kSpinDuration` `1.15 → 1.25 s`；新增 `spinScaleX/spinScaleY/spinHopY` 三个绘制期变换量；
+  - 起跳前 0–16% 与落地 84–100% 走 `sin(π·t)` 挤压包络（峰值 `sx=1.055/sy=0.925`），腾空 12–88% 走 `sin(π·t)` 抬升与轻微拉伸（峰值 `hop=0.045 m`、`sx=0.975/sy=1.040`）；
+  - 绘制循环中按 `T(0,hop,0)·S(sx,sy,sx)·Ry(yaw)` 左乘节点世界矩阵；旋转/缩放/抬升都由同一 GL 结果回读命中掩码，`Model::draw()` 也会保存 `lastModel/lastViewProj`，所以 `projectJoint/pickJoint` 与实际画面同源，旋转中点击不会打成旧位置。
+- trace 实证（`WHALE3D_SPIN_TRACE=1`，新壳 `6ECF6E4C...`/3,747,528 B）：`u=0.00 angle=0.0 hop=0.000 sx=1.000 sy=1.000` → `u=0.16 angle=24.7 hop=0.007 sx=0.996 sy=1.007` → `u=0.33 angle=93.3 hop=0.035 sx=0.981 sy=1.031` → `u=0.48 angle=169.2 hop=0.045 sx=0.975 sy=1.040` → `u=0.80 angle=322.6 hop=0.015 sx=0.992 sy=1.013` → `u=0.96 angle=358.3 hop=0.000 sx=1.039 sy=0.947` → `Spin: done elapsed=1.25s`；fps 24.5–30.1。
+- 450×660 干净背景逐帧量测（`build/qban_v1/_test_spin_clean.py` → `actions/spin_clean_450_f00..f14.png`、`spin_clean_450_sheet.png`）：相对 backdrop 取阈值 `|ΔRGB|>30` 的包围盒，基线 `top=218 / bottom=612 / h=395 / w=327`；腾空帧 `f04 top=189 / bottom=595`（整体上移约 17–29 px，对应 hop 0.045 m）；落地缓冲帧 `f08 h=374 / w=313`→`f09` 回到基线，下蹲/拉宽与回弹可见且无残影。
+- DND + 转个圈真实鼠标实测（`build/qban_v1/_test_dnd_spin_realmouse.py` → `actions/dnd_spin_realmouse.log`、`_sheet.png`）：真实右键菜单点第 2 项开免打扰，日志 `LowDisturb: dnd on`；同菜单点「转个圈」后 `Spin: requested from the tray` → `start duration=1.25s` → `done`；测试用 `WHALE3D_MULTI_INSTANCE=1`（不写持久化偏好），最后再次点击关闭 `LowDisturb: dnd off`。
+- 旋转中点击实测（`actions/spin_click.log`）：旋转开始约 0.28 s 后对窗口头部位置做 3 次真实左键点击，日志依次 `pick: joint=Head(proximity) ... kind=head`、`Wave: triggered by head pat`、`Care: pat ok ...`，随后两次因 15 s 冷却 `Care: pat rejected: cooldown=15.0s`；证明旋转中命中掩码与头部投影跟随新姿态，不是旧坐标假命中。
+- 演示素材刷新：`_make_action_gif.py` 重录 `qban_actions.gif` 为 76 帧 / 330×480 / 1,568,010 B（SHA-256 `A0FCE44611B85FC589494BB2D7AA8EFA551BB41E60FE2172BB49BE60A8F694E0`），旋转段已含下蹲/小跳；发布目录 `演示/动作演示.gif` 已同步，关键帧 `actions/qban_spin_contact.png`。
+- 回归：发布目录新壳 `_release_e2e.py` 8 场景 `exit=0`；真实鼠标托盘路径 `_test_tray_spin_realmouse.py` 通过（菜单 13 项第 6 项「转个圈」，日志 `Spin: start duration=1.25s ...` → `done`）；模型未变（`B8D0FB5E...`，35,488 tris / 28 joints / 408 morph targets）。
+- 保留打磨点：仍无裙摆/尾巴惯性滞后（绘制期整体变换不会驱动引擎弹簧骨），也没有旋转角速度驱动粒子；若后续想要更夸张的“转圈带风/尾摆”，再考虑在引擎 self 路径给 spring 注入冲量。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -216,7 +232,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作；尚无独立跳跃、坐下/睡觉等其它新增主动作，旋转为整模型绕竖直轴干转，暂无裙摆/尾巴惯性滞后或挤压小跳（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（v3.5.4 起带起跳前下蹲、腾空小跳与落地挤压缓冲）；尚无独立跳跃、坐下/睡觉等其它新增主动作，仍无裙摆/尾巴惯性滞后或旋转风粒子（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
@@ -225,8 +241,8 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - `build/qban_v1/_backdrop.py`：全屏纯色背景布（`#232a38`，25 秒后自动销毁），配合透明桌宠窗口抓帧可排除桌面干扰
 - `build/qban_v1/_clean_hi.py`：在背景布上以 450×660 启动真实桌宠，抓取 `actions/hi_clean_idle/happy/surprised.png`
 - `build/qban_v1/_make_clean_face_sheet.py` + `_make_showcase.py`：生成 `actions/hi_clean_face_sheet.png` 与总览 `qban_current_showcase.png`
-- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（76 帧 / 330×480 / 约 4.6 秒，1,552,227 B），依次展示待机 → 点击摸头挥手 → happy → surprised → 托盘「转个圈」360° 旋转（关键帧 `actions/qban_spin_contact.png`）
-- `build/qban_v1/_test_spin.py` 与 `_test_tray_spin_realmouse.py`：验证托盘「转个圈」命令链路与真实鼠标路径，证据 `actions/spin_yaw_sheet.png`、`actions/tray_menu_spin.png`、`actions/tray_spin_realmouse_sheet.png`、`actions/qban_spin_contact.png`
+- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（76 帧 / 330×480 / 约 4.6 秒，1,568,010 B），依次展示待机 → 点击摸头挥手 → happy → surprised → 托盘「转个圈」360° 旋转（含下蹲/小跳/落地缓冲；关键帧 `actions/qban_spin_contact.png`）
+- `build/qban_v1/_test_spin.py`、`_test_tray_spin_realmouse.py`、`_test_spin_clean.py`、`_test_dnd_spin_realmouse.py`：验证托盘「转个圈」命令链路、真实鼠标路径、450×660 干净背景逐帧、DND 下旋转；证据 `actions/spin_yaw_sheet.png`、`actions/tray_menu_spin.png`、`actions/tray_spin_realmouse_v354_sheet.png`、`actions/spin_clean_450_sheet.png`、`actions/dnd_spin_realmouse_sheet.png`、`actions/qban_spin_contact.png`
 - `build/qban_v1/_cap_greet.py`：等待启动问好日志后抓取 `actions/hi_greet.png`（450×660，右手抬起挥手 + 头顶爱心）
 - `build/qban_v1/_cap_live_greet.py`：以实际桌面尺寸 150×220 在问好触发后抓取 `actions/live_greet.png`（头顶爱心、张嘴笑、右手抬起，小尺寸下仍可辨识）
 - `build/qban_v1/_test_tray_greet.py`：向窗口投递菜单命令 1016 验证「打个招呼」链路并抓取 `actions/hi_tray_greet.png`
