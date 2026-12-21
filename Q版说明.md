@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `CE9723FAA6EA4DFD0992A7514660763BE64EC3979E198F2CBDD3442E7F4F4CC4` |
+| 壳 SHA256 | `6A8DD645325EC8468C2B0FB19DC09EBFB88A7D57458D8BBA7DF87627BBCC4AB1` |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -264,6 +264,21 @@ v3.5.7 上线后自评为“450×660 闭眼清晰，但 150×220 下闭眼偏细
   - 演示 GIF 重录：`qban_actions.gif` 112 帧 / 330×480 / 2,399,489 B（SHA-256 `6E3BDF957578F513A4EA6869DC75359EF0B6BE5909C94B8A3CC34F669A717E5D`）；关键帧 `actions/qban_nap2_contact.png`，可见蓝色 Z、闭眼与轻摆。
 - 边界说明：仍是站姿闭眼 + 慢呼吸 + 轻摆 + Zzz 的表现层状态，没有坐下/躺下姿态；150×220 下闭眼线条本身仍细，但 Zzz 与轻摆已能清晰表达“在打盹”；裙摆/尾巴惯性滞后仍未做。
 
+## 转圈/跳跃的头发与尾巴惯性滞后（2026-12-22，v3.5.9-qban）
+
+v3.5.8 前旋转与跳跃都是整模型绘制矩阵，头发/尾巴弹簧链跟着刚体一起转，观感偏机械；本轮不改 `wg3d.dll`、不改模型，只复用引擎现有 `Model::setMotionInput(dx, dy)` 接口：它会把输入折算成三条 spring 链（`tail` / `hair.L` / `hair.R`，引擎日志 `Springs mapped: 3/3 chains`）的目标角与拖拽倾身。
+
+- 改动（只改 `hosts/win-shell/main.cpp`）：
+  - 转圈期间把平滑旋转角速度 `rate = 2π·6u(1−u)/T` 与腾空小跳速度 `hopV` 折算为虚拟位移 `virtX = spinRate·3.0 + 鼠标位移`、`virtY = hopV·40.0 + 鼠标位移`，在动作状态更新后调用 `model.setMotionInput(virtX, virtY)`（同时给 `formModel`）。
+  - 跳跃期间把腾空速度 `jumpV = 0.150·π·cos(π·airU)/(0.64·T)` 折算为 `virtY = jumpV·12.0`，让起跳与落地时头发/尾巴先滞后再回弹。
+  - 非动作状态 `virtX/virtY` 与原来的窗口位移完全一致，不改变拖拽/漫步/低打扰行为；新增 `WHALE3D_INERTIA_TRACE=1` 打印 `Inertia: ... rate=... spring0=(aX,aZ)`。
+- 实测证据（新壳 `3,759,163 B / 6A8DD645325EC8468C2B0FB19DC09EBFB88A7D57458D8BBA7DF87627BBCC4AB1`）：
+  - 450×660 干净转圈 `_test_spin_clean.py` → `inertia_spin_450.log` + `inertia_spin_450_sheet.png`：静止时 `spring[0] tail angleX=0.0000 angleZ=0.0027`，转圈中 `Inertia: rate=6.56 spring0=(-0.084,0.257)`；`WHALE3D_SPRING_TRACE` 采样到 `tail angleZ=0.2896`、`hair.L angleZ=0.2496`、`hair.R angleZ=0.3156`（接近目标上限 ±0.32 rad）；联系表可见头发向侧后甩起、尾巴抬起，落地后回落。
+  - 450×660 干净跳跃 `_test_jump_clean.py` → `inertia_jump_450.log` + `inertia_jump_450_sheet.png`：起跳 `virtY=+7.9`、下落 `virtY=-8.9`，落地时 `spring[0] tail angleX=-0.1306 angleZ=-0.0958`（静止基线 0.0009），联系表可见发梢与尾巴的滞后摆动。
+  - 互斥回归 `_test_action_busy.py`：蹦一下期间请求转圈 → `Spin: ignored (busy)`，跳跃正常 `Jump: done elapsed=0.80s`；`_release_e2e.py` 8 场景 `exit=0`。
+  - 演示 GIF 重录：`qban_actions.gif` 112 帧 / 330×480 / 2,363,008 B（SHA-256 `9C4A4292BE6A924F17054576380219DBBEE768947239152E3B1F8DD51BAA6FE6`）；关键帧 `actions/qban_inertia_contact.png`。
+- 边界说明：驱动的是引擎已有的 3 条弹簧链（尾巴与左右发束），**裙体本身没有独立弹簧骨**，裙摆仍随裙装网格一起运动；惯性是虚拟位移折算，不是真实物理角速度积分。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -298,7 +313,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；尚无坐下/躺下主动作；仍无裙摆/尾巴惯性滞后，水环/气泡为 2D billboard 表现层粒子，不是弹簧骨或布料物理（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；尚无坐下/躺下主动作；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
