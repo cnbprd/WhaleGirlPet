@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "bb9ded4f6d95000291595a6c9c98abdaca61ef54",
-  "source_commit_subject": "release: v0.162.0 preview operator v41 PCX still verification",
-  "source_tag": "v0.162.0",
+  "source_commit": "ec48e58d31f73c98521baa1a804f8f775f98b8b9",
+  "source_commit_subject": "release: v0.163.0 preview operator v42 DDS texture still verification",
+  "source_tag": "v0.163.0",
   "source_branch": "main",
-  "api_version": "0.162.0",
-  "api_version_int": 16200,
+  "api_version": "0.163.0",
+  "api_version_int": 16300,
   "c_abi_version": 1,
-  "built_at": "2026-12-21T16:22:18+08:00",
+  "built_at": "2026-12-21T17:31:17+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4060010,
-    "sha256": "4DEC7DA1E51D5F57F69F6A5796352822582BB1DA9F6A91C414F4FEEF53107A23"
+    "sha256": "FC79205A35E5F60A23F2F18B040B54BA519D2E35BF612AD6B5E2BF1CC5B614AD"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 602460,
-    "sha256": "F8C83B922F09722E05B157326E0FEC93A2AEA517742B9930033D2CADF5D4F886"
+    "sha256": "12468662DE65D3D7EAE183982442C9F43401C4C091F24008613AD7AD23156D28"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
