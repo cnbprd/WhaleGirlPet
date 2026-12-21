@@ -1,16 +1,16 @@
 # WhaleGirlPet 3D 女仆测试构建说明（3.4.3-maid-v218-dev）
 
-- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包；v309 再次重打包合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v315 合入可选 Toon 描边环境开关；v321 重打包合入 v320 弹簧碰撞体补丁 DLL；v324 重打包合入 v323 肩后双球（v0.156）DLL；v326 重打包合入 v325 加宽肩后球（r0.085→0.092，v0.157）DLL；v327 重打包合入 v325 右肩后球微调（v0.158）DLL；v328 重打包合入 v328 叶片卷发护挡球（v0.159）DLL；v329 重打包合入 v329 右护挡球微调（v0.160）DLL；v330 重打包合入 v330 上卷发护挡球（v0.161）DLL；v331 重打包合入 v331 左上卷发护挡球收紧（v0.162）DLL；v332 重打包合入 v332 下卷发护挡球（v0.163）DLL；v333 重打包合入 v333 右叶护挡球微调（v0.164）DLL；v334 重打包合入 v334 上/前侧双小护挡球（v0.165）DLL；v335 重打包合入 v335 右侧小护挡球微调（v0.166）DLL；v336 重打包合入 v336 右前上护挡球（v0.167）DLL；v337 重打包合入 v337 左前护挡球（v0.168）DLL；v338 重打包合入 v338 左前护挡球微调（v0.169）DLL；v339 重打包合入 v339 右前上护挡球外移 5 mm（v0.170）DLL）
+- 构建日期：2026-12-19（2026-12-20 刷新包内壳与 `wg3d.dll` 后重打包；v309 再次重打包合入 v308 Blink 修复与 v0.153.0 DLL；2026-12-21 v315 合入可选 Toon 描边环境开关；v321 重打包合入 v320 弹簧碰撞体补丁 DLL；v324 重打包合入 v323 肩后双球（v0.156）DLL；v326 重打包合入 v325 加宽肩后球（r0.085→0.092，v0.157）DLL；v327 重打包合入 v325 右肩后球微调（v0.158）DLL；v328 重打包合入 v328 叶片卷发护挡球（v0.159）DLL；v329 重打包合入 v329 右护挡球微调（v0.160）DLL；v330 重打包合入 v330 上卷发护挡球（v0.161）DLL；v331 重打包合入 v331 左上卷发护挡球收紧（v0.162）DLL；v332 重打包合入 v332 下卷发护挡球（v0.163）DLL；v333 重打包合入 v333 右叶护挡球微调（v0.164）DLL；v334 重打包合入 v334 上/前侧双小护挡球（v0.165）DLL；v335 重打包合入 v335 右侧小护挡球微调（v0.166）DLL；v336 重打包合入 v336 右前上护挡球（v0.167）DLL；v337 重打包合入 v337 左前护挡球（v0.168）DLL；v338 重打包合入 v338 左前护挡球微调（v0.169）DLL；v339 重打包合入 v339 右前上护挡球外移 5 mm（v0.170）DLL；v340 重打包合入 v340 右前上护挡球二次外移至 x −0.1025（v0.171）DLL）
 - 资产基线：`whale_girl_b1_maid_v218_relaxedhands`（v218）
-- 壳程序：`whale3d.exe` SHA256 `ccb1277e68402f5f27072dfcb4a433f2fd11c8780ddcaddadd9267b113f928c6`（v315 壳：v308 Blink + v311 空投排队修复 + 可选 Toon 描边开关）；`wg3d.dll` 为 v339 弹簧碰撞体补丁（`d1b7a3d4…74964215f`，v0.170 右前上护挡球外移至 `(-0.095,1.43,-0.03)` r0.070，24 球，静止 0 交叉，五姿态总交叉 5643→5490）
+- 壳程序：`whale3d.exe` SHA256 `ccb1277e68402f5f27072dfcb4a433f2fd11c8780ddcaddadd9267b113f928c6`（v315 壳：v308 Blink + v311 空投排队修复 + 可选 Toon 描边开关）；`wg3d.dll` 为 v340 弹簧碰撞体补丁（`a8a3aa74…cc2bd4f`，v0.171 右前上护挡球二次外移至 `(-0.1025,1.43,-0.03)` r0.070，24 球，静止 0 交叉，五姿态总交叉 5490→5273）
 - 定位：**未签名开发测试包**（AppId `WhaleGirlPet3D-Test-MaidV218`，Suffix `-maid-v218-dev`），用于内部验收，不等同正式生产发布包。
 
 ## 1. 校验和
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,066,795 B | `9695cc105a0093b5931bca282653fa92bbc823405334ab7713f9610cbf9d6d00` |
-| `whale3d-maid-v218-dev.zip` | 11,903,422 B | `413f1a07eb1ecaa8b94960167c27fdf004a2511d2a2661449e4616bd24cfee5a`（32 条目） |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe` | 12,087,739 B | `0e544d6699578d34589d7c9f74c036f2b59fc7093a875d342fea1e174f0237e9` |
+| `whale3d-maid-v218-dev.zip` | 11,903,422 B | `b468b379c10ff5651799d8b9f2bcb8fbf9cc7af66906b674eaf0da8f6e4629d3`（32 条目） |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.vrm` | 12,814,212 B | `2f3fe070fab3565fcdb1bc02634e3047694f306722dd803a108176b458e9d394` |
 | `3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm` | 3,763,915 B | `7ec74a39d68a6b02f6bb13db4f63061e8bd33dc95d67934a9c8594dfad38beef` |
 
@@ -18,7 +18,7 @@
 
 ```powershell
 Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe -Algorithm SHA256
-# 应为 9695cc105a0093b5931bca282653fa92bbc823405334ab7713f9610cbf9d6d00
+# 应为 0e544d6699578d34589d7c9f74c036f2b59fc7093a875d342fea1e174f0237e9
 ```
 
 ## 2. 本版要点
@@ -32,6 +32,8 @@ v336 重打包合入 v336 引擎 DLL（`a4e98ae`，v0.167）：新增 RightArm �
 v337 重打包合入 v337 引擎 DLL（`a572826`，v0.168）：新增 LeftArm 前上护挡球，世界 `(+0.09, 1.43, 0.00)` r0.062（局部 `-0.035644, -0.018556, 0.025472`），其余 23 球不动，实际命中 24 球；同一离线全 pairs 脚本复算：静止仍 0 交叉（pushes 45→49、峰值 5.00 cm 与均值 1.04 cm 不变、worst 0.0321→0.0325 m、>5 mm 顶点 4146 不变），`headY-20` 1315 不变、`headY-30` 1546→1507（−39，−2.5%），五姿态总交叉 5697→5658（−39）；`headY-30` 峰值 1.19→1.26 cm（+0.7 mm）、均值 0.35→0.39 cm（+0.4 mm）、worst 0.0403 m 不变，`headY+20` worst 0.0317→0.0339 m、均值不变，全部姿态峰值/均值增幅 ≤4.5 mm / ≤0.9 mm；真实可见窗口 5 场景 A/B 抓帧目视无异常、启动日志 `24 spheres`。
 v338 重打包合入 v338 引擎 DLL（`501fb7a`，v0.169）：将 LeftArm 前上护挡球微调至世界 `(+0.09, 1.432, -0.005)` r0.062（局部 `-0.037644, -0.018556, 0.020472`），球数仍 24；离线五姿态总交叉 5658→5643（−15；`headY-20` 1309 不变、`headY-30` 1507→1498），静止仍 0 交叉（pushes 47、worst 0.0321 m），`headY-30` 峰值 1.19→1.41 cm（+2.2 mm）、均值 0.35→0.41 cm（+0.6 mm）；真实可见窗口 5 场景 A/B 动态 push 相对 v337 下降（idle 1097→1062、gazeR 1060→832、gazeL 1086→1030、drag 1028→1016），idle/gazeR/gazeL/drag worst 0.0159–0.016→0.0148 m，抓帧目视无异常、启动日志 `24 spheres`。
 v339 重打包合入 v339 引擎 DLL（`53f5c99`，v0.170）：将 RightArm 前上护挡球世界中心由 `(-0.09, 1.43, -0.03)` 外移至 `(-0.095, 1.43, -0.03)`（局部 `0.035643, -0.013556, -0.004528`，r0.070 不变），球数仍 24；离线五姿态总交叉 5643→5490（−153；`headY+20` −78、`headY+30` −75，静止与负向不变），静止仍 0 交叉、`headY+20/+30` 峰值不变、均值各 +0.5 mm ≤0.9 mm；真实可见窗口 5 场景 A/B 动态 push 相对 v338 为 idle 1027→1089、gazeR 1018→944、gazeL 1070→1016、drag 996→1032、dropin 1471→1374，worst 基本持平，抓帧目视无异常、启动日志 `24 spheres`。
+
+v340 重打包合入 v340 引擎 DLL（`322dd7d`，v0.171）：将 RightArm 前上护挡球二次外移至世界 `(-0.1025, 1.43, -0.03)` r0.070（局部 `0.035643, -0.006056, -0.004528`），球数仍 24；离线五姿态总交叉 5490→5273（−217；`headY+20` 1134→967 −167、`headY+30` 1549→1499 −50，静止与负向两档计数/位移不变），静止仍 0 交叉（pushes 47、worst 0.0321 m、峰值 5.00 cm、均值 1.04 cm 全不变），`headY+20/+30` 峰值 2.97→3.06 cm（+0.9 mm）/ 3.68 cm 不变、均值 0.88→0.95 / 0.61→0.68 cm（各 +0.7 mm ≤0.9 mm）；真实可见窗口 5 场景 A/B 动态 push 相对 v339 为 idle 1051→1099、gazeR 1056→1070、gazeL 1074→1060、drag 1072→1012、dropin 1483→1488，worst idle/gazeR/gazeL/drag 0.0148–0.0149→0.0153 m、dropin 0.0250→0.0251 m，抓帧目视无异常、启动日志 `24 spheres`。
 
 ## 3. 已完成的验收（证据索引）
 
@@ -67,6 +69,7 @@ v339 重打包合入 v339 引擎 DLL（`53f5c99`，v0.170）：将 RightArm 前�
 | v333 重打包（v0.164 右叶护挡球 DLL） | 包内 `wg3d.dll` `bd038cc3…88c2`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；工作树与安装副本日志 `Spring colliders: 20 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK` 12/12 + `DROPIN_QUEUE_OK`，exit 0 无残留；dev 安装/卸载 exit 0 | 节 345，`build/route_b/v333_next/` |
 | v334 重打包（v0.165 双小护挡球 DLL） | 包内 `wg3d.dll` `dc1218ea…79f60d`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；工作树与安装副本日志 `Spring colliders: 22 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK` 12/12 + `DROPIN_QUEUE_OK`，exit 0 无残留；dev 安装/卸载 exit 0 | 节 346，`build/route_b/v334_next/` |
 | v335 重打包（v0.166 右小护挡球微调 DLL） | 包内 `wg3d.dll` `cc3ee4d3…e868ce`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；工作树与安装副本日志 `Spring colliders: 22 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK` 12/12 + `DROPIN_QUEUE_OK`，exit 0 无残留（恢复窗口单击改为最多 3 次尝试后通过）；dev 安装/卸载 exit 0 | 节 347，`build/route_b/v335_next/` |
+| v340 重打包（v0.171 右前上护挡球二次外移 DLL） | 包内 `wg3d.dll` `a8a3aa74…cc2bd4f`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；工作树与安装副本日志 `Spring colliders: 24 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK 12/12` + `DROPIN_QUEUE_OK`，exit 0 无残留；dev 安装/卸载 exit 0 | 节 352，`build/route_b/v340_next/` |
 | v339 重打包（v0.170 右前上护挡球外移 DLL） | 包内 `wg3d.dll` `d1b7a3d4…74964215f`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；工作树与安装副本日志 `Spring colliders: 24 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；工作树 `BLINK_FIX_OK 12/12`、`DROPIN_QUEUE_OK`（dropin 首跑时序未命中、重跑通过），安装副本双回归首跑通过，exit 0 无残留；dev 安装/卸载 exit 0 | 节 351，`build/route_b/v339_next/` |
 | v338 重打包（v0.169 左前护挡球微调 DLL） | 包内 `wg3d.dll` `f5248b46…c912791`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；工作树与安装副本日志 `Spring colliders: 24 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK 12/12` + `DROPIN_QUEUE_OK`，exit 0 无残留；dev 安装/卸载 exit 0 | 节 350，`build/route_b/v338_next/` |
 | v337 重打包（v0.168 左前护挡球 DLL） | 包内 `wg3d.dll` `54c477a1…3b9d5`、`whale3d.exe` `ccb1277e…f928c6`、`whale_girl.wgm` `0ef77d6a…e52975` 一致；工作树与安装副本日志 `Spring colliders: 24 spheres (expanded humanoid fallback)`、119,661 tris、`outlinePx=0.00`；`BLINK_FIX_OK 12/12` + `DROPIN_QUEUE_OK`，exit 0 无残留；dev 安装/卸载 exit 0 | 节 349，`build/route_b/v337_next/` |
@@ -75,7 +78,7 @@ v339 重打包合入 v339 引擎 DLL（`53f5c99`，v0.170）：将 RightArm 前�
 ## 4. 已知限制（如实说明）
 
 - 安装包未签名（SignPath 申请被拒），首次运行可能触发 SmartScreen；请先按上表校验 SHA256。
-- 前侧长发束与女仆装前胸/肩线为模型自带贴合（v339 右前上护挡球外移 v0.170 后静止仍 0 对交叉，五姿态总交叉 5643→5490（−153，headY+20 −78、headY+30 −75）；v338 左前护挡球微调 v0.169 后静止仍 0 对交叉，五姿态总交叉 5658→5643（−15，headY-30 −9）；v337 左前护挡球 v0.168 后静止仍 0 对交叉，五姿态总交叉 5697→5658（−39，headY-30 −39）；v336 右前上护挡球 v0.167 后静止仍 0 对交叉，转头总交叉 5955→5697（−258，headY+20 −103、headY+30 −155）；v335 右侧小护挡球 v0.166 后静止 0 对交叉；v334 上/前双小护挡球 v0.165 为 14 对，v333 右叶护挡球 v0.164 为 105 对，v331 左上卷发护挡球收紧 v0.162 为 151 对，v330 上卷发护挡球 v0.161 为 216 对，v329 右护挡球微调 v0.160 为 294 对，v328 叶片卷发护挡球 v0.159 为 334 对，v327 右肩后球 v0.158 微调为 451 对，v325 r0.092 为 490 对旧口径、同脚本复算 488 对，v323 r0.085 为 707 对，v320 静态 885 对，约占头发 1.6% 顶点），属造型层叠，不计划用局部推点硬清零；极端甩窗时会有有限滑动换对（峰值约 +10%），尾×衣片始终零新增。
+- 前侧长发束与女仆装前胸/肩线为模型自带贴合（v340 右前上护挡球二次外移 v0.171 后静止仍 0 对交叉，五姿态总交叉 5490→5273（−217，headY+20 −167、headY+30 −50）；v339 右前上护挡球外移 v0.170 后静止仍 0 对交叉，五姿态总交叉 5643→5490（−153，headY+20 −78、headY+30 −75）；v338 左前护挡球微调 v0.169 后静止仍 0 对交叉，五姿态总交叉 5658→5643（−15，headY-30 −9）；v337 左前护挡球 v0.168 后静止仍 0 对交叉，五姿态总交叉 5697→5658（−39，headY-30 −39）；v336 右前上护挡球 v0.167 后静止仍 0 对交叉，转头总交叉 5955→5697（−258，headY+20 −103、headY+30 −155）；v335 右侧小护挡球 v0.166 后静止 0 对交叉；v334 上/前双小护挡球 v0.165 为 14 对，v333 右叶护挡球 v0.164 为 105 对，v331 左上卷发护挡球收紧 v0.162 为 151 对，v330 上卷发护挡球 v0.161 为 216 对，v329 右护挡球微调 v0.160 为 294 对，v328 叶片卷发护挡球 v0.159 为 334 对，v327 右肩后球 v0.158 微调为 451 对，v325 r0.092 为 490 对旧口径、同脚本复算 488 对，v323 r0.085 为 707 对，v320 静态 885 对，约占头发 1.6% 顶点），属造型层叠，不计划用局部推点硬清零；极端甩窗时会有有限滑动换对（峰值约 +10%），尾×衣片始终零新增。
 - 身体大角度急摆已有离线 LBS 上界扫描（台账节 254）；引擎内实时大角度急摆仍无逐帧碰撞体定量，且 self 采样路径跳过 `applyNodeRotationOverrides()`（`usesOzz=0`），需私有仓修引擎后再补测。
 - 拇指 6 根骨仍零权重（拇指为 61v 凸起、无独立指管）；运行侧手势已接入摸头（右臂 + 四指 IK），其他手势/双手互动尚未接入。
 - 许可口径：公开 `main` 分支为 MIT 历史归档，3D 引擎源码在私有仓、后续版本为 PolyForm Noncommercial；B 类署名/演示素材核准前不入公开仓。
