@@ -164,6 +164,12 @@ public:
     bool setNodeRotation(const std::string& name, float x, float y, float z, float w);
     bool clearNodeRotation(const std::string& name);
     void clearNodeRotations();
+    // v0.168: local rotation override on a self-skeleton (wgm) joint, composed
+    // after clip/animation sampling and before skinning. Unlike setNodeRotation
+    // (scene nodes only) this reaches the selfSkel joints used by QBan's body.
+    bool setSelfJointRotation(const std::string& name, float x, float y, float z, float w);
+    bool clearSelfJointRotation(const std::string& name);
+    void clearSelfJointRotations();
 
     // Read-only view of the node's current local TRS (after the most recent
     // update). Useful for tests and for a consumer that wants to mirror the
