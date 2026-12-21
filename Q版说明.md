@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `F46ACFBC3F5BCFBD66DBC3CD7998158F85248C149E607AF344FB8FD8E2C0153A`（`3,776,599 B`，v3.5.23） |
+| 壳 SHA256 | `BB47A27E04D77B2F35D4EC98D6356991F7E49F200DB5239AAEE73DFC860647C6`（`3,776,599 B`，v3.5.24） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -58,7 +58,7 @@
 | 陪她玩球 | 20 秒冷却，精力 ≥ 8 | 心情 +15，饱食 -4，清洁 -2，精力 -10，亲密度 +2，经验 +8 | 挥手 1.4 秒 + 9 颗爱心 |
 | 送贝壳快递·打工 | 60 秒冷却，饱食 ≥ 15 且精力 ≥ 15 | 金币 +10，饱食 -8，清洁 -4，心情 -2，精力 -12，经验 +10（不加亲密度） | `open` 2.4 秒 + 5 个圆环 |
 
-- 数值（`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\pet_care.h`，header-only）：初始饱食 80 / 清洁 85 / 心情 80 / 精力 85 / Lv.1 / 金币 30 / 亲密度 10；在线每分钟饱食 -0.25、清洁 -0.12、心情 -0.10、精力 -0.18（比原版 QQ 宠物饥饿/清洁每分钟约 -2 慢约 8 倍，适合忙碌时挂着）；离线最多补 2 小时×20% 衰减；经验满 `等级×50` 升级并奖 15 金币；币不足/冷却中/精力或饱食不足会拒绝并写入日志（不弹窗）；饱食/清洁已满时仍可喂食/洗澡并按需扣币，主属性不再增加，但心情/精力/亲密度/经验照常结算（v3.5.23 实测 `_probe_care_full.py` 后按实现修正文案：旧文案“属性已满会给出明确提示”与实现不符，实际没有满值拒绝）。以上表格数值已于 v3.5.22 按 `pet_care.h` 实际实现逐项核对修正（旧表为早期草稿值）。
+- 数值（`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\pet_care.h`，header-only）：初始饱食 80 / 清洁 85 / 心情 80 / 精力 85 / Lv.1 / 金币 30 / 亲密度 10；在线每分钟饱食 -0.25、清洁 -0.12、心情 -0.10、精力 -0.18（比原版 QQ 宠物饥饿/清洁每分钟约 -2 慢约 8 倍，适合忙碌时挂着）；离线最多补 2 小时×20% 衰减；经验满 `等级×50` 升级并奖 15 金币；币不足/冷却中/精力或饱食不足会拒绝并写入日志（不弹窗）；饱食/清洁已满时仍可喂食/洗澡并按需扣币，主属性不再增加，但心情/精力/亲密度/经验照常结算（v3.5.23 实测 `_probe_care_full.py` 后按实现修正文案：旧文案“属性已满会给出明确提示”与实现不符，实际没有满值拒绝）。打盹/躺睡中点照顾动作时，只有成功执行的喂食/洗澡/玩球/打工才会 0.28 秒缓出唤醒（`Nap: off reason=care ... poseOut=blend`）；因冷却/精力/饱食/币不足被拒绝的动作、以及「换个性格」不会唤醒，睡眠姿态保持不变（v3.5.24）。以上表格数值已于 v3.5.22 按 `pet_care.h` 实际实现逐项核对修正（旧表为早期草稿值）。
 - 入口：右键桌宠或托盘图标 → 「照顾她」→ 四个动作；子菜单首行就是当前状态；托盘 tooltip 也会追加同一行。
 - 存档：真实启动保存到 `%APPDATA%\WhaleGirlQBan\care_state.txt`（60 秒周期保存 + 每次动作后保存 + 退出保存）；下次启动自动读取并按离线衰减折算。`WHALE3D_CARE=0` 可整体关闭；`WHALE3D_CARE_FILE=<路径>` 可改存档位置；`WHALE3D_MULTI_INSTANCE=1`（自动化测试用）默认使用临时内存状态，不污染真实存档。日志关键字：`Care: state ... (loaded|new)`、`Care: requested from the tray: feed|clean|play|work`、`Care: feed ok: ...`、`Care: play rejected: cooldown=19.0s`、`Care: level up -> Lv.N`。
 - 验证证据：
@@ -474,6 +474,20 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
 - **文档校准（轻养成满值文案）**：`_probe_care_full.py` 预置五维全 100 后实测喂食两次 + 洗澡一次仍成功扣币（金币 100→85，经验与亲密度按表累加），说明旧文案“属性已满会给出明确提示”与实现不符。实现上喂食/洗澡除主属性外还给心情/精力/亲密度/经验，满值时仍可互动并非纯浪费；本轮只把说明改为“主属性已满仍可互动并按需扣币、不给满值拒绝”，不改 `pet_care.h` 数值与拒绝逻辑。
 - **边界**：本轮只处理“坠落途中请求打盹/躺睡”的重叠与满值文案失实；`surprised` 强度、全屏/输入/免打扰判定、打盹计时与姿态参数均不动；托盘双击隐藏态、DropIn 顶部边缘、设置模态打开时托盘退出的立即性仍未实测/未修，不列为已修。
 
+## 打盹时被失败照顾/换性格无意义唤醒（v3.5.24-qban）
+
+「深挖bug」沿「打盹 × 照顾命令」链路审计：旧代码只要 `careCmd` 非 0 就无条件 `napWakeRequested=true`（`reason=care`），在 `PetCare::apply` 之前就把打盹标成唤醒，导致被拒绝的动作和「换个性格」也会把睡着的角色叫起来。
+
+- **缺陷（实测）**：脚本 `_probe_nap_care_reject.py`（修复前 tag `bug_nap_care_reject`，预置 `lastPlay=now` 使陪玩处于冷却）：
+  - 打盹中投递 1019「陪她玩球」→ 日志 `Nap: off reason=care elapsed=2.0s poseOut=blend` 先于 `Care: play rejected: cooldown=13.2s`，抓帧 `actions/bug_nap_care_reject_sheet.png` 第 2 帧已直立睁眼，虽然动作并未执行；
+  - 重新打盹后投递 1021「换个性格」→ `Nap: off reason=care elapsed=1.3s poseOut=blend` 后 `Care: personality ok: 黏人精 (id=1)`，角色同样被无意义叫醒；
+  - 正向对照 1017「喂小鱼干」仍应唤醒并冒爱心/微笑。
+- **修复**：`hosts/win-shell/main.cpp` 删除“`careCmd` 非 0 即请求唤醒”的预判块，改为在 `careCmd` 处理块里先 `care.apply(cmd)`，仅当 `cr.ok && napping && cmd != PetCare::kCyclePersonality` 时调用 `endNap("care")`；被拒绝的请求与换性格不再改变打盹/躺睡状态。9 增 4 删，不改 `pet_care.h` 数值/拒绝规则、模型、`wg3d.dll`、计时、菜单 ID、低打扰判定。
+- **正反实测**：
+  - 修复后 `actions/nap_care_reject_fixed2.log` / `nap_care_reject_fixed2_sheet.png`：打盹中 1019 → 仅 `Care: play rejected: cooldown=14.8s`，无 `Nap: off`，抓帧仍闭眼坐睡带 Zzz；再投 1021 → 仅 `Care: personality ok: 黏人精 (id=1)`，仍无 `Nap: off`、仍坐睡；随后 1017 → `Care: feed ok ...` → `Nap: off reason=care elapsed=1.3s poseOut=blend`，抓帧 0.15 s / 0.55 s 为起身睁眼 + 爱心 + 笑脸。
+  - 回归：`_test_nap_explicit.py nap_explicit_v3524` 仍通过（打盹→空投 `reason=drop poseOut=clear` 直立落地；落地后躺睡 `Lie: on`；躺睡→打招呼 `reason=greet poseOut=blend` + 挥手）；`_test_greet_nap.py greet_nap_v3524` 仍 `Wave: greeting skipped (sleeping)`；`_release_e2e.py` 8 场景全部 `exit=0`（`actions_release/summary.json` 已更新，日志 `actions/release_e2e_v3524.txt`）。
+- **边界**：本轮只修“打盹/躺睡时照顾命令的唤醒条件”；成功喂食/洗澡/玩球/打工的缓出唤醒行为保持（现日志顺序为 `Care: ... ok` → `Nap: off reason=care ...`）；满值仍可互动、被拒绝不唤醒；`surprised` 强度、低打扰、计时与姿态参数未动；托盘双击隐藏态、DropIn 顶部边缘、设置模态打开时托盘退出立即性仍未实测/未修。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -515,6 +529,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.21 边界修复：免打扰/输入/全屏/打盹暂停自动漫步时，步态权重同步淡出而非停在步行态；打盹中点「空投下来」会即时唤醒（clear）后落下，点「打个招呼」会先 0.28 s 缓出唤醒再挥手
 - v3.5.22 边界修复：启动约 4 秒的自动问好若撞上已开始的打盹/躺睡，会取消并记录 `Wave: greeting skipped (sleeping)`，不再在睡眠姿态上只冒爱心、不挥手；同时修正轻养成表格与 `pet_care.h` 实际数值不一致
 - v3.5.23 边界修复：空投坠落途中请求打盹/躺睡会被拒绝（`Nap: ignored (busy)` / `Lie: ignored (busy)`），不会半空坐睡或带 Zzz 落地；轻养成说明修正“属性已满会提示”旧文案（实际无满值拒绝）
+- v3.5.24 打盹/躺睡边界修复：只有成功执行的喂食/洗澡/玩球/打工才会唤醒打盹（`Nap: off reason=care ... poseOut=blend`）；被拒绝的照顾请求与「换个性格」不再无意义叫醒角色
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
 ## 展示素材与干净抓帧
