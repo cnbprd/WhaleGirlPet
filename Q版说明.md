@@ -23,7 +23,7 @@
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
 | 壳 SHA256 | `C43B12F0F15695EDE43E71A8C1E07C87EC8E4620D649CEA9E09BFF06C71BCD96` |
-| 引擎 DLL | `3d/wg3d.dll` 4,065,506 B / SHA-256 `D92CD31B8CFCC0E1EA0CE9A9544332637497EA27C3AEE0C9AA7C016A0B3EA4A6`（0.168.0，新增 selfSkel 关节旋转 override） |
+| 引擎 DLL | `3d/wg3d.dll` 4,070,832 B / SHA-256 `DB67086E60740DBDF4792C14749180B00BBFF5D65C2A0B89347E6901AF4750EC`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -346,6 +346,25 @@ v3.5.13 的坐姿只有双腿折叠与下移，双臂仍垂在身侧，上半身
 - 壳：`3,766,398 B / C43B12F0F15695EDE43E71A8C1E07C87EC8E4620D649CEA9E09BFF06C71BCD96`；`wg3d.dll` 未变（`D92CD31B...`）；GIF 重录 `2,330,964 B / 99C6491C3F0DCEA5E2CFF7995C64AC3CA1792233223616BB1DE952B378ADB545`。
 - 回归：`_release_e2e.py` 8 场景 `exit=0`；`_test_nap_busy.py` 打盹中触发转圈/跳跃仍 `poseOut=clear` 并清掉手臂 override；`audit_action_springs.py` 模型/引擎未变沿用 `GATE: PASS`。
 - 边界说明：未加前臂弯曲（实测当前手位已在裙前，再折易穿裙）；头部/躯干未另做低头；按压唤醒仍即时清姿态。
+
+## `surprised` 引擎权重续调（2026-12-22，v3.5.15-qban）
+
+v3.5.11/v3.5.2 的模型侧形状键已经把 `EyeWide`、`BrowOuterUp`、嘴部惊讶形变做进 `whale_girl_qban.wgm`，但引擎 `buildMorphWeights` 仍按旧权重只给 `EyeWide 0.80`、`JawOpen 0.35`、`MouthFunnel 0.10`，导致瞪眼只用了八成、张嘴只开三成，150×220 下惊讶观感偏弱。本轮只改引擎权重，**不改模型、不改壳、不动其他情绪/TTS/低打扰/打盹逻辑**：
+
+- 改动（`F:\whale3d\WhaleGirl3DEngine-0156-build\src\model.cpp` `buildMorphWeights` 的 surprise 组）：
+  - `EyeWideLeft/Right` 权重 `0.80 → 1.00`；
+  - `JawOpen` 权重 `0.35 → 0.90`（仍与 `speakingBlend` 取 `max`，不影响的 TTS 口型）；
+  - `MouthFunnel` 权重 `0.10 → 0.70`（仍与 `speakingBlend*0.15` 取 `max`）；
+  - `BrowOuterUpLeft/Right` 权重 `0.90 → 1.00`；`BrowInnerUp` 保持 `0.75`；
+  - 加调试覆盖 `WHALE3D_SURPRISE_EYE/JAW/FUNNEL/BROW/BROWIN`（默认即上述正式值，仅用于 A/B 扫参，不设即可）；`WHALE3D_MORPH_TRACE=1` 新增 `MorphWeights surprise=... EyeWideL=... JawOpen=... MouthFunnel=...` 一行。
+- 权重日志（`actions/surprised_strength_450x660_v3515.log`，攻击中段采样）：`MorphWeights surprise=0.625 BrowOuterUpL=0.625 BrowInnerUp=0.469 EyeWideL=0.625 JawOpen=0.563 MouthFunnel=0.438`（= 0.625 × 默认权重，公式生效）；随后 `Emotion startle: surprised intensity=0.90 squashImpulse=0.40`。
+- 同脚本 A/B（`_test_surprised_strength.py`，`before` 用旧权重 0.80/0.35/0.10/0.90，`v3515` 用新默认，同一新 DLL）：
+  - 450×660 全帧 `neutral vs surprised` `2.94/3.15/3.70 → 3.04/3.42/3.85`；面部 ROI `17.35/16.42/17.26 → 18.69/17.33/16.86`；
+  - 150×220 全帧 `3.26/3.60/4.31 → 4.78/5.06/5.94`；面部 ROI `20.69/18.92/20.63 → 33.11/30.74/33.62`（约 +60%，且高于同次 happy 面部 ROI `29.63/28.79/30.48` 与 sad `12.90/11.85/14.34`）；
+  - 证据图：`actions/surprised_face_compare_450x660_before.png` 对 `..._v3515.png`、`actions/surprised_face_compare_150x220_before.png` 对 `..._v3515.png`：450×660 与 150×220 下睫毛线上抬、眼白更大、眉毛上挑、嘴从半开变成明显圆 O 形大张嘴；150 像素小人一眼可辨；未发生眼/嘴穿模到刘海或下巴。
+- 参数扫描：B（眼 `1.0`/嘴 `0.65`/圆 `0.45`/眉 `1.0`）与 C（眼 `1.0`/嘴 `0.90`/圆 `0.70`/眉 `1.0`）在 450/150 对比后取 C，`before` 为旧值对照；截图 `surprised_face_compare_*_{B,C,before,v3515}.png`。
+- 成品与回归：模型 `whale_girl_qban.wgm` 未变 `B8D0FB5E...`；壳 `3,766,398 B / C43B12F0...` 未变；`wg3d.dll` `4,070,832 B / DB67086E60740DBDF4792C14749180B00BBFF5D65C2A0B89347E6901AF4750EC`；`_release_e2e.py` 8 场景 `exit=0`；GIF 重录 `2,346,436 B / B7DD3F5B00B892D37293D18C7FA3606A0D7C529B246D80A9C1C6C0877D8F5C54`（112 帧，含 surprised 段）。
+- 边界：未加汗滴/震惊符号/镜头抖动；攻击仍沿用 160 ms 壳层曲线与 startle squash；`surprised` 强度足够强后，不再把表情强弱列为主矛盾。
 
 ## 重新烘焙（三步）
 
