@@ -22,7 +22,8 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `3607BFEC56253B1639395B2D8D56FD06EBCA1EAE4D314535C46CAA99648912D1` |
+| 壳 SHA256 | `81C4EF6AE3CB376AB3D32272C3631FADF61FE54BBBAF0353A651FC821CEFA025` |
+| 引擎 DLL | `3d/wg3d.dll` 4,065,506 B / SHA-256 `D92CD31B8CFCC0E1EA0CE9A9544332637497EA27C3AEE0C9AA7C016A0B3EA4A6`（0.168.0，新增 selfSkel 关节旋转 override） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -306,6 +307,24 @@ v3.5.9 的惯性上线后，本轮补做了动作包络下的尾/发/裙逐三�
 - 回归：`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）`exit=0`，日志含 `Emotion startle: surprised intensity=0.90 squashImpulse=0.40`。
 - 边界说明：冲量由 dynamics 弹簧回弹，0.85 s 采样帧仍可见轻微压缩/倾斜；未加汗滴或漫画冲击符号，强度只按 packet 的 `intensity` 线性缩放，不持久化。
 
+## 坐姿打盹：引擎 selfSkel 姿态 hook 最小闭环（2026-12-22，v3.5.12-qban）
+
+上一轮探底证实壳层 `Model::setNodeRotation` 只作用于 `m.nodes`，对 Q版自绑定 wgm 的 `selfSkel` 关节无效。本轮把阻塞点收口到引擎侧最小接口，并在打盹状态落地坐姿：
+
+- 引擎（`src/model.cpp` / `src/model_impl.h` / `include/wg3d/model.h`，工作区基于 0.168.0；本轮仅新增公开方法，未提交进引擎仓以免混入原有未提交改动）：
+  - 新增 `Model::setSelfJointRotation(name,x,y,z,w)`、`clearSelfJointRotation(name)`、`clearSelfJointRotations()`，在 `selfLocals` 动画采样之后、`applyPoseOffsetsSelfSkel` 之前用 `applySelfJointOverrides` 将局部四元数乘到指定 selfSkel 关节上；按关节名精确匹配（`selfSkel.names`），非法/零四元数返回 false。
+  - 重编 `wg3d.dll`：4,065,506 B / `D92CD31B8CFCC0E1EA0CE9A9544332637497EA27C3AEE0C9AA7C016A0B3EA4A6`（原 0.165.0 4,060,010 B）；新建 `build/dist/stage-0.168.0`（bin/include/lib 同步）。
+- 壳（`hosts/win-shell/main.cpp`，默认值写在代码中，`WHALE3D_NAP_*` 仅作调试覆盖）：
+  - 打盹开始时对 `leftUpperLeg/rightUpperLeg` 绕局部 X 轴 `+1.45 rad`、`leftLowerLeg/rightLowerLeg` 绕局部 X 轴 `-1.45 rad`（双腿前折收拢），并把绘制矩阵下移 `0.160` 让裙摆/鞋底贴回地面线；打盹结束/任何唤醒调用 `clearSelfJointRotations()` 恢复站姿。
+  - 日志：`NapPose: self joint axis=x angle=1.45 lowerMul=-1.00 mirror=0.00 applied=4/4`、`NapPose: dropY=0.160`、`NapPose: self joint overrides cleared`。
+- 实测：
+  - 450×660 `_test_nap_clean.py` → `actions/nap_sit_release_sheet.png`（f00 站姿、f01–f06 坐姿闭眼+呼吸+Zzz、f07/after 站姿恢复）；底边像素基线 `612`、坐姿 `614`，没有悬空；小尺寸 150×220 `nap_sj_150_sheet.png` 同样可辨。
+  - 截帧量化：坐姿后头顶从 `y=216` 降到 `y=260`，底边仍贴地；`applied=4/4` 证明 override 命中 selfSkel 关节（旧 `setNodeRotation` 方案为 0 变化）。
+  - 演示 GIF 重录 `qban_actions.gif`：112 帧 / 330×480 / 2,317,981 B / `BC9E3507AE96F3C5B9F16F991E01CBD4993C98F69D133D17C5F469CDDE55ADC8`，打盹段已是坐姿。
+- 壳/产物：壳 `3,761,859 B / 81C4EF6AE3CB376AB3D32272C3631FADF61FE54BBBAF0353A651FC821CEFA025`；引擎 `wg3d.dll` 见上。
+- 回归：`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）`exit=0`，日志保留 `Emotion startle`；发布目录默认启动打盹日志含 NapPose 三行。
+- 边界说明：这是局部关节静态姿态 + 壳层下移，不是动画 clip；未做从站到坐的插值、手臂未另调（自然垂在身侧）、尾巴/头发仍由引擎弹簧接管；坐姿打盹期间若被唤醒会瞬间恢复站姿。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -322,8 +341,9 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - 源码：`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\main.cpp`（副本 `F:\whale3d\WhaleGirl3DEngine\hosts\win-shell\main.cpp`）
 - 已含补丁：默认模型 `whale_girl_qban.wgm`、默认窗口 150×220、默认 Toon + 1px 描边、轻养成 `pet_care.h`、低打扰规则（免打扰开关 / 全屏自动让位 / 输入避让）、托盘「转个圈」原地旋转、`RightArm/RightForeArm/RightHand` rig 回退、挥手指向头部外侧偏上（`outX=clamp(reach×0.70,0.24,0.44)`、`ty=hy+0.29`，150×220 下右手明显伸出）、默认 `WHALE3D_IDLE_POSE=0`、进程优先级 ABOVE_NORMAL（`WHALE3D_NO_PRIORITY=1` 可关）、真实启动自动问好挥手（`WHALE3D_GREET=0` 可关）
-- 当前构建目录：`F:\whale3d\WhaleGirl3DEngine-0156-build\build\win-shell-0165`（链接 `build\dist\stage-0.165.0`；旧 `win-shell-0159` 链接 0.159.0 仅历史）
-- 构建命令：`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\build.ps1 -EngineStage F:\whale3d\WhaleGirl3DEngine-0156-build\build\dist\stage-0.165.0 -SdlRoot F:\WhaleGirlPet\.toolchains\SDL3\SDL3-3.4.2 -DevkitRoot F:\WhaleGirlPet\.toolchains\w64devkit\w64devkit -BuildDir F:\whale3d\WhaleGirl3DEngine-0156-build\build\win-shell-0165`
+- 当前构建目录：`F:\whale3d\WhaleGirl3DEngine-0156-build\build\win-shell-0168`（链接 `build\dist\stage-0.168.0`；`win-shell-0165`/stage-0.165.0 为 v3.5.11 及之前历史）
+- 构建命令：`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\build.ps1 -EngineStage F:\whale3d\WhaleGirl3DEngine-0156-build\build\dist\stage-0.168.0 -SdlRoot F:\WhaleGirlPet\.toolchains\SDL3\SDL3-3.4.2 -DevkitRoot F:\WhaleGirlPet\.toolchains\w64devkit\w64devkit -BuildDir F:\whale3d\WhaleGirl3DEngine-0156-build\build\win-shell-0168`
+- 引擎重编：`F:\WhaleGirlPet\.toolchains\w64devkit\w64devkit\bin\ninja.exe -C F:\whale3d\WhaleGirl3DEngine-0156-build\build\cmake-win wg3d_shared`（输出 `build\wg3d.dll` 与 `build\libwg3d.dll.a`，再同步 `stage-0.168.0`）
 - 壳改动仅提交 `hosts/win-shell/{main.cpp,shell_ui.cpp,shell_ui.h}`，不混入引擎仓其它未提交工作
 
 ## 回归验收
@@ -341,7 +361,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；尚无坐下/躺下主动作（v3.5.12 探底：壳层 `Model::setNodeRotation("leftUpperLeg"/"leftLowerLeg", …)` 只作用于 scene nodes，对自绑定 wgm 的 selfSkel 关节不生效；实测打盹时加腿部旋转后抓帧 `nap_sit_exp_sheet.png` 与站姿无差异，已回退。需引擎侧为 selfSkel 暴露姿态 hook 或新增 clip）；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；尚无躺下主动作，坐姿为静态关节姿态而非动画 clip（无站→坐插值）；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
