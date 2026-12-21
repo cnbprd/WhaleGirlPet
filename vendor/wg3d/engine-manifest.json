@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "03fd0c3669260a703cfcf0243c5861181c8de1fa",
-  "source_commit_subject": "fix(v0.156.0): bump remaining MINOR assertion and whalepreview docstring",
-  "source_tag": "v0.156.0",
+  "source_commit": "68e1e972224ff6fbf0317462ec4707c6b14aa723",
+  "source_commit_subject": "release: v0.157.0 preview operator v36 BMP still verification",
+  "source_tag": "v0.157.0",
   "source_branch": "main",
-  "api_version": "0.156.0",
-  "api_version_int": 15600,
+  "api_version": "0.157.0",
+  "api_version_int": 15700,
   "c_abi_version": 1,
-  "built_at": "2026-12-21T06:18:36+08:00",
+  "built_at": "2026-12-21T08:22:50+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4060010,
-    "sha256": "356D3DBC6CEB0F67F532A8123B6E23B0A8F1FBF6C1F4D190D1D4D99B311D6299"
+    "sha256": "9C995311CDC3B8FF4074DAD2F953F91D2D7F7C046BED6B7E84C75E6D0E60E4F0"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 602460,
-    "sha256": "43C6C44ADFA7B5E3115C3FD3191261697A9125AF1D3794F6A386B84497DF8597"
+    "sha256": "54BF91479939701636E1B77E801C11BDEE23AB37CBFFDF936B7CB0FD3F38123D"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
