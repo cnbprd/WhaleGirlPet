@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.48 MB，解压后目录约 20 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.28 MB，解压后目录约 20 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `289D0F5EE48E6676E0F22A10BC30D9A00F33EB6D4B9DCD0DC22C27F5CF4E0780`（`3,777,111 B`，v3.5.25） |
+| 壳 SHA256 | `1B63BE6EDB8F7B30614DA3D363F898BC78DE69BD5931EA7EB3DAF9B5B3E56F7F`（`3,777,111 B`，v3.5.26） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -503,6 +503,17 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_test_greet_nap.py greet_nap_v3525` 仍 `Wave: greeting skipped (sleeping)`；`_test_nap_explicit.py nap_explicit_v3525` 通过（`reason=drop poseOut=clear` 落地、`Lie: on`、`reason=greet poseOut=blend` + 挥手）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3525.txt`，`actions_release/summary.json` 更新）。
 - **边界**：本轮只把“启动问好”明确为 4 秒处一次性事件：被低打扰抑制时取消并留日志，不再延后补发；环境微动作/漫步/注视的低打扰暂停逻辑、托盘显式「打个招呼」、打盹计时、模型与 `wg3d.dll` 均未动；托盘双击隐藏态、DropIn 顶部边缘、设置模态打开时托盘退出立即性仍未实测/未修。
 
+## 全屏自动隐藏期间托盘显示/隐藏切换污染可见性（v3.5.26-qban）
+
+「深挖bug」沿「全屏自动隐藏 × 托盘显示/隐藏」链路审计：`applyVisibility()` 的有效可见性为 `visible_ && !autoHidden_`，但全屏自动隐藏只置 `autoHidden_=true`，`visible_` 仍为 true；托盘单击和菜单 `ID_TRAY_SHOW` 却按 `!visible_` 切换，结果在全屏隐藏期间点一下托盘会把用户偏好 `visible_` 改成 false，退出全屏后桌宠不再恢复；同时菜单还错显示“隐藏窗口”。
+
+- **缺陷（实测）**：探针 `_probe_fullscreen_tray_show.py`（修复前 tag `bug_fullscreen_tray`）：用真实鼠标点击全屏 Tk 背景布抢到前台，窗口标题 `backdrop`，日志出现 `LowDisturb: fullscreen=1 class=TkTopLevel pid=...`，此时 `visible_during_fs=False`（正常自动隐藏）；在全屏期间投递托盘显示/隐藏命令 `1001`，随后关闭背景布出现 `LowDisturb: fullscreen=0`，但 `visible_after_exit_fs=False`——桌宠退出全屏后仍隐藏，必须再点一次托盘“显示窗口”才出现；修复前日志顺序为 `LowDisturb: fullscreen=1` → `LowDisturb: fullscreen=0`，普通隐藏/显示切换本身有效。
+- **修复**：`hosts/win-shell/shell_ui.cpp` 三处最小改动：托盘单击 `WM_LBUTTONUP` 与菜单命令 `ID_TRAY_SHOW` 统一改为 `setWindowVisible(autoHidden_ ? true : !visible_)`（全屏自动隐藏期间托盘操作视为“退出全屏后显示”，不把 `visible_` 改成 false）；`showTrayMenu()` 的菜单文案改按有效可见性 `shown = visible_ && !autoHidden_` 判断，全屏隐藏时显示“显示窗口”；`setWindowVisible()` 增加 `Tray visibility: visible=%d autoHidden=%d` 日志便于取证。仅改可见性状态机，不动全屏检测、自动隐藏判定、免打扰、模型与 `wg3d.dll`。
+- **正反实测**：
+  - 修复后 `actions/fullscreen_tray_fixed2.log`：同探针输出 `fullscreen_log=True visible_during_fs=False` → 全屏期间 `1001` 记 `Tray visibility: visible=1 autoHidden=1` → 退出全屏 `LowDisturb: fullscreen=0` → `visible_after_exit_fs=True`（桌宠自动恢复可见）；随后普通状态 `1001` 记 `Tray visibility: visible=0 autoHidden=0` 隐藏、再 `1001` 记 `visible=1 autoHidden=0` 显示，普通显隐切换回归正常。
+  - 回归：`_release_e2e.py` 用发布目录 exe 跑 8 场景全部 `exit=0`（`actions/release_e2e_v3526.txt`，`actions_release/summary.json` 更新）。
+- **边界**：托盘双击隐藏态、设置模态打开时托盘退出立即性、DropIn 顶部边缘仍未修/未测；本轮不改全屏自动隐藏策略，也不改免打扰开关与启动问好逻辑。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -546,6 +557,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.23 边界修复：空投坠落途中请求打盹/躺睡会被拒绝（`Nap: ignored (busy)` / `Lie: ignored (busy)`），不会半空坐睡或带 Zzz 落地；轻养成说明修正“属性已满会提示”旧文案（实际无满值拒绝）
 - v3.5.24 打盹/躺睡边界修复：只有成功执行的喂食/洗澡/玩球/打工才会唤醒打盹（`Nap: off reason=care ... poseOut=blend`）；被拒绝的照顾请求与「换个性格」不再无意义叫醒角色
 - v3.5.25 启动问好边界修复：4 秒触发点若处于免打扰/输入/全屏低打扰，取消本次自动问好并记 `Wave: greeting skipped (low-disturb ...)`，解除后不再滞后补发；打盹时仍 `Wave: greeting skipped (sleeping)`
+- v3.5.26 全屏托盘边界修复：全屏自动隐藏期间点托盘显示/隐藏不再把 `visible_` 置为 false，退出全屏后桌宠正常恢复；在此期间托盘菜单按有效可见性显示“显示窗口”，并新增 `Tray visibility: visible=… autoHidden=…` 日志
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
 ## 展示素材与干净抓帧
