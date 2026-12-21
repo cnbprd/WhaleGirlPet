@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 7.5 MB，解压后目录约 17.5 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 7.9 MB，解压后目录约 17.6 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -164,6 +164,7 @@
   - 说明：像素差受 idle 摆动/头部姿态噪声影响，增幅约 4–6%，不能当作强效应量；强证据是只落 `EyeWide/BrowOuterUp` 的几何变化与新旧对照图（`actions/surprised_face_compare_450x660_{old,new}.png`、`actions/surprised_face_compare_150x220_{old,new}.png`）：450×660 下新 `surprised` 眼睛明显更大、眉毛抬高、O 形张嘴更明显；150×220 仍可区分但较细腻。
 - 成品模型：`whale_girl_qban.wgm` SHA-256 `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D`（35,488 tris / 28 joints / 408 morph targets，与旧版面数/关节/键数一致）。
 - 回归：`_release_e2e.py` 用发布目录新模型跑 8 场景 `exit=0`（`actions_release/actions_sheet.png`、`summary.json`）；`audit_tail_skirt.py` 重跑 `GATE: PASS`（`actions/tail_skirt_audit.txt`，顶点 25,329 / 三角 35,488 未变）；壳未变，SHA-256 仍 `12B4A56...`。
+- 发布演示素材已用新模型重拍：`_clean_hi.py` → `hi_clean_face_sheet.png`、`_make_poster.py` → `qban_final_poster.png`、`_make_showcase.py` → `qban_current_showcase.png`、`_make_action_gif.py` → `qban_actions.gif`（56 帧，末帧 `actions/qban_actions_lastframe_x2.png` 可见新 surprised 大眼/O 形嘴）；发布前旧演示素材仍是旧 `surprised`，已在 `v3.5.2-qban` 包中替换。
 
 ## 重新烘焙（三步）
 

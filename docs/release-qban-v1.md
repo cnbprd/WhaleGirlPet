@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.1-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.2-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版为 `v3.5.0-qban` 的模型表现修订，`v3.5.0-qban` 原资产保留作历史版本。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版汇总 `v3.5.0-qban` 的 Q版模型表现修订与演示素材同步；`v3.5.0-qban` / `v3.5.1-qban` 原资产保留作历史版本。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（7,770,927 字节，约 7.77 MB，13 个条目）
-- SHA-256：`7335ae0de5c47621fb6c78fe9abffa33f465cb924bba017f339d4b5558d02c58`
+- 文件：`WhaleGirlQBan_v1.zip`（7,893,499 字节，约 7.89 MB，13 个条目）
+- SHA-256：`1611f14dfa41885c8683ca0b95c25676de5d6d5d3891c2dcdea02754f0716ce8`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 7335AE0DE5C47621FB6C78FE9ABFFA33F465CB924BBA017F339D4B5558D02C58
+# 输出应为 1611F14DFA41885C8683CA0B95C25676DE5D6D5D3891C2DCDEA02754F0716CE8
 ```
 
 ## ⚠️ 未签名说明
@@ -41,6 +41,7 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
   - `BrowOuterUpLeft/Right` 新增惊讶专用嘴部形变（大 O 形张嘴/收窄），不依赖 `JawOpen`；`JawOpen` / `MouthFunnel` / `BrowInnerUp` 均保持原值，TTS 说话与 happy/sad/neutral 路径不变（GLB 对照最大位移 1.00×）。
 - 真实壳抓帧：450×660 下 surprised 眼睛明显更大、眉毛抬高、O 形张嘴更明显；150×220 仍可区分但较细腻。证据见 `build/qban_v1/actions/surprised_face_compare_450x660_{old,new}.png` 与 `150x220` 对照，以及 `_test_surprised_strength.py` 四情绪 UDP 实测（`Emotion ignored=0`）。
 - 回归：`_release_e2e.py` 发布目录新模型 8 场景 `exit=0`；`audit_tail_skirt.py` 重跑 `GATE: PASS`（顶点/三角数未变）。
+- **演示素材同步**：重新实拍/录制 `演示/总览海报.png` 与 `演示/动作演示.gif`（含新 `surprised`）；`启动问好.gif` 与 `尺寸对照.png` 不含 `surprised` 变化，保持不变。
 
 ## 本版要点
 

@@ -2,7 +2,7 @@
 
 > 住在 Windows 桌面上的 3D 鲸鱼娘。透明、置顶、可点击穿透；会走、会打工、会聊天。
 
-> **项目状态（2026-12-22）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.1-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.1-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，未签名，先核对 `.sha256`）；这是当前推荐测试版本。旧 `v3.4.3-test`（女仆比例测试线）保留为历史预发布，不再作为当前主线；GitHub **Latest** 仍是 `v3.2.0-sprite`。Q版细节、已知限制与实测证据见 [`Q版说明.md`](Q版说明.md)，发布说明见 [`docs/release-qban-v1.md`](docs/release-qban-v1.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
+> **项目状态（2026-12-22）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.2-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.2-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，未签名，先核对 `.sha256`）；这是当前推荐测试版本。旧 `v3.4.3-test`（女仆比例测试线）保留为历史预发布，不再作为当前主线；GitHub **Latest** 仍是 `v3.2.0-sprite`。Q版细节、已知限制与实测证据见 [`Q版说明.md`](Q版说明.md)，发布说明见 [`docs/release-qban-v1.md`](docs/release-qban-v1.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
 
 > **分支与许可（2026-12-15）**：`main` 是 **MIT 历史归档分支**（停在 `v3.3.1-toon-dual`，代码按 MIT）；新版本在 `feat/v3.3-observe` 及后续 Release，代码按 PolyForm Noncommercial 1.0.0。旧 MIT 副本无法收回，版本分界与允许/禁止用途见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)，MIT 原文保留在 [`LICENSE-MIT`](LICENSE-MIT)。
 
@@ -47,12 +47,12 @@
 
 ## 下载
 
-**全年龄 Q版 3D 预发布（推荐测试）**：[`v3.5.1-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.1-qban)（2026-12-22，Pre-release）
+**全年龄 Q版 3D 预发布（推荐测试）**：[`v3.5.2-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.2-qban)（2026-12-22，Pre-release）
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（7,770,927 字节，13 个条目；内含 `3d\whale3d.exe`、Q版模型、演示素材与 `Q版说明.md`）；解压后运行 `启动鲸鱼娘.lnk` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `7335ae0de5c47621fb6c78fe9abffa33f465cb924bba017f339d4b5558d02c58`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（7,893,499 字节，13 个条目；内含 `3d\whale3d.exe`、Q版模型、演示素材与 `Q版说明.md`）；解压后运行 `启动鲸鱼娘.lnk` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `1611f14dfa41885c8683ca0b95c25676de5d6d5d3891c2dcdea02754f0716ce8`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**，SmartScreen 可能提示“未知发布者”；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。完整说明、已知限制与验证证据见 [`Q版说明.md`](Q版说明.md)，发布说明见 [`docs/release-qban-v1.md`](docs/release-qban-v1.md)。旧 `v3.4.3-test`（女仆比例测试线）仅作历史预发布保留。
 
@@ -81,7 +81,7 @@
 
 3D 引擎叫 **鲸鱼娘**；为兼容已有安装包、快捷方式和脚本，可执行文件仍保留历史文件名 `whale3d.exe`，窗口标题和文档用“鲸鱼娘”。
 
-当前推荐测试版是 [`v3.5.1-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.1-qban)：全年龄 Q版 3D 鲸鱼女仆，模型 35,488 三角 / 28 关节 / 408 morph targets，默认窗口 150×220，默认 Toon + 1px 描边；已落地低打扰规则、轻养成、托盘菜单与尾/裙逐三角碰撞门禁 `GATE: PASS`。
+当前推荐测试版是 [`v3.5.2-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.2-qban)：全年龄 Q版 3D 鲸鱼女仆，模型 35,488 三角 / 28 关节 / 408 morph targets，默认窗口 150×220，默认 Toon + 1px 描边；已落地低打扰规则、轻养成、托盘菜单与尾/裙逐三角碰撞门禁 `GATE: PASS`。
 
 | 项 | 状态 |
 |---|---|
@@ -119,11 +119,11 @@
 
 ### 方式一：3D 核心包（当前主线 · 全年龄 Q版）
 
-当前推荐测试版是 [`v3.5.1-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.1-qban)（2026-12-22，Pre-release）；`v3.2.0-sprite` 仍是 GitHub Latest，`v3.4.3-test` 是历史女仆比例测试线；历史资产都在 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases)。
+当前推荐测试版是 [`v3.5.2-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.2-qban)（2026-12-22，Pre-release）；`v3.2.0-sprite` 仍是 GitHub Latest，`v3.4.3-test` 是历史女仆比例测试线；历史资产都在 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases)。
 
 | 文件 | 说明 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 当前 Q版 3D 预发布便携包（约 7.77 MB，13 个条目）；解压后运行 `启动鲸鱼娘.lnk` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip` | 当前 Q版 3D 预发布便携包（约 7.89 MB，13 个条目）；解压后运行 `启动鲸鱼娘.lnk` 或 `3d\whale3d.exe` |
 | `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值；未签名，请先核对 `.sha256` |
 | `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 历史女仆比例线预发布安装包（归档）；未签名，请先核对 `.sha256` |
 | `whale3d-maid-v218-dev.zip` | 历史女仆比例线预发布便携包（归档） |
@@ -260,7 +260,7 @@ WhaleGirlPet/
 
 ## 更新日志
 
-见 [`CHANGELOG.md`](CHANGELOG.md)。GitHub Latest 当前是 **v3.2.0-sprite**；当前推荐测试预发布是 **v3.5.1-qban**（全年龄 Q版 3D，Pre-release，未签名）；`v3.4.3-test` 为历史女仆比例线预发布，更早还有 v3.2.0-dev / v3.1.2。
+见 [`CHANGELOG.md`](CHANGELOG.md)。GitHub Latest 当前是 **v3.2.0-sprite**；当前推荐测试预发布是 **v3.5.2-qban**（全年龄 Q版 3D，Pre-release，未签名）；`v3.4.3-test` 为历史女仆比例线预发布，更早还有 v3.2.0-dev / v3.1.2。
 
 ---
 
