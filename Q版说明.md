@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 8.6 MB，解压后目录约 19.1 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 8.7 MB，解压后目录约 19.1 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `8C545A16115E570ED3B91AB90CD70BD874EC8C03B1F4F6598FC4A4D9B944EC9A` |
+| 壳 SHA256 | `F90046E68D9A18CF1BDA9AA5C3A4BFFAA08E03CC259D10DE83B976084E7286DC` |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -215,6 +215,22 @@ v3.5.4 已让「转个圈」带上起跳前下蹲、腾空小跳与落地缓冲�
 - 演示素材刷新：`_make_action_gif.py` 追加跳跃段后 `qban_actions.gif` 为 91 帧 / 330×480 / 1,858,840 B（SHA-256 `A4F07EE064AE145BB3FC68DC4801A157D71BD1CE0BCF50FAE470D544186B12D2`），旋转段 56–74、跳跃段 76–90；发布目录 `演示/动作演示.gif` 同步，关键帧 `actions/qban_jump_contact.png`。
 - 回归：发布目录新壳 `_release_e2e.py` 8 场景 `exit=0`；模型未变（`B8D0FB5E...`，35,488 tris / 28 joints / 408 morph targets）；`wg3d.dll` 未变（`60162C51...`）。
 
+## 主动作水环 / 气泡粒子反馈（2026-12-22，v3.5.6-qban）
+
+v3.5.5 的两个主动作（转个圈、蹦一下）已可测，但观感仍是“模型自己在动”，缺少环境反馈；本轮给主动作补上轻量 2D 水环/气泡粒子，**未改模型、未改 `wg3d.dll`、未改低打扰/轻养成/Toon/点击逻辑**。
+
+- 改动（`hosts/win-shell/{fx.h,main.cpp}`）：
+  - `FxSystem` 新增 `spawnSwirl(cx, cy, cz, radius, count, dirSign, kind)`：在脚边环形布置粒子并给切向初速，形成绕身旋转/外扩的水环；`Ring` 为蓝色水环，`Circle` 为淡黄色光点。
+  - 「转个圈」：启动时喷 6 枚 `Ring`（`y=0.06, radius=0.28`）+ 4 枚 `Ring`（`y=0.32, radius=0.24`）；旋转期间每 `0.11 s` 追加 2 枚 `Ring`，按 `y=0.06/0.17/0.28` 三档高度循环，半径 `0.28/0.255/0.23`；单粒子寿命 `0.52–0.72 s`，结束后自然消散并清零累加器。
+  - 「蹦一下」：起跳瞬间在脚边喷 4 枚 `Circle`（`y=0.04, radius=0.13`）；落地阶段 `u>=0.82` 触发一次落地水花（6 枚 `Ring` `y=0.06, radius=0.17` + 3 枚 `Circle` `y=0.18, radius=0.13`），日志 `Jump: landing fx=on`；动作结束无残留粒子。
+  - 粒子沿用 `FxSystem` 现有 2D billboard 通道，在模型 pass 与命中掩码回读之后绘制，不参与 picking；`screenRects` 会把粒子范围并入窗口 cutout，避免水环被窗口裁掉。
+- 粒子实证（`WHALE3D_FX_TRACE=1`，新壳 `F90046E6...` / 3,751,964 B）：
+  - 450×660 `_test_spin_clean.py`（`spin_fx2_450.log`）：待机 `particles=0` → 旋转中 `12 → 17 → 11` → 结束回 `0`；`actions/spin_fx2_450_f04.png` 可见裙摆/脚边蓝色水环，`_sheet.png` 全帧可查。
+  - 450×660 `_test_jump_clean.py`（`jump_fx2_450.log`）：待机 `0` → 起跳 `4` → 落地 `9` → 结束回 `0`，日志含 `Jump: landing fx=on`；`actions/jump_fx2_450_f08.png` 可见落地蓝色水环 + 淡黄光点。
+  - 150×220 真实鼠标复测：`_test_tray_spin_realmouse.py`（`tray_spin_fx2.log` / `tray_spin_fx2_sheet.png`）与 `_test_tray_jump_realmouse.py`（`tray_jump_fx2.log` / `tray_jump_fx2_sheet.png`）均走 14 项真实托盘菜单并完成动作；150 小窗下粒子为细小水环/光点，可辨识但较克制。
+- 演示素材刷新：`_make_action_gif.py` 重录 `qban_actions.gif` 为 94 帧 / 330×480 / 1,979,309 B（SHA-256 `60E19EC85AECED6232B00AD8C7F54E57DCB21139E077B1CB2ABF6AC5795744BC`），旋转段与跳跃段均含粒子；关键帧 `actions/qban_fx_contact.png`，发布目录 `演示/动作演示.gif` 同步。
+- 回归：发布目录新壳 `_release_e2e.py` 8 场景 `exit=0`；模型（`B8D0FB5E...`）与 `wg3d.dll`（`60162C51...`）未变。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -249,7 +265,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（v3.5.4 起带起跳前下蹲、腾空小跳与落地挤压缓冲）与托盘「蹦一下」独立原地跳跃（v3.5.5，0.78 s 下蹲/腾空/落地缓冲，峰值 0.15 m）；尚无坐下/睡觉等其它新增主动作，仍无裙摆/尾巴惯性滞后或旋转/跳跃风粒子（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（带起跳前下蹲、腾空小跳与落地挤压缓冲、蓝色水环粒子）与托盘「蹦一下」独立原地跳跃（0.78 s 下蹲/腾空/落地缓冲，峰值 0.15 m，含起跳光点与落地水花）；尚无坐下/睡觉等其它新增主动作；仍无裙摆/尾巴惯性滞后，水环/气泡为 2D billboard 表现层粒子，不是弹簧骨或布料物理（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
