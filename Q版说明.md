@@ -239,14 +239,15 @@ v3.5.6 已让两个主动作带水环/气泡反馈，但「睡觉/休息」仍�
   - 托盘菜单在「蹦一下」之后新增第 9 项 `ID_TRAY_NAP = 1025`：未休息时显示「打个盹」，休息中显示带勾的「叫醒她」；`ShellUi::setNapFlags` 接收请求与当前状态两个原子量。
   - `fx.h` 新增 `Zzz = 3` 粒子与片元着色器程序化「Z」字形；`spawnZ(x,y,z)` 以 `vy≈0.24–0.28 m/s`、`life=1.35 s`、`size=0.09`、淡青蓝色漂浮。
   - `main.cpp` 新增 `napping` 状态：进入时保存原表情并 `applyFaceModeWithBlinkHold(&model, "blink")` 闭眼；慢呼吸按 3.2 s 周期作用于绘制矩阵（`sx=1-0.008·sin`、`sy=1+0.015·sin`）；每 1.25 s 在头顶 `y=1.50` 左右交替 `x=±0.10` 生成一个 Z；默认时长 20 s（`WHALE3D_NAP_SECONDS` 可覆盖，测试用 3.2 s）。
-  - 唤醒路径：鼠标按下/拖拽（`Nap: off reason=press`）、托盘「叫醒她」（`reason=tray`）、计时到点（`reason=timer`）、显式「转个圈」/「蹦一下」/照顾动作（`reason=spin/jump/care`，先醒再执行动作）；旋转/跳跃/照顾窗口内请求打盹会被拒：`Nap: ignored (busy)`。打盹期间暂停漫步与自主微行为，动作结束恢复原表情。
+  - 唤醒路径：鼠标点击角色命中部位/头部邻近（`Nap: off reason=click`）、拖拽（`reason=press`）、托盘「叫醒她」（`reason=tray`）、计时到点（`reason=timer`）、显式「转个圈」/「蹦一下」/照顾动作（`reason=spin/jump/care`，先醒再执行动作）；旋转/跳跃/照顾窗口内请求打盹会被拒：`Nap: ignored (busy)`。打盹期间暂停漫步与自主微行为，动作结束恢复原表情。
 - 实测证据：
   - 450×660 干净背景 `_test_nap_clean.py`（3.2 s 自动醒，`nap_clean_450.log` / `_sheet.png`）：`Nap: on duration=3.2s face=blink` → 粒子 `0 → 1 → 2 → 0` → `Nap: off reason=timer elapsed=3.2s`；联系表可见闭眼、头顶 Z、醒后睁眼。
-  - 150×220 真实鼠标 `_test_nap_realmouse.py`（`nap_realmouse.log` / `_sheet.png`）：托盘 15 项第 9 项「打个盹」点击后 `Nap: on duration=20.0s face=blink`；再次打开菜单标签变为「叫醒她」（旧脚本的勾选标志查询仍是假阴性，以标签与日志为准）；真实左键按下 `Nap: off reason=press`；再次点「打个盹」后点「叫醒她」→ `Nap: off reason=tray elapsed=1.8s`。
+  - 150×220 真实鼠标：`_test_nap_click_wake.py`（最终壳 `D21D...`，`nap_click.log`）经托盘命令进入 `Nap: on duration=20.0s face=blink` 后，真实左键点击头部 → `pick: joint=Head(proximity)` → `Nap: off reason=click elapsed=1.5s`；`_test_nap_realmouse.py`（`nap_realmouse.log`）经真实托盘菜单 15 项中的第 9 项进入打盹，打完盹后再次打开菜单标签变为「叫醒她」（旧脚本的勾选标志查询仍是假阴性，以标签与日志为准），点击后 → `Nap: off reason=tray elapsed=1.8s`。
+  - 说明：真实鼠标点醒需要窗口处于可接收点击的状态（脚本中有一次点击仅用于激活窗口、未触发 `pick:` 的失败记录，见 `nap_realmouse.log`）；`reason=press` 是拖拽路径，尚未单独留真实鼠标日志。
   - 互斥与联动 `_test_nap_busy.py`（`nap_busy.log`）：旋转中请求打盹 → `Nap: ignored (busy)`；打盹中请求「转个圈」→ `Nap: off reason=spin` + `Spin: start/done`；打盹中请求「蹦一下」→ `Nap: off reason=jump` + `Jump: landing fx=on` + `Jump: done`。
   - 演示素材刷新：`_make_action_gif.py` 追加打盹段后 `qban_actions.gif` 为 112 帧 / 330×480 / 2,327,908 B（SHA-256 `13C54B516F0F5C6057A583BE45516A41D6B220CA451978B841E34B10F2A81222`），打盹段 94–107、醒后 108–111；关键帧 `actions/qban_nap_contact.png`。
   - 回归：发布目录新壳 `_release_e2e.py` 8 场景 `exit=0`；模型（`B8D0FB5E...`）与 `wg3d.dll`（`60162C51...`）未变。
-- 边界说明：打盹是站姿闭眼 + 慢呼吸 + Zzz 的表现层状态，没有坐下/躺下姿态，也不驱动骨骼睡姿；裙摆/尾巴惯性滞后仍未做。
+- 边界说明：打盹是站姿闭眼 + 慢呼吸 + Zzz 的表现层状态，没有坐下/躺下姿态，也不驱动骨骼睡姿；450×660 下闭眼线条清晰，150×220 下闭眼幅度较细、主要靠 Zzz 与慢呼吸辨识（后续表现打磨项）；裙摆/尾巴惯性滞后仍未做。
 
 ## 重新烘焙（三步）
 
