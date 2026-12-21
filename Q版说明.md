@@ -20,7 +20,7 @@
 |---|---|
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
-| 模型 SHA256 | `0FDED6FCBD5C1AFEB061794864A096BFA6C1819CBBD187DC19F11FE00A39CB55` |
+| 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
 | 壳 SHA256 | `12B4A56FF10933DDBF33186287DD0A838502A60FA5A6012F8ACE50DA7716F55A` |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
@@ -88,7 +88,7 @@
 - 版本核实：当前 Q版外层壳源码与文档中检索 `v66` / `0.97` 无命中（`hosts\win-shell` 检索 0 行）；实际在用的是 `WhaleGirl3DEngine-0156-build` 引擎源码 + Q版壳 + `pet_care.h`。用户提到的 v66 / 0.97 DLL 工程不在本工作区，不能用它的结论替代本地实测。
 - 代码核实：`F:\whale3d\WhaleGirl3DEngine-0156-build\src\model.cpp` 第 528–529 行将 `surprised / surprise` 归一为 canonical `surprised`；第 597–604 行写入 `BrowOuterUpLeft/Right`、`BrowInnerUp`、`EyeWideLeft/Right`、`JawOpen`、`MouthFunnel` 等 ARKit 权重；第 2556–2588 行 `Model::applyEmotion` 白名单包含 `surprised` 并设置 `morphSurpriseTarget`。壳侧 `hosts\win-shell\emotion_bus.cpp` 只做 JSON 解析，无情绪白名单过滤；`main.cpp:2120` 直接调用 `target.applyEmotion(emotion.emotion, ...)`。
 - 真实 UDP 收包实测：`build/qban_v1/_test_emotion_four_udp.py` 对 450×660 窗口（`WHALE3D_EMOTION_PORT=47933`，`WHALE3D_MULTI_INSTANCE=1`，`WHALE3D_GREET=0`）依次发送 `neutral / happy / sad / surprised` 四包（intensity 0.90, attack 160ms, release 420ms），日志 `build/qban_v1/actions/emotion_four_udp.log` 四包全部出现 `Emotion: <name> ...`，`Emotion ignored` 计数为 0。
-- 画面证据：四帧 `actions/emo_udp_{neutral,happy,sad,surprised}.png` 与拼图 `actions/emotion_four_up.png`；相对 neutral 帧的平均像素差（RGB 三通道）为：happy `[3.79, 3.99, 3.59]`、sad `[4.89, 5.25, 4.74]`、surprised `[1.46, 1.74, 2.02]`，四帧画面可区分，surprised 可见张嘴/抬眉变化。
+- 画面证据：四帧 `actions/emo_udp_{neutral,happy,sad,surprised}.png` 与拼图 `actions/emotion_four_up.png`；相对 neutral 帧的平均像素差（RGB 三通道）为：happy `[3.79, 3.99, 3.59]`、sad `[4.89, 5.25, 4.74]`、surprised `[1.46, 1.74, 2.02]`，四帧画面可区分，surprised 可见张嘴/抬眉变化。（该组数值是打磨前基线；2026-12-22 的 Q版 `surprised` 打磨见下节。）
 - 本次实测壳哈希：`3d\whale3d.exe` SHA256 = `DB2EA96BDE650C86E6B26BC47F2CF7DB813C14EE5B30424CAC82DC6DF57FC674`。
 
 按“集中兵力打歼灭战”的要求，这一仗以“实测确认无需改代码”收口，不制造假补丁。下一场主攻建议只选一个：`Q版壳的低打扰规则（前台输入区/全屏应用自动让位 + 免打扰开关）`；Toon 上壳与造型细节排在它之后再逐个攻坚。
@@ -148,6 +148,23 @@
 - **真实壳弹簧轨迹**：多开隔离实例 + 真实鼠标连续拖拽 5.2 秒，`WHALE3D_SPRING_TRACE=1` 采到 9 个 1 Hz 样本：`angleX -0.1964..0.2215`、`angleZ -0.2462..0.2456`，均落在引擎钳位内，也落在上述审计包络内。
 - **门禁结论**：`GATE: PASS`（`mixed=0`；腿/躯干/手臂全程 0 对；tail3-裙命中 0 且全类最小间距 ≥ 0.030 m；裙交叠 ≤ 473 对；最大穿入 ≤ 0.0691 m）；`audit_tail_skirt.py` 退出码 `0`。本轮**不改代码/不改模型**：裙体本身无独立弹簧骨，静止穿出属造型结构；若后续改尾几何、裙体、弹簧幅值、钳位或新增裙弹簧链，必须重跑该门禁。
 
+## `surprised` 表情强度打磨（2026-12-22，发布前）
+
+上一轮确认白名单链路已通，但 Q版 `surprised` 相对 neutral 观感偏弱。本轮只改 `build/build_qban.py` 中 Q版 ARKit 形状键并重新烘焙模型；**未改引擎、未重编壳、未动低打扰/Toon/尾裙逻辑**。
+
+- 改动（`build/build_qban.py`，修改前备份 `build/qban_v1/_backup_build_qban_v_pre_surprise.py`）：
+  - `EyeWide` 竖直因子 `1.14 → 1.30`、横向 `1.06 → 1.08`（引擎里仅 `surprised` 使用）；
+  - `BrowOuterUp` 抬升 `0.032 → 0.055`（仅 `surprised` 使用）；
+  - `BrowOuterUpLeft/Right` 新增对嘴部的惊讶专用形变：`Mouth` 顶点 `z*1.14-0.005 / x*0.92`、`MouthTongue` `z-0.005`，用于大 O 形张嘴/收窄，不依赖 `JawOpen`；
+  - `JawOpen`、`MouthFunnel`、`BrowInnerUp` 均保持原值，所以 TTS 说话、happy、sad、neutral 路径不变。
+- 几何实证（同脚本旧/新 GLB morph 最大位移）：`EyeWideLeft/Right` `0.01344 → 0.02880 m`（2.14×）；`BrowOuterUpLeft/Right` `0.032 → 0.055 m`（1.72×）；对照键 `BrowInnerUp` `0.02414 m`、`JawOpen` `0.03555 m`、`MouthFunnel` `0.01158 m`、`MouthSmileLeft` `0.02800 m`、`MouthFrownLeft` `0.02200 m`、`EyeSquintLeft` `0.04992 m` 均 1.00× 未变。旧版 GLB 由备份脚本以 `QBAN_OUT=build/qban_v1/_surprise_old_glb` 重建，没有覆盖成品。
+- 真实壳抓帧（`build/qban_v1/_test_surprised_strength.py`，`WHALE3D_WANDER=0 / GREET=0 / FACE=open`，450×660 与 150×220，UDP 四包 `Emotion ignored=0`）：
+  - 450×660：`surprised` 相对 neutral 面部 ROI 三通道均值差 旧 `31.67/29.93/27.28` → 新 `33.43/31.54/28.53`；全帧 旧 `4.51/4.79/4.98` → 新 `4.72/4.97/5.12`；
+  - 150×220：面部 ROI 旧 `29.56/27.89/31.15` → 新 `30.94/28.83/32.42`；全帧 旧 `4.31/4.63/5.55` → 新 `4.44/4.73/5.68`；
+  - 说明：像素差受 idle 摆动/头部姿态噪声影响，增幅约 4–6%，不能当作强效应量；强证据是只落 `EyeWide/BrowOuterUp` 的几何变化与新旧对照图（`actions/surprised_face_compare_450x660_{old,new}.png`、`actions/surprised_face_compare_150x220_{old,new}.png`）：450×660 下新 `surprised` 眼睛明显更大、眉毛抬高、O 形张嘴更明显；150×220 仍可区分但较细腻。
+- 成品模型：`whale_girl_qban.wgm` SHA-256 `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D`（35,488 tris / 28 joints / 408 morph targets，与旧版面数/关节/键数一致）。
+- 回归：`_release_e2e.py` 用发布目录新模型跑 8 场景 `exit=0`（`actions_release/actions_sheet.png`、`summary.json`）；`audit_tail_skirt.py` 重跑 `GATE: PASS`（`actions/tail_skirt_audit.txt`，顶点 25,329 / 三角 35,488 未变）；壳未变，SHA-256 仍 `12B4A56...`。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -180,7 +197,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 ## 已知限制
 
-- `surprised` 视觉强度偏弱（后续表现打磨项，不混入低打扰改动）：UDP 四情绪链路已实测通过，但相对 neutral 的平均像素差仅 `1.46–2.02`，低于 happy `3.79–3.99` 与 sad `4.89–5.25`；后续单独调睁眼/张嘴/抬眉权重，或加少量 Q 版 squash/冲量增强辨识度
+- 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
 - 待机仅呼吸/微摆/眨眼，尚无独立跳跃、转圈等新增主动作
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
