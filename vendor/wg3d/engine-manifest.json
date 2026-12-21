@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "ecd893c50a467f17c1da754c7925a948ba49ed56",
-  "source_commit_subject": "release: v0.165.0 preview operator v44 KTX 2.0 texture still verification",
-  "source_tag": "v0.165.0",
+  "source_commit": "1c41d0b5f60931c651935457f76d099b74813bda",
+  "source_commit_subject": "release: v0.166.0 preview operator v45 Radiance HDR (RGBE) still verification",
+  "source_tag": "v0.166.0",
   "source_branch": "main",
-  "api_version": "0.165.0",
-  "api_version_int": 16500,
+  "api_version": "0.166.0",
+  "api_version_int": 16600,
   "c_abi_version": 1,
-  "built_at": "2026-12-21T20:40:46+08:00",
+  "built_at": "2026-12-21T21:58:53+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4060010,
-    "sha256": "60162C51E7BC41E19AC1D79C5BB0FC71A97E9F34DE88E56C0C34DAD1CD2878B6"
+    "sha256": "0E408AE33C2B9441F1E74EAEC160D7608B241BED6F4417D1D3B38905ECFDAD50"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 602460,
-    "sha256": "35887E2EFA49055A085841D132009BB1D2596C5972C428493C412CC8060D05A9"
+    "sha256": "02C080BE47A9254FC6ECE78563E90ECC534423648EE22176317CD3B6CFE00FED"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
