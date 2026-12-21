@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `35A42ABE2B8958EB919F199DDF7CC78DA5826295532EA8AC46B9F89AE9C5B59D`（`3,777,623 B`，v3.5.27） |
+| 壳 SHA256 | `365A1FEC652DC6EB90B9B1B48024E50D059F93DC6506C5A5467C953703DC9F5A`（`3,777,623 B`，v3.5.28） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -525,6 +525,21 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3527.txt`，`actions_release/summary.json` 更新）；`_test_nap_during_drop.py nap_during_drop_v3527` 仍为 `Nap: ignored (busy)` / `Lie: ignored (busy)` 后正常落地。
 - **边界**：本轮只让空投期间暂停自动漫步与环境微动作；空投本身重力/落点/挤压粒子、漫步启用状态与速度、低打扰判定、模型与 `wg3d.dll` 未动；顶部边缘空投无坠落空间（立即落地）仍为已知限制，托盘双击隐藏态瞬隐瞬显仍为已知限制。
 
+## 自动漫步期间「转个圈 / 蹦一下」不再原地而是边滑边转跳（v3.5.28-qban）
+
+「深挖bug」继续沿「自动漫步（让她走走）× 显式主动作」链路审计：v3.5.27 只把空投纳入漫步暂停条件；托盘「转个圈」（1.25 秒原地 360°）与「蹦一下」（0.78 秒原地跳）仍不在 `paused` 条件里，自动漫步开启时点这两个主动作，窗口会继续按 88 px/s 横向滑走，角色一边转圈/起跳一边平移，且步态权重维持 1.0。
+
+- **缺陷（实测）**：探针 `_probe_spin_wander.py`（修复前 tag `bug_spin_wander`，`WHALE3D_WANDER=1` + `WHALE3D_WANDER_TRACE=1`，450×660）：
+  - 点「转个圈」（1023）前窗口 `(1407,390)`；转圈段采样 x 从 `1398 → 1260` 持续左移（约 132 px），`Spin: start` 到 `Spin: done` 之间 38 行日志含 36 行 `wander: x=`、`wander: gait` 0 行，无 `wander: paused` 日志。
+  - 点「蹦一下」（1024）前窗口 `(1174,390)`；跳跃段采样 x 从 `1165 → 1079` 持续左移（约 80 px），`Jump: start` 到 `Jump: done` 之间 25 行含 23 行 `wander: x=`、`wander: gait` 0 行。
+  - 抓帧 `actions/bug_spin_wander_sheet.png` 与修复后对照可见主动作期间窗口位置漂移。
+- **修复**：`hosts/win-shell/main.cpp` 的 `wander.step(...)` 暂停条件追加 `spinStart >= 0.0f || jumpStart >= 0.0f`（与 v3.5.27 的 `dropIn.active || dropIn.flag.load()` 同一处），主动作整段暂停自动漫步并让步态按原有逻辑淡出，结束后自动恢复；不改旋转/跳跃曲线、速度/步态参数、模型与 `wg3d.dll`。
+- **正反实测**：
+  - 修复后 `actions/spin_wander_fixed.log`：点「转个圈」后进入 `wander: paused=1 enabled=1`，转圈段窗口 x 采样全程固定 `1424`（0.08–1.61 s），`Spin: start` 到 `Spin: done` 之间 13 行含 `wander: x=` 0 行、`wander: gait` 8 行（淡出），结束后 `wander: paused=0 enabled=1` 恢复移动（1.88 s 采样 x=1402）。
+  - 点「蹦一下」后再次 `wander: paused=1`，跳跃段窗口 x 采样全程固定 `1351`（0.08–0.68 s），`Jump: start` 到 `Jump: done` 之间 12 行含 `wander: x=` 0 行、`wander: gait` 8 行，结束后恢复（0.93 s 起 x 继续左移）。
+  - 抓帧 `actions/spin_wander_fixed_sheet.png`：转圈→跳跃→恢复行走；回归 `_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3528.txt`，`actions_release/summary.json` 更新）；`_probe_drop_wander.py drop_wander_v3528` 仍无坠落段 `wander: x=`、x 全程固定 1335。
+- **边界**：本轮只让转圈/跳跃期间暂停自动漫步；空投/打盹/低打扰暂停逻辑、旋转/跳跃位移曲线与命中掩码、模型与 `wg3d.dll` 未动；旋转中再次点转圈仍会从头开始（未改）、空投期间点转圈/跳跃仍允许叠加（未改）；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -570,6 +585,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.25 启动问好边界修复：4 秒触发点若处于免打扰/输入/全屏低打扰，取消本次自动问好并记 `Wave: greeting skipped (low-disturb ...)`，解除后不再滞后补发；打盹时仍 `Wave: greeting skipped (sleeping)`
 - v3.5.26 全屏托盘边界修复：全屏自动隐藏期间点托盘显示/隐藏不再把 `visible_` 置为 false，退出全屏后桌宠正常恢复；在此期间托盘菜单按有效可见性显示“显示窗口”，并新增 `Tray visibility: visible=… autoHidden=…` 日志
 - v3.5.27 空投×漫步边界修复：空投坠落整段暂停自动漫步与环境微动作，不再与 `DropInState` 争抢窗口 x 或保持行走步态摆腿，落地后自动恢复漫步与步态
+- v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
 ## 展示素材与干净抓帧
