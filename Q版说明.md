@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 8.9 MB，解压后目录约 19.9 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后 9,268,371 B，约 9.27 MB，解压后目录约 20 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `8A75611D7121D38BF9E59BD27AC34BD88FF8CF1E50DA31F881AFFB9BCE2F7CFF`（`3,777,619 B`，v3.5.19） |
+| 壳 SHA256 | `CDAB2FEBA17C97725B863AE6B0BAEF13A282579A8B0587D5CD60051E9CC27282`（`3,776,595 B`，v3.5.20） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -386,7 +386,7 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
 
 在 v3.5.14 坐姿打盹（selfSkel 折腿 + 双手放膝 + 缓动）基础上新增第二个睡姿入口，不改模型、不改引擎 DLL、不改低打扰/轻养成/表情逻辑：
 
-- 菜单与状态：托盘/右键菜单在「打个盹」下新增「躺下睡会儿」（`ID_TRAY_LIE=1026`，日志 `Lie: requested from the tray`）；躺睡中该项显示「叫醒她（躺睡）」并勾选；从坐姿打盹直接点「躺下睡会儿」会先 `Nap: off reason=tray poseOut=clear`，再进入躺睡（不卡死）；动作互斥/拖动/旋转/跳跃中以 `Lie: ignored (busy)` 拒绝。
+- 菜单与状态：托盘/右键菜单在「打个盹」下新增「躺下睡会儿」（`ID_TRAY_LIE=1026`，日志 `Lie: requested from the tray`）；躺睡中该项显示「叫醒她（躺睡）」并勾选；从坐姿打盹直接点「躺下睡会儿」会先 `Nap: off reason=tray poseOut=clear`（v3.5.20 起日志原因为 `trayswitch`，仍为即时清姿），再进入躺睡（不卡死）；动作互斥/拖动/旋转/跳跃中以 `Lie: ignored (busy)` 拒绝。
 - 姿态实现（只改壳 `hosts/win-shell/main.cpp` 绘制矩阵 + `shell_ui.cpp/.h` 菜单入口）：
   - 复用打盹计时（20 s）、闭眼、慢呼吸、Zzz 粒子、点击/拖动/托盘/轻养成提前唤醒与 0.36 s 入 / 0.28 s 出缓动；
   - 在渲染世界矩阵左乘内平面旋转与非等比平移：`lieBlend = smoothstep(napPoseBlend)`，`totalLean = napLean + (-85°) * lieBlend`，`hopX = -0.65 * lieBlend`、`hopY = ... - napDropY + 0.50 * lieBlend`；`napLying` 不随 `endNap` 立即清零，而是靠 `napPoseBlend` 缓出归零，退出不瞬弹；
@@ -416,6 +416,26 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
 - **修复（只改壳 `hosts/win-shell/main.cpp` 鼠标按下分支）**：左键按下时若 `napping && napLying`，直接置 `napWakeReason="click"; napWakeRequested=true;`，走与点头部相同的 0.28 s 缓出唤醒；拖拽仍可继续，移动窗口和唤醒不冲突；坐姿打盹逻辑不变。
 - **实测证据**：450×660 真实鼠标点被子区域 `actions/nap_lie_wake_450_sheet.png`（0.00 s 躺睡 → 0.12 s 正在扶正、被子淡出 → 0.31 s 已站直、Zzz 消失 → 站立），日志 `actions/nap_lie_wake_450.log`：`Lie: requested from the tray` → `Lie: on duration=20.0s face=blink` → `Nap: off reason=click elapsed=2.3s poseOut=blend`（不再出现 `reason=press poseOut=clear`）；150×220 拖拽测试 `actions/nap_lie_drag.log`：按住被子拖 40 px → `Nap: off reason=click elapsed=1.6s poseOut=blend`，窗口位移 `(35, 0)`，进程存活；`_release_e2e.py` 8 场景 `exit=0`。
 - **边界**：仅改唤醒缓出路径，不改姿态/道具/计时；瞬间长按拖拽仍以缓出姿态进行约 0.28 s。
+
+## 打盹状态机过渡深挖与修复（v3.5.20-qban）
+
+「深挖bug」对打盹/躺睡状态机做源码审计 + 真实窗口实测，锁定并修复 4 个同源过渡缺陷（只改壳 `hosts/win-shell/{main.cpp,shell_ui.cpp}`；不改模型、`wg3d.dll`、计时、表情权重、低打扰/轻养成逻辑）：
+
+- **缺陷 1（实测）托盘唤醒硬切**：`endNap` 的 `smoothOut` 只认 `timer`/`click`，托盘「叫醒她 / 叫醒她（躺睡）」走 `reason=tray` 时直接 `napPoseBlend=0` + 立即清 override，日志 `poseOut=clear`；450×660 抓帧 `bug_traywake_450_sheet.png` 第 2 帧（约 40 ms 抓取）已整个人直立、被枕完全消失，与 v3.5.19 点按 0.28 s 缓出不一致。
+- **缺陷 2（代码层风险，已实测拦截）残余 blend 复用**：平滑唤醒后的 0.28 s 内若再点「打个盹 / 躺下睡会儿」，旧逻辑会用残余 `napPoseBlend` 直接起步、同时立刻改 `napLying`，姿态/被枕会跳变。现 `napPoseBlend > 0` 时拒绝新打盹/躺睡，日志 `Nap: ignored (waking)` / `Lie: ignored (waking)`，约 0.28 s 归零后可正常进入（`nap_guard_wake_450_sheet.png`：躺睡→叫醒→立即请求被忽略→0.5 s 后直立→再次请求正常坐姿打盹）。
+- **缺陷 3（实测）菜单双勾**：核心在躺睡时 `napActive` 与 `lieActive` 同时为 true（`NapOn` 与 `Lie` 共用一套计时状态），旧 `napChecked = napActive || lieActive` 导致「叫醒她」与「叫醒她（躺睡）」同时打勾。现菜单用 `sitActive = napRaw && !lieActive`：躺睡时「打个盹」未勾选且灰色，仅「叫醒她（躺睡）」勾选；真实菜单 `GetMenuState` 枚举（`nap_menu_checks.log`）：`S6 lie menu: [('打个盹','unchecked','grayed'),('叫醒她（躺睡）','checked','enabled')]`，坐姿为 `('叫醒她','checked','enabled') + ('躺下睡会儿','unchecked','enabled')`，空闲/唤醒后均恢复「打个盹 + 躺下睡会儿」未勾选。
+- **缺陷 4（实测）照顾动作唤醒硬切**：躺睡时点「喂小鱼干」旧走 `reason=care poseOut=clear` 瞬起；现 `care` 纳入缓出，`nap_lie_care_450_sheet.png` 可见 0.08 s 时半起身、被枕半透明淡出、心形粒子与笑脸正常，日志 `Nap: off reason=care elapsed=1.6s poseOut=blend` → `Care: feed ok...`。
+- **修复细节**：
+  - `endNap` 平滑原因集合扩为 `timer / click / tray / care`；坐姿→躺睡直接切换改用独立 `reason=trayswitch` 仍即时清姿（否则会以坐姿 blend 直接乘 -85° 造成跳变）；
+  - 鼠标左键按下时只要 `napping` 就置 `napWakeReason="click"; napWakeRequested=true`（不再限 `napLying`），坐姿/躺睡任意点按（含点到被子/枕头）都走 0.28 s 缓出，拖拽照常；
+  - 转圈/跳跃/`trayswitch` 仍即时清姿（动作本身需要直立基准）。
+- **实测证据（最终壳 `CDAB2FEB...`，450×660 干净背景）**：
+  - 躺睡托盘唤醒 `actions/nap_traywake_lie_450_sheet.png` + `.log`：`Lie: on` → `Nap: off reason=tray elapsed=1.9s poseOut=blend` → `overrides cleared`；联系表 40 ms 帧为半起身中间态、被枕半透明；
+  - 坐姿托盘唤醒 `actions/nap_traywake_sit_450_sheet.png` + `.log`：`Nap: off reason=tray elapsed=1.9s poseOut=blend`，联系表可见坐→半站→站；
+  - 坐→躺切换 `actions/nap_switch_lie_450_sheet.png` + `.log`：`Nap: off reason=trayswitch elapsed=1.9s poseOut=clear` → `NapPose: lie ...` → `Lie: on`；
+  - 真实菜单双勾修复 `actions/nap_menu_checks.log` + `_sheet.png`（真实鼠标点「躺下睡会儿」→ 菜单枚举 → 真实点「叫醒她（躺睡）」→ `Nap: off reason=tray ... poseOut=blend`）；
+  - 回归：`_release_e2e.py` 8 场景 `exit=0`；`_test_nap_blend.py`（timer 仍 blend）、`_test_nap_click_wake.py`（真实点头部 `reason=click poseOut=blend`）、`_test_nap_busy.py`（spin/jump 仍 `poseOut=clear` 并正常转/跳）全部通过；`_test_nap_drag_wake.py` 仍 `reason=click poseOut=blend`（脚本收尾 `close_proc` 旧 KeyError 与程序无关，无残留进程）。
+- **边界**：只治理打盹/躺睡的唤醒与切换过渡，不改 20 s 计时、不改坐/躺几何参数；被枕仍是 2D billboard；坐→躺直接切换仍经过一次直立基准（`trayswitch clear`），不是布料式连滑；`surprised` 强度、低打扰规则等不混入本轮。
 
 ## 重新烘焙（三步）
 
@@ -453,7 +473,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - `surprised` 在小尺寸下已由 v3.5.15 加强到可一眼辨认（150×220 面部 ROI 相对 neutral 约 `30.74–33.62`，约为旧权重 `18.92–20.69` 的 1.6 倍，高于同次 happy/sad）；仍未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；v3.5.17 起新增托盘「躺下睡会儿」：复用同一套打盹计时/闭眼/缓动/关节姿态，壳层叠加 `-85°` 内平面旋转与 `(-0.65, +0.50)` 平移，150×220/450×660 抓帧、真实鼠标点击头部唤醒与坐→躺切换均已验证；v3.5.18 起躺睡叠加 2D 椭圆软枕与小被子，v3.5.19 起躺睡时任意左键按下均走 0.28 s 缓出唤醒（点被子/枕头不再瞬时弹起）；躺睡仍是姿态组合而非独立动画 clip，无翻身；坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，v3.5.14 起打盹时双臂内收 `-0.60 rad` 双手放在膝上（与缓动同步收放）；直接点击/拖动/旋转/跳跃唤醒仍即时清除姿态；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，v3.5.16 起尾链运动增益 `motionGain=3.0`（发束 `1.0`），但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；v3.5.17 起新增托盘「躺下睡会儿」：复用同一套打盹计时/闭眼/缓动/关节姿态，壳层叠加 `-85°` 内平面旋转与 `(-0.65, +0.50)` 平移，150×220/450×660 抓帧、真实鼠标点击头部唤醒与坐→躺切换均已验证；v3.5.18 起躺睡叠加 2D 椭圆软枕与小被子，v3.5.19 起躺睡时任意左键按下均走 0.28 s 缓出唤醒（点被子/枕头不再瞬时弹起）；躺睡仍是姿态组合而非独立动画 clip，无翻身；坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，v3.5.14 起打盹时双臂内收 `-0.60 rad` 双手放在膝上（与缓动同步收放）；v3.5.20 起点击/拖动（含坐姿任意左键按下）、托盘「叫醒她 / 叫醒她（躺睡）」、计时到点与照顾动作唤醒均为 0.28 s 缓出，醒后缓出窗口内请求新打盹/躺睡会 `ignored (waking)`；仅转圈/跳跃/坐→躺直接切换仍即时清除姿态；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，v3.5.16 起尾链运动增益 `motionGain=3.0`（发束 `1.0`），但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
