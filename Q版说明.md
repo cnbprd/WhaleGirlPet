@@ -1,0 +1,202 @@
+# 鲸鱼娘 · Q版形态（当前默认版）
+
+> 依据参考图 `素材库/人物素材/大肥鱼Q版形态.jpg` 程序化建模的全年龄 Q 版 3D 鲸鱼女仆桌宠。
+> 成人版模型 `whale_girl.wgm` 保留但不再默认加载。
+
+**启动方式**：双击项目根目录的快捷方式 `启动鲸鱼娘.lnk`（或直接运行 `3d\whale3d.exe`）；启动约 4 秒后会自动挥手问好一次。
+
+## 分发版（release）
+
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 7.5 MB，解压后目录约 17.5 MB）
+- 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
+- 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
+- 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
+- 发布版完整回归：`build/qban_v1/_release_e2e.py` 用发布目录的 exe 与默认模型跑 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised），`exit=0`；`wave.log` 含 `Wave: triggered by head pat` 与 `Wave: chain RightArm ready target=(-0.250,0.990,0.081)`，证据在 `build/qban_v1/actions_release/`（含 `actions_sheet.png`、`summary.json`）
+- 注意：安装/解压路径需使用纯英文或数字（如 `release/WhaleGirlQBan`）；实测把同一发布目录放在中文路径下时，2D 卡面层清单用窄字符 `ifstream` 打开失败（`Sprite layer unavailable: manifest missing`），核心 3D 与启动问好不受影响
+
+## 当前规格
+
+| 项 | 值 |
+|---|---|
+| 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
+| 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
+| 模型 SHA256 | `0FDED6FCBD5C1AFEB061794864A096BFA6C1819CBBD187DC19F11FE00A39CB55` |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
+| 壳 SHA256 | `12B4A56FF10933DDBF33186287DD0A838502A60FA5A6012F8ACE50DA7716F55A` |
+| 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
+| 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
+| 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
+
+## 外观要点（对照参考图）
+
+- 蓝发渐变：`HAIR #3f78e6 → HAIR_LIGHT #74bdf8 → HAIR_TIP #7ed6f5`，刘海 3 道浅青高光，深蓝呆毛带浅色钩尖
+- 白色荷叶边女仆头饰 + 双侧浅青蝴蝶结；双侧深蓝鲸鳍耳带蓝色描边与白色鳍腹
+- 深蓝女仆裙 + 白色围裙（侧边/下摆花边珠、海军蓝腰带 + 4 颗金扣、围裙上的小鲸鱼刺绣）
+- 肩部白色荷叶边、领结金扣青宝石、下摆左右金色蝴蝶结 + 金星饰钉、裙摆一圈外露金色滚边
+- 4 段渐变鲸鱼尾 + 带浅蓝内纹的双叶尾鳍；深蓝圆头鞋配金扣
+
+## 交互与动作
+
+- 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
+- 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）
+- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）
+- 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
+- 点击头部触发摸头爱心与右手挥手 IK
+- UDP 情绪端口 `47832`：`happy / surprised / neutral` 等表情切换（24 项 ARKit morph）
+- 默认待机嘴型已烘焙轻微上扬，呈现开口微笑
+
+## 轻养成·照顾她（借鉴经典桌面宠物，全年龄温和版）
+
+参考 2005 年版 QQ 宠物的核心循环（喂食、清洁、心情、成长、打工），但不照搬腾讯的美术、名称与文案，并刻意避开原版“生病/死亡/弹窗提醒”的高压设计：不死亡、不生病、不弹窗、不打扰，状态只静默写入托盘菜单首行、托盘提示文字与日志；每次照顾只给一个轻量反馈（表情 + 粒子 + 小动作）。
+
+| 动作 | 消耗/冷却 | 效果 | 反馈 |
+| --- | --- | --- | --- |
+| 喂小鱼干 | 6 金币 | 饱食 +28（上限 100），心情 +6，亲密度 +1 | `smile` 2.4 秒 + 6 颗爱心 |
+| 洗澡梳毛 | 3 金币 | 清洁 +35（上限 100），心情 +5，亲密度 +1 | `smile` 2.4 秒 + 9 颗气泡圆粒 |
+| 陪她玩球 | 20 秒冷却 | 心情 +12，饱食/清洁各 -4，亲密度 +3 | 挥手 1.4 秒 + 9 颗爱心 |
+| 送贝壳快递·打工 | 60 秒冷却 | 金币 +10，饱食 -8、清洁 -6、心情 -3，亲密度 +1 | `open` 2.4 秒 + 5 个圆环 |
+
+- 数值（`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\pet_care.h`，header-only）：初始饱食 80 / 清洁 85 / 心情 80 / 精力 85 / Lv.1 / 金币 30 / 亲密度 10；在线每分钟饱食 -0.25、清洁 -0.12、心情 -0.10（比原版 QQ 宠物饥饿/清洁每分钟约 -2 慢约 8 倍，适合忙碌时挂着）；离线最多补 2 小时×20% 衰减；经验满 `等级×50` 升级并奖 15 金币；币不足/冷却中/属性已满会给出明确提示并写入日志，不弹窗。
+- 入口：右键桌宠或托盘图标 → 「照顾她」→ 四个动作；子菜单首行就是当前状态；托盘 tooltip 也会追加同一行。
+- 存档：真实启动保存到 `%APPDATA%\WhaleGirlQBan\care_state.txt`（60 秒周期保存 + 每次动作后保存 + 退出保存）；下次启动自动读取并按离线衰减折算。`WHALE3D_CARE=0` 可整体关闭；`WHALE3D_CARE_FILE=<路径>` 可改存档位置；`WHALE3D_MULTI_INSTANCE=1`（自动化测试用）默认使用临时内存状态，不污染真实存档。日志关键字：`Care: state ... (loaded|new)`、`Care: requested from the tray: feed|clean|play|work`、`Care: feed ok: ...`、`Care: play rejected: cooldown=19.0s`、`Care: level up -> Lv.N`。
+- 验证证据：
+  - `build/qban_v1/actions/care_behavior.log`：投递菜单命令 1017→1018→1019→1019→1020→1020，记录喂食 `hunger=100 mood=86 coins=24`、清洁 `clean=100 coins=21`、陪玩 `mood=100 exp=18/50`、冷却拒绝 `cooldown=19.0s`、打工 `coins=31 exp=28/50`、冷却拒绝 `cooldown=58.0s`；存档 `care_test_state.txt` 字段完整；抓帧 `hi_care_feed.png` / `hi_care_clean.png` / `hi_care_play.png`（挥手 + 爱心 + 微笑）。
+  - `build/qban_v1/_test_care_realmouse.py` / `actions/care_realmouse.log`：真实鼠标右键弹出菜单，枚举到 11 个顶层项与「照顾她」子菜单 6 项（含状态行），键盘右键展开子菜单后真实左键点中「喂小鱼干（6 金币）」，日志 `Care: requested from the tray: feed` → `Care: feed ok: hunger=100 mood=86 coins=24 exp=6/50 intimacy=11`，并写出 `care_realmouse_state.txt`。
+  - `build/qban_v1/_test_care_real_launch.py` / `actions/care_real_launch.log`：不带测试环境变量正式启动（150×220），日志 `Care: state C:\Users\yangmengke\AppData\Roaming\WhaleGirlQBan\care_state.txt (new)`，正常关窗后存档存在且数值完整（`hunger=79.991 clean=84.996 mood=79.997 coins=30`）。
+  - `action_e2e.py` 8 场景回归仍为 `exit=0`（`build/qban_v1/run_actions_e2e_v38.txt`），轻养成不影响既有动作与表情链路。
+
+## 轻养成第二阶段（数值驱动情绪 + 低打扰桌面状态机 + 宠物日记）
+
+这轮按“数值状态机让宠物有独立生命感、概率行为让桌面不冷清、AI 只做包装而不破坏养成闭环”的思路，给 Q版壳补了四件事：
+
+- **精力与摸头奖励**：精力初始 85，在线每分钟 -0.18；喂食 +2、洗澡 +4、玩球 -10、打工 -12；精力低于 8 不能玩球、低于 15 不能打工（日志会写明 `too tired`）。真实左键点头部时，除原有挥手 + 9 颗爱心外还会按当前心情给摸头收益：心情 <40 时 +8，40–69 时 +4，≥70 时只 +2；亲密度 +1、经验 +2、冷却 15 秒，重复点会日志提示 `pat rejected: cooldown=...`，不弹窗。
+- **四种轻性格**：照顾她 → 换个性格，按「小太阳 → 黏人精 → 淘气包 → 小戏精」循环；子菜单头部第二行实时显示 `小太阳 · 精力85`。性格会改变环境微动作的权重（例如淘气包更多重心晃动、小戏精更多表情、黏人精更爱张望），并写进日记。
+- **静默环境状态机**：真实启动时默认开启，每 8–16 秒掷一次骰子，在「张望 glance（鼠标不在窗内也会朝一侧看 2.3 秒）」「小开心 perk（smile 1.6 秒）」「晃一下 sway（很小的 DynamicsBody 冲量）」中选一个；拖拽中、问好/摸头/照顾反馈进行中、落地过程中自动跳过。没有气泡、没有新窗口、没有声音，保持低打扰。`WHALE3D_AMBIENT=0` 关闭，`WHALE3D_AMBIENT=1` 可强制开启；`WHALE3D_AMBIENT_FIRST` / `WHALE3D_AMBIENT_GAP` 可调首触发与间隔（测试用）。自动化默认（`WHALE3D_MULTI_INSTANCE=1` 且未显式设置 `WHALE3D_AMBIENT`）不启用，保证回归帧稳定。日志：`Ambient: glance x=... personality=...` / `Ambient: perk personality=...` / `Ambient: sway dir=... personality=...`。
+- **本地宠物日记**：退出时在存档同目录写 `diary.txt`（真实启动为 `%APPDATA%\WhaleGirlQBan\diary.txt`；测试存档 `care_round2_state.txt` 对应 `care_round2_state.txt.diary.txt`；`WHALE3D_DIARY_FILE` 可覆盖）。每天一行，覆盖当天旧行、最多保留 30 天，记录喂食/洗澡/玩球/打工/摸头次数、当天性格与结束时五维数值；未做任何互动的安静日也会留一句“今天安静地陪着主人，没有打扰”。这是确定性本地摘要，不依赖 LLM，后续可直接喂给 Python 侧 LLM 做性格化改写。日志：`Care: diary -> <路径>`。
+- **存档升级**：状态文件 `version=2`，新增 `energy / personality / lastPat / day / dayFeed / dayClean / dayPlay / dayWork / dayPat`；旧版 `version=1` 存档可直接读取，缺失字段用新默认值补齐。
+
+验证证据：
+- `build/qban_v1/_test_care_round2.py` → `actions/care_round2.log`：预置心情 30、精力 40 的存档后真实左键摸头，日志 `Care: pat ok: mood=38 (+8) exp=2/50 intimacy=11`；立刻再点 → `Care: pat rejected: cooldown=14.0s`；投递菜单命令 1021 两次 → `personality ok: 黏人精 (id=1)`、`personality ok: 淘气包 (id=2)`；随后触发 `Ambient: sway ... personality=淘气包`；退出写出 `care_round2_state.txt.diary.txt`，内容 `2026-12-22 Q版陪伴小结：……摸头1次。性格：淘气包；结束时 Lv.1，饱食80 清洁85 心情38 精力40，亲密度11。`。
+- `build/qban_v1/_test_ambient_cover.py` → `actions/ambient_coverage.log`：在默认小太阳性格下覆盖到三类微动作：`Ambient: glance x=-0.69 y=-0.07 personality=小太阳`、`Ambient: perk personality=小太阳`、`Ambient: sway dir=-0.14 personality=小太阳`。
+- 真实鼠标右键菜单：`_test_care_realmouse.py` 枚举到「照顾她」子菜单 9 项（状态行、`小太阳 · 精力85`、四动作、分隔线、换个性格），并成功用真实左键点中喂小鱼干，日志 `Care: feed ok: hunger=100 mood=86 energy=87 coins=24 exp=6/50 intimacy=11`。
+- 回归：`_test_care_behavior.py` 四动作与冷却拒绝仍通过；`_test_care_real_launch.py` 正式启动写出 `version=2` 状态与 `%APPDATA%\WhaleGirlQBan\diary.txt`；`action_e2e.py` 8 场景 `exit=0`（`build/qban_v1/run_actions_e2e_round2.txt`）。
+
+## 首战核实：surprised 情绪链路审计（实事求是，按实测收口）
+
+针对“认知链发 surprised 被白名单吞掉”的待办，在当前工作区按“先调查再动手”核实，结论是：**本工作区不存在这个白名单缺口，无需改代码；该项已从“待修”改为“已实证通过”**。证据如下：
+
+- 版本核实：当前 Q版外层壳源码与文档中检索 `v66` / `0.97` 无命中（`hosts\win-shell` 检索 0 行）；实际在用的是 `WhaleGirl3DEngine-0156-build` 引擎源码 + Q版壳 + `pet_care.h`。用户提到的 v66 / 0.97 DLL 工程不在本工作区，不能用它的结论替代本地实测。
+- 代码核实：`F:\whale3d\WhaleGirl3DEngine-0156-build\src\model.cpp` 第 528–529 行将 `surprised / surprise` 归一为 canonical `surprised`；第 597–604 行写入 `BrowOuterUpLeft/Right`、`BrowInnerUp`、`EyeWideLeft/Right`、`JawOpen`、`MouthFunnel` 等 ARKit 权重；第 2556–2588 行 `Model::applyEmotion` 白名单包含 `surprised` 并设置 `morphSurpriseTarget`。壳侧 `hosts\win-shell\emotion_bus.cpp` 只做 JSON 解析，无情绪白名单过滤；`main.cpp:2120` 直接调用 `target.applyEmotion(emotion.emotion, ...)`。
+- 真实 UDP 收包实测：`build/qban_v1/_test_emotion_four_udp.py` 对 450×660 窗口（`WHALE3D_EMOTION_PORT=47933`，`WHALE3D_MULTI_INSTANCE=1`，`WHALE3D_GREET=0`）依次发送 `neutral / happy / sad / surprised` 四包（intensity 0.90, attack 160ms, release 420ms），日志 `build/qban_v1/actions/emotion_four_udp.log` 四包全部出现 `Emotion: <name> ...`，`Emotion ignored` 计数为 0。
+- 画面证据：四帧 `actions/emo_udp_{neutral,happy,sad,surprised}.png` 与拼图 `actions/emotion_four_up.png`；相对 neutral 帧的平均像素差（RGB 三通道）为：happy `[3.79, 3.99, 3.59]`、sad `[4.89, 5.25, 4.74]`、surprised `[1.46, 1.74, 2.02]`，四帧画面可区分，surprised 可见张嘴/抬眉变化。
+- 本次实测壳哈希：`3d\whale3d.exe` SHA256 = `DB2EA96BDE650C86E6B26BC47F2CF7DB813C14EE5B30424CAC82DC6DF57FC674`。
+
+按“集中兵力打歼灭战”的要求，这一仗以“实测确认无需改代码”收口，不制造假补丁。下一场主攻建议只选一个：`Q版壳的低打扰规则（前台输入区/全屏应用自动让位 + 免打扰开关）`；Toon 上壳与造型细节排在它之后再逐个攻坚。
+
+## 轻养成第三阶段 · 低打扰规则（正反证据收口）
+
+本阶段只打一个主矛盾：日常桌面下“主动行为不打扰用户，但用户主动交互仍可用”。实现分为三条，全部有正反实测：
+
+- **免打扰开关（托盘，手动优先级最高）**：托盘菜单新增可勾选「免打扰（隐藏桌宠）」（命令 ID `1022`，文案保留旧名以免用户找不到，实际语义为静默主动行为而不隐藏窗口）。开启后：环境微动作、启动问好、自动漫步、光标注视全部暂停；**桌宠窗口保持可见、可点击**，用户主动摸头、托盘「打个招呼 / 照顾她」、UDP 显式情绪仍生效。托盘提示追加 `· 免打扰`。状态持久化到 `%APPDATA%\WhaleGirlQBan\dnd_state.txt`（自动化 `WHALE3D_MULTI_INSTANCE=1` 默认不读写，可用 `WHALE3D_DND_FILE` 指向临时文件测试），重启后自动恢复。日志：`LowDisturb: dnd on/off`、`LowDisturb: dnd saved=0/1 path=...`、`LowDisturb: dnd restored=1 path=...`。
+- **全屏应用自动让位**：壳每 0.35 秒检测前台窗口（排除自身进程与 `Progman` / `WorkerW` / 任务栏等桌面壳类）；窗口矩形覆盖所属显示器全屏时 `ShellUi::setAutoHidden(true)` 隐藏桌宠，离开全屏后自动恢复，不抢焦点、不重载模型。日志：`LowDisturb: fullscreen=1 class=<类名> pid=<pid>` / `fullscreen=0`。
+- **输入状态避让**：对前台线程调用 `GetGUIThreadInfo`，检测到文本光标（caret 矩形非空）时进入 `typing`：暂停环境微动作、自动漫步与光标注视，启动问好顺延到输入结束；输入结束后下一次环境动作顺延 6 秒。用户显式托盘命令与点击不受影响。日志：`LowDisturb: typing=1 class=... pid=...` / `typing=0`。
+- **自动化兼容**：`WHALE3D_MULTI_INSTANCE=1` 默认关闭自动检测，保证回归帧稳定；`WHALE3D_LOWDISTURB=1` 可强制开启（托盘免打扰开关不受此限制）。
+
+**正反实测证据**（`build/qban_v1/_test_low_disturb_v2.py` → `actions/low_disturb_v2_run.txt`、`actions/low_disturb_v2_phase1.log`、`actions/low_disturb_v2_phase2.log`）：
+
+| 场景 | 主动行为计数 | 被动/显式交互 | 结果 |
+|---|---|---|---|
+| 普通桌面（宠物前台） | `ordinary_ambient=True count=2` | — | 正常触发 |
+| 输入窗口前台（typing=1） | `ambient_while_typing=0`（4.2s 观察） | `explicit_tray_greet_during_typing=True`；`typing_keeps_focus=True` | 静默且不抢焦点 |
+| 免打扰开启 | `ambient_while_dnd=0`（3.2s 观察） | `passive_click_during_dnd=True`；`explicit_tray_greet_during_dnd=True`；`dnd_keeps_visible=True` | 主动静音，被动可用 |
+| 全屏应用前台 | `fs_hidden=True`、`fs_pet_visible=False` | `fs_keeps_focus=True`；`proc_alive=True`；`mem_mb_fs=86.9`；`model_load_count=1`；`fps_lines_delta=3` | 自动隐藏，退出后 `fs_restored=True` |
+| 免打扰持久化 | 重启后 `ambient_after_restart_dnd=0`（3.3s） | `restart_visible=True`、`restored_log=True`；关闭后 `restart_ambient_resumed=True` | 重启保留，文件 `dnd=0` 收口 |
+
+- 真实托盘鼠标路径（`build/qban_v1/_test_tray_dnd_realmouse.py` → `actions/tray_dnd_realmouse.log`）：真实右键菜单第 2 项「免打扰（隐藏桌宠）」初始未勾选（截图 `actions/tray_menu_dnd.png`），真实左键点击后 `keeps_visible=True`、`file=dnd=1`、`dnd_on_log=True`；再次右键菜单显示 `checked_after=True`（截图 `actions/tray_menu_dnd_checked.png`），再次点击后 `dnd_off_log=True`、`file_after_off=dnd=0`。
+- 回归：`action_e2e.py` 8 场景 `exit=0`（`run_actions_e2e_lowdisturb_v2.txt`）；`_test_care_realmouse.py` 照顾子菜单 9 项与真实喂食 `exit=0`（`actions/care_realmouse_after_lowdisturb_v2.txt`）。
+- 本次实测壳哈希：`3d\whale3d.exe` SHA256 = `155026FF790F24E27A0D06D013CCE16D3BA839640897A9694DC7C85F4B1F1CA2`。
+
+## Toon 上壳真实帧对照与发布风格锁定（2026-12-22）
+
+先核实事实：当前壳已在模型加载后调用 `applyReleaseToon()`（`main.cpp` 483–502 行），默认就是 Toon，`WHALE3D_TOON=0` 切 Standard；并不是“Toon 未上壳”。这一仗只做真实桌宠抓帧对照并锁定发布默认风格，不改引擎。
+
+**真实壳对照**（`build/qban_v1/_test_toon_shell_compare.py` → `actions/toon_shell_compare.txt`、`actions/toon_shell_compare.png`；`_test_toon_bg_compare.py` → `actions/toon_shell_bg_compare.png`）：
+- 4 组壳实拍：Toon 默认（`outlinePx=0.00`）、Toon + 1px 描边、Standard 对照，间距均为 450×660 与 150×220；日志确认默认带 `Release toon: bands=2 shadow=0.10 rim=0.20 ... faceLift=0.95`，Standard 无该行。
+- 默认 Toon 相对 Standard 的像素差：450×660 `mean_abs_luma=5.54`、`changed_gt12_pct=13.31%`；150×220 `mean_abs_luma=5.59`、`changed_gt12_pct=14.06%`；非背景覆盖率 23.4–23.7%，说明 Toon 真实作用于壳画面，不是只写日志。
+- 浅底/中蓝底实拍显示：无描边时白围裙、白帽在 `#e8e8e8` 浅底上边缘发虚；1px 描边在深浅底和 150×220 下轮廓更清楚，且 450×660 观感不脏。
+
+**锁定发布默认**：`applyReleaseToon()` 默认 `outlinePixels = 1.0f`（屏幕空间 1px），`WHALE3D_TOON_OUTLINE_PX=0` 可关闭描边、1–4 选宽度；`WHALE3D_TOON=0` 仍切 Standard。只改宿主样式，不改引擎默认值。
+
+**新壳复测**（`build/qban_v1/_test_toon_default_verify.py` → `actions/toon_default_verify.txt`、`actions/toon_default_verify_run.txt`、`actions/toon_default_final.png`）：
+- 默认 150×220 与 450×660 日志均为 `outlinePx=1.00`；`WHALE3D_TOON_OUTLINE_PX=0` 日志为 `outlinePx=0.00`；Standard 无 `Release toon` 行；全部 `fps=` 正常。
+- 新默认 vs 关闭描边：`mean_abs_luma=2.94`、`changed_gt12_pct=5.40%`；新默认 vs Standard：`mean_abs_luma=5.79`、`changed_gt12_pct=14.18%`，确认默认描边实际生效且与 Standard 区分明显。
+- 回归：`action_e2e.py` 8 场景 `exit=0`（`run_actions_e2e_toon_default.txt`）。
+- 本次实测壳哈希：`3d\whale3d.exe` SHA256 = `12B4A56FF10933DDBF33186287DD0A838502A60FA5A6012F8ACE50DA7716F55A`。
+
+## 尾/裙逐三角碰撞定量门禁（2026-12-22）
+
+把“关节有界 + 目视”升级为可复算的几何门禁：直接读取发布用 `build/qban_v1/whale_girl_qban.vrm`，按 `src/model.cpp` 的 `applySpringBonesSelf` 同一局部轴旋转数学做刚性蒙皮，再用 BVH 逐三角求交；脚本 `build/qban_v1/audit_tail_skirt.py` 退出码 0 才算通过。证据：`actions/tail_skirt_audit.txt`、`tail_skirt_audit.json`、`tail_skirt_audit_run.txt`、`tail_spring_model_check.txt`、`tail_fallback_colliders.txt`、`tail_spring_runtime_trace.txt`。
+
+- **模型事实**：25,329 顶点 / 35,488 三角；全部顶点单骨权重（`nonzero_per_vert=1`、`sum=1.0`、混合组三角 `0`）。尾巴 `1,392` 三角（tail1 `180`、tail2 `180`、tail3 `1,032`）；裙体（hips 组）`6,992`、腿 `1,240`、躯干 `2,184`、手臂 `1,488`。
+- **公式校验**：脚本按引擎 `local = restLocal × partRot`、`partRot = Rx(ax/3) · Rz(az/3)` 重建姿态；与真实壳 `WHALE3D_SPRING_TRACE=1` 日志的 tail3 关节位置逐位吻合：`ax=0.0000,az=0.0027 → (-0.2959,0.3586,-0.2617)`，`ax=0.1183,az=0.1117 → (-0.2975,0.3683,-0.2473)`（含 idle hips roll 0.025）。VRM 静态蒙皮相对原始顶点最大误差 `1e-7 m`。
+- **静止基线**：尾-裙交叠 `394` 对三角（84 个尾三角：tail1 `74`、tail2 `10`、tail3 `0`；目标三角 `147`，最大穿入 `0.0641 m`）；这是尾巴根部从裙体内部穿出的固有结构重叠。尾-腿 / 尾-躯干 / 尾-手臂均为 `0` 对；tail3 到裙面最小间距 `0.0789 m`。
+- **弹簧包络**：默认 idle 目标幅值 `0.14`，引擎硬钳位 `angleX ±0.3000 rad`、`angleZ ±0.3200 rad`（`model.cpp:3372–3373`）。扫 25 组轴向/对角极限姿态（`ax ∈ {0,±0.14,±0.30} × az ∈ {0,±0.112,±0.32}`）+ 2 组步行摆腿 `±0.45 rad`：
+  - 尾-裙交叠 `337–459` 对（相对静止 `394` 最大 `+16.5%`，仍不超过 `1.20×` 门限）；涉及尾三角 `67–99` 个，**tail3 命中始终为 0**；
+  - tail3 到裙面最小间距下限 `0.0369 m`（3.69 cm，≥ 3 cm 门限），最大穿入深度 `0.0582–0.0654 m`（相对静止最多 `+0.0013 m`，≤ +5 mm 门限）；
+  - 尾-腿 / 尾-躯干 / 尾-手臂所有姿态均 `0` 对；tail3 最小间距分别 `0.1533 / 0.0942 / 0.0467 m`；步行摆腿姿态与静止基线一致。
+- **碰撞球核实**：QBan 当前吃 `19 spheres (expanded humanoid fallback)`，但 19 个球全部落在头/颈/胸/脊柱/肩/上臂附近，逐个检查球内含尾顶点数均为 `0`，对尾/裙没有保护作用；真实运行 idle + 5.2 秒真实鼠标拖拽，`WHALE3D_SPRING_COLLIDE_TRACE=1` stderr 只有 `spring colliders: 19 spheres, 3 chains`、无 `pushes` 行（尾部推挤 0 次）。
+- **真实壳弹簧轨迹**：多开隔离实例 + 真实鼠标连续拖拽 5.2 秒，`WHALE3D_SPRING_TRACE=1` 采到 9 个 1 Hz 样本：`angleX -0.1964..0.2215`、`angleZ -0.2462..0.2456`，均落在引擎钳位内，也落在上述审计包络内。
+- **门禁结论**：`GATE: PASS`（`mixed=0`；腿/躯干/手臂全程 0 对；tail3-裙命中 0 且全类最小间距 ≥ 0.030 m；裙交叠 ≤ 473 对；最大穿入 ≤ 0.0691 m）；`audit_tail_skirt.py` 退出码 `0`。本轮**不改代码/不改模型**：裙体本身无独立弹簧骨，静止穿出属造型结构；若后续改尾几何、裙体、弹簧幅值、钳位或新增裙弹簧链，必须重跑该门禁。
+
+## 重新烘焙（三步）
+
+```powershell
+$env:CHIBI_EXPR='1'
+& "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe" --background --factory-startup --python build\build_qban.py *> build\qban_v1\build_facev2.log
+& .venv\Scripts\python.exe build\wrap_qban_vrm.py
+& 3d\engine\build\whale3d-cook.exe build\qban_v1\whale_girl_qban.vrm build\qban_v1\whale_girl_qban.wgm
+Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm -Force
+```
+
+建模脚本每轮备份在 `build/qban_v1/_backup_build_qban_v*.py`。
+
+## 壳源码与构建
+
+- 源码：`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\main.cpp`（副本 `F:\whale3d\WhaleGirl3DEngine\hosts\win-shell\main.cpp`）
+- 已含补丁：默认模型 `whale_girl_qban.wgm`、默认窗口 150×220、默认 Toon + 1px 描边、轻养成 `pet_care.h`、低打扰规则（免打扰开关 / 全屏自动让位 / 输入避让）、`RightArm/RightForeArm/RightHand` rig 回退、挥手指向头部外侧偏上（`outX=clamp(reach×0.70,0.24,0.44)`、`ty=hy+0.29`，150×220 下右手明显伸出）、默认 `WHALE3D_IDLE_POSE=0`、进程优先级 ABOVE_NORMAL（`WHALE3D_NO_PRIORITY=1` 可关）、真实启动自动问好挥手（`WHALE3D_GREET=0` 可关）
+- 构建目录：`F:\whale3d\WhaleGirl3DEngine-0156-build\build\win-shell-0159`
+- 构建命令：`F:\WhaleGirlPet\.toolchains\w64devkit\w64devkit\bin\ninja.exe -C F:\whale3d\WhaleGirl3DEngine-0156-build\build\win-shell-0159`
+- 两个私有仓的 `main.cpp` 改动均已本地提交（未 push）
+
+## 回归验收
+
+- `build/qban_v1/action_e2e.py`：idle / wave / wander / gazeR / drag / dropin / happy / surprised 共 8 场景，最近结果 `exit=0`，联系表 `build/qban_v1/actions/actions_sheet.png`
+- `build/qban_v1/_test_default.py`：无参启动抓帧 `default_qban.png`，验证默认模型、150×220 窗口、稳态约 29–31 fps
+- `build/qban_v1/_hi_face.py` + `_hi_face_sheet.py`：450×660 三表情近景 `hi_face_sheet.png`
+- `build/qban_v1/_make_showcase.py`：总览图 `qban_current_showcase.png`
+- `build/qban_v1/_make_poster.py`：最终汇总海报 `qban_final_poster.png`（1500×1190，四视图 + 实机待机 + 实机启动问好 + 三表情 + 规格要点）
+- `build/qban_v1/audit_tail_skirt.py`：尾/裙逐三角碰撞定量门禁（25 组弹簧极限 + 2 组步行摆腿），最近一次 `GATE: PASS`、退出码 `0`，记录见 `actions/tail_skirt_audit.txt`
+- 摸头日志：`Wave: triggered by head pat`、`Wave: chain RightArm ready target=(-0.150,0.890,0.081)`
+
+## 已知限制
+
+- `surprised` 视觉强度偏弱（后续表现打磨项，不混入低打扰改动）：UDP 四情绪链路已实测通过，但相对 neutral 的平均像素差仅 `1.46–2.02`，低于 happy `3.79–3.99` 与 sad `4.89–5.25`；后续单独调睁眼/张嘴/抬眉权重，或加少量 Q 版 squash/冲量增强辨识度
+- 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
+- 待机仅呼吸/微摆/眨眼，尚无独立跳跃、转圈等新增主动作
+- 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
+- 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
+
+## 展示素材与干净抓帧
+
+- `build/qban_v1/_backdrop.py`：全屏纯色背景布（`#232a38`，25 秒后自动销毁），配合透明桌宠窗口抓帧可排除桌面干扰
+- `build/qban_v1/_clean_hi.py`：在背景布上以 450×660 启动真实桌宠，抓取 `actions/hi_clean_idle/happy/surprised.png`
+- `build/qban_v1/_make_clean_face_sheet.py` + `_make_showcase.py`：生成 `actions/hi_clean_face_sheet.png` 与总览 `qban_current_showcase.png`
+- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（56 帧 / 330×480 / 约 3.4 秒），依次展示待机 → 点击摸头挥手 → happy → surprised
+- `build/qban_v1/_cap_greet.py`：等待启动问好日志后抓取 `actions/hi_greet.png`（450×660，右手抬起挥手 + 头顶爱心）
+- `build/qban_v1/_cap_live_greet.py`：以实际桌面尺寸 150×220 在问好触发后抓取 `actions/live_greet.png`（头顶爱心、张嘴笑、右手抬起，小尺寸下仍可辨识）
+- `build/qban_v1/_test_tray_greet.py`：向窗口投递菜单命令 1016 验证「打个招呼」链路并抓取 `actions/hi_tray_greet.png`
+- `build/qban_v1/_shot_tray_menu.py`：在桌面常驻实例上真实鼠标右键，截屏 `actions/tray_menu_live.png` 可见托盘菜单中的「打个招呼」项
+- `build/qban_v1/_test_tray_realmouse.py`：端到端真实鼠标路径——真实右键弹出菜单 → 读取 `#32768` 菜单窗口 10 个条目矩形 → 真实鼠标左键点中第 4 项「打个招呼」→ 日志出现 `Greet: requested from the tray`、`Wave: triggered by tray greet`、`Wave: chain`（测试时 `WHALE3D_GREET=0` 隔离启动问好）
+- `build/qban_v1/_make_greet_gif.py`：录制启动问好动画 `qban_greet.gif`（330×480，56 帧，约 0.89 MB，含待机→挥手冒出爱心→收势；已用挥手目标外移后的壳重录），关键帧拼图 `actions/greet_contact.png`；录制需先关闭桌面常驻实例再启动无 `WHALE3D_MULTI_INSTANCE` 的真实启动
+- `build/qban_v1/size_compare.png`：目标尺寸参考与当前 150×220 实机 1:1 对照
+

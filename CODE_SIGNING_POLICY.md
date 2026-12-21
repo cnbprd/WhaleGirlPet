@@ -1,6 +1,10 @@
 # Code signing policy
 
-**Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).**
+> **STATUS (2026-12-22): NOT ACTIVE — current releases are unsigned (`NotSigned`).**
+> The SignPath Foundation application was submitted on 2026-11-26 and **not approved** on 2026-11-27 (SignPath cited insufficient public visibility/adoption: stars, forks, contributors, external references). The organization has not been created in SignPath.
+> In addition, the current Q Ban 3D release includes proprietary `wg3d.dll` and PolyForm Noncommercial application code, which does not meet SignPath Foundation's current terms (OSI-approved license for all components; no proprietary code). This document is kept only as a **future signing-policy template**, not as a statement of current enrollment or approval. See `docs/code-signing.md` for the verified status and options.
+
+**Target policy (not active): Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).**
 
 ## Scope
 

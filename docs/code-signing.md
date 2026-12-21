@@ -1,5 +1,14 @@
 # 代码签名与 SmartScreen
 
+## 2026-12-22 复核（Q版发布前）
+
+- 当前 Q版发布文件 `release/WhaleGirlQBan/3d/whale3d.exe` 与 `3d/whale3d.exe` 用 `Get-AuthenticodeSignature` 实测均为 `NotSigned`；本机 `Cert:\CurrentUser\My`、`Cert:\LocalMachine\My` 代码签名证书数量为 0。
+- 已生成 `release/WhaleGirlQBan_v1.zip.sha256`；发布页应同时给出 `.sha256` 与“未签名”说明，不能把未签名包描述为已签名。
+- **SignPath Foundation 当前不适用**：其官方条款要求所有组件使用 OSI 认可开源许可证、不得包含专有组件；本项目 Q版主线的应用层是 PolyForm Noncommercial，3D 引擎 `wg3d.dll` 为私有专有组件。且 2026-11-27 的申请已因公开可见度不足被拒（当时仓库 stars=0、forks=0），不要以 MIT 历史归档名义替 PolyForm/私有引擎的新包重新申请。
+- 其他路径按官方 Microsoft Learn 口径：Azure Artifact Signing 基本计划约 `$9.99/月`，个人开发者目前仅美国/加拿大，组织限美国/加拿大/欧盟/英国；OV 证书约 `$150–300/年`；EV `$400+/年` 且自 2024 年起不再即时绕过 SmartScreen；所有 OV/EV/Azure 签名仍需积累信誉；自签名仅用于开发测试，不能作为公开分发方案。
+- 结论：Q版当前采用“未签名 + SHA-256 + 明确操作说明”发布；如要正式签名，优先评估 OV 证书，或把整条 Q版链路（含 3D 引擎）真正开源后再申请 SignPath Foundation。
+- 参考（2026-12-22 检索）：[SignPath Foundation 条款](https://signpath.org/terms.html)、[Microsoft Learn 代码签名选项](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)、[Microsoft Learn SmartScreen 信誉](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)、[Azure Artifact Signing 定价](https://azure.microsoft.com/zh-cn/products/artifact-signing)。
+
 ## 当前状态
 
 `whale3d.exe` 和 `WhaleGirlPet-Setup-3.2.0-sprite.exe` 目前都是**未签名**状态；2026-11-27 复查 `Get-AuthenticodeSignature` 结果均为 `NotSigned`。
