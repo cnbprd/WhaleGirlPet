@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `1CBEE4AC689397E2A07D14E36418C55E9F2D7EE963278183423168F0588897E9` |
+| 壳 SHA256 | `97B0E06F5E7C33FA2DAE3C7FDFE7C84E3475BEA4CCE3BE582CD0CB08F33D5A72`（`3,768,568 B`） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -382,6 +382,24 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
 - 成品与回归：模型未变 `B8D0FB5E...`；壳 `3,766,398 B / 1CBEE4AC...`；`wg3d.dll` `4,071,156 B / 9563EC14...`；`_release_e2e.py` 8 场景 `exit=0`；GIF 重录 112 帧写入（GIF 实际 108 帧 / 6.72 s）/ `2,257,168 B / 75E427291AD6B6246BDCD65688168A4B2A23A3F9C3F8A45B167D9FF281D4B0D7`。
 - 边界：只调尾链运动增益，不改刚度/阻尼/振幅；裙体独立弹簧仍缺；`surprised` 强度打磨已关闭，不混入本轮。
 
+## 托盘「躺下睡会儿」（侧卧打盹，2026-12-22，v3.5.17-qban）
+
+在 v3.5.14 坐姿打盹（selfSkel 折腿 + 双手放膝 + 缓动）基础上新增第二个睡姿入口，不改模型、不改引擎 DLL、不改低打扰/轻养成/表情逻辑：
+
+- 菜单与状态：托盘/右键菜单在「打个盹」下新增「躺下睡会儿」（`ID_TRAY_LIE=1026`，日志 `Lie: requested from the tray`）；躺睡中该项显示「叫醒她（躺睡）」并勾选；从坐姿打盹直接点「躺下睡会儿」会先 `Nap: off reason=tray poseOut=clear`，再进入躺睡（不卡死）；动作互斥/拖动/旋转/跳跃中以 `Lie: ignored (busy)` 拒绝。
+- 姿态实现（只改壳 `hosts/win-shell/main.cpp` 绘制矩阵 + `shell_ui.cpp/.h` 菜单入口）：
+  - 复用打盹计时（20 s）、闭眼、慢呼吸、Zzz 粒子、点击/拖动/托盘/轻养成提前唤醒与 0.36 s 入 / 0.28 s 出缓动；
+  - 在渲染世界矩阵左乘内平面旋转与非等比平移：`lieBlend = smoothstep(napPoseBlend)`，`totalLean = napLean + (-85°) * lieBlend`，`hopX = -0.65 * lieBlend`、`hopY = ... - napDropY + 0.50 * lieBlend`；`napLying` 不随 `endNap` 立即清零，而是靠 `napPoseBlend` 缓出归零，退出不瞬弹；
+  - 躺睡时 Zzz 改为在身体上方偏右生成（`zzX=0.35±0.07, zzY=1.30`），沿用 2D billboard 粒子；
+  - 调试旋钮：`WHALE3D_LIE_ANGLE_DEG / _DX / _DY / _ZZ_X / _ZZ_Y`（默认即正式值 `-85 / -0.65 / 0.50 / 0.35 / 1.30`，仅作 A/B，不设即可）；`lieActive` 与 `napActive` 一并进入低打扰状态机。
+- 实测证据：
+  - `actions/nap_lie_450_sheet.png` / `actions/nap_lie_150_sheet.png`：450×660 与 150×220 从站立→旋转/平移入躺→闭眼 Zzz→缓出回站，全程不裁切；日志 `NapPose: lie target=1.00 dropBase=0.160 blendIn=0.36s blendOut=0.28s angle=-85.0 dx=-0.650 dy=0.500`、`Lie: on duration=3.2s face=blink`、`Nap: off reason=timer ... poseOut=blend`、`overrides cleared`；
+  - `actions/lie_switch.log`：坐姿 1.5 s 后改点躺下，`Nap: off reason=tray ... poseOut=clear` → `NapPose: lie ...` → `Lie: on`，切姿无卡顿；
+  - 真实鼠标点击唤醒（150×220，`actions/nap_lie_click.log`）：点中躺姿头部 `pick: joint=Head ... kind=head` → `Nap: off reason=click ... poseOut=blend`；命中掩码随姿态同步；
+  - `_test_nap_realmouse.py` 真实菜单枚举已出现 `(9, '躺下睡会儿')`；`_release_e2e.py` 8 场景 `exit=0`；
+  - 成品：壳 `3,768,568 B / 97B0E06F...`；`wg3d.dll` 未变 `4,071,156 B / 9563EC14...`；模型未变 `B8D0FB5E...`；演示 GIF 追加躺睡段后 130 帧 / 330×480 / 7.8 s / `2,808,556 B / 1901FA27AE3BB945B126FE4C4C6FAEDD02EFDF40D1487B2986C73474F2BC4FF1`。
+- 边界：躺睡是「坐姿关节姿态 + 壳层 85° 整模倾斜/平移」的组合，不是独立动画 clip，没有被子/枕头/翻身；只验证 150×220 与 450×660；20 s 计时和唤醒仍沿用打盹逻辑；裙体独立弹簧仍缺。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -418,7 +436,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - `surprised` 在小尺寸下已由 v3.5.15 加强到可一眼辨认（150×220 面部 ROI 相对 neutral 约 `30.74–33.62`，约为旧权重 `18.92–20.69` 的 1.6 倍，高于同次 happy/sad）；仍未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；尚无躺下主动作，坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，v3.5.14 起打盹时双臂内收 `-0.60 rad` 双手放在膝上（与缓动同步收放）；直接点击/拖动/旋转/跳跃唤醒仍即时清除姿态；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，v3.5.16 起尾链运动增益 `motionGain=3.0`（发束 `1.0`），但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；v3.5.17 起新增托盘「躺下睡会儿」：复用同一套打盹计时/闭眼/缓动/关节姿态，壳层叠加 `-85°` 内平面旋转与 `(-0.65, +0.50)` 平移，150×220/450×660 抓帧、真实鼠标点击头部唤醒与坐→躺切换均已验证；躺睡是姿态组合而非独立动画 clip，无被子/枕头/翻身；坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，v3.5.14 起打盹时双臂内收 `-0.60 rad` 双手放在膝上（与缓动同步收放）；直接点击/拖动/旋转/跳跃唤醒仍即时清除姿态；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，v3.5.16 起尾链运动增益 `motionGain=3.0`（发束 `1.0`），但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
@@ -427,7 +445,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - `build/qban_v1/_backdrop.py`：全屏纯色背景布（`#232a38`，25 秒后自动销毁），配合透明桌宠窗口抓帧可排除桌面干扰
 - `build/qban_v1/_clean_hi.py`：在背景布上以 450×660 启动真实桌宠，抓取 `actions/hi_clean_idle/happy/surprised.png`
 - `build/qban_v1/_make_clean_face_sheet.py` + `_make_showcase.py`：生成 `actions/hi_clean_face_sheet.png` 与总览 `qban_current_showcase.png`
-- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（写入 112 帧，GIF 实际 108 帧 / 330×480 / 6.72 秒，2,257,168 B），依次展示待机 → 点击摸头挥手 → happy → surprised → 托盘「转个圈」360° 旋转（含下蹲/小跳/落地缓冲；关键帧 `actions/qban_spin_contact.png`）
+- `build/qban_v1/_make_action_gif.py`：录制 `qban_actions.gif`（130 帧 / 330×480 / 7.8 秒，2,808,556 B），依次展示待机 → 点击摸头挥手 → happy → surprised → 托盘「转个圈」360° 旋转（含下蹲/小跳/落地缓冲；关键帧 `actions/qban_spin_contact.png`）→ 「蹦一下」→ 「打个盹」（坐姿）→ 「躺下睡会儿」（侧卧）→ 托盘唤醒
 - `build/qban_v1/_test_spin.py`、`_test_tray_spin_realmouse.py`、`_test_spin_clean.py`、`_test_dnd_spin_realmouse.py`：验证托盘「转个圈」命令链路、真实鼠标路径、450×660 干净背景逐帧、DND 下旋转；证据 `actions/spin_yaw_sheet.png`、`actions/tray_menu_spin.png`、`actions/tray_spin_realmouse_v354_sheet.png`、`actions/spin_clean_450_sheet.png`、`actions/dnd_spin_realmouse_sheet.png`、`actions/qban_spin_contact.png`
 - `build/qban_v1/_cap_greet.py`：等待启动问好日志后抓取 `actions/hi_greet.png`（450×660，右手抬起挥手 + 头顶爱心）
 - `build/qban_v1/_cap_live_greet.py`：以实际桌面尺寸 150×220 在问好触发后抓取 `actions/live_greet.png`（头顶爱心、张嘴笑、右手抬起，小尺寸下仍可辨识）
