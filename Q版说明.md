@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `1B63BE6EDB8F7B30614DA3D363F898BC78DE69BD5931EA7EB3DAF9B5B3E56F7F`（`3,777,111 B`，v3.5.26） |
+| 壳 SHA256 | `35A42ABE2B8958EB919F199DDF7CC78DA5826295532EA8AC46B9F89AE9C5B59D`（`3,777,623 B`，v3.5.27） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -514,6 +514,17 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_release_e2e.py` 用发布目录 exe 跑 8 场景全部 `exit=0`（`actions/release_e2e_v3526.txt`，`actions_release/summary.json` 更新）。
 - **边界**：托盘双击隐藏态、设置模态打开时托盘退出立即性、DropIn 顶部边缘仍未修/未测；本轮不改全屏自动隐藏策略，也不改免打扰开关与启动问好逻辑。
 
+## 空投坠落期间自动漫步仍在走位并保持行走步态（v3.5.27-qban）
+
+「深挖bug」沿「空投下来 × 自动漫步（让她走走）」链路审计：`WanderState::step` 在自动漫步开启时每帧读取窗口位置并横向推进，但主循环只把 `dragging`、低打扰与打盹传给 `paused`，没有把空投 `dropIn` 算作暂停条件；结果空投把窗口传送到屏幕上方并纵向坠落时，漫步仍每帧改 x，与 `DropInState` 抢窗口位置，同时步态权重保持 1.0，角色在坠落途中摆腿走路。
+
+- **缺陷（实测）**：探针 `_probe_drop_wander.py`（修复前 tag `bug_drop_wander`，`WHALE3D_WANDER=1` + `WHALE3D_WANDER_TRACE=1` + `WHALE3D_DROPIN_TRACE=1`，投递 `1015` 触发空投）：`drop: from y=-620 to y=390 (1010 px)` 到 `drop: landed at y=390 impact=2297 px/s` 之间共 51 行坠落日志，其中 `wander: x=` 25 行、`drop: y=` 24 行交替出现，`wander: x=1329/1328/1331` 与空投固定 x=1332 每帧互相覆盖；期间没有任何 `wander: gait` 下降记录（步态权重维持 1.0），抓帧 `actions/bug_drop_wander_sheet.png` 坠落段可见迈步姿态。
+- **修复**：`hosts/win-shell/main.cpp` 三处：① `wander.step(...)` 的 `paused` 参数加入 `dropIn.active || dropIn.flag.load()`，空投请求当帧到落地整段暂停漫步（与打盹/低打扰一致），并让步态按原有逻辑淡出；② 环境微动作 `busy` 条件补上 `dropIn.active`（原来只查 `dropIn.flag.load()`，已消费标记后坠落中仍可能触发 glance/smile）；③ 不改 `DropInState` 本身、不改正 x/落地位置、不改漫步速度与步态参数、不改模型与 `wg3d.dll`。
+- **正反实测**：
+  - 修复后 `actions/drop_wander_fixed.log`：投递 1015 后立即 `wander: paused=1 enabled=1`，坠落段 `wander: gait` 从 `0.82 → 0.67 → 0.55 → 0.45 → 0.27 → 0.22 → 0.15 → 0.05` 淡出；`drop: from` 到 `drop: landed at y=390 impact=2253 px/s` 之间 `wander: x=` 0 行、`drop: y=` 24 行，窗口采样 x 全程固定 1358 无线程争抢；落地后 `wander: paused=0 enabled=1`，`wander: x=` 恢复推进、`wander: gait` `0.18 → 0.33 → 0.45 → 0.55 → 0.70 → 0.75` 重新淡入；抓帧 `actions/drop_wander_fixed_sheet.png` 显示坠落段双腿收直、落地后恢复行走。
+  - 回归：`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3527.txt`，`actions_release/summary.json` 更新）；`_test_nap_during_drop.py nap_during_drop_v3527` 仍为 `Nap: ignored (busy)` / `Lie: ignored (busy)` 后正常落地。
+- **边界**：本轮只让空投期间暂停自动漫步与环境微动作；空投本身重力/落点/挤压粒子、漫步启用状态与速度、低打扰判定、模型与 `wg3d.dll` 未动；顶部边缘空投无坠落空间（立即落地）仍为已知限制，托盘双击隐藏态瞬隐瞬显仍为已知限制。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -558,6 +569,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.24 打盹/躺睡边界修复：只有成功执行的喂食/洗澡/玩球/打工才会唤醒打盹（`Nap: off reason=care ... poseOut=blend`）；被拒绝的照顾请求与「换个性格」不再无意义叫醒角色
 - v3.5.25 启动问好边界修复：4 秒触发点若处于免打扰/输入/全屏低打扰，取消本次自动问好并记 `Wave: greeting skipped (low-disturb ...)`，解除后不再滞后补发；打盹时仍 `Wave: greeting skipped (sleeping)`
 - v3.5.26 全屏托盘边界修复：全屏自动隐藏期间点托盘显示/隐藏不再把 `visible_` 置为 false，退出全屏后桌宠正常恢复；在此期间托盘菜单按有效可见性显示“显示窗口”，并新增 `Tray visibility: visible=… autoHidden=…` 日志
+- v3.5.27 空投×漫步边界修复：空投坠落整段暂停自动漫步与环境微动作，不再与 `DropInState` 争抢窗口 x 或保持行走步态摆腿，落地后自动恢复漫步与步态
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
 ## 展示素材与干净抓帧
