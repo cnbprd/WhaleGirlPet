@@ -1,0 +1,17 @@
+diff --git a/hosts/win-shell/main.cpp b/hosts/win-shell/main.cpp
+index 9ee21b0..753e1a0 100644
+--- a/hosts/win-shell/main.cpp
++++ b/hosts/win-shell/main.cpp
+@@ -2381,10 +2381,10 @@ int main(int argc, char** argv) {
+             static int traceFrame = 0;
+             if (traceFrame++ % 30 == 0) {
+                 float hx = 0.0f, hy = 0.0f;
+-                const bool hand = model.projectJoint("RightHand", hx, hy);
++                const bool hand = model.projectJoint("J_Bip_R_Hand", hx, hy);
+                 float px = 0.0f, py = 0.0f, pz = 0.0f;
+                 float ex = 0.0f, ey = 0.0f, ez = 0.0f;
+-                const bool handPos = model.jointPosition("RightHand", px, py, pz);
++                const bool handPos = model.jointPosition("J_Bip_R_Hand", px, py, pz);
+                 const bool elbowPos = model.jointPosition("RightForeArm", ex, ey, ez);
+                 float aX = 0.0f, aZ = 0.0f, vX = 0.0f, vZ = 0.0f;
+                 const bool spring = model.springState(0, aX, aZ, vX, vZ);

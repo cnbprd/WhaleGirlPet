@@ -1,0 +1,14 @@
+v262 pat IK weight-once fix (incremental after v255; private repo only read)
+Patch: docs/patches/v262-shell-wave-weight-once.patch (1785 B, SHA256 d8af00f4cb33c9751490b1136b3bb0840a7ab742fe893581a55a64c57869e6d0; 4 hunks: add waveWeightStarted, reset on install/release, call setTwoBoneIKWeight('wave',1.0,0.25) only once per pat)
+Root cause: shell called setTwoBoneIKWeight('wave',1.0,0.25) every frame while patting; engine resets fadeStartWeight=current and fadeElapsed=0 on each call, so weight crept (~5% per frame) instead of ramping 0->1 over 0.25 s.
+Evidence (2.2 s harness, frame 20 pat / frame 58 released, 420x620):
+  before: trace wave_left=0.23 hand=1 (-0.427,0.602) pos=1 (-0.300,1.507,0.036) elbow=(-0.313,1.295,0.006)
+  after : trace wave_left=0.23 hand=1 (-0.407,0.744) pos=1 (-0.284,1.649,0.055) elbow=(-0.330,1.446,0.006)  [exact target]
+  after release: wave_left=-0.83 hand=1 (-0.493,0.138) pos=1 (-0.354,1.026,-0.019)
+Pixel diff RGB sum>12: before pat vs after pat 4386 px; after pat vs released 21015 px bbox (62,12)-(335,386).
+Build: pure shellbuild_v262 exit 0; harness shellbuild_wfixh exit 0; combined soak shellbuild_soak262h exit 0.
+20 s soak with v262: ready=10, finger 4/4=10, no_usable=0, finger_frame_unavailable=0, ticks=599 elapsed=19.9667; hand pos cycle1 (-0.284,1.649,0.055), cycle2 (-0.285,1.648,0.044).
+Cumulative updated: docs/patches/whale3d-shell-v248-v262-cumulative.patch (9277 B, SHA256 09ccd52a21f71e74def5001d075e21f8ccf14ed07ded46ba4bc97695d86e310f; 1 file changed / 97 insertions / 5 deletions); private git apply --check exit 0.
+Sequential v248->v251->v254->v255->v262 applied to copy matches shellsrc_v262 normalized SHA256 CD79D45F5B681ADFBE1FEC9DA929F79BA9D3CCBA10F97A3372D3800F2FC24892.
+Images: build/route_b/v262_before_after.png, v262_before_after_zoom.png.
+Note: private repo status during this round shows 2 external modified files (tests/test_preview_operator.py, tools/whalepreview.py), main.cpp unmodified; none touched by us.

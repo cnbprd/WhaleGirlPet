@@ -1,0 +1,38 @@
+Log: F:\WhaleGirlPet\build\qform\engine_test\instexpr_neutral.log (append=0)
+Content manifest: verified package hashes
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag from assets/shaders/model.frag
+shader: model.vert from assets/shaders/model.vert
+self animator ready: 65 joints, clips=idle/walk (cooked)
+Springs mapped: 4/4 chains (noRoot=0, noSelf=0)
+draw plan: primitives=20 batches=12 merged=5 max_batch=4
+Cooked model loaded: assets\models\whale_girl.wgm (67928 triangles, 85 joints, 19 meshes)
+Model loaded: assets\models\whale_girl.wgm (67928 triangles, 65 joints, 114 morph targets, 0 animations)
+Spring bones: 4 chains, vrm=1
+Animator: self; clip: idle; face: open
+self animator ready: 28 joints, clips=idle/walk (cooked)
+Springs mapped: 3/3 chains (noRoot=0, noSelf=0)
+draw plan: primitives=15 batches=15 merged=0 max_batch=1
+Cooked model loaded: F:\WhaleGirlPet\build\dual-dev\install-expr\assets\models\whale_girl_chibi.wgm (17844 triangles, 30 joints, 1 meshes)
+Form: second body ready F:\WhaleGirlPet\build\dual-dev\install-expr\assets\models\whale_girl_chibi.wgm (1.30x, y=-0.02, 17844 triangles, 28 joints)
+Scene: 2 nodes
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:47836
+ShellUi: tray promotion set for key=4433314599049314837
+Tray icon ready: rect=(1586,0)-(1618,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite layer: ready (overlay F:\WhaleGirlPet\build\dual-dev\install-expr\assets/2d_bridge)
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=12.7 triangles=67928 update_us=114.92 animator=self clip=idle face=open passes model=0.95ms hitmask=31.22ms sprite=0.00ms region=0.80ms frame_last=15.75ms
+Form: chibi
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=llm face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=16.4 triangles=67928 update_us=125.85 animator=self clip=idle face=open passes model=0.63ms hitmask=19.42ms sprite=0.00ms region=2.32ms frame_last=19.37ms
+fps=18.6 triangles=67928 update_us=103.13 animator=self clip=idle face=open passes model=0.50ms hitmask=14.48ms sprite=0.00ms region=4.06ms frame_last=39.08ms
+fps=17.1 triangles=67928 update_us=103.78 animator=self clip=idle face=open passes model=0.44ms hitmask=12.93ms sprite=0.00ms region=3.61ms frame_last=46.67ms
+Form: adult
+Emotion: neutral intensity=0.00 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=llm face=open card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=16.4 triangles=67928 update_us=121.63 animator=self clip=idle face=open passes model=0.41ms hitmask=12.02ms sprite=0.00ms region=3.74ms frame_last=19.14ms
+fps=17.4 triangles=67928 update_us=110.34 animator=self clip=idle face=open passes model=0.39ms hitmask=10.63ms sprite=0.00ms region=4.03ms frame_last=29.96ms
+fixed-step: ticks=357 elapsed=5.9500 step=0.016667

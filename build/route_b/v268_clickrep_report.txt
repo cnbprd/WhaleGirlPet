@@ -1,0 +1,9 @@
+v268 repeated synthetic click -> head pat soak (hidden harness, SDL_PushEvent; private repo untouched)
+Harness: shellsrc_clickrep = shellsrc_clickh + WHALE3D_CLICK_REPEAT_INTERVAL; run from build/route_b/shellbuild_clickrep/whale3d.exe.
+Command: --duration=16.5 --fixed-dt=1/30 --model v218; env WHALE3D_CLICK_HEAD_AT=0.8, WHALE3D_CLICK_Y=84, WHALE3D_CLICK_REPEAT_INTERVAL=1.6, WHALE3D_WAVE_TRACE=1; no WAVE_AUTO / PAT_REPEAT.
+Result: exit 0; 10 clicks (t=0.833,2.400,4.033,5.633,7.233,8.833,10.433,12.033,13.633,15.233).
+Counts: pick kind=head 10, kind=body 0, "triggered by head pat" 10, "RightArm ready" 10, "finger chains 4/4 ready" 10, no usable 0, finger frame unavailable 0.
+Picked joint: first J_Sec_Hair1_01, rest J_Sec_Hair2_01 (dist 3.19-3.24); target alternates (-0.201,1.701,0.081) / (-0.201,1.697,0.050) due tiny head sway.
+Last trace: wave_left=1.42 hand=1 (-0.384,0.539) pos=1 (-0.270,1.395,0.019) elbow=(-0.197,1.194,0.025) spring0=1 (-0.089,0.075); wave_left=0.42 hand=1 (-0.288,0.831) pos=1 (-0.201,1.697,0.050) elbow=(-0.300,1.514,-0.002) spring0=1 (-0.082,0.071).
+Benign warning: Sprite layer unavailable manifest missing in harness build dir (same as prior).
+Scope: SDL event queue injection in hidden window; not OS-level visible-window mouse E2E. No new patch; latest cumulative remains v248-v263.

@@ -1,0 +1,9 @@
+v252 patched temp shell rendered-frame capture (hidden interactive loop; harness-only hooks)
+Inputs: temp copy shellsrc_v251h = private hosts/win-shell + v248 + v251 patch + harness-only (hidden=true, WHALE3D_WAVE_AUTO, capture at frames 20/58)
+Build: stage-0.133.0 read-only + public w64devkit, Ninja Release, exit 0
+Run: whale3d.exe --duration=2.2 --fixed-dt=1/30 assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm
+Frames: v252_pat_shell_f20.ppm (~0.67 s, pat hold), v252_pat_shell_f58.ppm (~1.93 s, released), 420x620
+Log: Wave: chain RightArm ready target=(-0.284,1.649,0.055); Wave: finger chains 4/4 ready; fixed-step: ticks=65 elapsed=2.1667; exit 0
+Pixel diff (RGB sum >12): total 18,771 px; left-upper arm/hand region (x60-200,y100-360) 6,746 px; lower body y>360 1,004 px
+Visual: frame 20 shows right arm raised to head-side with curled hand; frame 58 back to relaxed arms-down rest pose. Sheet: v252_pat_shell_sheet.png; 2x zoom: v252_pat_shell_zoom.png
+Private repo untouched (git status lines = 29).

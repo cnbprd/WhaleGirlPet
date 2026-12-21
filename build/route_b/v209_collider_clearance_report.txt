@@ -1,0 +1,39 @@
+== v209 未挂碰撞体的弹簧链 × 28 碰撞球 净空体检（v205 绑定姿；净空=球心距−半径，负=关节落在球内）==
+碰撞体：J_Bip_C_Spine r0.114；J_Bip_C_UpperChest r0.095；J_Bip_C_UpperChest r0.067；J_Bip_C_UpperChest r0.067；J_Bip_C_Neck r0.048；J_Bip_C_Head r0.100；LeftArm r0.048；LeftArm r0.048；LeftArm r0.048；LeftForeArm r0.029；LeftForeArm r0.033；LeftForeArm r0.029；LeftForeArm r0.029；J_Bip_L_Hand r0.029；RightArm r0.048；RightArm r0.048；RightArm r0.048；RightForeArm r0.029；RightForeArm r0.033；RightForeArm r0.029；RightForeArm r0.029；J_Bip_R_Hand r0.029；J_Bip_L_UpperLeg r0.077；J_Bip_L_UpperLeg r0.077；J_Bip_L_UpperLeg r0.077；J_Bip_R_UpperLeg r0.077；J_Bip_R_UpperLeg r0.077；J_Bip_R_UpperLeg r0.077
+[spring  0 Bust           stiff 0.83 drag 0.20] J_Sec_L_Bust1(n2) 净空 -14.1 mm @J_Bip_C_UpperChest(n114) | J_Sec_L_Bust2(n1) 净空 +41.3 mm @J_Bip_C_UpperChest(n114) | J_Sec_L_Bust2_end(n0) 净空 +110.4 mm @J_Bip_C_UpperChest(n114)
+[spring  1 Bust           stiff 0.83 drag 0.20] J_Sec_R_Bust1(n5) 净空 -14.1 mm @J_Bip_C_UpperChest(n114) | J_Sec_R_Bust2(n4) 净空 +41.3 mm @J_Bip_C_UpperChest(n114) | J_Sec_R_Bust2_end(n3) 净空 +110.4 mm @J_Bip_C_UpperChest(n114)
+[spring  2 ShoulderRuffle stiff 0.60 drag 0.30] J_Sec_L_ShoulderRuffle_01(n128) 净空 +30.2 mm @J_Bip_C_UpperChest(n114) | J_Sec_L_ShoulderRuffle_02(n127) 净空 +19.3 mm @LeftArm(n93) | J_Sec_L_ShoulderRuffle_03(n126) 净空 +3.4 mm @LeftArm(n93)
+[spring  3 BowTail        stiff 0.22 drag 0.20] J_Sec_L_BowTail_01(n131) 净空 +104.6 mm @J_Bip_C_Spine(n116) | J_Sec_L_BowTail_02(n130) 净空 +133.4 mm @J_Bip_L_UpperLeg(n149) | J_Sec_L_BowTail_03(n129) 净空 +130.6 mm @J_Bip_L_UpperLeg(n149)
+[spring  4 BowLoop        stiff 0.40 drag 0.25] J_Sec_L_BowLoop_01(n135) 净空 +96.0 mm @J_Bip_C_Spine(n116) | J_Sec_L_BowLoop_02(n134) 净空 +102.7 mm @J_Bip_C_Spine(n116) | J_Sec_L_BowLoop_03(n133) 净空 +113.7 mm @J_Bip_L_UpperLeg(n149) | J_Sec_L_BowLoop_04(n132) 净空 +128.2 mm @J_Bip_L_UpperLeg(n149)
+[spring  5 ShoulderRuffle stiff 0.60 drag 0.30] J_Sec_R_ShoulderRuffle_01(n161) 净空 +30.2 mm @J_Bip_C_UpperChest(n114) | J_Sec_R_ShoulderRuffle_02(n160) 净空 +19.3 mm @RightArm(n112) | J_Sec_R_ShoulderRuffle_03(n159) 净空 +3.4 mm @RightArm(n112)
+[spring  6 BowTail        stiff 0.22 drag 0.20] J_Sec_R_BowTail_01(n164) 净空 +104.6 mm @J_Bip_C_Spine(n116) | J_Sec_R_BowTail_02(n163) 净空 +133.4 mm @J_Bip_R_UpperLeg(n182) | J_Sec_R_BowTail_03(n162) 净空 +130.6 mm @J_Bip_R_UpperLeg(n182)
+[spring  7 BowLoop        stiff 0.40 drag 0.25] J_Sec_R_BowLoop_01(n168) 净空 +96.0 mm @J_Bip_C_Spine(n116) | J_Sec_R_BowLoop_02(n167) 净空 +102.7 mm @J_Bip_C_Spine(n116) | J_Sec_R_BowLoop_03(n166) 净空 +113.7 mm @J_Bip_R_UpperLeg(n182) | J_Sec_R_BowLoop_04(n165) 净空 +128.2 mm @J_Bip_R_UpperLeg(n182)
+[spring  8 CuffFrill      stiff 0.45 drag 0.25] J_Sec_L_CuffFrill_01(n138) 净空 -12.9 mm @LeftForeArm(n92) | J_Sec_L_CuffFrill_02(n137) 净空 -5.3 mm @LeftForeArm(n92) | J_Sec_L_CuffFrill_03(n136) 净空 -21.9 mm @LeftForeArm(n92)
+[spring  9 CollarRibbon   stiff 0.55 drag 0.30] J_Sec_L_CollarRibbon_01(n141) 净空 +63.6 mm @J_Bip_C_UpperChest(n114) | J_Sec_L_CollarRibbon_02(n140) 净空 +66.2 mm @J_Bip_C_UpperChest(n114) | J_Sec_L_CollarRibbon_03(n139) 净空 +88.7 mm @J_Bip_C_UpperChest(n114)
+[spring 10 Sleeve         stiff 0.50 drag 0.25] J_Sec_L_Sleeve_01(n145) 净空 +36.8 mm @LeftForeArm(n92) | J_Sec_L_Sleeve_02(n144) 净空 +89.9 mm @LeftForeArm(n92) | J_Sec_L_Sleeve_03(n143) 净空 +135.7 mm @LeftForeArm(n92) | J_Sec_L_Sleeve_04(n142) 净空 +169.1 mm @LeftForeArm(n92)
+[spring 11 CuffFrill      stiff 0.45 drag 0.25] J_Sec_R_CuffFrill_01(n171) 净空 -12.9 mm @RightForeArm(n111) | J_Sec_R_CuffFrill_02(n170) 净空 -5.3 mm @RightForeArm(n111) | J_Sec_R_CuffFrill_03(n169) 净空 -21.9 mm @RightForeArm(n111)
+[spring 12 CollarRibbon   stiff 0.55 drag 0.30] J_Sec_R_CollarRibbon_01(n174) 净空 +63.6 mm @J_Bip_C_UpperChest(n114) | J_Sec_R_CollarRibbon_02(n173) 净空 +66.2 mm @J_Bip_C_UpperChest(n114) | J_Sec_R_CollarRibbon_03(n172) 净空 +88.7 mm @J_Bip_C_UpperChest(n114)
+[spring 13 Sleeve         stiff 0.50 drag 0.25] J_Sec_R_Sleeve_01(n178) 净空 +36.8 mm @RightForeArm(n111) | J_Sec_R_Sleeve_02(n177) 净空 +89.9 mm @RightForeArm(n111) | J_Sec_R_Sleeve_03(n176) 净空 +135.7 mm @RightForeArm(n111) | J_Sec_R_Sleeve_04(n175) 净空 +169.1 mm @RightForeArm(n111)
+-- 已挂碰撞组 --
+[spring 14 Skirt         ] colliderGroups=[10, 11] joints=[119, 118, 117]
+[spring 15 Skirt         ] colliderGroups=[10, 11] joints=[122, 121, 120]
+[spring 16 Skirt         ] colliderGroups=[10, 11] joints=[125, 124, 123]
+[spring 17 Skirt         ] colliderGroups=[10, 11] joints=[152, 151, 150]
+[spring 18 Skirt         ] colliderGroups=[10, 11] joints=[155, 154, 153]
+[spring 19 Skirt         ] colliderGroups=[10, 11] joints=[158, 157, 156]
+[spring 20 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[11, 10, 9, 8]
+[spring 21 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[15, 14, 13, 12]
+[spring 22 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[19, 18, 17, 16]
+[spring 23 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[23, 22, 21, 20]
+[spring 24 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[27, 26, 25, 24]
+[spring 25 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[31, 30, 29, 28]
+[spring 26 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[41, 40, 39, 38]
+[spring 27 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[37, 36, 35, 34, 33, 32]
+[spring 28 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[47, 46, 45, 44, 43, 42]
+[spring 29 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[53, 52, 51, 50, 49, 48]
+[spring 30 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[59, 58, 57, 56, 55, 54]
+[spring 31 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[63, 62, 61, 60]
+[spring 32 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[67, 66, 65, 64]
+[spring 33 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[70, 69, 68]
+[spring 34 Hair          ] colliderGroups=[3, 4, 7, 5, 8, 6, 9, 1, 0, 2] joints=[73, 72, 71]
+[spring 35 Tail          ] colliderGroups=[0, 10, 11] joints=[205, 206, 207]

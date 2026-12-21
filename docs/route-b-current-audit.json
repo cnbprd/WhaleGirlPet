@@ -1,0 +1,31 @@
+{
+  "path": "3d\\assets\\models\\whale_girl.vrm",
+  "bytes": 351708,
+  "asset_version": "2.0",
+  "generator": "WhaleGirl low-poly v1 generator",
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 29,
+  "skins": 1,
+  "skin_joints": 28,
+  "morph_primitives": 0,
+  "morph_targets": 0,
+  "target_names": [],
+  "face_nodes": [
+    "head"
+  ],
+  "face_joints": [
+    "head"
+  ],
+  "vrm_version": null,
+  "vrm_blend_shape_groups": 0,
+  "vrm_presets": [],
+  "vrm_custom_shapes": [],
+  "route_b_ready": false,
+  "checks": {
+    "has_morph_targets": false,
+    "has_face_bones": true,
+    "has_eye_or_jaw_bones": false,
+    "has_vrm_expressions": false
+  }
+}

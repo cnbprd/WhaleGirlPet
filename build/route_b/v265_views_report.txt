@@ -1,0 +1,8 @@
+v265 v263 pat gesture 3/4 view check (hidden harness, WHALE3D_CAM_YAW ±35; private repo untouched)
+Source: build/route_b/shellbuild_soak263h/whale3d.exe, --duration=2.2 --fixed-dt=1/30 --model v218, WHALE3D_WAVE_AUTO=1, SHOT_PREFIX capture frame 20/58.
+Runs: yaw +35 exit 0; yaw -35 exit 0; logs build/route_b/v265_yawp35.log, v265_yawm35.log.
+Observations from build/route_b/v265_pat_views.png (front / yaw+35 / yaw-35):
+  front: right arm raised, wrist at headdress left rim, fingers curled above headdress.
+  yaw -35: camera sees right-hand side; hand visibly rests on top-left of headdress/hair, silhouette reads as patting head.
+  yaw +35: camera sees left-hand side; raised upper arm visible, hand occluded behind head/hair (consistent with hand on far side of head).
+No new code/patch for v265; v263 cumulative patch remains latest.

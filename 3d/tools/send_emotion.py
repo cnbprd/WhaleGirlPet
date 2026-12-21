@@ -8,6 +8,7 @@ Usage:
     python 3d/tools/send_emotion.py happy 0.8 --attack-ms 120 --release-ms 300
     python 3d/tools/send_emotion.py neutral 0 --gaze-x 0.8 --gaze-weight 1
     python 3d/tools/send_emotion.py neutral 0 --lean-x 0.8 --lean-weight 0.8
+    python 3d/tools/send_emotion.py neutral 0 --form chibi
 """
 from __future__ import annotations
 
@@ -30,6 +31,8 @@ def main() -> int:
     parser.add_argument("--lean-x", type=float, default=0.0)
     parser.add_argument("--lean-y", type=float, default=0.0)
     parser.add_argument("--lean-weight", type=float, default=0.0)
+    parser.add_argument("--form", choices=("adult", "chibi"), default="",
+                        help="switch the dual-form renderer; omit to keep current")
     args = parser.parse_args()
 
     payload = {
@@ -51,6 +54,8 @@ def main() -> int:
             "weight": max(0.0, min(1.0, args.lean_weight)),
         },
     }
+    if args.form:
+        payload["form"] = args.form
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         sock.sendto(

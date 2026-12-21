@@ -1,0 +1,41 @@
+diff --git a/hosts/win-shell/main.cpp b/hosts/win-shell/main.cpp
+index 42a8cd9..7ad1a71 100644
+--- a/hosts/win-shell/main.cpp
++++ b/hosts/win-shell/main.cpp
+@@ -1882,9 +1882,24 @@ int main(int argc, char** argv) {
+                     // Part feedback: the engine only says which bone was hit;
+                     // the host decides that a head pat gets hearts.
+                     Model::JointHit hit;
+-                    if (fx.ready() && model.pickJoint(nx, ny, hit)) {
+-                        const std::string joint = hit.name ? hit.name : "";
+-                        const bool head = joint.find("Head") != std::string::npos ||
++                    bool picked = fx.ready() && model.pickJoint(nx, ny, hit);
++                    bool headHint = false;
++                    if (!picked && fx.ready()) {
++                        float headNdcX = 0.0f, headNdcY = 0.0f;
++                        if (model.projectJoint("Head", headNdcX, headNdcY)) {
++                            const float dx = (nx - headNdcX) / 0.30f;
++                            // Upward reaches the top headdress; downward stays tight so
++                            // a chest/apron click on a short chibi body is not a head pat.
++                            const float radiusY = ny >= headNdcY ? 0.26f : 0.10f;
++                            const float dy = (ny - headNdcY) / radiusY;
++                            headHint = dx * dx + dy * dy <= 1.0f;
++                        }
++                    }
++                    if (picked || headHint) {
++                        const std::string joint = picked && hit.name ? hit.name
++                                                                     : "Head(proximity)";
++                        const bool head = headHint ||
++                                          joint.find("Head") != std::string::npos ||
+                                           joint.find("Neck") != std::string::npos ||
+                                           joint.find("Hair") != std::string::npos ||
+                                           joint.find("Face") != std::string::npos;
+@@ -1892,7 +1907,7 @@ int main(int argc, char** argv) {
+                                       head ? FxSystem::Heart : FxSystem::Circle,
+                                       head ? 9 : 5);
+                         SDL_Log("pick: joint=%s dist=%.3f kind=%s", joint.c_str(),
+-                                hit.distance, head ? "head" : "body");
++                                picked ? hit.distance : 0.0f, head ? "head" : "body");
+                         if (head && waveOn) {
+                             waveUntil = static_cast<float>(SDL_GetTicks() - start) /
+                                             1000.0f + 1.5f;

@@ -132,12 +132,12 @@ def tab_voice(panel) -> QWidget:
                        _btn("重置", panel._reset_vparams)))
     panel._sync_vparams()
 
-    panel.chk_tts = QCheckBox("开启方言语音（Edge TTS）")
+    panel.chk_tts = QCheckBox("开启方言语音（Edge TTS / 本地 SAPI）")
     panel.chk_tts.setChecked(bool(ctl.config.get("tts_on")))
     panel.chk_tts.toggled.connect(panel._on_tts_toggle)
     lay.addWidget(panel.chk_tts)
 
-    panel.chk_tts_online = QCheckBox("允许联网合成（文本会发给微软，合成后缓存在本地）")
+    panel.chk_tts_online = QCheckBox("优先联网合成（关闭则用本地 SAPI；开启时文本会发给微软）")
     panel.chk_tts_online.setChecked(bool(ctl.config.get("tts_online", True)))
     panel.chk_tts_online.toggled.connect(lambda v: ctl.set_tts(panel.chk_tts.isChecked(), v))
     lay.addWidget(panel.chk_tts_online)

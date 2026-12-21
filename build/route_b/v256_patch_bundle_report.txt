@@ -1,0 +1,5 @@
+v256 cumulative patch bundle (v248 -> v251 -> v254 -> v255), private repo untouched
+Cumulative: docs/patches/whale3d-shell-v248-v255-cumulative.patch (8919 B, SHA256 f0c22ed0134cc66d9209e038281f18b12c2e7965719980dd05394ae0a4731d9e; 1 file changed, 90 insertions(+), 4 deletions(-))
+Private read-only precheck: git -C F:\whale3d\WhaleGirl3DEngine apply --check <cumulative> exit 0; status lines 29 before/after.
+Temp apply: cumulative applied to copy exit 0; resulting main.cpp SHA256 9A9E9FB3B6E62208D55C6F1BDBC446EA1C52F8C49C8C9D03E7847CC5AA1960F1 == sequential v248->v251->v254->v255 result.
+Added docs/patches/README.md index.

@@ -1,6 +1,6 @@
-# 3D 引擎分阶段计划（2026-11-28）
+# 鲸鱼娘 · 3D 引擎分阶段计划（2026-11-28）
 
-状态：**草案，待确认；确认后从阶段 0 开始，一次只做一个阶段。**
+状态：**执行中；阶段 0 已按 waiver 关闭，阶段 1 已按 GPU CI runner waiver 条件退出，阶段 2 已按 3D 引擎范围条件退出（聊天项不属 3D core，#70 仍独立待办），阶段 3 已按“资产校验/清单/打包/运行时校验”条件退出，阶段 4 已按“pass 边界 + inspector + golden”条件退出，阶段 5 已按“内容包安装/升级/卸载 + 签名 waiver + 后端 no-go”收口；#70 已覆盖点击/拖拽/动作，聊天待定；idle CPU A/B +1.75pp 已判定可接受。**
 基线版本：`v3.2.0-sprite` 已公开发布，tag `v3.2.0-sprite` → `a2ef92c`。
 原则：学 UE 的**工业化方法**，不学 UE 的**功能体量**；每阶段有独立分支、证据和退出条件，不并行重构。
 
@@ -9,7 +9,7 @@
 - 引擎：手写 OpenGL 3.3 + SDL3 + ozz；单模型 2,076 三角形，窗口 420×620，28–29 FPS，private 约 98MB，单核 CPU 31–36%（来源：`3d/README.md` 本机测量表）。
 - 结构：`Model` 同时管 GLB/VRM 解析、GL 资源、ozz 采样、表情、gaze/lean、spring；`main.cpp` 管窗口、overlay、托盘、输入；`EmotionBus::poll` 只返回本次 poll 的最后一帧。
 - 发布：`v3.2.0-sprite` 已公开，4 个资产已上传并下载核对；安装器和 exe 仍为 `NotSigned`。
-- 未闭环：2D PyInstaller 冻结包、SignPath 审核、普通桌面 z 序点击复核。
+- 未闭环：2D PyInstaller 冻结包、SignPath 已拒绝（需重新申请或换证书）、普通桌面 z 序点击复核。
 
 ## 1. 阶段总览
 
@@ -34,7 +34,7 @@
 
 1. 记录已发布基线：tag、commit、4 个资产大小/SHA256、Release URL、CI run。
 2. 2D PyInstaller 冻结包：构建一次，启动并确认能读到 `assets/2d_bridge` 的 17 卡；若本版不支持，写明确 waiver，不把“没验”留成隐形债。
-3. SignPath：只查审核状态；批准则走签名流程，签名后重新构建/重新上传资产，不能只替换 exe；未批准则记录 `NotSigned` waiver，不买付费 OV。
+3. SignPath：2026-11-27 已收到 Foundation 拒绝邮件（公开可见度不足）。当前保持 `NotSigned` waiver；继续免费签名需先积累公开可见度再重新申请，或改用付费 SignPath/Azure/OV。获证后必须重新构建/重新上传资产，不能只替换 exe。
 4. 普通桌面 z 序：用 Notepad/Chrome/Explorer 等真实目标复核卡面点击转发；区分“受控 z 序通过”和“普通桌面通过”。
 5. 写 `docs/engine-baseline-3.2.0-sprite.md`，冻结引擎基线指标和已知限制。
 
@@ -44,6 +44,8 @@
 - 签名：signed 或 waiver。
 - z 序：pass 或 waiver。
 - 基线文档已提交；没有未记录的 P0 遗留。
+
+**关闭记录（2026-11-28）**：2D UI 发包、第三方 z 序、SignPath 三项以条件 waiver 转入阶段 2/阶段 5；详见 `docs/engine-baseline-3.2.0-sprite.md` 第 6 节。阶段 0 关闭，阶段 1 开始。
 
 不做：不在这阶段改引擎代码。
 
@@ -66,6 +68,8 @@
 - trace 覆盖所有 pass 和状态切换；能定位单帧 hitch。
 - 基线 10 分钟跑完，p50/p95/p99、RSS、CPU 有记录；相对 `v3.2.0-sprite` 无 P0 退步。
 
+**退出记录（2026-11-28）**：CPU 10 分钟两轮实测完成（单核 29.61% / 26.30%，见 `docs/stage1-cpu-10min.md`）；60/600 帧本机 GPU render、CI no-GL smoke、10 分钟帧时间基线均通过。唯一未闭合项是“CI 无 Windows GPU runner 跑真实 render”，按条件 waiver 转入阶段 4/基础设施。**阶段 1 条件退出，阶段 2 开始。**
+
 ### 阶段 2：动画状态机与手感
 
 **目标**：把当前“谁后调用谁赢”的 `setClip` / `applyEmotion` / `applyGazeLean` / `showCard` 收成一个状态机。对应 UE 的 AnimBP / State Machine / Blend Space / Sync Marker，但不做节点编辑器。
@@ -86,6 +90,12 @@
 - 状态切换 trace 可读；真实窗口手感验收记录完成。
 - 产出 `docs/anim-state-machine.md`。
 
+**第一轮集成（2026-11-28）**：`3d/animation_controller.h` + `3d/anim_state_table.h` + 20 条夹具 + `main.cpp` base/action 门禁已落地；集成 CI run `46128539544` success，17 卡可见验收通过（`build/stage2-cards/2d-card-visible-qa.json`）；10 分钟浸泡 FPS avg 27.78 / p50 34.92ms / p99 47.02ms，无 crash、RSS 无增长。
+
+**第二轮队列（2026-11-28）**：`3d/card_queue.h` 35 条夹具 + `EmotionBus::pollAll` 接入；同批 2 帧、动作期间 queued、动作结束补显、多张 FIFO（curious→pat）均通过；17 卡 17/17；队列压力浸泡 60/60 补显、0 丢弃、CPU 26.35%、无 crash；真实点击穿透 + 拖拽通过。idle 10 分钟 FPS 27.95 / p50 34.62ms / p99 48.36ms；同机 A/B stage1-stats 31.52% vs queue 33.27%，CPU +1.75pp，swap 7.05 vs 0.11ms，帧时间不直接比优劣。idle↔walk 真采样 crossfade 已落地（180ms，双采样 Lerp/NLerp）；同构建 17 卡、队列 6/6、点击、拖拽、90 秒 147 次 fade、10 分钟 298 次 fade 均无退出；action/expression 仍无独立 clip。
+
+**收口记录（2026-11-28）**：阶段 2 按 3D 引擎范围条件退出，详见 `docs/stage2-closeout.md`。已过：状态机 20/20、队列 35/35、17 卡、真实点击/拖拽、crossfade、10 分钟浸泡、A/B CPU +1.75pp。未过：3D 壳无聊天入口，#70 聊天项保留为独立待办；卡面 overlay 仍硬切；p99 不能宣称正式等同阶段 1。阶段 3 只做资产校验/清单/打包，不动渲染层。
+
 ### 阶段 3：资产管线与烘焙
 
 **目标**：借 UE 的 cooked assets / DDC / Asset Registry 思路，先做“验证 + 清单 + 可重复打包”，不急着自定义二进制格式。
@@ -94,7 +104,7 @@
 
 1. 新增 `3d/tools/cook_assets.py`：校验 GLB/VRM 的 19 根骨骼、4 条 spring 链、mesh/accessor、材质、动画；校验 atlas 1024×512、slot 160、17 卡 rect 和 UV 方向。
 2. 输出 `content.json`：schema 版本、源文件 hash、cooked hash、资产列表、17 卡清单；运行时启动时校验。
-3. 生成 `build/content` 验证副本；安装器、ZIP、`verify_release_assets.py` 都读同一份清单。
+3. 生成 `build/content` 验证副本；ZIP/安装器 payload 携带同一份 `content.json`，运行时启动校验；`verify_release_assets.py` 可选校验。
 4. 增加坏资产夹具：坏 bone 索引、坏 accessor、坏 atlas 尺寸、坏 manifest、重复卡 id，全部在 cook 阶段拒绝。
 5. 只有实测加载时间/内存明显受益时，才做自定义 `content.bin`；否则保留 GLB/VRM 运行时解析。
 
@@ -103,6 +113,8 @@
 - cook 对同一输入输出稳定 hash；坏资产夹具全部失败。
 - 发布包与安装器使用 content 清单；现有 17 卡和模型加载无回归。
 - 产出 `docs/asset-cook.md`、`docs/asset-cook-report.json`。
+
+**收口记录（2026-11-28）**：阶段 3 按“资产校验 + 清单 + 可重复打包 + 运行时校验”条件退出。cook 正向 hash 稳定、8 类坏输入拒绝、`verify_content.py` 通过；`package_content.py`/`verify_package_content.py` 接进 CI ZIP，`46139915847` 包内 3 文件 hash/17 卡通过；`content_manifest.cpp` 在启动时校验 package content，篡改 model 或错误 hash 退出 1，缺失 manifest 走 legacy；从该 ZIP 编译安装器，静默安装、安装目录 content 校验、`verified package hashes`、17/17 卡、卸载均通过。边界：安装器自身不预检 content，运行时只校验 package 的 3 个文件；已发布资产未替换。详见 `docs/stage3-closeout.md`。
 
 ### 阶段 4：渲染 pass 边界与 inspector
 
@@ -122,6 +134,8 @@
 - 主窗/卡面/点击区截图无回归；FPS 不低于阶段 1 基线。
 - 产出 `docs/renderer-passes.md`。
 
+**收口记录（2026-11-28）**：阶段 4 按“pass 边界 + inspector + golden”条件退出。`renderer.h` 提供 `IRenderer/GLRenderer/NullRenderer`，主循环显式包围 `model -> hitmask -> sprite -> region`，fps 日志输出各 pass 平均耗时；`--inspect` 侧栏显示 state/clip/card/emotion/pass/FPS/RSS/资产路径；`--duration=N` 支持有界可见测试。240 秒可见运行 231 个采样、平均 FPS 27.98（阶段 1 基线 21.79），17/17 卡 rect 与阶段 2 完全一致、golden 检查 `ok=true`，真实点击 `card=-1/model=1/received=true`，拖拽 `ok=true`，headless 60 帧与 package content 校验退出 0。边界：`GLRenderer` 不管理 GL 资源生命周期；实际顺序为 `model -> hitmask -> sprite -> region`，hit mask 必须在 sprite 之前；`ShellUi` 仍是原生 Win32，没有 GL UI pass；inspector 是不透明调试侧栏；240 秒不是 10 分钟；生产 exe/Release 未替换。详见 `docs/renderer-passes.md`。
+
 ### 阶段 5：内容包、签名与可选后端
 
 **目标**：只在有明确收益时继续，不为了“像 UE”而膨胀。
@@ -129,7 +143,7 @@
 工作项：
 
 1. 内容包：把验证后的 assets 打成带 hash 的 `content` 包，安装器/ZIP 只认清单；需要增量更新时再做 patch。
-2. 签名：SignPath 批准后重新构建/签名/上传；未批准保持 waiver。
+2. 签名：SignPath Foundation 已拒绝；继续免费路径需先积累公开可见度再重新申请，或改用付费 SignPath/Azure/OV。未获证书前保持 `NotSigned` waiver。
 3. 后端：只有出现跨平台或 D3D12/Vulkan 明确需求时，才评估第二个 `IRenderer` 后端。
 4. 旧计划 #71 开机动画：作为表现层 backlog，不阻塞引擎主线；若要接，放在阶段 2 之后单独做。
 
@@ -137,6 +151,8 @@
 
 - 内容包安装/卸载/升级通过；资产 hash 与 Release 一致。
 - 签名状态明确；后端决策有书面理由。
+
+**收口记录（2026-11-28）**：阶段 5 按“内容包安装/升级/卸载 + 签名 waiver + 后端 no-go”收口。用阶段 3 安装器 `WhaleGirlPet-Setup-3.2.0-ci.exe`（4,812,568 B，`2950B884...`）安装旧候选后，再安装阶段 4 候选安装器 `WhaleGirlPet-Setup-3.3.0-stage4.exe`（4,814,785 B，`BA734D2E...`）；升级 exit 0，`whale3d.exe` 从 1,457,664 B 替换为 1,463,296 B / `E792667E...`，`verify_package_content.py` 返回 `ok=True errors=0 files=3`，headless 60 帧输出 `Content manifest: verified package hashes` 且 exit 0；卸载 exit 0；同一新安装器另做一次全新安装、headless 和卸载也 exit 0。阶段 4 包内 model/manifest/atlas 三个资产 hash 与公开 `v3.2.0-sprite` Release ZIP 内同路径文件完全一致。签名仍为 `NotSigned`：本机 0 张代码签名证书、无 `signtool.exe`，SignPath Foundation 已于 2026-11-27 拒绝，维持阶段 0 waiver。后端决策：当前无跨平台/D3D12/Vulkan 明确需求，保留 `IRenderer + NullRenderer`，不引入第二后端；#71 开机动画仍在 backlog。边界：安装器版本 `3.3.0` 而 exe 版本资源仍是 `3.2.0.0`，这是内部候选；未发公开 Release，安装器仍不预检 content，升级只测同 AppId 覆盖，不测降级；测试安装器已加 `AppId` 隔离，避免与真实安装共用卸载键。详见 `docs/stage5-closeout.md`。
 
 ## 3. 与之前计划的合并
 
@@ -171,4 +187,4 @@
 
 ## 6. 下一步
 
-默认从**阶段 0** 开始：先做发布收尾和基线冻结，不改引擎代码；阶段 0 通过后进入阶段 1。
+阶段 0–5 已按各自条件/waiver 收口；主线不再扩大阶段。后续只在有明确发布需求时做发布候选：统一 bump exe 版本资源、替换生产 `3d/whale3d.exe`、重打签名/安装器/Release，并重跑阶段 4 golden 与安装升级。未拍板前保持内部候选，不替换生产 exe。

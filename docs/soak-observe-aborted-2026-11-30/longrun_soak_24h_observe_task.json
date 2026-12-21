@@ -1,0 +1,49 @@
+{
+  "status": "error",
+  "tag": "soak_24h_observe_task",
+  "duration_s": 86400.0,
+  "sample_interval_s": 30.0,
+  "checkpoint_interval_s": 300.0,
+  "mode": "offscreen",
+  "updated_at": "2026-11-30T17:16:56+0800",
+  "pid": 27848,
+  "started_at": "2026-11-30T17:13:24+0800",
+  "error": "psutil.NoSuchProcess(pid=27848, msg='process no longer exists')",
+  "samples": [
+    [
+      0.0,
+      93462528,
+      0.0
+    ],
+    [
+      30.0,
+      93495296,
+      5.9
+    ],
+    [
+      60.1,
+      93433856,
+      5.5
+    ],
+    [
+      90.2,
+      93425664,
+      5.0
+    ],
+    [
+      120.1,
+      93425664,
+      5.9
+    ],
+    [
+      150.0,
+      93290496,
+      5.3
+    ],
+    [
+      180.2,
+      93290496,
+      5.4
+    ]
+  ]
+}

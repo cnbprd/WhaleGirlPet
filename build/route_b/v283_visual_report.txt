@@ -1,0 +1,5 @@
+v283 post-fix visual evidence for asymmetric v270 fallback (2.5 s hidden harness, SDL click at 0.8 s):
+- adult v218 click (210,60): pick Head(proximity) kind=head -> triggered -> RightArm ready target=(-0.201,1.701,0.081) -> finger chains 4/4 ready; frame58 hand at target (-0.201,1.701,0.081) touching left edge of headdress; hand 4x crop shows right hand placed on headdress with sleeve cuff near face left/upper corner.
+- chibi v47 click (210,100): pick Head(proximity) kind=head -> triggered -> UpperArm.R ready target=(0.168,1.570,0.102) -> finger frame unavailable (expected Q-body); frame58 visibly raises right arm to head side.
+- chibi v47 click (210,205): no pick/triggered/ready lines; trace wave_left=-1/-2/-3; frame58 visually identical pose to f1 (arms down), confirming chest/apron boundary no longer triggers pat.
+Artifacts: build/route_b/v283_contact_sheet.png, v283_adult60_zoom.png, v283_adult60_hand4x.png, v283_chibi100_zoom.png; raw frames v283_{adult60,chibi100,chibi205}_f{1,20,58}.ppm (uncommitted).

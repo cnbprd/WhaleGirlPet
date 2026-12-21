@@ -1,0 +1,6 @@
+v274 chibi v47 repeated synthetic click soak (hidden harness shellbuild_fallbackrep, shellsrc_fallbackh + repeat hook before X env; x default 210; clickAt 0.8, repeat interval 1.6, duration 16.5, fixed-dt 1/30)
+Model: 3d/assets/models/whale_girl_chibi_v47.wgm; click y=100.
+Result: exit 0; ticks=494 elapsed=16.4667.
+Counts: clicks=10, Head(proximity)=10, kind=head=10, triggered by head pat=10, UpperArm.R ready=10, finger frame unavailable=10 (once per pat cycle, not per-frame spam), no usable=0.
+Targets alternate (0.168/0.170, 1.570, 0.102/0.078) matching chibi head sway; no crash across 10 cycles despite missing J_Bip_R_* finger joints.
+Log: build/route_b/v274_chibi_rep.log (uncommitted); no code change, v270/cumulative unchanged.

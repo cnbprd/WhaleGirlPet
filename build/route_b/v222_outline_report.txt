@@ -1,0 +1,19 @@
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v218_relaxedhands.wgm (119661 triangles, 208 nodes, 15 meshes)
+passes: registered builtin outline (toon=1 width=0.0080)
+passes: registered builtin outline (toon=1 width=0.0080)
+none set=1
+wrote F:\WhaleGirlPet\build\route_b\v222_outline_none.ppm glerr=0
+std set=1 width=0.0080 px=0.00
+wrote F:\WhaleGirlPet\build\route_b\v222_outline_std.ppm glerr=0
+px1 set=1
+wrote F:\WhaleGirlPet\build\route_b\v222_outline_px1.ppm glerr=0
+px2 set=1
+wrote F:\WhaleGirlPet\build\route_b\v222_outline_px2.ppm glerr=0
+px3 set=1
+wrote F:\WhaleGirlPet\build\route_b\v222_outline_px3.ppm glerr=0

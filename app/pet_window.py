@@ -136,6 +136,17 @@ class PetWindow(QWidget):
         self._expr_timer.setSingleShot(True)
         self._expr_timer.timeout.connect(self.restore_base_expression)
 
+        # v3.5：眨眼。只对有 `expressions/patches/blink(@2x).png` 的皮肤生效；
+        # 眨眼帧是整张眼部补丁，和表情不受影响，sleep/动作/步态时跳过。
+        self._blink_timer = QTimer(self)
+        self._blink_timer.setSingleShot(True)
+        self._blink_timer.timeout.connect(self._do_blink)
+        self._blink_hold = QTimer(self)
+        self._blink_hold.setSingleShot(True)
+        self._blink_hold.timeout.connect(self._end_blink)
+        self._pre_blink = None
+        self._schedule_blink()
+
         # 拟人动作物理量
         self._vel_x = 0.0
         self._lean = 0.0        # 重心前倾角，跟随速度
@@ -202,6 +213,13 @@ class PetWindow(QWidget):
             self.show()
 
     # ================= 素材 =================
+    def closeEvent(self, event):  # noqa: N802
+        # Live acceptance guard: avoid an accidental window close killing the app.
+        if os.environ.get("WHALE_KEEP_ALIVE") == "1":
+            event.ignore()
+            return
+        super().closeEvent(event)
+
     def _load_pix(self, rel: str) -> QPixmap:
         """放大超过 1.2 倍时优先用 `@2x` 超采样版本（离线 Lanczos 生成）。
 
@@ -276,6 +294,45 @@ class PetWindow(QWidget):
             return None
         return QPixmap(path)
 
+    def _has_blink(self) -> bool:
+        """当前皮肤是否有眨眼补丁；跟随 1x/2x 选择。"""
+        rel = "expressions/patches/blink"
+        if bool(getattr(self, "base_is_2x", False)) and os.path.exists(asset_path(rel + "@2x.png")):
+            return True
+        return os.path.exists(asset_path(rel + ".png"))
+
+    def _schedule_blink(self):
+        if not self._has_blink() or not self._controller.config.get("blink", True):
+            return
+        self._blink_timer.start(random.randint(3000, 7500))
+
+    def _do_blink(self):
+        """插一帧闭眼，130ms 后恢复。恢复靠缓存，不重建分层资产。"""
+        if not self._controller.config.get("blink", True):
+            return
+        self._schedule_blink()
+        if self.state == "sleep" or self.expr != "idle" or getattr(self, "gait_on", False):
+            return
+        if self._pre_blink is not None or not self._has_blink():
+            return
+        self._pre_blink = (self.base, self._full_base, self._layer_active)
+        if not self._set_face_patch("blink", self._controller.config.get("skin", "default")):
+            self._pre_blink = None
+            return
+        self._blink_hold.start(130)
+
+    def _end_blink(self):
+        if self._pre_blink is None:
+            return
+        base, full, layer = self._pre_blink
+        self._pre_blink = None
+        if self.expr != "idle":
+            # 眨眼期间被表情/动作打断：以当前表情为准，不覆盖成旧 idle 图
+            self.restore_base_expression()
+            return
+        self.base, self._full_base, self._layer_active = base, full, layer
+        self._update_pix()
+
     def _set_face_patch(self, expr: str, skin_key: str = "default"):
         """当前皮肤只换脸，不换身体：把羽化脸补丁合成到该皮肤立绘上。"""
         base = self._load_skin(skin_key)
@@ -292,7 +349,8 @@ class PetWindow(QWidget):
             p.end()
             self._face_cache[key] = hit
         self.base = hit
-        self._full_base = self._skin_full
+        # 分层皮肤渲染走 _full_base；补丁必须同时落到这一份，否则眨眼/表情不显示。
+        self._full_base = hit
         self._layer_active = bool(self._sec.enabled)
         self._mouth_pix = self._load_face_patch(expr, "mouth")
         self._update_pix()
@@ -1241,7 +1299,7 @@ class PetWindow(QWidget):
         menu.exec(gpos)
 
     def _pick_weather_city(self):
-        cur = self._controller.config.get("weather_city", "郑州")
+        cur = self._controller.config.get("weather_city", "北京")
         city, ok = QInputDialog.getText(self, "天气城市", "城市名（中文或拼音都行）：", text=str(cur))
         if ok and city.strip():
             self._controller.set_weather_city(city.strip())

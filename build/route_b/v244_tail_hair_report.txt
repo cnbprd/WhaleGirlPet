@@ -1,0 +1,12 @@
+== v240 大角度急摆离线 LBS 穿模探针（v218 VRM；合成姿态，不含引擎弹簧积分）==
+rest 基线(LBS复算): A 尾×m6p0=55  B 发×皮肤=65  B 发×衣片=885
+== v244 极端尾摆 × 头发 交叉统计（v218 VRM；离线 LBS）==
+hair tail-zone submesh: tris=35624, verts=26809; tail tris=988
+rest                       tail_x_hair=  10(+   0) tail_disp=  0.0mm hair_disp=  0.0mm
+tail_X_+15                 tail_x_hair=  10(+   0) tail_disp=185.8mm hair_disp=  0.0mm
+tail_X_+30                 tail_x_hair=  58(+  48) tail_disp=368.4mm hair_disp=  0.0mm
+tail_X_+40                 tail_x_hair=  48(+  38) tail_disp=486.8mm hair_disp=  0.0mm
+spine_X_-15                tail_x_hair= 106(+ 106) tail_disp=  0.0mm hair_disp=172.1mm
+spine_X_-15+tail_X_+10     tail_x_hair= 106(+ 106) tail_disp=124.0mm hair_disp=172.1mm
+spine_X_-30                tail_x_hair= 214(+ 214) tail_disp=  0.0mm hair_disp=341.2mm
+spine_X_-30+tail_X_+40     tail_x_hair= 214(+ 214) tail_disp=486.8mm hair_disp=341.2mm

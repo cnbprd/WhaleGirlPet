@@ -1,0 +1,25 @@
+v251 shell pat + right-hand 4-finger IK review patch (incremental on top of v248; private repo untouched)
+Patches:
+  docs/patches/v248-shell-wave-endbone.patch (1 line: kRigs end RightHand -> J_Bip_R_Hand)
+  docs/patches/v251-shell-pat-fingers.patch  (6901 B, SHA256 e8dbafa6155b6dcbf8cb1b009f0d8e774cc7347b579eb81090b5194605a2c985)
+  git apply --check: v248 on private baseline OK; v251 on v248-applied copy OK
+Patch contents summary:
+  + rightHandCurlFrame(Model&, along, palm) helper from posed J_Bip_R_Middle1/Middle2/Index1/Little1
+  + pat state: waveFingersOk, wavePatStart, wavePalmRest (captured at rest on install)
+  + after arm IK has faded in 0.30 s: compute hand-local dir = normalize(0.62*along + 0.30*palm),
+    align palm sign to rest palm, install J_Bip_R_{Index|Middle|Ring|Little}{1,2,3} chains
+    (id pat_<F>, target = bone1 + dir * 0.689 * current bone1-bone3 reach, weight 0.001 -> fade 1.0 / 0.20 s)
+  + on pat end: fade finger chains to 0 (0.30 s), wave arm to 0 (0.50 s), reset flags
+Compile verification (temp copy build/route_b/shellbuild_v251, private stage-0.133.0 read-only + public w64devkit):
+  CMake configure + Ninja build exit 0; whale3d.exe linked.
+Runtime harness (temp copy + hidden window + WHALE3D_WAVE_AUTO=1 only; not in patch):
+  Run A: whale3d.exe --duration=1.0 --fixed-dt=1/30 assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm
+    log: Wave: chain RightArm ready target=(-0.284,1.649,0.055)
+    log: Wave: finger chains 4/4 ready
+    log: fixed-step: ticks=29 elapsed=0.9667 step=0.033333 ; exit 0
+  Run B: same with --duration=2.2 (covers pat end/release)
+    log: Wave: chain RightArm ready target=(-0.284,1.649,0.055)
+    log: Wave: finger chains 4/4 ready
+    log: fixed-step: ticks=65 elapsed=2.1667 step=0.033333 ; exit 0
+Private repo: git status --porcelain lines = 29 before/after (untouched).
+Limits: no real mouse click or visible-window screenshot capture; visual finger curl after arm raise was verified earlier in public probe build/body/finger_pat_probe.cpp.

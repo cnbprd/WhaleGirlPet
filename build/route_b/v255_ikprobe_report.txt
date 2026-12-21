@@ -1,0 +1,16 @@
+v255 shell WHALE3D_IK_PROBE candidate chains fix (incremental after v248 -> v251 -> v254; private repo untouched)
+Patch: docs/patches/v255-shell-ik-probe-bip-chains.patch (957 B, SHA256 37826a77459b3b6ca7610e238dd9cf72b09bab4fd7e5574d5386ce1fb2170c3f)
+  adds 5 candidates to ikProbes[]: armBip/armLBip/shoulderBip/legRBip/legLBip using v218 humanoid joint names.
+Apply sequence checked in temp git dir: v248 -> v251 -> v254 -> v255 all check/apply exit 0.
+Compile: temp build shellbuild_v255 exit 0; harness shellbuild_v255h exit 0.
+Runtime (shellbuild_v255h, WHALE3D_IK_PROBE=1, duration 0.6 s, exit 0):
+Before (v254 source, old probes only):
+  adult/arm chain=0 rootPos=1; armUpper chain=0; shoulder chain=0; armL chain=0 rootPos=1; legR chain=0; q_* chain=0.
+After (v255):
+  adult/arm chain=0 (old wrong end name, kept for contrast)
+  adult/armBip: chain=1 rootPos=1 (-0.117,1.392,-0.026)
+  adult/armLBip: chain=1 rootPos=1 (0.100,1.397,-0.025)
+  adult/shoulderBip: chain=1 rootPos=1 (-0.031,1.405,-0.026)
+  adult/legRBip: chain=1 rootPos=1 (-0.081,1.008,-0.000)
+  adult/legLBip: chain=1 rootPos=1 (0.082,1.012,0.000)
+Note: lookat-head=0 in probe because projectJoint requires a drawn viewport and probeBody runs before first swap; unrelated known behavior.

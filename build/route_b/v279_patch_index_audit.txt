@@ -1,0 +1,13 @@
+v279 patch index audit: all 11 patch files in docs/patches hashed and checked against README table/commands.
+v248 633 B 2c1d99fb...bacc6 OK
+v251 6901 B e8dbafa6...2c985 OK
+v254 1028 B ca82d881...ae3a1 OK
+v255 957 B 37826a77...170c3f OK
+v262 1785 B d8af00f4...69e6d0 OK
+v263 1181 B 226c9d47...18269 OK
+v270 2500 B c02741b8...4b02e OK
+cum v255 8919 B f0c22ed0...731d9e OK
+cum v262 9277 B 09ccd52a...310f was missing from table -> added row
+cum v263 10297 B fd8af19d...f5e3b OK
+cum v270 12428 B 7194dc21...ea229 OK (latest)
+No code/patch content changed; README only.

@@ -1,0 +1,61 @@
+Log: F:\WhaleGirlPet\build\route_b\v288_adult60_dt60.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: assets\models\whale_girl_b1_maid_v218_relaxedhands.wgm (119661 triangles, 208 nodes, 15 meshes)
+Model loaded: assets\models\whale_girl_b1_maid_v218_relaxedhands.wgm (119661 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:47832
+ShellUi: tray icon file missing, using IDI_APPLICATION
+ShellUi: tray promotion set for key=7635302390634087802
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite overlay init failed: manifest missing: F:\WhaleGirlPet\build\route_b\shellbuild_fallbackh\assets/2d_bridge/manifest.json
+Sprite layer unavailable: manifest missing: F:\WhaleGirlPet\build\route_b\shellbuild_fallbackh\assets/2d_bridge/manifest.json
+Hit mask: async PBO (1-frame latency)
+trace: wave_left=-1.00 hand=0 (0.000,0.000) pos=1 (-0.354,1.028,-0.023) elbow=(-0.246,1.213,-0.026) spring0=1 (0.000,0.005)
+fingertrace: t=0.00 wave_left=-1.00 Index k=1(-0.3533,1.0339,0.0012) m=1(-0.3576,1.0248,0.0020) tip=1(-0.3609,1.0028,0.0083)
+fingertrace: t=0.00 wave_left=-1.00 Middle k=1(-0.3509,1.0322,-0.0144) m=1(-0.3556,1.0223,-0.0136) tip=1(-0.3593,0.9980,-0.0066)
+fingertrace: t=0.00 wave_left=-1.00 Ring k=1(-0.3487,1.0307,-0.0292) m=1(-0.3532,1.0212,-0.0284) tip=1(-0.3567,0.9982,-0.0218)
+fingertrace: t=0.00 wave_left=-1.00 Little k=1(-0.3463,1.0290,-0.0448) m=1(-0.3502,1.0208,-0.0441) tip=1(-0.3532,1.0010,-0.0384)
+Hit mask ready: 420x620 center_alpha=255
+fingertrace: t=0.50 wave_left=-1.50 Index k=1(-0.3536,1.0345,-0.0034) m=1(-0.3579,1.0254,-0.0030) tip=1(-0.3612,1.0031,0.0026)
+fingertrace: t=0.50 wave_left=-1.50 Middle k=1(-0.3512,1.0334,-0.0191) m=1(-0.3559,1.0234,-0.0186) tip=1(-0.3596,0.9989,-0.0125)
+fingertrace: t=0.50 wave_left=-1.50 Ring k=1(-0.3490,1.0323,-0.0339) m=1(-0.3535,1.0229,-0.0334) tip=1(-0.3570,0.9996,-0.0277)
+fingertrace: t=0.50 wave_left=-1.50 Little k=1(-0.3466,1.0313,-0.0496) m=1(-0.3505,1.0231,-0.0492) tip=1(-0.3535,1.0030,-0.0442)
+HARNESS click down at t=0.833 x=210 y=60
+HARNESS head ndc=(-0.017,0.599)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.201,1.701,0.081)
+Dynamics release: x=0.0000 y=0.0420 vx=0.0000 vy=0.5440 squash=0.9899
+trace: wave_left=1.34 hand=1 (-0.315,0.789) pos=1 (-0.217,1.631,0.069) elbow=(-0.327,1.457,0.008) spring0=1 (0.086,0.080)
+fingertrace: t=1.00 wave_left=1.34 Index k=1(-0.2093,1.6143,0.0854) m=1(-0.2046,1.6224,0.0893) tip=1(-0.1982,1.6387,0.1045)
+fingertrace: t=1.00 wave_left=1.34 Middle k=1(-0.2171,1.6230,0.0747) m=1(-0.2120,1.6319,0.0789) tip=1(-0.2049,1.6499,0.0957)
+fingertrace: t=1.00 wave_left=1.34 Ring k=1(-0.2246,1.6313,0.0646) m=1(-0.2197,1.6397,0.0686) tip=1(-0.2130,1.6567,0.0845)
+fingertrace: t=1.00 wave_left=1.34 Little k=1(-0.2324,1.6401,0.0539) m=1(-0.2282,1.6473,0.0574) tip=1(-0.2225,1.6620,0.0711)
+fps=30.8 triangles=119661 update_us=127.61 animator=self clip=idle face=open passes model=0.10ms hitmask=0.57ms sprite=0.00ms region=0.89ms frame_last=3.47ms
+Wave: finger chains 4/4 ready
+fingertrace: t=1.50 wave_left=0.84 Index k=1(-0.1920,1.6844,0.0964) m=1(-0.1945,1.6859,0.1060) tip=1(-0.1779,1.7010,0.1000)
+fingertrace: t=1.50 wave_left=0.84 Middle k=1(-0.2005,1.6927,0.0858) m=1(-0.2026,1.6951,0.0964) tip=1(-0.1838,1.7107,0.0888)
+fingertrace: t=1.50 wave_left=0.84 Ring k=1(-0.2086,1.7006,0.0758) m=1(-0.2100,1.7035,0.0858) tip=1(-0.1919,1.7174,0.0778)
+fingertrace: t=1.50 wave_left=0.84 Little k=1(-0.2170,1.7089,0.0653) m=1(-0.2176,1.7120,0.0737) tip=1(-0.2016,1.7231,0.0660)
+trace: wave_left=0.34 hand=1 (-0.291,0.836) pos=1 (-0.201,1.701,0.081) elbow=(-0.290,1.520,0.009) spring0=1 (0.085,0.051)
+fingertrace: t=2.00 wave_left=0.34 Index k=1(-0.1899,1.6840,0.0944) m=1(-0.1925,1.6834,0.1041) tip=1(-0.1779,1.7010,0.1000)
+fingertrace: t=2.00 wave_left=0.34 Middle k=1(-0.1997,1.6925,0.0852) m=1(-0.2013,1.6935,0.0961) tip=1(-0.1838,1.7107,0.0888)
+fingertrace: t=2.00 wave_left=0.34 Ring k=1(-0.2089,1.7005,0.0764) m=1(-0.2092,1.7030,0.0866) tip=1(-0.1919,1.7174,0.0778)
+fingertrace: t=2.00 wave_left=0.34 Little k=1(-0.2187,1.7089,0.0672) m=1(-0.2172,1.7127,0.0753) tip=1(-0.2016,1.7231,0.0660)
+fps=29.9 triangles=119661 update_us=132.00 animator=self clip=idle face=blink passes model=0.06ms hitmask=0.51ms sprite=0.00ms region=1.65ms frame_last=3.36ms
+fixed-step: ticks=148 elapsed=2.4667 step=0.016667

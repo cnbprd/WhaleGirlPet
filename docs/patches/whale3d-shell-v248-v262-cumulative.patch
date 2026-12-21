@@ -1,0 +1,160 @@
+diff --git a/hosts/win-shell/main.cpp b/hosts/win-shell/main.cpp
+index 990ab84..eb40df4 100644
+--- a/hosts/win-shell/main.cpp
++++ b/hosts/win-shell/main.cpp
+@@ -441,6 +441,29 @@ static std::string resolveAssetPath(const std::string& base, const std::string&
+     return out;
+ }
+ 
++// v251 pat fingers: hand-local curl frame from posed right-hand joints.
++static bool rightHandCurlFrame(Model& m, float along[3], float palm[3]) {
++    float m1[3], m2[3], i1[3], l1[3];
++    if (!m.jointPosition("J_Bip_R_Middle1", m1[0], m1[1], m1[2]) ||
++        !m.jointPosition("J_Bip_R_Middle2", m2[0], m2[1], m2[2]) ||
++        !m.jointPosition("J_Bip_R_Index1", i1[0], i1[1], i1[2]) ||
++        !m.jointPosition("J_Bip_R_Little1", l1[0], l1[1], l1[2])) {
++        return false;
++    }
++    along[0] = m2[0] - m1[0]; along[1] = m2[1] - m1[1]; along[2] = m2[2] - m1[2];
++    float la = std::sqrt(along[0] * along[0] + along[1] * along[1] + along[2] * along[2]);
++    if (la < 1e-6f) return false;
++    along[0] /= la; along[1] /= la; along[2] /= la;
++    float ax[3] = {l1[0] - i1[0], l1[1] - i1[1], l1[2] - i1[2]};
++    palm[0] = along[1] * ax[2] - along[2] * ax[1];
++    palm[1] = along[2] * ax[0] - along[0] * ax[2];
++    palm[2] = along[0] * ax[1] - along[1] * ax[0];
++    float lp = std::sqrt(palm[0] * palm[0] + palm[1] * palm[1] + palm[2] * palm[2]);
++    if (lp < 1e-6f) return false;
++    palm[0] /= lp; palm[1] /= lp; palm[2] /= lp;
++    return true;
++}
++
+ // Release look for the 172 cm whale-girl: bright 2-band cel shading with a
+ // soft shadow and no outline. Kept host-side so the engine's committed
+ // ToonStyle defaults stay untouched; WHALE3D_TOON=0 still selects Standard.
+@@ -1725,6 +1748,10 @@ int main(int argc, char** argv) {
+     bool lookAtWarned = false;
+     float waveUntil = -1.0f;
+     const Model* waveInstalledOn = nullptr;
++    bool waveFingersOk = false;
++    bool waveWeightStarted = false;
++    float wavePatStart = -1.0f;
++    float wavePalmRest[3] = {0.0f, 0.0f, 0.0f};
+     bool waveChainOk = false;
+ 
+     // Alt+left drag orbits; the camera keeps its authored pose until the first
+@@ -1747,6 +1774,11 @@ int main(int argc, char** argv) {
+         {"shoulder", "RightShoulder", "RightArm", "RightForeArm"},
+         {"armL", "LeftArm", "LeftForeArm", "LeftHand"},
+         {"legR", "RightUpLeg", "RightLeg", "RightFoot"},
++        {"armBip", "RightArm", "RightForeArm", "J_Bip_R_Hand"},
++        {"armLBip", "LeftArm", "LeftForeArm", "J_Bip_L_Hand"},
++        {"shoulderBip", "J_Bip_R_Shoulder", "RightArm", "RightForeArm"},
++        {"legRBip", "J_Bip_R_UpperLeg", "J_Bip_R_LowerLeg", "J_Bip_R_Foot"},
++        {"legLBip", "J_Bip_L_UpperLeg", "J_Bip_L_LowerLeg", "J_Bip_L_Foot"},
+         // Q body (28cj) is authored in Blender and keeps dot names.
+         {"q_arm", "UpperArm.R", "ForeArm.R", "Hand.R"},
+         {"q_armL", "UpperArm.L", "ForeArm.L", "Hand.L"},
+@@ -2124,12 +2156,21 @@ int main(int argc, char** argv) {
+                         const char* end;
+                     };
+                     static const BodyRig kRigs[] = {
+-                        {"RightArm", "RightForeArm", "RightHand"},
++                        {"RightArm", "RightForeArm", "J_Bip_R_Hand"},
+                         {"UpperArm.R", "ForeArm.R", "Hand.R"},
+                     };
+                     float hx = 0.0f, hy = 0.0f, hz = 0.0f;
+                     const bool headOk = aimModel->jointPosition("Head", hx, hy, hz);
+                     waveChainOk = false;
++                    wavePatStart = t;
++                    waveFingersOk = false;
++                    waveWeightStarted = false;
++                    {
++                        float restAlong[3];
++                        if (!rightHandCurlFrame(*aimModel, restAlong, wavePalmRest)) {
++                            wavePalmRest[0] = wavePalmRest[1] = wavePalmRest[2] = 0.0f;
++                        }
++                    }
+                     for (const BodyRig& rig : kRigs) {
+                         float rx = 0.0f, ry = 0.0f, rz = 0.0f;
+                         if (!aimModel->jointPosition(rig.root, rx, ry, rz)) continue;
+@@ -2165,13 +2206,64 @@ int main(int argc, char** argv) {
+                     }
+                 }
+                 if (waveChainOk) {
+-                    aimModel->setTwoBoneIKWeight("wave", 1.0f, 0.25f);
++                    if (!waveWeightStarted) {
++                        aimModel->setTwoBoneIKWeight("wave", 1.0f, 0.25f);
++                        waveWeightStarted = true;
++                    }
++                    if (!waveFingersOk && t - wavePatStart >= 0.30f) {
++                        waveFingersOk = true;
++                        float along[3], palm[3];
++                        if (rightHandCurlFrame(*aimModel, along, palm)) {
++                            const float pd = palm[0] * wavePalmRest[0] +
++                                             palm[1] * wavePalmRest[1] +
++                                             palm[2] * wavePalmRest[2];
++                            if (pd < 0.0f) { palm[0] = -palm[0]; palm[1] = -palm[1]; palm[2] = -palm[2]; }
++                            float dir[3] = {0.62f * along[0] + 0.30f * palm[0],
++                                            0.62f * along[1] + 0.30f * palm[1],
++                                            0.62f * along[2] + 0.30f * palm[2]};
++                            const float dl = std::sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
++                            if (dl > 1e-6f) { dir[0] /= dl; dir[1] /= dl; dir[2] /= dl; }
++                            int ready = 0;
++                            for (const char* f : {"Index", "Middle", "Ring", "Little"}) {
++                                const std::string n1 = std::string("J_Bip_R_") + f + "1";
++                                const std::string n2 = std::string("J_Bip_R_") + f + "2";
++                                const std::string n3 = std::string("J_Bip_R_") + f + "3";
++                                float b1[3], b3[3];
++                                if (!aimModel->jointPosition(n1.c_str(), b1[0], b1[1], b1[2]) ||
++                                    !aimModel->jointPosition(n3.c_str(), b3[0], b3[1], b3[2])) {
++                                    continue;
++                                }
++                                const float dx = b3[0] - b1[0], dy = b3[1] - b1[1], dz = b3[2] - b1[2];
++                                const float reach = std::sqrt(dx * dx + dy * dy + dz * dz);
++                                if (reach < 1e-4f) continue;
++                                const float dist = 0.689f * reach;
++                                const std::string id = std::string("pat_") + f;
++                                if (aimModel->setTwoBoneIK(id, n1, n2, n3,
++                                                           b1[0] + dir[0] * dist,
++                                                           b1[1] + dir[1] * dist,
++                                                           b1[2] + dir[2] * dist, 0.001f)) {
++                                    aimModel->setTwoBoneIKWeight(id, 1.0f, 0.20f);
++                                    ++ready;
++                                }
++                            }
++                            SDL_Log("Wave: finger chains %d/4 ready", ready);
++                        } else {
++                            SDL_Log("Wave: finger frame unavailable on this body");
++                        }
++                    }
+                 }
+             } else if (waveChainOk) {
+                 // Zero weight is also the removal signal: fade out, then forget
+-                // the chain so the next pat installs a fresh one.
++                // the chains so the next pat installs fresh ones.
++                if (waveFingersOk) {
++                    for (const char* f : {"Index", "Middle", "Ring", "Little"}) {
++                        aimModel->setTwoBoneIKWeight(std::string("pat_") + f, 0.0f, 0.30f);
++                    }
++                }
+                 aimModel->setTwoBoneIKWeight("wave", 0.0f, 0.50f);
+                 waveChainOk = false;
++                waveFingersOk = false;
++                waveWeightStarted = false;
+                 waveInstalledOn = nullptr;
+             }
+         }
+@@ -2300,10 +2392,10 @@ int main(int argc, char** argv) {
+             static int traceFrame = 0;
+             if (traceFrame++ % 30 == 0) {
+                 float hx = 0.0f, hy = 0.0f;
+-                const bool hand = model.projectJoint("RightHand", hx, hy);
++                const bool hand = model.projectJoint("J_Bip_R_Hand", hx, hy);
+                 float px = 0.0f, py = 0.0f, pz = 0.0f;
+                 float ex = 0.0f, ey = 0.0f, ez = 0.0f;
+-                const bool handPos = model.jointPosition("RightHand", px, py, pz);
++                const bool handPos = model.jointPosition("J_Bip_R_Hand", px, py, pz);
+                 const bool elbowPos = model.jointPosition("RightForeArm", ex, ey, ez);
+                 float aX = 0.0f, aZ = 0.0f, vX = 0.0f, vZ = 0.0f;
+                 const bool spring = model.springState(0, aX, aZ, vX, vZ);

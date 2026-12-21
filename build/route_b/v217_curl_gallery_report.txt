@@ -1,0 +1,11 @@
+wrote F:\WhaleGirlPet\build\route_b\v217_curl_d100.ppm glerr=0
+POSE d095 Index(d2=3.3,d3=22.4,len=31.6) Middle(d2=3.6,d3=24.7,len=34.8) Ring(d2=3.4,d3=23.4,len=33.0) Little(d2=3.0,d3=20.2,len=28.4) 
+wrote F:\WhaleGirlPet\build\route_b\v217_curl_d095.ppm glerr=0
+POSE d085 Index(d2=3.7,d3=21.7,len=28.3) Middle(d2=4.1,d3=23.9,len=31.1) Ring(d2=3.9,d3=22.7,len=29.5) Little(d2=3.4,d3=19.6,len=25.5) 
+wrote F:\WhaleGirlPet\build\route_b\v217_curl_d085.ppm glerr=0
+POSE d069 Index(d2=7.7,d3=21.7,len=22.9) Middle(d2=8.4,d3=23.8,len=25.2) Ring(d2=8.0,d3=22.6,len=23.9) Little(d2=6.9,d3=19.5,len=20.6) 
+wrote F:\WhaleGirlPet\build\route_b\v217_curl_d069.ppm glerr=0
+POSE d050 Index(d2=13.2,d3=23.2,len=16.6) Middle(d2=14.6,d3=25.6,len=18.3) Ring(d2=13.8,d3=24.2,len=17.4) Little(d2=11.9,d3=20.9,len=15.0) 
+wrote F:\WhaleGirlPet\build\route_b\v217_curl_d050.ppm glerr=0
+POSE d035 Index(d2=18.3,d3=24.7,len=13.2) Middle(d2=20.1,d3=27.2,len=14.6) Ring(d2=19.1,d3=25.8,len=13.8) Little(d2=16.4,d3=22.2,len=11.9) 
+wrote F:\WhaleGirlPet\build\route_b\v217_curl_d035.ppm glerr=0

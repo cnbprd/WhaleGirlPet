@@ -112,7 +112,7 @@ try:
     sig = bridge.user_text(emo_text["text"])
     assert sig is not None, emo_text
     assert sig.emotion == "happy", sig
-    assert sig.source == "P_USER", sig
+    assert sig.source == "user", sig
     print("emotion_sig", sig)
 finally:
     bridge.close()

@@ -1,0 +1,11 @@
+{
+  "minimum_api_version": "0.69.0",
+  "minimum_api_version_int": 6900,
+  "minimum_c_abi_version": 1,
+  "required_model_symbols": [
+    "JointHit",
+    "pickJoint",
+    "projectJoint"
+  ],
+  "note": "Keep this file in lockstep with the newest wg3d API used by 3d/main.cpp. CI checks it before compiling so a host-side API change cannot land before vendor/wg3d is synced."
+}

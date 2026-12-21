@@ -185,6 +185,21 @@ class ControlPanel(QWidget):
             QTimer.singleShot(0, self._load_history_safe)
         else:
             self._flush_pending_chat()
+        QTimer.singleShot(0, self._scroll_chat_bottom)
+        QTimer.singleShot(180, self._scroll_chat_bottom)
+        QTimer.singleShot(500, self._scroll_chat_bottom)
+
+    def changeEvent(self, ev):  # noqa: N802
+        super().changeEvent(ev)
+        # 最小化期间到达的消息，布局高度不会更新；恢复时补一次滚底。
+        from PySide6.QtCore import QEvent
+        if ev.type() == QEvent.WindowStateChange and not self.isMinimized():
+            # 最小化时 append_chat 会把气泡压进 _pending_chat；恢复时要补画。
+            if self._pending_chat:
+                self._flush_pending_chat()
+            QTimer.singleShot(0, self._scroll_chat_bottom)
+            QTimer.singleShot(180, self._scroll_chat_bottom)
+            QTimer.singleShot(500, self._scroll_chat_bottom)
 
     def shutdown_workers(self):
         """退出前收掉面板起的 QThread。
@@ -875,7 +890,7 @@ class ControlPanel(QWidget):
         row_a1.addSpacing(10)
         row_a1.addWidget(QLabel("城市"))
         self.ed_city = QLineEdit()
-        self.ed_city.setPlaceholderText("例如：郑州")
+        self.ed_city.setPlaceholderText("例如：北京")
         self.ed_city.setFixedWidth(120)
         row_a1.addWidget(self.ed_city)
         btn_city = QPushButton("保存")
@@ -1337,10 +1352,17 @@ class ControlPanel(QWidget):
 
     def _reset_store(self):
         try:
-            p = os.path.join(paths.default_data_dir(), "data_root.txt")
-            if os.path.exists(p):
-                os.remove(p)
-            self.lbl_store_msg.setText("已改回默认位置，重启后生效。")
+            roots = [paths.default_data_dir(), paths.legacy_data_dir()]
+            removed = 0
+            for root in roots:
+                p = os.path.join(root, "data_root.txt")
+                if os.path.exists(p):
+                    os.remove(p)
+                    removed += 1
+            if removed:
+                self.lbl_store_msg.setText("已清除储存位置指针，重启后按默认位置读取。")
+            else:
+                self.lbl_store_msg.setText("没有找到储存位置指针，当前已经按默认位置读取。")
         except OSError as e:
             self.lbl_store_msg.setText(f"改回失败：{e}")
 
@@ -1422,9 +1444,28 @@ class ControlPanel(QWidget):
         root.addWidget(box_auto)
 
         root.addWidget(self._build_llm_box())
+        root.addWidget(self._build_cloud_box())
 
         root.addStretch()
         return w
+
+    def _build_cloud_box(self) -> QGroupBox:
+        """云端模型能拿到哪些本地数据：知识库摘录默认关闭。"""
+        box = QGroupBox("云端模型与本地数据")
+        cv = QVBoxLayout(box)
+        self.chk_kb_cloud = QCheckBox("允许知识库摘录发给云端模型（默认关）")
+        self.chk_kb_cloud.setChecked(bool(self.ctl.config.get("kb_cloud", False)))
+        self.chk_kb_cloud.setToolTip(
+            "关：云端聊天不读取本地知识库，只有本地模型能用。\n"
+            "开：每轮最多 2 段、700 字的本地知识库摘录会进入云端模型的 system prompt。\n"
+            "个人文档、合同、病历等建议保持关闭。")
+        self.chk_kb_cloud.toggled.connect(self._on_kb_cloud_toggle)
+        cv.addWidget(self.chk_kb_cloud)
+        note = QLabel("关闭时本地知识库仍可被本地模型使用；开启后云端模型也能引用。")
+        note.setWordWrap(True)
+        note.setStyleSheet("color:#888;font-size:11px;")
+        cv.addWidget(note)
+        return box
 
     def _build_llm_box(self) -> QGroupBox:
         """「本地大模型」分组：v2.9.6 起从「语音人格」页挪到「自定义模型」页。"""
@@ -1964,7 +2005,7 @@ class ControlPanel(QWidget):
             chk.setChecked(bool(self.ctl.config.get(key, True)))
             chk.blockSignals(False)
         if not self.ed_city.hasFocus():
-            self.ed_city.setText(self.ctl.config.get("weather_city", "郑州"))
+            self.ed_city.setText(self.ctl.config.get("weather_city", "北京"))
         if not self.ed_wake.hasFocus():
             self.ed_wake.setText("，".join(self.ctl.config.get("wake_words_extra", []) or []))
         _name = self.ctl.get_name()
@@ -2129,6 +2170,9 @@ class ControlPanel(QWidget):
 
         self._insert_bubble(entry)
         QTimer.singleShot(0, self._scroll_chat_bottom)
+        # 气泡布局要等一轮事件循环才拿到最终高度；0ms 那次经常滚不到底。
+        QTimer.singleShot(150, self._scroll_chat_bottom)
+        QTimer.singleShot(500, self._scroll_chat_bottom)
 
     def _insert_bubble(self, entry: dict):
         import datetime
@@ -2149,8 +2193,20 @@ class ControlPanel(QWidget):
             QTimer.singleShot(0, self._scroll_chat_bottom)
 
     def _scroll_chat_bottom(self):
+        # 最小化/恢复后布局还没激活时，maximum() 仍是旧值，先强制算一遍。
+        try:
+            self.chat_lay.activate()
+            self.chat_box.adjustSize()
+        except Exception:  # noqa: BLE001
+            pass
         bar = self.chat_scroll.verticalScrollBar()
         bar.setValue(bar.maximum())
+        # 最小化/恢复时 maximum 可能还没算完；直接把这个气泡滚进视口。
+        if self.chat_lay.count() > 1:
+            item = self.chat_lay.itemAt(self.chat_lay.count() - 2)
+            wdt = item.widget() if item is not None else None
+            if wdt is not None:
+                self.chat_scroll.ensureWidgetVisible(wdt, 0, 8)
 
     def _chat_file(self) -> str:
         return os.path.join(paths.account_dir(""), "chat_log.jsonl")
@@ -2265,14 +2321,23 @@ class ControlPanel(QWidget):
             self._refresh_hw()
         except Exception:  # noqa: BLE001
             pass
+        # 知识库上云开关
+        try:
+            if hasattr(self, "chk_kb_cloud"):
+                self.chk_kb_cloud.blockSignals(True)
+                self.chk_kb_cloud.setChecked(bool(ctl.config.get("kb_cloud", False)))
+                self.chk_kb_cloud.blockSignals(False)
+        except Exception:  # noqa: BLE001
+            pass
         # 语音命令入口
         try:
             if hasattr(self, "lbl_voice"):
-                import voice_cmd
-                has = voice_cmd.has_microphone()
+                has = self.ctl.asr.mic_available() if getattr(self.ctl, "asr", None) else False
+                backend = getattr(getattr(self.ctl, "asr", None), "backend_name", "sapi")
                 self.lbl_voice.setText(
-                    "麦克风：" + ("已检测到，按 Ctrl+Alt+V 或点按钮说一句"
-                                if has else "没检测到，检查设备或系统麦克风权限"))
+                    ("麦克风：已检测到，按 Ctrl+Alt+V 或点按钮说一句"
+                     if has else "麦克风：没检测到，检查设备或系统麦克风权限")
+                    + f"（识别后端：{backend}）")
         except Exception:  # noqa: BLE001
             pass
         # 记忆与知识库：面板不再展示，只在托盘「打开数据目录」里本地查看，这里跳过
@@ -2898,6 +2963,10 @@ class ControlPanel(QWidget):
         self.ctl.config["llm_on"] = True
         self.ctl.save_config()
 
+    def _on_kb_cloud_toggle(self, v: bool):
+        self.ctl.config["kb_cloud"] = bool(v)
+        self.ctl.save_config()
+
     def _on_unload_changed(self, v: int):
         self.ctl.config["llm_idle_unload_min"] = int(v)
         self.ctl.save_config()
@@ -2944,9 +3013,11 @@ class ControlPanel(QWidget):
 
     def _refresh_voice(self):
         try:
-            import voice_cmd
-            has = voice_cmd.has_microphone()
-            self.lbl_voice.setText("麦克风：" + ("已检测到" if has else "没检测到，检查设备或系统权限"))
+            has = self.ctl.asr.mic_available() if getattr(self.ctl, "asr", None) else False
+            backend = getattr(getattr(self.ctl, "asr", None), "backend_name", "sapi")
+            self.lbl_voice.setText(
+                ("麦克风：已检测到" if has else "麦克风：没检测到，检查设备或系统权限")
+                + f"（识别后端：{backend}）")
         except Exception as e:  # noqa: BLE001
             self.lbl_voice.setText("语音模块不可用：" + str(e)[:50])
 

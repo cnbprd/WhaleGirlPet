@@ -1,0 +1,42 @@
+Log: F:\WhaleGirlPet\build\route_b\v190_udp.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v190_pack.wgm (118067 triangles, 208 nodes, 15 meshes)
+Model loaded: F:\WhaleGirlPet\3d\assets\models\whale_girl_b1_maid_v190_pack.wgm (118067 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:48107
+ShellUi: tray icon file missing, using IDI_APPLICATION
+ShellUi: tray promotion set for key=825478001266438062
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite overlay init failed: manifest missing: F:\whale3d\WhaleGirl3DEngine\build\win-shell-0101\assets/2d_bridge/manifest.json
+Sprite layer unavailable: manifest missing: F:\whale3d\WhaleGirl3DEngine\build\win-shell-0101\assets/2d_bridge/manifest.json
+Hit mask: async PBO (1-frame latency)
+Hit mask ready: 420x620 center_alpha=255
+fps=21.9 triangles=118067 update_us=655.24 animator=self clip=idle face=open passes model=0.44ms hitmask=0.82ms sprite=0.00ms region=2.42ms frame_last=61.17ms
+fps=21.9 triangles=118067 update_us=168.87 animator=self clip=idle face=blink passes model=0.32ms hitmask=0.60ms sprite=0.00ms region=1.88ms frame_last=46.30ms
+fps=25.0 triangles=118067 update_us=189.13 animator=self clip=idle face=open passes model=0.26ms hitmask=0.51ms sprite=0.00ms region=1.68ms frame_last=42.32ms
+Emotion: happy intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=24.0 triangles=118067 update_us=268.70 animator=self clip=idle face=smile passes model=0.22ms hitmask=0.46ms sprite=0.00ms region=1.52ms frame_last=43.90ms
+Emotion: surprised intensity=0.90 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=24.6 triangles=118067 update_us=180.84 animator=self clip=idle face=smile passes model=0.22ms hitmask=0.44ms sprite=0.00ms region=1.42ms frame_last=48.76ms
+Emotion: sad intensity=0.80 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=smile card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=25.0 triangles=118067 update_us=261.90 animator=self clip=idle face=sad passes model=0.22ms hitmask=0.43ms sprite=0.00ms region=1.43ms frame_last=33.59ms
+Emotion: neutral intensity=0.40 attack=180ms release=420ms gaze=(0.00,0.00)@0.00 lean=(0.00,0.00)@0.00 source=user face=sad card=- card_ttl=0ms speaking=0 level=0.00 mouth=0.00 perf=1.00x/1.00/1.00/0.00/1.00x/1.00x
+fps=26.7 triangles=118067 update_us=206.82 animator=self clip=idle face=smile passes model=0.22ms hitmask=0.43ms sprite=0.00ms region=1.37ms frame_last=31.57ms
+fps=27.3 triangles=118067 update_us=184.70 animator=self clip=idle face=smile passes model=0.20ms hitmask=0.42ms sprite=0.00ms region=1.32ms frame_last=25.91ms
+fps=26.1 triangles=118067 update_us=168.41 animator=self clip=idle face=smile passes model=0.19ms hitmask=0.41ms sprite=0.00ms region=1.26ms frame_last=41.29ms
+fps=24.0 triangles=118067 update_us=215.49 animator=self clip=idle face=smile passes model=0.18ms hitmask=0.41ms sprite=0.00ms region=1.24ms frame_last=39.38ms

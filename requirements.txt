@@ -4,8 +4,18 @@ edge-tts>=6.1
 psutil>=5.9
 pycaw>=20240210
 
+# 语音增强（v3.2.1，可选；缺省时自动回退 Windows SAPI）
+# 只作用于 Python 控制层/聊天层，不进入 whale3d.exe。
+sounddevice>=0.5.6
+faster-whisper>=1.2.1
+opencc-python-reimplemented>=0.1.7
+av>=16,<17
+numpy>=1.24
+
 # 仅打包时需要
 # pyinstaller>=6.10
 
 # 仅生成「关于」页素材时需要（二维码与头像，生成的 png 已入库，运行时不依赖）
 # qrcode>=7.4
+# 可选：中文口型逐字映射；缺失时口型保持静态
+pypinyin>=0.55

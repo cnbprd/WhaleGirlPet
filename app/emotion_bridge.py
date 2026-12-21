@@ -29,6 +29,16 @@ P_USER = 3
 P_LLM = 2
 P_AUTO = 1
 
+# Wire-level origin. Priority stays internal (P_USER/P_LLM/P_AUTO); the
+# `source` field is the stable, cross-stage identifier required by the
+# phase-2 tool feedback bus.
+SOURCE_USER = "user"
+SOURCE_LLM = "llm"
+SOURCE_AGENT = "agent"
+
+# v3.4 authored visemes. The engine exposes exactly these five named morph
+# targets; a caller sends one shape at a time with an optional weight.
+VISEMES = ("aa", "ih", "ou", "ee", "oh")
 DEFAULT_PORT = 47832
 DEFAULT_HOST = "127.0.0.1"
 # v3.2 step 4: renderer-side intensity envelope. Python only sends the
@@ -40,6 +50,7 @@ RELEASE_MS = 420
 # ignore `card`; the sprite layer can consume it later.
 CARD_FOR_EMOTION = {
     "happy": "expression/happy",
+    "sad": "expression/sad",
     "angry": "expression/angry",
     "curious": "expression/curious",
     "shy": "expression/shy",
@@ -53,7 +64,65 @@ RENDER_EMOTIONS = {
     "curious", "thinking", "interested",
     "neutral", "calm", "idle",
     "sad", "angry", "tired", "sleepy", "bored",
+    # v3.4: surprise is jaw-open + brow lift in the engine, not a smile.
+    "surprised", "surprise",
 }
+
+# v3.3.2 performance layer. The renderer only understands multipliers; the
+# semantic mapping stays here so a new emotion never needs a C++ change.
+# Defaults are the old fixed idle feel (1.0 / 0.0).
+PERFORMANCE_FOR_EMOTION = {
+    "neutral": {"breath_rate": 1.00, "breath_depth": 1.00, "sway_amp": 1.00,
+                "head_tilt": 0.00, "spring_stiffness": 1.00, "spring_drag": 1.00},
+    "happy":   {"breath_rate": 1.15, "breath_depth": 1.10, "sway_amp": 1.30,
+                "head_tilt": 0.00, "spring_stiffness": 0.92, "spring_drag": 0.96},
+    "curious": {"breath_rate": 1.10, "breath_depth": 0.85, "sway_amp": 0.70,
+                "head_tilt": 0.85, "spring_stiffness": 1.12, "spring_drag": 1.02},
+    "sad":     {"breath_rate": 0.72, "breath_depth": 1.25, "sway_amp": 0.55,
+                "head_tilt": -0.55, "spring_stiffness": 0.88, "spring_drag": 1.10},
+    "angry":   {"breath_rate": 1.25, "breath_depth": 1.15, "sway_amp": 1.05,
+                "head_tilt": -0.35, "spring_stiffness": 1.10, "spring_drag": 0.95},
+    "tired":   {"breath_rate": 0.65, "breath_depth": 1.15, "sway_amp": 0.45,
+                "head_tilt": -0.35, "spring_stiffness": 0.82, "spring_drag": 1.15},
+    "shy":     {"breath_rate": 1.05, "breath_depth": 0.85, "sway_amp": 0.75,
+                "head_tilt": 0.65, "spring_stiffness": 1.05, "spring_drag": 1.05},
+    "surprised": {"breath_rate": 1.35, "breath_depth": 1.10, "sway_amp": 0.60,
+                  "head_tilt": 0.25, "spring_stiffness": 1.20, "spring_drag": 0.92},
+    "surprise":  {"breath_rate": 1.35, "breath_depth": 1.10, "sway_amp": 0.60,
+                  "head_tilt": 0.25, "spring_stiffness": 1.20, "spring_drag": 0.92},
+}
+
+_PERF_ALIAS = {
+    "joy": "happy", "excited": "happy", "smile": "happy", "laugh": "happy",
+    "thinking": "curious", "interested": "curious",
+    "calm": "neutral", "idle": "neutral",
+    "sleepy": "tired", "bored": "tired",
+}
+
+
+def performance_for(emotion: str, intensity: float = 1.0,
+                    speaking: bool = False) -> dict:
+    """Map a renderer emotion to continuous body multipliers.
+
+    The engine clamps every value again. Intensity scales the deviation from
+    neutral, so a 0.2 "curious" is a small head tilt, not the full pose.
+    """
+    intensity = max(0.0, min(1.0, float(intensity)))
+    if intensity <= 0.01:
+        return dict(PERFORMANCE_FOR_EMOTION["neutral"])
+    name = _PERF_ALIAS.get((emotion or "").strip().lower(), (emotion or "").strip().lower())
+    preset = dict(PERFORMANCE_FOR_EMOTION.get(name, PERFORMANCE_FOR_EMOTION["neutral"]))
+    weight = 0.55 + 0.45 * intensity
+    for key in ("breath_rate", "breath_depth", "sway_amp",
+                "spring_stiffness", "spring_drag"):
+        preset[key] = 1.0 + (preset[key] - 1.0) * weight
+    preset["head_tilt"] *= weight
+    if speaking:
+        # Speech already adds mouth motion; keep the torso from over-acting.
+        preset["breath_rate"] *= 0.95
+        preset["breath_depth"] = min(1.4, preset["breath_depth"] * 0.95)
+    return {key: round(float(value), 3) for key, value in preset.items()}
+
 
 TAG_RE = re.compile(
     r"\[\[\s*emo(?:tion)?\s*:\s*([a-zA-Z_]+)\s*(?::\s*([0-9]*\.?[0-9]+))?\s*\]\]",
@@ -73,6 +142,12 @@ class Signal:
     # require this field.
     card: str = ""
     card_ttl_ms: int = 1800
+    # v3.3 coarse mouth: true only while TTS audio is actually playing. The
+    # renderer may use this to flap between the neutral and smile atlas frames.
+    speaking: bool = False
+    # v3.3 optional speech envelope level 0..1. It lets the renderer scale
+    # the mouth flap with actual TTS loudness instead of using a fixed pulse.
+    level: float = 0.0
 
 
 class Arbiter:
@@ -86,15 +161,18 @@ class Arbiter:
         self._signals.clear()
 
     def submit(self, emotion: str, intensity: float, source: str,
-               priority: int, ttl: float) -> Optional[Signal]:
+               priority: int, ttl: float, speaking: bool = False,
+               level: float = 0.0) -> Optional[Signal]:
         emotion = (emotion or "").strip().lower()
         if emotion not in RENDER_EMOTIONS:
             return None
         intensity = max(0.0, min(1.0, float(intensity)))
+        level = max(0.0, min(1.0, float(level)))
         now = self._clock()
         self._signals = [s for s in self._signals if s.expires_at > now]
         signal = Signal(emotion, intensity, source, priority, max(0.05, ttl),
-                        now + max(0.05, ttl))
+                        now + max(0.05, ttl), speaking=bool(speaking),
+                        level=level)
         # Same source: newer wins. Different source: keep both until expiry.
         self._signals = [s for s in self._signals if s.source != source]
         self._signals.append(signal)
@@ -109,7 +187,7 @@ class Arbiter:
         return max(self._signals, key=lambda s: (s.priority, s.expires_at))
 
 
-def payload_for(signal: Signal) -> dict:
+def payload_for(signal: Signal, form: str = "") -> dict:
     """Wire payload shared by the real sender and tests."""
     payload = {
         "emotion": signal.emotion,
@@ -117,9 +195,18 @@ def payload_for(signal: Signal) -> dict:
         "source": signal.source,
         "curve": {"attack_ms": ATTACK_MS, "release_ms": RELEASE_MS},
     }
+    if form in ("adult", "chibi"):
+        payload["form"] = form
     if signal.card:
         payload["card"] = signal.card
         payload["card_ttl_ms"] = int(signal.card_ttl_ms)
+    if signal.speaking:
+        payload["speaking"] = True
+        payload["level"] = round(max(0.0, min(1.0, signal.level)), 3)
+    # v3.3.2: optional body-performance multipliers. Old renderers ignore this
+    # unknown object; the current engine uses it for breath/sway/tilt/spring.
+    payload["performance"] = performance_for(
+        signal.emotion, signal.intensity, signal.speaking)
     return payload
 
 
@@ -153,8 +240,8 @@ class UdpSender:
         except OSError:
             return False
 
-    def send(self, signal: Signal) -> bool:
-        return self.send_payload(payload_for(signal))
+    def send(self, signal: Signal, form: str = "") -> bool:
+        return self.send_payload(payload_for(signal, form))
 
     def close(self):
         if self._sock is not None:
@@ -227,12 +314,173 @@ def infer_user(text: str) -> Optional[tuple[str, float]]:
 # State hint -> renderer vocabulary. This is the P_AUTO layer.
 _AUTO_MAP = {
     "happy": "happy",
+    "angry": "angry",
+    "sad": "sad",
     "sleepy": "tired",
+    "bored": "bored",
     "curious": "curious",
     "shy": "shy",
     "sleep": "tired",
     "idle": "neutral",
 }
+_NEGATIVE_EMOTIONS = {"sad", "angry", "tired", "sleepy", "bored"}
+
+
+_PINYIN_INITIALS = (
+    "zh", "ch", "sh", "b", "p", "m", "f", "d", "t", "n", "l", "g", "k",
+    "h", "j", "q", "x", "r", "z", "c", "s", "y", "w",
+)
+
+# Coarse but honest: these are finals, not phonemes. A syllable is one mouth
+# shape here, so "jin" and "jing" look the same; real coarticulation would
+# need forced alignment, which edge-tts does not give us for Chinese.
+_FINAL_TO_VISEME = {
+    "a": "aa", "ia": "aa", "ua": "aa", "ai": "aa", "uai": "aa",
+    "an": "aa", "ian": "aa", "uan": "aa", "ao": "aa", "iao": "aa",
+    "ang": "aa", "iang": "aa", "uang": "aa",
+    "o": "oh", "uo": "oh", "ou": "oh", "iu": "oh", "ong": "oh",
+    "iong": "oh",
+    "e": "ee", "er": "ee", "ei": "ee", "ui": "ee", "en": "ee",
+    "un": "ee", "eng": "ee",
+    "i": "ih", "in": "ih", "ing": "ih",
+    "u": "ou", "v": "ou", "ve": "ou", "vn": "ou", "ue": "ou",
+}
+
+
+def pinyin_to_viseme(syllable: str) -> str:
+    """One pinyin syllable (tone digits allowed) -> one of the five shapes."""
+    raw = "".join(ch for ch in str(syllable or "").lower()
+                   if not ch.isdigit() and ch.strip())
+    for initial in _PINYIN_INITIALS:
+        if raw.startswith(initial):
+            raw = raw[len(initial):]
+            break
+    # "yi"/"wu"/"yu" keep a medial that the initial strip ate.
+    for final in sorted(_FINAL_TO_VISEME, key=len, reverse=True):
+        if raw == final:
+            return _FINAL_TO_VISEME[final]
+    for final in sorted(_FINAL_TO_VISEME, key=len, reverse=True):
+        if raw.endswith(final):
+            return _FINAL_TO_VISEME[final]
+    return "aa"
+
+
+def syllabify(text: str) -> list[str]:
+    """Chinese text -> tone-marked pinyin syllables; empty when pypinyin is
+    missing, so callers can fall back to a static mouth instead of guessing."""
+    try:
+        from pypinyin import lazy_pinyin, Style
+    except ImportError:
+        return []
+    return lazy_pinyin(str(text or ""), style=Style.TONE3, errors="ignore")
+
+
+def viseme_timeline_for_text(text: str, ms_per_syllable: int = 180,
+                             leading_ms: int = 0) -> list[tuple[str, int, float]]:
+    """Text -> per-syllable cues at an even pace.
+
+    This is a look-ahead approximation, not alignment: every syllable gets
+    ``ms_per_syllable``. It is useful for previews and for a TTS path that
+    cannot report timings; a real aligner should replace the durations.
+    """
+    syllables = syllabify(text)
+    cues = []
+    at = max(0, int(leading_ms))
+    step = max(40, int(ms_per_syllable))
+    for syllable in syllables:
+        cues.append((pinyin_to_viseme(syllable), at, 1.0))
+        at += step
+    return cues
+
+
+class VisemePlayer:
+    """Turn a phoneme timeline into timed ``send_viseme`` calls.
+
+    The engine holds one shape and has no timer, so the sequence belongs here.
+    A cue is ``(viseme_name, at_ms, weight)``; ``tick()`` is cheap and meant to
+    be called from the existing UI timer, not from a thread. Between cues the
+    mouth keeps the previous shape (that is what a coarticulated mouth looks
+    like); after the last cue plus ``release_ms`` it clears.
+
+    This is a playback clock, not a phonemizer: callers supply the timeline,
+    typically from a TTS alignment.
+    """
+
+    def __init__(self, bridge, clock=time.monotonic, release_ms: int = 60):
+        self.bridge = bridge
+        self._clock = clock
+        self.release_ms = max(0, int(release_ms))
+        self._cues: list[tuple[str, int, float]] = []
+        self._index = 0
+        self._started = 0.0
+        self._ended = 0.0
+        self._playing = False
+        self._last_sent = ""
+
+    def play(self, cues, weight: float = 1.0) -> bool:
+        """Start a timeline. Cues must be ordered by ``at_ms``; the last wins
+        if two share a time. An unknown name poisons the whole call."""
+        ordered = sorted(((str(name).lower(), int(at), float(w))
+                          for name, at, w in cues),
+                         key=lambda cue: cue[1])
+        if any(name not in VISEMES for name, _, _ in ordered):
+            return False
+        if any(at < 0 for _, at, _ in ordered):
+            return False
+        self._cues = [(name, at, max(0.0, min(1.0, w * weight)))
+                      for name, at, w in ordered]
+        self._index = 0
+        self._started = self._clock()
+        self._ended = self._started + (
+            (self._cues[-1][1] / 1000.0) if self._cues else 0.0)
+        self._playing = True
+        self._last_sent = ""
+        return True
+
+    def stop(self, clear: bool = True):
+        self._playing = False
+        self._cues = []
+        self._index = 0
+        if clear:
+            self.bridge.send_viseme("", 0.0)
+        self._last_sent = ""
+
+    def playing(self) -> bool:
+        return self._playing
+
+    def tick(self) -> str:
+        """Apply every cue that is due; returns the shape now held."""
+        if not self._playing:
+            return self._last_sent
+        now = self._clock()
+        elapsed_ms = (now - self._started) * 1000.0
+        while self._index < len(self._cues) and                 self._cues[self._index][1] <= elapsed_ms:
+            name, _, weight = self._cues[self._index]
+            if name != self._last_sent:
+                self.bridge.send_viseme(name, weight)
+                self._last_sent = name
+            self._index += 1
+        if self._index >= len(self._cues) and                 (now - self._ended) * 1000.0 > self.release_ms:
+            if self._last_sent:
+                self.bridge.send_viseme("", 0.0)
+                self._last_sent = ""
+            self._playing = False
+        return self._last_sent
+
+
+def build_timeline(phonemes, gap_ms: int = 0) -> list[tuple[str, int, float]]:
+    """``[(name, duration_ms)]`` -> ``[(name, at_ms, weight)]``.
+
+    ``gap_ms`` inserts silence-slot spacing between cues; the default 0 is a
+    continuous mouth. Weight is always 1.0 here: intensity belongs to the
+    caller, ``VisemePlayer.play(weight=...)`` scales it.
+    """
+    timeline = []
+    at = 0
+    for name, duration in phonemes:
+        timeline.append((str(name).lower(), int(at), 1.0))
+        at += max(1, int(duration)) + max(0, int(gap_ms))
+    return timeline
 
 
 class EmotionBridge:
@@ -251,6 +499,9 @@ class EmotionBridge:
         self.last_emitted: Optional[Signal] = None
         self.last_llm: Optional[Signal] = None
         self.card_hold_until = 0.0
+        # Empty means "do not include form"; the renderer keeps its current
+        # body. "adult" / "chibi" is an explicit dual-form request.
+        self.form = ""
 
     def close(self):
         self.sender.close()
@@ -262,12 +513,33 @@ class EmotionBridge:
             self._clock() + max(0.0, min(10.0, float(seconds))),
         )
 
+    def set_form(self, form: str) -> bool:
+        """Switch the 3D body without waiting for the next emotion change.
+
+        The engine ignores form when it was launched without a second body.
+        This is intentionally best-effort, like every other bridge send.
+        """
+        form = str(form or "").strip().lower()
+        if form not in ("adult", "chibi"):
+            return False
+        self.form = form
+        base = self.arbiter.current()
+        if base is None:
+            # No live emotion: send a neutral frame at zero intensity so the
+            # switch does not invent a mood or reset the body's performance.
+            base = Signal("neutral", 0.0, SOURCE_LLM, P_LLM, 4.0,
+                          self._clock() + 4.0)
+        return self.sender.send_payload(payload_for(base, self.form))
+
     def _submit_and_emit(self, emotion: str, intensity: float, source: str,
-                         priority: int, ttl: float) -> Optional[Signal]:
+                         priority: int, ttl: float,
+                         speaking: bool = False,
+                         level: float = 0.0) -> Optional[Signal]:
         if not self.enabled:
             return None
         before = self.arbiter.current()
-        submitted = self.arbiter.submit(emotion, intensity, source, priority, ttl)
+        submitted = self.arbiter.submit(emotion, intensity, source, priority, ttl,
+                                        speaking=speaking, level=level)
         if submitted is None:
             return None
         after = self.arbiter.current()
@@ -275,11 +547,13 @@ class EmotionBridge:
             return None
         changed = (before is None or before.source != after.source or
                    before.emotion != after.emotion or
+                   before.speaking != after.speaking or
+                   abs(before.level - after.level) >= 0.04 or
                    abs(before.intensity - after.intensity) >= 0.05)
         if changed:
             if not after.card and self._clock() >= self.card_hold_until:
                 after.card = CARD_FOR_EMOTION.get(after.emotion, "")
-            self.sender.send(after)
+            self.sender.send(after, self.form)
             self.last_emitted = after
         return after
 
@@ -288,7 +562,7 @@ class EmotionBridge:
         found = infer_user(text)
         if found is None:
             return None
-        return self._submit_and_emit(found[0], found[1], "P_USER", P_USER, 8.0)
+        return self._submit_and_emit(found[0], found[1], SOURCE_USER, P_USER, 8.0)
 
     def llm_reply(self, text: str) -> Optional[Signal]:
         """Model tag first; fallback to reply text -> P_LLM, 4 s."""
@@ -297,7 +571,7 @@ class EmotionBridge:
             found = infer_from_text(text)
         if found is None:
             return None
-        signal = self._submit_and_emit(found[0], found[1], "P_LLM", P_LLM, 4.0)
+        signal = self._submit_and_emit(found[0], found[1], SOURCE_LLM, P_LLM, 4.0)
         if signal is not None:
             self.last_llm = signal
         return signal
@@ -310,11 +584,52 @@ class EmotionBridge:
         not fall back to P_AUTO halfway through a sentence. This is a TTL
         extension, not a new priority level.
         """
-        if not self.enabled or self.last_llm is None:
+        if not self.enabled:
             return None
+        base = self.last_llm or Signal("neutral", 0.35, SOURCE_LLM, P_LLM, 4.0)
         ttl = 30.0 if active else 4.0
         return self._submit_and_emit(
-            self.last_llm.emotion, self.last_llm.intensity, "P_LLM", P_LLM, ttl)
+            base.emotion, base.intensity, SOURCE_LLM, P_LLM, ttl,
+            speaking=active, level=(0.55 if active else 0.0))
+
+    def send_viseme(self, viseme: str, weight: float = 1.0) -> bool:
+        """Push one authored mouth shape without touching the emotion arbiter.
+
+        This is deliberately outside arbitration: a phoneme has no priority and
+        no TTL, it is simply the mouth state the caller wants now. Sending an
+        empty name clears the five vowel shapes. Returns whether the datagram
+        left the process; a missing renderer is not an error.
+        """
+        if not self.enabled:
+            return False
+        name = str(viseme or "").strip().lower()
+        if name and name not in VISEMES:
+            return False
+        base = self.arbiter.current()
+        if base is None:
+            base = Signal("neutral", 0.0, SOURCE_LLM, P_LLM, 4.0,
+                          self._clock() + 4.0)
+        payload = payload_for(base, self.form)
+        payload["viseme"] = name
+        payload["viseme_weight"] = round(
+            max(0.0, min(1.0, float(weight))), 3)
+        return self.sender.send_payload(payload)
+
+    def tts_level(self, level: float) -> Optional[Signal]:
+        """Push the current TTS envelope level while speech is active.
+
+        Called by the controller's low-rate timer (about 20 Hz). Every call
+        refreshes the P_LLM TTL, so a long sentence does not lose its face;
+        only meaningful level changes cause a UDP packet (see
+        ``_submit_and_emit``).
+        """
+        if not self.enabled:
+            return None
+        base = self.last_llm or Signal("neutral", 0.35, SOURCE_LLM, P_LLM, 4.0)
+        return self._submit_and_emit(
+            base.emotion, base.intensity, SOURCE_LLM, P_LLM, 30.0,
+            speaking=True, level=max(0.0, min(1.0, float(level))))
+
 
     def auto_state(self, emotion_state) -> Optional[Signal]:
         """Existing expression hint -> P_AUTO, 12 s."""
@@ -329,4 +644,9 @@ class EmotionBridge:
         if emotion is None:
             return None
         intensity = max(0.15, min(0.85, 0.25 + mood / 100.0 * 0.5))
-        return self._submit_and_emit(emotion, intensity, "P_AUTO", P_AUTO, 12.0)
+        # A 0.28 negative mix over the smile base still reads as a smile in the
+        # 3D atlas, so mood-driven sadness/anger needs a visible floor. This is
+        # a presentation floor, not a claim that the emotion is stronger.
+        if emotion in _NEGATIVE_EMOTIONS:
+            intensity = max(0.55, intensity)
+        return self._submit_and_emit(emotion, intensity, SOURCE_AGENT, P_AUTO, 12.0)

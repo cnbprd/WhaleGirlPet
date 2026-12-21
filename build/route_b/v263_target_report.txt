@@ -1,0 +1,14 @@
+v263 pat target moved closer to head (incremental after v262; private repo only read)
+Patch: docs/patches/v263-shell-pat-target-near-head.patch (1181 B, SHA256 226c9d47fa80136a97ea66f54312671e0f93a1ccd0eb5afb75e6fa703de18269; 1 file changed, 3 insertions/3 deletions)
+  outX = clamp(reach*0.43, 0.14, 0.30) (was 0.62, 0.20, 0.44)
+  ty = hy + 0.19 (fallback 1.72) (was +0.14, 1.70)
+  tz = hz + 0.09 (was +0.08)
+Why: with v262 weight fix hand reached exact target (-0.284,1.649,0.055) but visually stood ~1 head-width left of headdress (looked like raising hand, not patting head). poseB (-0.152,1.709,0.075) overlapped headdress/face too much; poseC chosen (-0.200,1.699,0.065) hand touches headdress left rim.
+Evidence (2.2 s harness, frame 20 pat / 58 released, 420x620):
+  Wave: chain RightArm ready target=(-0.200,1.699,0.065); finger chains 4/4 ready
+  frame20 trace: wave_left=0.20 hand=1 (-0.288,0.795) pos=1 (-0.200,1.699,0.065) elbow=(-0.298,1.517,0.007)
+  frame58 trace: wave_left=-0.80 hand=1 (-0.493,0.138) pos=1 (-0.354,1.026,-0.020)
+Comparison images: build/route_b/v263_poseBC_cmp.png (v262 / poseB / poseC), v263_poseC_f20.ppm.
+Build: shellbuild_v263 exit 0. Sequential v248->v251->v254->v255->v262->v263 temp apply all 0; result normalized SHA256 5BDA6FF7F756DDC300B244AFDE6C17514016831CF13515B09885B0EC37A6A095 == shellsrc_v263.
+Cumulative latest: docs/patches/whale3d-shell-v248-v263-cumulative.patch (10297 B, SHA256 fd8af19d937d3d6a2bc0535303d70d2059b6cb524afa9d91a8baae4838af5e3b; 1 file changed, 100 insertions/8 deletions); private git apply --check exit 0.
+Private repo status at end: 29 lines (external working tree changes incl docs/preview-operator... untracked); hosts/win-shell/main.cpp unmodified, not touched by us.

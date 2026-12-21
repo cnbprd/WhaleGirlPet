@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "repository": "cnbprd/WhaleGirlPet",
+  "owner": "cnbprd",
+  "description": "衣橱资产、零食商城广告清单与归属门禁的唯一策略文件。普通使用者/贡献者只能提 PR，由 owner 审核合并；正式发布只能由 owner 触发。",
+  "branch_ruleset_refs": [
+    "refs/heads/main",
+    "refs/heads/feat/v3.3-observe"
+  ],
+  "protected_paths": [
+    "assets/skins/",
+    "data/wardrobe/",
+    "data/shop/",
+    "data/ownership/",
+    "3d/assets/models/",
+    "app/paths.py",
+    "app/snacks.py",
+    "app/care_ui.py",
+    ".github/CODEOWNERS",
+    ".github/workflows/ownership-guard.yml",
+    ".github/workflows/release-assets.yml",
+    "tools/owner_guard.py",
+    "docs/ownership-and-ad-slots.md"
+  ],
+  "wardrobe_manifest": "data/wardrobe/wardrobe_manifest.json",
+  "wardrobe_roots": [
+    "assets/skins"
+  ],
+  "sponsor_catalog": "data/shop/sponsor_snacks.json",
+  "sponsor_allowed_categories": [
+    "主食",
+    "肉鱼",
+    "甜点",
+    "饮品",
+    "水果",
+    "高档",
+    "玩具",
+    "新品",
+    "零食"
+  ],
+  "sponsor_limits": {
+    "min_cost": 4,
+    "max_cost": 45,
+    "max_active": 24,
+    "max_name_len": 12,
+    "max_partner_len": 24,
+    "max_label_len": 6,
+    "max_disclosure_len": 24,
+    "max_hunger": 40,
+    "max_mood": 20,
+    "max_intimacy": 4,
+    "max_exp": 25,
+    "max_water": 30
+  },
+  "sponsor_required_ad_fields": [
+    "is_ad",
+    "label",
+    "partner",
+    "disclosure"
+  ],
+  "review_required": true
+}

@@ -1,0 +1,237 @@
+﻿2026-12-18 00:46:11.412   Log opened. (Time zone: UTC+08:00)
+2026-12-18 00:46:11.412   Setup version: Inno Setup version 6.7.4
+2026-12-18 00:46:11.412   Original Setup EXE: F:\WhaleGirlPet\dist\3d\WhaleGirlPet-Setup-3.4.2-maid-v134-dev.exe
+2026-12-18 00:46:11.412   Setup command line: /SL5="$F40BB6,10453729,847360,F:\WhaleGirlPet\dist\3d\WhaleGirlPet-Setup-3.4.2-maid-v134-dev.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=F:\WhaleGirlPet\build\install-test-maid-v134 /LOG=F:\WhaleGirlPet\build\install-test-maid-v134-install.log
+2026-12-18 00:46:11.412   Windows version: 10.0.26300
+2026-12-18 00:46:11.413   Windows architecture: x64 (64-bit)
+2026-12-18 00:46:11.413   Machine types supported by system: x86 x64
+2026-12-18 00:46:11.413   User privileges: None
+2026-12-18 00:46:11.421   Administrative install mode: No
+2026-12-18 00:46:11.421   Install mode root key: HKEY_CURRENT_USER
+2026-12-18 00:46:11.421   64-bit install mode: Yes
+2026-12-18 00:46:11.421   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-18 00:46:11.423   Created temporary directory: C:\Users\YANGME~1\AppData\Local\Temp\is-L3MYM43HGE.tmp
+2026-12-18 00:46:11.674   Extracting temporary file: C:\Users\YANGME~1\AppData\Local\Temp\is-L3MYM43HGE.tmp\whale.png
+2026-12-18 00:46:12.404   Extracting temporary file: C:\Users\YANGME~1\AppData\Local\Temp\is-L3MYM43HGE.tmp\migrate_legacy.ps1
+2026-12-18 00:46:12.909   PrepareToInstall: existing3d=0 legacy=0 app=F:\WhaleGirlPet\build\install-test-maid-v134 legacyDir=
+2026-12-18 00:46:12.935   Found 3 files to register with RestartManager.
+2026-12-18 00:46:12.935   Calling RestartManager's RmGetList.
+2026-12-18 00:46:12.948   RmGetList finished successfully.
+2026-12-18 00:46:12.948   RestartManager found no applications using one of our files.
+2026-12-18 00:46:12.996   Starting the installation process.
+2026-12-18 00:46:13.009   Creating directory: F:\WhaleGirlPet\build\install-test-maid-v134
+2026-12-18 00:46:13.160   Directory for uninstall files: F:\WhaleGirlPet\build\install-test-maid-v134
+2026-12-18 00:46:13.160   Creating new uninstall log: F:\WhaleGirlPet\build\install-test-maid-v134\unins000.dat
+2026-12-18 00:46:13.167   -- File entry --
+2026-12-18 00:46:13.168   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\unins000.exe
+2026-12-18 00:46:13.168   Non-default bitness: 32-bit
+2026-12-18 00:46:13.172   Time stamp of our file: 2026-12-18 00:46:11.042
+2026-12-18 00:46:13.172   Installing the file.
+2026-12-18 00:46:13.190   Successfully installed the file.
+2026-12-18 00:46:13.192   -- File entry --
+2026-12-18 00:46:13.193   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\README.md
+2026-12-18 00:46:13.193   Time stamp of our file: 2026-12-15 20:31:42.000
+2026-12-18 00:46:13.193   Installing the file.
+2026-12-18 00:46:13.195   Successfully installed the file.
+2026-12-18 00:46:13.196   -- File entry --
+2026-12-18 00:46:13.197   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\SDL3.dll
+2026-12-18 00:46:13.197   Time stamp of our file: 2026-11-03 17:45:30.000
+2026-12-18 00:46:13.197   Installing the file.
+2026-12-18 00:46:13.440   Successfully installed the file.
+2026-12-18 00:46:13.440   -- File entry --
+2026-12-18 00:46:13.441   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\THIRD_PARTY_NOTICES.txt
+2026-12-18 00:46:13.442   Time stamp of our file: 2026-12-03 02:30:34.000
+2026-12-18 00:46:13.442   Installing the file.
+2026-12-18 00:46:13.443   Successfully installed the file.
+2026-12-18 00:46:13.443   -- File entry --
+2026-12-18 00:46:13.444   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\wg3d.dll
+2026-12-18 00:46:13.445   Time stamp of our file: 2026-12-17 03:57:18.000
+2026-12-18 00:46:13.445   Installing the file.
+2026-12-18 00:46:13.587   Successfully installed the file.
+2026-12-18 00:46:13.588   -- File entry --
+2026-12-18 00:46:13.589   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\whale3d.exe
+2026-12-18 00:46:13.589   Time stamp of our file: 2026-12-17 04:29:08.000
+2026-12-18 00:46:13.589   Installing the file.
+2026-12-18 00:46:13.694   Successfully installed the file.
+2026-12-18 00:46:13.695   -- File entry --
+2026-12-18 00:46:13.696   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex0.msz
+2026-12-18 00:46:13.697   Time stamp of our file: 2026-12-18 00:45:36.000
+2026-12-18 00:46:13.697   Installing the file.
+2026-12-18 00:46:13.697   Creating directory: F:\WhaleGirlPet\build\install-test-maid-v134\assets
+2026-12-18 00:46:13.697   Creating directory: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models
+2026-12-18 00:46:13.698   Successfully installed the file.
+2026-12-18 00:46:13.699   -- File entry --
+2026-12-18 00:46:13.699   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex1.msz
+2026-12-18 00:46:13.701   Time stamp of our file: 2026-12-18 00:45:36.000
+2026-12-18 00:46:13.701   Installing the file.
+2026-12-18 00:46:13.702   Successfully installed the file.
+2026-12-18 00:46:13.703   -- File entry --
+2026-12-18 00:46:13.704   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex10.msz
+2026-12-18 00:46:13.705   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.705   Installing the file.
+2026-12-18 00:46:13.709   Successfully installed the file.
+2026-12-18 00:46:13.709   -- File entry --
+2026-12-18 00:46:13.711   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex11.msz
+2026-12-18 00:46:13.711   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.711   Installing the file.
+2026-12-18 00:46:13.714   Successfully installed the file.
+2026-12-18 00:46:13.714   -- File entry --
+2026-12-18 00:46:13.715   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex12.msz
+2026-12-18 00:46:13.716   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.716   Installing the file.
+2026-12-18 00:46:13.732   Successfully installed the file.
+2026-12-18 00:46:13.732   -- File entry --
+2026-12-18 00:46:13.739   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex13.msz
+2026-12-18 00:46:13.740   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.740   Installing the file.
+2026-12-18 00:46:13.741   Successfully installed the file.
+2026-12-18 00:46:13.741   -- File entry --
+2026-12-18 00:46:13.742   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex14.msz
+2026-12-18 00:46:13.743   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.743   Installing the file.
+2026-12-18 00:46:13.746   Successfully installed the file.
+2026-12-18 00:46:13.747   -- File entry --
+2026-12-18 00:46:13.747   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex15.msz
+2026-12-18 00:46:13.747   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.747   Installing the file.
+2026-12-18 00:46:13.763   Successfully installed the file.
+2026-12-18 00:46:13.763   -- File entry --
+2026-12-18 00:46:13.764   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex16.msz
+2026-12-18 00:46:13.764   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.766   Installing the file.
+2026-12-18 00:46:13.770   Successfully installed the file.
+2026-12-18 00:46:13.770   -- File entry --
+2026-12-18 00:46:13.772   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex17.msz
+2026-12-18 00:46:13.772   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.772   Installing the file.
+2026-12-18 00:46:13.785   Successfully installed the file.
+2026-12-18 00:46:13.785   -- File entry --
+2026-12-18 00:46:13.788   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex18.msz
+2026-12-18 00:46:13.788   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.788   Installing the file.
+2026-12-18 00:46:13.795   Successfully installed the file.
+2026-12-18 00:46:13.796   -- File entry --
+2026-12-18 00:46:13.798   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex19.msz
+2026-12-18 00:46:13.798   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.798   Installing the file.
+2026-12-18 00:46:13.807   Successfully installed the file.
+2026-12-18 00:46:13.807   -- File entry --
+2026-12-18 00:46:13.808   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex2.msz
+2026-12-18 00:46:13.808   Time stamp of our file: 2026-12-18 00:45:36.000
+2026-12-18 00:46:13.808   Installing the file.
+2026-12-18 00:46:13.854   Successfully installed the file.
+2026-12-18 00:46:13.856   -- File entry --
+2026-12-18 00:46:13.857   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex20.msz
+2026-12-18 00:46:13.857   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:13.857   Installing the file.
+2026-12-18 00:46:13.862   Successfully installed the file.
+2026-12-18 00:46:13.862   -- File entry --
+2026-12-18 00:46:13.864   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex21.msz
+2026-12-18 00:46:13.865   Time stamp of our file: 2026-12-18 00:45:46.000
+2026-12-18 00:46:13.865   Installing the file.
+2026-12-18 00:46:13.984   Successfully installed the file.
+2026-12-18 00:46:13.985   -- File entry --
+2026-12-18 00:46:13.986   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex22.msz
+2026-12-18 00:46:13.987   Time stamp of our file: 2026-12-18 00:45:46.000
+2026-12-18 00:46:13.987   Installing the file.
+2026-12-18 00:46:13.988   Successfully installed the file.
+2026-12-18 00:46:13.989   -- File entry --
+2026-12-18 00:46:13.990   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex23.msz
+2026-12-18 00:46:13.990   Time stamp of our file: 2026-12-18 00:45:46.000
+2026-12-18 00:46:13.990   Installing the file.
+2026-12-18 00:46:14.004   Successfully installed the file.
+2026-12-18 00:46:14.005   -- File entry --
+2026-12-18 00:46:14.005   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex24.msz
+2026-12-18 00:46:14.007   Time stamp of our file: 2026-12-18 00:45:46.000
+2026-12-18 00:46:14.007   Installing the file.
+2026-12-18 00:46:14.017   Successfully installed the file.
+2026-12-18 00:46:14.019   -- File entry --
+2026-12-18 00:46:14.020   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex3.msz
+2026-12-18 00:46:14.020   Time stamp of our file: 2026-12-18 00:45:42.000
+2026-12-18 00:46:14.020   Installing the file.
+2026-12-18 00:46:14.283   Successfully installed the file.
+2026-12-18 00:46:14.283   -- File entry --
+2026-12-18 00:46:14.285   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex4.msz
+2026-12-18 00:46:14.285   Time stamp of our file: 2026-12-18 00:45:42.000
+2026-12-18 00:46:14.285   Installing the file.
+2026-12-18 00:46:14.286   Successfully installed the file.
+2026-12-18 00:46:14.287   -- File entry --
+2026-12-18 00:46:14.288   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex5.msz
+2026-12-18 00:46:14.288   Time stamp of our file: 2026-12-18 00:45:42.000
+2026-12-18 00:46:14.288   Installing the file.
+2026-12-18 00:46:14.289   Successfully installed the file.
+2026-12-18 00:46:14.291   -- File entry --
+2026-12-18 00:46:14.292   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex6.msz
+2026-12-18 00:46:14.292   Time stamp of our file: 2026-12-18 00:45:42.000
+2026-12-18 00:46:14.292   Installing the file.
+2026-12-18 00:46:14.306   Successfully installed the file.
+2026-12-18 00:46:14.306   -- File entry --
+2026-12-18 00:46:14.307   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex7.msz
+2026-12-18 00:46:14.308   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:14.308   Installing the file.
+2026-12-18 00:46:14.314   Successfully installed the file.
+2026-12-18 00:46:14.315   -- File entry --
+2026-12-18 00:46:14.316   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex8.msz
+2026-12-18 00:46:14.317   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:14.317   Installing the file.
+2026-12-18 00:46:14.327   Successfully installed the file.
+2026-12-18 00:46:14.327   -- File entry --
+2026-12-18 00:46:14.328   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.tex9.msz
+2026-12-18 00:46:14.328   Time stamp of our file: 2026-12-18 00:45:44.000
+2026-12-18 00:46:14.328   Installing the file.
+2026-12-18 00:46:14.331   Successfully installed the file.
+2026-12-18 00:46:14.331   -- File entry --
+2026-12-18 00:46:14.331   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\models\whale_girl.wgm
+2026-12-18 00:46:14.332   Time stamp of our file: 2026-12-18 00:45:46.000
+2026-12-18 00:46:14.332   Installing the file.
+2026-12-18 00:46:14.484   Successfully installed the file.
+2026-12-18 00:46:14.486   -- File entry --
+2026-12-18 00:46:14.488   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\assets\ui\pet.ico
+2026-12-18 00:46:14.488   Time stamp of our file: 2026-11-26 19:03:28.000
+2026-12-18 00:46:14.488   Installing the file.
+2026-12-18 00:46:14.488   Creating directory: F:\WhaleGirlPet\build\install-test-maid-v134\assets\ui
+2026-12-18 00:46:14.490   Successfully installed the file.
+2026-12-18 00:46:14.490   -- File entry --
+2026-12-18 00:46:14.491   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\LICENSE
+2026-12-18 00:46:14.492   Time stamp of our file: 2026-12-15 20:29:58.000
+2026-12-18 00:46:14.492   Installing the file.
+2026-12-18 00:46:14.494   Successfully installed the file.
+2026-12-18 00:46:14.494   -- File entry --
+2026-12-18 00:46:14.495   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\LICENSE-SCOPE.md
+2026-12-18 00:46:14.495   Time stamp of our file: 2026-12-15 20:31:32.000
+2026-12-18 00:46:14.495   Installing the file.
+2026-12-18 00:46:14.497   Successfully installed the file.
+2026-12-18 00:46:14.497   -- File entry --
+2026-12-18 00:46:14.499   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\LICENSE-MIT
+2026-12-18 00:46:14.499   Time stamp of our file: 2026-12-03 02:30:04.000
+2026-12-18 00:46:14.499   Installing the file.
+2026-12-18 00:46:14.501   Successfully installed the file.
+2026-12-18 00:46:14.501   -- File entry --
+2026-12-18 00:46:14.502   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\ASSET-NOTICE.md
+2026-12-18 00:46:14.503   Time stamp of our file: 2026-12-15 20:29:58.000
+2026-12-18 00:46:14.503   Installing the file.
+2026-12-18 00:46:14.504   Successfully installed the file.
+2026-12-18 00:46:14.505   -- File entry --
+2026-12-18 00:46:14.506   Dest filename: F:\WhaleGirlPet\build\install-test-maid-v134\THIRD_PARTY_NOTICES.txt
+2026-12-18 00:46:14.506   Time stamp of our file: 2026-12-03 02:30:34.000
+2026-12-18 00:46:14.506   Dest file exists.
+2026-12-18 00:46:14.507   Time stamp of existing file: 2026-12-03 02:30:34.000
+2026-12-18 00:46:14.507   Installing the file.
+2026-12-18 00:46:14.508   Successfully installed the file.
+2026-12-18 00:46:14.509   -- Icon entry --
+2026-12-18 00:46:14.510   Dest filename: C:\Users\yangmengke\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\鲸鱼娘\鲸鱼娘.lnk
+2026-12-18 00:46:14.513   Creating the icon.
+2026-12-18 00:46:14.621   Successfully created the icon.
+2026-12-18 00:46:14.687   -- Icon entry --
+2026-12-18 00:46:14.687   Dest filename: C:\Users\yangmengke\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\鲸鱼娘\卸载 鲸鱼娘.lnk
+2026-12-18 00:46:14.690   Creating the icon.
+2026-12-18 00:46:14.719   Successfully created the icon.
+2026-12-18 00:46:14.864   Saving uninstall information.
+2026-12-18 00:46:14.864   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\WhaleGirlPet3D-Test-MaidV134_is1
+2026-12-18 00:46:14.865   Writing uninstall key values.
+2026-12-18 00:46:14.867   Detected previous administrative 64-bit install? No
+2026-12-18 00:46:14.867   Detected previous administrative 32-bit install? No
+2026-12-18 00:46:14.937   Installation process succeeded.
+2026-12-18 00:46:15.015   Need to restart Windows? No
+2026-12-18 00:46:15.048   Deinitializing Setup.
+2026-12-18 00:46:15.087   Log closed.

@@ -1,0 +1,9 @@
+v231 安装包端到端复验（2026-12-19，WhaleGirlPet-Setup-3.4.3-maid-v218-dev.exe）
+1) 静默安装: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=<TEMP>\wg_pkg_v231 -> exit=0
+2) 安装目录文件: 12 顶层文件（README/LICENSE/ASSET-NOTICE/THIRD_PARTY/SDL3.dll/wg3d.dll/whale3d.exe/unins000.*）+ assets/models（whale_girl.wgm + tex0..24.msz）
+3) 安装后资产哈希: whale_girl.wgm SHA256 = 0EF77D6A94819B37616C898C04433C5E0D5C8FBB55C33204804AE773D4E52975（= canonical cook，3,763,265 B）
+4) 安装后壳哈希: whale3d.exe SHA256 = 2E32C29F9CA8CF3FC710DFCCC57AB28817BF3C17341530EE2BD86818CC5E219F（= win-shell-0130/0131，3,608,207 B）
+5) 安装目录内 headless 运行: --headless --duration=1.2 --fixed-dt=0.016 --clip=idle --camera=0,1.00,3.35,0,0.88,0 -> exit=0
+   summary: fps=74.99 p50=1.30ms p95=2.17 p99=3.43 hitch=1 update=0.13ms render=0.03ms rss=196.8MB clip=idle
+   截图 vs build/route_b/v218_0.png: 420x620，diff>30 = 0 px，maxabs = 1
+6) 静默卸载: unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART -> exit=0；安装文件全部移除（仅剩本次运行产生的 whale3d.log，已清理）

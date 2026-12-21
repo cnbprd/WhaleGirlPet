@@ -1,0 +1,6 @@
+v276 rapid click burst during active pat (hidden harness shellbuild_fallbackrep, click y=84 adult v218, clickAt=0.8, repeat interval 0.15, duration 3.0, fixed-dt 1/30)
+Result: exit 0; ticks=89 elapsed=2.9667.
+Counts: clicks=15, kind=head=15, triggered by head pat=15, RightArm ready=1, finger chains 4/4 ready=1, no usable=0.
+Interpretation: all 15 clicks landed while pat was already active and only extended waveUntil; shell did not re-install IM chains per click (1 install, 1 finger setup), no chain leak/duplicate setup.
+Last traces: wave_left=1.47 hand=1 (-0.316,0.802) pos=1 (-0.217,1.631,0.069) elbow=(-0.327,1.457,0.008); wave_left=1.51 hand=1 (-0.295,0.932) pos=1 (-0.201,1.701,0.081) elbow=(-0.290,1.520,0.009).
+Log: build/route_b/v276_rapid.log (uncommitted); no code change.

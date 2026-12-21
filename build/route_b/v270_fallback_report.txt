@@ -1,0 +1,12 @@
+v270 head-click proximity fallback patch + verification (private repo untouched)
+Patch: docs/patches/v270-shell-head-click-fallback.patch, 2500 B, SHA256 c02741b83baea983e435f3d02c7fddce7504c67f919f30c1df06f0ea4aa4b02e; incremental after v248-v263 cumulative; 1 file changed, 16 insertions(+), 4 deletions(-).
+Cumulative: docs/patches/whale3d-shell-v248-v270-cumulative.patch, 12428 B, SHA256 7194dc21a54a82b5650877e8c9a3b7fe840be50fbd62e1df6a24fb4581eea229; 116 insertions / 12 deletions.
+Mechanism: when left click on model has no pickJoint hit, projectJoint("Head") -> NDC; accept as Head(proximity) if ((dx/0.30)^2 + (dy/0.26)^2) <= 1, spawn head hearts and trigger 1.5s pat; existing joint hits unchanged.
+Apply check: fresh baseline + cumulative v270 git apply=0; patch270 incremental v270 after v263 git apply=0; old cumulative v263 on v270 result fails (1) as expected.
+Pure build: shellsrc_v270 + stage-0.133.0 -> shellbuild_v270 build 0.
+Hidden harness grid (x=210, clickAt=0.6, duration=1.7, head NDC (-0.017,0.599)):
+  y=20/30/40 no pick, no trigger; y=50/60/70 Head(proximity) head trigger=1; y=75/84 Hair1, y=95/105 Hair2, y=115/125 Head, y=135 Hair3_03_end all head trigger=1; y=150/170/190/210 body picks trigger=0; y=300 no pick trigger=0.
+Repeated y=60 click soak: 16.5s, interval 1.6, 10 clicks -> Head(proximity) 10, kind=head 10, triggered 10, RightArm ready 10, finger chains 4/4 ready 10, no usable 0; run exit 0; ticks=494 elapsed=16.4667. Last traces: wave_left=0.03 pos=1 (-0.201,1.701,0.081); wave_left=0.63 pos=1 (-0.201,1.697,0.050).
+Capture: build/route_b/v270_click60_f58.png (from v270_click60_f58.ppm) shows raised right arm pat pose after top headdress click.
+Logs: build/route_b/v270_y*.log (grid), v270_rep_y60.log (soak), v270_click60.log (capture); uncommitted.
+Scope: hidden window synthetic SDL click; not OS-level visible-window mouse E2E.

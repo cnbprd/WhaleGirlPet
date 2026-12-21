@@ -2,9 +2,9 @@
 
 > 住在 Windows 桌面上的 3D 鲸鱼娘。透明、置顶、可点击穿透；会走、会打工、会聊天。
 
-> **项目状态（2026-11-28）**：3D 主线已公开 `v3.2.0-sprite`；2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
+> **项目状态（2026-12-22）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.0-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.0-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，未签名，先核对 `.sha256`）；这是当前推荐测试版本。旧 `v3.4.3-test`（女仆比例测试线）保留为历史预发布，不再作为当前主线；GitHub **Latest** 仍是 `v3.2.0-sprite`。Q版细节、已知限制与实测证据见 [`Q版说明.md`](Q版说明.md)，发布说明见 [`docs/release-qban-v1.md`](docs/release-qban-v1.md)。2D 源码、素材和历史 Release 保留作归档/回滚，不再作为后续发布目标。路线与边界见 [`DECLARATION.md`](DECLARATION.md) 和 [`docs/3d-engine-roadmap-2026-11-28.md`](docs/3d-engine-roadmap-2026-11-28.md)；公开可见度计划见 [`docs/visibility-plan.md`](docs/visibility-plan.md)。
 
-> **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
+> **分支与许可（2026-12-15）**：`main` 是 **MIT 历史归档分支**（停在 `v3.3.1-toon-dual`，代码按 MIT）；新版本在 `feat/v3.3-observe` 及后续 Release，代码按 PolyForm Noncommercial 1.0.0。旧 MIT 副本无法收回，版本分界与允许/禁止用途见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)，MIT 原文保留在 [`LICENSE-MIT`](LICENSE-MIT)。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/cnbprd/WhaleGirlPet/releases/latest"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?style=flat&logo=github&color=6e40c9" alt="Latest Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-8957e5?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
@@ -39,7 +39,7 @@
 
 一个**本地优先**的 Windows 桌面搭子：不是只会漂浮的动图，而是把 3D 角色、桌面任务、语音、记忆和提醒缝在一起的小应用。
 
-- **透明 3D 壳**：C++/SDL3/OpenGL，窗口透明、置顶、拖拽，卡面区域外的点击可穿透。
+- **透明 3D 壳**：C++/SDL3/OpenGL，窗口透明、置顶、拖拽，卡面区域外的点击可穿透；角色会跟着鼠标转头、抬眼。
 - **不是云服务**：账号、聊天、记忆、TTS 缓存默认跟安装文件放在一起；安装目录不可写才回退 `%APPDATA%`，可离线。
 - **早期但可跑**：3D 渲染、VRM、SpringBone、17 张卡面、情绪 UDP 总线、无头回归都已落地；认知层还在从 2D 迁移。
 
@@ -47,7 +47,26 @@
 
 ## 下载
 
-最新公开版：[`v3.2.0-sprite`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.2.0-sprite)（2026-11-28 发布）
+**全年龄 Q版 3D 预发布（推荐测试）**：[`v3.5.0-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.0-qban)（2026-12-22，Pre-release）
+
+| 文件 | 用途 |
+|---|---|
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（7,562,929 字节，13 个条目；内含 `3d\whale3d.exe`、Q版模型、演示素材与 `Q版说明.md`）；解压后运行 `启动鲸鱼娘.lnk` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `7a60e7a5cc209b82a45f62051df96c239fcf22238ac9b92a27c804d4c56d4df5`） |
+
+该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**，SmartScreen 可能提示“未知发布者”；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。完整说明、已知限制与验证证据见 [`Q版说明.md`](Q版说明.md)，发布说明见 [`docs/release-qban-v1.md`](docs/release-qban-v1.md)。旧 `v3.4.3-test`（女仆比例测试线）仅作历史预发布保留。
+
+**历史预发布（女仆比例线，归档）**：[`v3.4.3-test`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.4.3-test)（2026-12-19，Pre-release）
+
+| 文件 | 用途 |
+|---|---|
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 历史女仆比例线安装包（归档，生产 AppId `WhaleGirlPet3D`）；未签名，先校验 SHA256 |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe.sha256` | 安装包校验值（SHA256 应为 `2192789683cf9f2e6d36a457c06b931120e58ce5331ee6865219cf1d01370942`） |
+| `whale3d-maid-v218-dev.zip` | 便携包；解压后运行包内 `whale3d.exe` |
+
+该预发布包未签名，SmartScreen 可能提示“未知发布者”；请先 `Get-FileHash .\WhaleGirlPet-Setup-3.4.3-maid-v218.exe -Algorithm SHA256` 核对，再决定是否运行。完整说明、已知限制与验证证据见 [`docs/release-3.4.3-maid-v218.md`](docs/release-3.4.3-maid-v218.md)。
+
+**当前 Latest 稳定公开版**：[`v3.2.0-sprite`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.2.0-sprite)（2026-11-28 发布）
 
 | 文件 | 用途 |
 |---|---|
@@ -58,28 +77,26 @@
 
 安装包和 exe 仍为 `NotSigned`：项目没有代码签名证书，SignPath Foundation 申请已于 2026-11-27 被拒。先核对 `.sha256` 再决定是否运行；不要用自签名冒充正式发布。
 
-## 当前 3D 主线
+## 当前 3D 主线（全年龄 Q版）
 
-`v3.2.0-sprite` 是当前公开版。它把“身体”先接上了，认知层还没有完全搬进来：
+3D 引擎叫 **鲸鱼娘**；为兼容已有安装包、快捷方式和脚本，可执行文件仍保留历史文件名 `whale3d.exe`，窗口标题和文档用“鲸鱼娘”。
 
-| 能力 | 状态 |
+当前推荐测试版是 [`v3.5.0-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.0-qban)：全年龄 Q版 3D 鲸鱼女仆，模型 35,488 三角 / 28 关节 / 408 morph targets，默认窗口 150×220，默认 Toon + 1px 描边；已落地低打扰规则、轻养成、托盘菜单与尾/裙逐三角碰撞门禁 `GATE: PASS`。
+
+| 项 | 状态 |
 |---|---|
-| 透明无边框 3D 窗口、置顶、拖拽 | 已通；420×620，OpenGL 3.3 |
-| 点击穿透 / Win11 托盘固定 / 同进程 in-place 换模 | 已通；真实鼠标和四轮内存实测在 `docs/3d-transition.md` |
-| 角色格式 | 最小 VRM 1.0 `3d/assets/models/whale_girl.vrm`，19 humanoid bones + 4 条两骨 SpringBone |
-| 基础动画 | ozz 采样 idle/walk；自研采样保留 A/B |
-| 头发/尾巴二次动力学 | 已通；窗口位移惯性输入，`WHALE3D_SPRING=0` 可关闭 |
-| 情绪参数总线 | v3.2 step 1/1b/4/5 已通；本机 UDP `127.0.0.1:47832`；`happy 0.8` 是 80% 的笑，`curve.attack_ms/release_ms` 控制进出包络；可选 `gaze/lean` 转 head/neck、倾 spine/chest，见 `docs/3d-emotion-bus.md` |
-| 姿态层 | v3.2 step 5 已通；可选 `gaze` / `lean` 小角度骨旋转，180/420 ms 平滑/回正；只是“转头”不是眼骨/BlendShape，见 `docs/3d-emotion-bus.md` |
-| 认知层 | Python 侧已接情绪桥：`P_USER / P_LLM / P_AUTO` 仲裁后发本机 UDP；ASR 单句输入已接 Python 输入层，不直接进 3D 渲染；TTS 仍只延长 `P_LLM` |
-| 情绪桥 | v3.2 step 3 已通；聊天发送/回复/情绪衰减三路接入，TTS 实际播放期间延长 P_LLM，3D 端日志可看到 `source=P_USER/P_LLM`，见 `docs/3d-emotion-bus.md` |
-| 2D 卡面层 | v3.2 sprite 已接 3D 主循环；17 张 `expression/*` / `action/*` 卡通过 UDP `card` + `card_ttl_ms` 触发，TTL 淡入淡出，右下角绘制；设计上只扩窗口 region、不进入 `hitTest`，真实点击穿透仍待采样；见 `docs/sprite-layer.md` |
+| 模型/渲染 | `whale_girl_qban.wgm`，35,488 tris / 28 joints / 408 morph targets；透明置顶窗口，默认 150×220，Toon + 1px 描边 |
+| 低打扰 | 输入区让位、全屏自动隐藏、托盘免打扰开关（保留被动点击与显式唤醒）；日志与正反证据见 [`Q版说明.md`](Q版说明.md) |
+| 轻养成 | 喂食/清洁/陪玩，数值驱动情绪与日记；全年龄温和版 |
+| 尾/裙物理 | 尾/裙逐三角碰撞门禁 `GATE: PASS`（`tail3` 对裙 0 命中、最小间距 ≥ 3 cm；裙体与尾根交叠属固有结构） |
+| 已知打磨项 | `surprised` 表情视觉强度偏弱（相对 neutral 像素差 1.46–2.02，低于 sad 4.85–5.25），登记为后续表现打磨 |
+| 未签名 | 当前发布包与 exe 均为 `NotSigned`；无代码签名证书，发布只提供 SHA-256 校验与明确提示 |
 
-细节：[`3d/README.md`](3d/README.md)、[`docs/3d-transition.md`](docs/3d-transition.md)。下面的“功能概览”是 2D 历史归档能力，不代表当前 3D 核心包已全部迁移。
+细节与实测证据见 [`Q版说明.md`](Q版说明.md)。旧 `v3.4.3-test`（女仆比例线）、`v3.2.0-sprite` 及下方 2D 功能概览为历史归档，不代表当前 Q版核心包。
 
 ---
 
-## 功能概览
+## 功能概览（2D 历史归档）
 
 | 模块 | 能力 | 说明 |
 |---|---|---|
@@ -88,7 +105,7 @@
 | 打工任务 | 写工作总结、学习知识点、清理临时目录 | 完成结算金币与经验，清理只动临时目录 |
 | 时间管理 | 定时任务、喝水 / 久坐提醒、22 点休息 | 夜间自动切换成低活动量 |
 | 聊天 | 流式对话、气泡模式、聊天面板 | 支持 OpenAI 兼容 / 智谱 / Ollama / dafeiyu.cpp 本地模型 |
-| 语音 | Edge TTS + 8 种方言人格 + 真人音色提炼 + 唤醒词 | 唤醒词：`大肥鱼`、`你好，大肥鱼`、`你好，<当前角色名>` |
+| 语音 | Edge TTS + 本地 SAPI 回退 + 8 种方言人格 + 真人音色提炼 + 唤醒词 | 唤醒词：`大肥鱼`、`你好，大肥鱼`、`你好，<当前角色名>`；`tts_online=false` 时文本不出本机 |
 | 记忆与知识 | 长期记忆、知识库、联网搜索 | 对话里自动召回 |
 | 环境播报 | 天气、科技新闻、全屏自动躲避、拔电省电 | 全屏应用时自动隐藏，退出全屏回来 |
 | 桌面维护 | 满屏跑撞图标掉落与复位、桌面擦除、垃圾清理 | 图标掉落后会自己慌张地摆回去 |
@@ -100,21 +117,24 @@
 
 ## 快速开始
 
-### 方式一：3D 核心包（当前主线）
+### 方式一：3D 核心包（当前主线 · 全年龄 Q版）
 
-最新 `v3.2.0-sprite` 已上传 Release，直接看上方 [下载](#下载)。`v3.2.0-dev` 是上一轮预发布，`v3.1.2` 是更早的稳定版；历史资产都在 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases)。
+当前推荐测试版是 [`v3.5.0-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.0-qban)（2026-12-22，Pre-release）；`v3.2.0-sprite` 仍是 GitHub Latest，`v3.4.3-test` 是历史女仆比例测试线；历史资产都在 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases)。
 
 | 文件 | 说明 |
 |---|---|
-| `WhaleGirlPet-Setup-3.2.0-sprite.exe` | 当前公开安装包；无需管理员权限，目录页可改安装位置 |
-| `whale3d-whale-girl-v3.2-sprite.zip` | 当前公开便携包，解压即用 |
-| `v3.2.0-dev` / `v3.1.2` | 历史候选/稳定版，保留用于回滚和对照 |
+| `WhaleGirlQBan_v1.zip` | 当前 Q版 3D 预发布便携包（约 7.56 MB，13 个条目）；解压后运行 `启动鲸鱼娘.lnk` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值；未签名，请先核对 `.sha256` |
+| `WhaleGirlPet-Setup-3.4.3-maid-v218.exe` | 历史女仆比例线预发布安装包（归档）；未签名，请先核对 `.sha256` |
+| `whale3d-maid-v218-dev.zip` | 历史女仆比例线预发布便携包（归档） |
+| `WhaleGirlPet-Setup-3.2.0-sprite.exe` | GitHub Latest 历史公开安装包 |
+| `whale3d-whale-girl-v3.2-sprite.zip` | Latest 对应的历史公开便携包 |
 
-安装包当前未签名；SmartScreen 若提示“未知发布者”，请先对照同名 `.sha256` 校验，再选择“更多信息 → 仍要运行”。受信任代码签名方案和接入条件见 [`docs/code-signing.md`](docs/code-signing.md)。
+Q版当前未签名；SmartScreen 若提示“未知发布者”，请先对照同名 `.sha256` 校验，再选择“更多信息 → 仍要运行”。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状与其他路径见 [`docs/code-signing.md`](docs/code-signing.md)。
 
 ### Code signing policy
 
-Status (2026-11-27): the SignPath Foundation application was reviewed and **not approved**. SignPath cited insufficient public adoption/visibility signals (GitHub stars, forks, contributors, external references) and invited a reapplication after the project gains broader recognition. The current Release artifacts remain unsigned and Windows may show “Unknown publisher”; details in [`docs/code-signing.md`](docs/code-signing.md) and [`docs/signpath-response-2026-11-27.md`](docs/signpath-response-2026-11-27.md).
+Status (2026-12-22): the SignPath Foundation application was reviewed on 2026-11-27 and **not approved** (insufficient public adoption/visibility signals). In addition, current Q版 releases include proprietary `wg3d.dll` and PolyForm Noncommercial application code, which do not meet SignPath Foundation's OSI-license / no-proprietary-component terms, so we do not reapply under the MIT historical archive's name. The current Release artifacts remain unsigned and Windows may show “Unknown publisher”; verified details and alternatives are in [`docs/code-signing.md`](docs/code-signing.md) and [`docs/signpath-response-2026-11-27.md`](docs/signpath-response-2026-11-27.md).
 
 We do not use a self-signed certificate as a substitute for a trusted signature. If a trusted certificate is obtained, the signing scope will be the Windows artifacts: `whale3d.exe` and `WhaleGirlPet-Setup-<version>.exe`. Authors / reviewers / approver: [cnbprd](https://github.com/cnbprd) (repository owner); all team members use MFA for GitHub and the signing service. Full policy: [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md). Privacy statement: [`PRIVACY.md`](PRIVACY.md).
 
@@ -127,16 +147,20 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 | `WhaleGirlPet-x.y.z-source.zip` | 源码快照（历史） |
 | `*.sha256` | 校验值，`certutil -hashfile <文件> SHA256` 对比 |
 
-### 方式二：3D 运行（预编译）
-
-3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases/latest) 下载安装包/便携包，直接运行其中的 `whale3d.exe`。
+### 方式二：3D 应用层构建（引擎为预编译依赖）
 
 ```powershell
-# 解压便携包后
-.\whale3d.exe
+git clone https://github.com/cnbprd/WhaleGirlPet.git
+cd WhaleGirlPet
+powershell -ExecutionPolicy Bypass -File 3d\build.ps1
+.\3d\whale3d.exe
 ```
 
-`whale3d.exe`、`wg3d.dll`、`SDL3.dll` 必须在同一目录；安装器会处理。想复现旧版源码，请 checkout `v3.2.0-sprite` tag（当时仍是 MIT）；新版本的应用层与预编译 DLL 构建见 `feat/v3.3-observe` 分支的 `vendor/wg3d/`。
+`3d\build.ps1` 编译应用层 `main.cpp` / `shell_ui.cpp` / `sprite.cpp` 等，并链接
+`vendor/wg3d/lib/libwg3d.dll.a` 导入库，运行时加载 `vendor/wg3d/bin/wg3d.dll`；引擎实现源码
+在私有仓 `WhaleGirl3DEngine`，不在公开仓，也不需要 `git submodule update`。工具链、SDL3、
+预编译 DLL 版本和边界说明见 [`vendor/wg3d/README.md`](vendor/wg3d/README.md) 与
+[`docs/engine-boundary.md`](docs/engine-boundary.md)。
 
 ### 方式三：2D 源码运行（历史归档）
 
@@ -169,7 +193,10 @@ WhaleGirlPet/
 │   ├── pet_window.py    # 桌宠窗口：绘制、动作、拖拽、右键菜单
 │   ├── panel.py         # 控制面板：10 个页面 + 侧边栏
 │   ├── panel_v2.py      # 音频库 / 自定义模型 / 安全 / 账号 / 定时任务（记忆页已不挂载）
-│   ├── tts.py           # Edge TTS 封装 + 音色档位
+│   ├── asr_service.py   # 语音输入服务：默认关闭，热键单句/连续按轮听
+│   ├── asr_whisper.py   # 麦克风录音 + faster-whisper；SAPI 兜底
+│   ├── tts.py           # Edge TTS 封装 + 本地 SAPI 回退 + 音色档位
+│   ├── local_tts.py     # Windows SAPI -> 22.05 kHz/16-bit/mono WAV
 │   ├── voice_profile.py  # 真人音色提炼映射（基频 → pitch 反查）
 │   ├── updater.py       # GitHub Releases 检查与下载校验
 │   ├── theme.py         # auto / light / dark 解析
@@ -215,6 +242,7 @@ WhaleGirlPet/
 |---|---|
 | `Alt+Shift+F` | 显示 / 隐藏桌宠 |
 | `Ctrl+Alt+V` | 语音说一句（先说唤醒词再说话可连续对话） |
+| `Ctrl+Alt+C` | 开/关连续听（VAD 一句接一句；说一句停一下，再按一次停止） |
 
 托盘图标：左键单击切换显示，右键出菜单（面板 / 显示隐藏 / 自主行动 / 静音 / 主题 / 退出）。
 
@@ -225,14 +253,14 @@ WhaleGirlPet/
 - 立绘放大到 0.7 倍时素材 alpha 边缘会有台阶（非蒙版造成），需要 2 倍超采样才能彻底平掉。
 - 摔跤类 60°+ 翻转贴到屏幕最边缘时，仍可能轻微出界。
 - 不同皮肤立绘来自不同批次的生成，脸与服装细节不完全一致（正在统一重绘）。
-- 语音唤醒需要先按 `Ctrl+Alt+V`，不是常驻离线监听。
+- 语音不是常驻离线监听：单句要先按 `Ctrl+Alt+V`；连续听要先按 `Ctrl+Alt+C`，再按一次停止。连续听仍是“一句一录一识别”的按轮模式，不是流式逐字 ASR；TTS 开始后不仅暂停下一轮，还会中止当前正在采集的录音，结束后留 600 ms 静默尾巴再恢复，避免把鲸鱼娘自己的声音或尾音转成文字（`build/test_asr_continuous_pause.py` 验证暂停期 0 文本、恢复后 2 文本）。
 - 仅支持 Windows（依赖 `winreg`、DWM、`GetSystemPowerStatus`）。
 
 ---
 
 ## 更新日志
 
-见 [`CHANGELOG.md`](CHANGELOG.md)。当前公开版本 **v3.2.0-sprite**；上一轮预发布 v3.2.0-dev，更早稳定版 v3.1.2。
+见 [`CHANGELOG.md`](CHANGELOG.md)。GitHub Latest 当前是 **v3.2.0-sprite**；当前推荐测试预发布是 **v3.5.0-qban**（全年龄 Q版 3D，Pre-release，未签名）；`v3.4.3-test` 为历史女仆比例线预发布，更早还有 v3.2.0-dev / v3.1.2。
 
 ---
 
@@ -248,8 +276,9 @@ WhaleGirlPet/
 
 ## 许可与声明
 
-本分支（`main`）是 MIT 历史归档：当前内容和 `v3.2.0-sprite` 及更早版本按 [MIT](LICENSE) 授权；已发布的 MIT 副本无法收回。新版本（`feat/v3.3-observe` 及后续 Release）改为 PolyForm Noncommercial 1.0.0，允许学习/修改/非商业内部部署/非营利生态扩展，禁止收费 SaaS、售卖源码、收费产品与增值服务。分界见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
+从本文件首次提交所在的 commit 起，新版本代码按 [PolyForm Noncommercial 1.0.0](LICENSE) 授权：允许学习、修改、非商业内部部署和非营利生态扩展；禁止收费 SaaS、售卖源码、收费产品/增值服务。此前已发布的版本仍按 [MIT](LICENSE-MIT) 授权，旧副本无法收回。完整边界见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
+- `vendor/wg3d/` 下的 `wg3d.dll`、导入库和公共头**不在 PolyForm 范围内**，按引擎专有许可与项目级 SDK 授权使用；见 [`THIRD_PARTY_WHALEGIRL3DENGINE.md`](THIRD_PARTY_WHALEGIRL3DENGINE.md)。
 - 角色形象为 DeepSeek 鲸鱼娘（社区昵称「大肥鱼」）的同人二创，**角色相关权利归原权利方**，本仓库不主张任何角色版权。
 - 立绘与音效由生成/公开素材整理而来，仅供个人非商业使用；商业用途请自行确认授权。
 - 本项目与 DeepSeek 官方无隶属关系。

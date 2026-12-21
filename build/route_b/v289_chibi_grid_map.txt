@@ -1,0 +1,17 @@
+chibi_v47 2D click hit map (420x620, x across, y down); P=Head(proximity) head, H=joint head, B=body, .=no pick
+      150  170  190  210  230  250  270
+  70    .    .    .    .    .    .    .
+  80    .    .    .    .    .    .    .
+  88    .    .    P    P    P    .    .
+ 100    .    P    P    P    P    .    .
+ 120    .    P    P    P    P    P    .
+ 140    P    P    H    H    P    P    .
+ 160    P    P    H    H    H    P    .
+ 180    .    B    H    H    H    B    .
+ 190    .    B    P    H    P    B    .
+ 200    .    B    .    H    .    .    .
+ 205    .    .    .    .    .    .    .
+ 210    .    .    .    B    .    .    .
+ 220    .    .    B    B    .    .    .
+
+Counts: P=21, H=10, B=8, .=52

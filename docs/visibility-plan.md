@@ -15,6 +15,7 @@ SignPath Foundation 拒绝的理由不是代码质量，而是“公开信任与
 
 | 项 | 当前 |
 |---|---|
+| 仓库可见性 | 2026-11-30 起 **public**（此前为 private，gh repo view 可核） |
 | 仓库创建 | 2026-11-24 |
 | Stars / forks / watchers | 0 / 0 / 0 |
 | 最新公开 Release | `v3.2.0-sprite`，2026-11-28 |
@@ -23,7 +24,7 @@ SignPath Foundation 拒绝的理由不是代码质量，而是“公开信任与
 | Discussions | 已开启 |
 | README | 已改成“下载优先 + 3D 主线 + Star 理由 + 真实运行 GIF” |
 | 演示素材 | `docs/demo/whale3d-demo.gif`（7 帧真实运行录屏）、`social-preview.png` |
-| 许可证 | `main` 为 MIT 历史归档；新版本分支/Release 改为 PolyForm Noncommercial，见 `LICENSE-SCOPE.md` |
+| 许可证 | 纯 MIT 文本；GitHub 已识别为 MIT（此前为 `Other`） |
 | SignPath | 2026-11-27 拒绝；门户无组织 |
 
 ## 90 天目标（可核验）

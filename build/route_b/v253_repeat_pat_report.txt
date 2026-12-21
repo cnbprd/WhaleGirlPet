@@ -1,0 +1,10 @@
+v253 repeat-pat harness check (temp shell with v248+v251 + harness hooks only; private repo untouched)
+Harness adds: hidden=true, WHALE3D_WAVE_AUTO -> first pat waveUntil=1.2s, second pat injected at t>1.8s -> waveUntil=3.0s; capture hooks omitted for this run.
+Run: whale3d.exe --duration=3.6 --fixed-dt=1/30 assets/models/whale_girl_b1_maid_v218_relaxedhands.wgm
+Log:
+  Wave: chain RightArm ready target=(-0.284,1.649,0.055)
+  Wave: finger chains 4/4 ready
+  Wave: chain RightArm ready target=(-0.285,1.649,0.049)
+  Wave: finger chains 4/4 ready
+  fixed-step: ticks=107 elapsed=3.5667 step=0.033333
+Exit 0. Two pat cycles both install arm + 4 finger chains (5 chains total, <=8 limit); second cycle reuses same chain ids after fade-to-zero without hitting chain cap or errors.

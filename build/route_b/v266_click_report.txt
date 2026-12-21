@@ -1,0 +1,8 @@
+v266 actual click->head-pat trigger path (hidden harness, SDL_PushEvent; private repo untouched)
+Temp harness shellsrc_clickh = shellsrc_soak263h + env WHALE3D_CLICK_HEAD_AT / WHALE3D_CLICK_Y injecting SDL_EVENT_MOUSE_BUTTON_DOWN/UP at x=210.
+Trial 1 y=150: pick joint=J_Sec_L_CollarRibbon_01 dist=3.136 kind=body; no wave (expected, too low on 420x620 frame).
+Trial 2 y=84: pick joint=J_Sec_Hair1_01 dist=3.196 kind=head; log "Wave: triggered by head pat"; "Wave: chain RightArm ready target=(-0.201,1.701,0.081)"; "Wave: finger chains 4/4 ready".
+Trial 2 timing: click at t=0.833 (clickAt 0.8), frame 58 trace wave_left=0.40 hand=1 (-0.291,0.839) pos=1 (-0.201,1.701,0.081) elbow=(-0.291,1.520,0.009) spring0=1; exit 0, ticks=77 elapsed=2.5667.
+Capture: build/route_b/v266_click84_f58.ppm -> png shows picked pat pose (right arm up, wrist at headdress left rim, fingers curled).
+Log: build/route_b/v266_click84.log; trial1 log build/route_b/v266_click.log.
+Scope: SDL event queue injection inside hidden harness, NOT OS-level visible-window mouse E2E; no shell/engine patch added, v263 cumulative remains latest.

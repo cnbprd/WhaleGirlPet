@@ -1,5 +1,14 @@
 # 代码签名与 SmartScreen
 
+## 2026-12-22 复核（Q版发布前）
+
+- 当前 Q版发布文件 `release/WhaleGirlQBan/3d/whale3d.exe` 与 `3d/whale3d.exe` 用 `Get-AuthenticodeSignature` 实测均为 `NotSigned`；本机 `Cert:\CurrentUser\My`、`Cert:\LocalMachine\My` 代码签名证书数量为 0。
+- 已生成 `release/WhaleGirlQBan_v1.zip.sha256`；发布页应同时给出 `.sha256` 与“未签名”说明，不能把未签名包描述为已签名。
+- **SignPath Foundation 当前不适用**：其官方条款要求所有组件使用 OSI 认可开源许可证、不得包含专有组件；本项目 Q版主线的应用层是 PolyForm Noncommercial，3D 引擎 `wg3d.dll` 为私有专有组件。且 2026-11-27 的申请已因公开可见度不足被拒（当时仓库 stars=0、forks=0），不要以 MIT 历史归档名义替 PolyForm/私有引擎的新包重新申请。
+- 其他路径按官方 Microsoft Learn 口径：Azure Artifact Signing 基本计划约 `$9.99/月`，个人开发者目前仅美国/加拿大，组织限美国/加拿大/欧盟/英国；OV 证书约 `$150–300/年`；EV `$400+/年` 且自 2024 年起不再即时绕过 SmartScreen；所有 OV/EV/Azure 签名仍需积累信誉；自签名仅用于开发测试，不能作为公开分发方案。
+- 结论：Q版当前采用“未签名 + SHA-256 + 明确操作说明”发布；如要正式签名，优先评估 OV 证书，或把整条 Q版链路（含 3D 引擎）真正开源后再申请 SignPath Foundation。
+- 参考（2026-12-22 检索）：[SignPath Foundation 条款](https://signpath.org/terms.html)、[Microsoft Learn 代码签名选项](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)、[Microsoft Learn SmartScreen 信誉](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)、[Azure Artifact Signing 定价](https://azure.microsoft.com/zh-cn/products/artifact-signing)。
+
 ## 当前状态
 
 `whale3d.exe` 和 `WhaleGirlPet-Setup-3.2.0-sprite.exe` 目前都是**未签名**状态；2026-11-27 复查 `Get-AuthenticodeSignature` 结果均为 `NotSigned`。
@@ -11,14 +20,27 @@
 
 ## SignPath Foundation 申请状态
 
-**2026-11-26 已提交申请**，走的是开源免费托管签名路径。
+**2026-11-26 已提交，2026-11-27 收到审核回复：未通过。**
 
 - 提交入口：`https://signpath.org/apply`（HubSpot 表单）。
 - 项目：`WhaleGirlPet`；仓库 `https://github.com/cnbprd/WhaleGirlPet`；MIT；分类 `Gaming`；维护者类型 `Individual maintainer(s)`；构建系统 `GitHub Actions`。
-- 提交后页面显示 `Form submitted / Thank you, we'll be in touch soon.`；**没有返回申请编号**，也没有单独的邮件回执号。
+- 提交后页面显示 `Form submitted / Thank you, we'll be in touch soon.`；没有返回申请编号，也没有单独的邮件回执号。
 - 确认截图：`docs/_signpath_application_submitted.png`。
-- 审核不保证通过：仓库创建于 2026-11-24，当前 stars/forks/watchers 都是 0，SignPath 对可执行程序的“可验证声誉”有要求；申请表选了 GitHub Actions，仓库现已补上 `.github/workflows/3d-build.yml`，让申请表与实际构建方式对齐。
-- 在收到批准前，安装包和 exe **仍然是未签名状态**；不能用“已申请”代替签名结果。
+- 2026-11-27 15:18，SignPath 的 `Phillip Deng <oss-support@signpath.org>` 回复：`we're unable to approve your application at this time`。
+- 拒绝理由：项目还没有足够的公开信任与可见度信号；对方列举的评估项包括 GitHub stars/forks/contributors、外部文章、独立引用或讨论（Reddit、Stack Overflow、YouTube 等）、机构背书，以及持续活动和社区互动。
+- 对方鼓励继续开发，等获得更广泛认可后重新申请；也可以改用付费订阅（`https://docs.signpath.io/change-subscription`）。
+- 在获得其他有效证书前，安装包和 exe **仍然是未签名状态**；不能把 Foundation 申请写成“已批准”或“审核中”。
+
+### 2026-11-28 门户复查
+
+登录 `app.signpath.io` 后，门户显示：
+
+- `Currently there is no organization created for you to log in to.`
+- `Choose an organization` 页面显示 `You are not part of any organization yet.`
+
+这与“未通过”一致：该账号下没有 SignPath 组织、没有项目、没有签名请求。申请走的是 HubSpot 表单，审核结果只通过邮件通知，不会回写门户。
+
+登录用户名就是申请仓库的提交邮箱；也可以用登录页的“通过 Microsoft 登录”直接进入，不必单独记用户名。完整回复摘要见 `docs/signpath-response-2026-11-27.md`。
 
 ## 为什么不能靠改安装脚本解决
 

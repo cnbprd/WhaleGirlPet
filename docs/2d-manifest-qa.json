@@ -6,7 +6,7 @@
     512
   ],
   "slot_size": 160,
-  "cards": 17,
+  "cards": 18,
   "errors": [],
   "warnings": [],
   "ok": true,
@@ -24,6 +24,7 @@
     "expression/happy",
     "expression/idle",
     "expression/pat",
+    "expression/sad",
     "expression/shy",
     "expression/sleep",
     "expression/sleepy",
@@ -331,6 +332,24 @@
       ],
       "slot": [
         640,
+        320,
+        160,
+        160
+      ]
+    },
+    {
+      "id": "expression/sad",
+      "group": "expression",
+      "name": "sad",
+      "source": "assets/expressions/sad.png",
+      "rect": [
+        837,
+        324,
+        86,
+        152
+      ],
+      "slot": [
+        800,
         320,
         160,
         160

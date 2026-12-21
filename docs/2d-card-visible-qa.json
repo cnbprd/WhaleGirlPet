@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-28T14:36:18+08:00",
+  "generated_at": "2026-11-29T07:45:59+08:00",
   "window": {
-    "hwnd": 461034,
-    "pid": 3804,
+    "hwnd": 1836826,
+    "pid": 26096,
     "client_w": 420,
     "client_h": 620
   },
   "baseline": "F:\\WhaleGirlPet\\docs\\_3d_visible_baseline.png",
-  "contact_sheet": "F:\\WhaleGirlPet\\docs\\_3d_visible_17_cards.png",
+  "contact_sheet": "F:\\WhaleGirlPet\\docs\\_3d_visible_18_cards.png",
   "cards": [
     {
       "card": "expression/idle",
@@ -120,6 +120,17 @@
       }
     },
     {
+      "card": "expression/sad",
+      "full": "F:\\WhaleGirlPet\\docs\\_3d_visible_card_expression_sad.png",
+      "crop": "F:\\WhaleGirlPet\\docs\\_3d_visible_card_expression_sad_crop.png",
+      "client_rect": {
+        "x": 283,
+        "y": 388,
+        "w": 124,
+        "h": 220
+      }
+    },
+    {
       "card": "action/wave",
       "full": "F:\\WhaleGirlPet\\docs\\_3d_visible_card_action_wave.png",
       "crop": "F:\\WhaleGirlPet\\docs\\_3d_visible_card_action_wave_crop.png",
@@ -197,10 +208,5 @@
       }
     }
   ],
-  "status": "pass",
-  "reviewed_at": "2026-11-28T14:36:59+08:00",
-  "review_note": "17/17 cards visible from the installed main-built 3.2.0-sprite payload; upright, no atlas grid; desktop background varies behind the transparent sprite.",
-  "exe": "F:\\WhaleGirlPet\\3d\\whale3d.exe",
-  "exe_sha256": "74E685696E6CC398FD9F8AC0420578FD16512921F1654157C7F81B632EF1F893",
-  "tested_install": "F:\\WhaleGirlPet\\build\\installer-smoke-main-3.2.0-sprite"
+  "status": "needs_visual_review"
 }

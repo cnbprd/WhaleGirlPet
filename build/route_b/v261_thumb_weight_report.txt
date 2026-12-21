@@ -1,0 +1,12 @@
+v261 v218 skin weight audit for finger/thumb bones (read-only parse of VRM; private repo untouched)
+File: 3d/assets/models/whale_girl_b1_maid_v218_relaxedhands.vrm, skin[0]: 188 joints.
+Per-joint vertex influence count (weight>1e-6) and summed weight:
+  J_Bip_{L,R}_Hand: 213 / 214 verts, sumw 192.6 / 192.7
+  Index1/2/3: 20 / 20 / 51 verts (sumw 13.6 / 11.2 / 46.1) each side
+  Middle1/2/3: 20 / 20 / 51 verts (15.1 / 9.9 / 46.0)
+  Ring1/2/3: 20 / 20 / 51 verts (14.3 / 10.6 / 46.1)
+  Little1/2/3: 20 / 20 / 51 verts (12.0 / 12.7 / 46.3)
+  Thumb1/2/3 (both sides): 0 verts, sumw 0.0
+Thumb joint world positions (R): T1 (-0.5466,1.3849,-0.0095), T2 (-0.5820,1.3829,0.0208), T3 (-0.6046,1.3820,0.0384); L mirrored.
+Hand-dominant verts (on J_Bip_R_Hand): 190 verts with nearest thumb joint distance: min 4.5 mm, <=5 mm 2, <=10 mm 6, <=15 mm 9.
+Conclusion: v251's 4-finger IK covers Index/Middle/Ring/Little bones that carry real weights; Thumb1-3 are zero-weighted in v218 (static bump), so adding thumb IK would need new skin weights on thumb verts first (not included in v248-v255 patches).

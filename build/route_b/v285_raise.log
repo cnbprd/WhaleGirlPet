@@ -1,0 +1,61 @@
+Log: F:\WhaleGirlPet\build\route_b\v285_raise.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: assets\models\whale_girl_b1_maid_v218_relaxedhands.wgm (119661 triangles, 208 nodes, 15 meshes)
+Model loaded: assets\models\whale_girl_b1_maid_v218_relaxedhands.wgm (119661 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:47832
+ShellUi: tray icon file missing, using IDI_APPLICATION
+ShellUi: tray promotion set for key=7635302390634087802
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite overlay init failed: manifest missing: F:\WhaleGirlPet\build\route_b\shellbuild_fallbackh\assets/2d_bridge/manifest.json
+Sprite layer unavailable: manifest missing: F:\WhaleGirlPet\build\route_b\shellbuild_fallbackh\assets/2d_bridge/manifest.json
+Hit mask: async PBO (1-frame latency)
+trace: wave_left=-1.00 hand=0 (0.000,0.000) pos=1 (-0.354,1.028,-0.023) elbow=(-0.246,1.213,-0.026) spring0=1 (0.000,0.005)
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f1.ppm
+Hit mask ready: 420x620 center_alpha=255
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f20.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f23.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f24.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f25.ppm
+HARNESS click down at t=0.833 x=210 y=60
+HARNESS head ndc=(-0.017,0.599)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.201,1.701,0.081)
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f27.ppm
+Dynamics release: x=0.0000 y=0.0420 vx=0.0000 vy=0.5440 squash=0.9899
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f29.ppm
+trace: wave_left=1.40 hand=1 (-0.347,0.674) pos=1 (-0.241,1.527,0.052) elbow=(-0.329,1.337,0.006) spring0=1 (0.084,0.080)
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f31.ppm
+fps=30.8 triangles=119661 update_us=147.79 animator=self clip=idle face=open passes model=0.09ms hitmask=0.85ms sprite=0.00ms region=0.89ms frame_last=6.91ms
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f33.ppm
+Wave: finger chains 4/4 ready
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f35.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f37.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f39.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f42.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f46.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f50.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f54.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f58.ppm
+trace: wave_left=0.40 hand=1 (-0.291,0.842) pos=1 (-0.201,1.701,0.081) elbow=(-0.291,1.520,0.009) spring0=1 (0.087,0.053)
+fps=30.2 triangles=119661 update_us=159.50 animator=self clip=idle face=blink passes model=0.06ms hitmask=0.76ms sprite=0.00ms region=1.94ms frame_last=3.39ms
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f64.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f70.ppm
+harness shot: F:\WhaleGirlPet\build\route_b\v285_raise_f78.ppm
+fixed-step: ticks=83 elapsed=2.7667 step=0.033333

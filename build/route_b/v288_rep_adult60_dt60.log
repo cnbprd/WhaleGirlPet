@@ -1,0 +1,132 @@
+Log: F:\WhaleGirlPet\build\route_b\v288_rep_adult60_dt60.log (append=0)
+Content manifest: absent; legacy asset paths
+GL renderer: NVIDIA GeForce GTX 1060 6GB/PCIe/SSE2
+GL version : 3.3.0 NVIDIA 582.78
+shader: model.frag missing on disk, using built-in fallback
+shader: model.vert missing on disk, using built-in fallback
+self animator ready: 188 joints, clips=idle/walk (cooked)
+Spring colliders: 3 spheres
+Springs mapped: 36/36 chains (noRoot=0, noSelf=0)
+draw plan: primitives=31 batches=8 merged=3 max_batch=21
+Cooked model loaded: assets\models\whale_girl_b1_maid_v218_relaxedhands.wgm (119661 triangles, 208 nodes, 15 meshes)
+Model loaded: assets\models\whale_girl_b1_maid_v218_relaxedhands.wgm (119661 triangles, 188 joints, 570 morph targets, 0 animations)
+Spring bones: 36 chains, vrm=1
+Animator: self; clip: idle; face: open
+Scene: 1 nodes
+Dynamics: on bodyRadius=0.55 bounds=0.22
+Wander: initial=0 speed=88.0 trace=0
+DropIn: initial=0 gravity=2600
+AnimationController ready: default=idle active=idle states=json
+Emotion bus: udp://127.0.0.1:47832
+ShellUi: tray icon file missing, using IDI_APPLICATION
+ShellUi: tray promotion set for key=808188292756675566
+Tray icon ready: rect=(1611,0)-(1643,48)
+Sprite overlay: exstyle 0x8000188 -> 0x8000188
+Sprite overlay init failed: manifest missing: F:\WhaleGirlPet\build\route_b\shellbuild_fallbackrep\assets/2d_bridge/manifest.json
+Sprite layer unavailable: manifest missing: F:\WhaleGirlPet\build\route_b\shellbuild_fallbackrep\assets/2d_bridge/manifest.json
+Hit mask: async PBO (1-frame latency)
+trace: wave_left=-1.00 hand=0 (0.000,0.000) pos=1 (-0.354,1.028,-0.023) elbow=(-0.246,1.213,-0.026) spring0=1 (0.000,0.005)
+Hit mask ready: 420x620 center_alpha=255
+HARNESS click down at t=0.833 x=210 y=60
+HARNESS head ndc=(-0.017,0.599)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.201,1.701,0.081)
+Dynamics release: x=0.0000 y=0.0420 vx=0.0000 vy=0.5440 squash=0.9899
+trace: wave_left=1.34 hand=1 (-0.315,0.789) pos=1 (-0.217,1.631,0.069) elbow=(-0.327,1.457,0.008) spring0=1 (0.086,0.080)
+fps=30.8 triangles=119661 update_us=140.22 animator=self clip=idle face=open passes model=0.11ms hitmask=0.76ms sprite=0.00ms region=0.86ms frame_last=3.44ms
+Wave: finger chains 4/4 ready
+trace: wave_left=0.34 hand=1 (-0.291,0.836) pos=1 (-0.201,1.701,0.081) elbow=(-0.290,1.520,0.009) spring0=1 (0.085,0.051)
+fps=30.0 triangles=119661 update_us=155.15 animator=self clip=idle face=blink passes model=0.07ms hitmask=0.67ms sprite=0.00ms region=2.16ms frame_last=2.79ms
+HARNESS click down at t=2.400 x=210 y=60
+HARNESS head ndc=(-0.017,0.603)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.201,1.697,0.050)
+Dynamics release: x=0.0000 y=0.0672 vx=0.0000 vy=0.4249 squash=0.9875
+Wave: finger chains 4/4 ready
+trace: wave_left=0.91 hand=1 (-0.288,0.888) pos=1 (-0.201,1.697,0.050) elbow=(-0.298,1.514,-0.006) spring0=1 (-0.009,-0.012)
+fps=29.9 triangles=119661 update_us=129.11 animator=self clip=idle face=open passes model=0.05ms hitmask=0.61ms sprite=0.00ms region=2.15ms frame_last=3.06ms
+trace: wave_left=-0.09 hand=1 (-0.309,0.731) pos=1 (-0.217,1.628,0.042) elbow=(-0.328,1.451,-0.005) spring0=1 (-0.093,-0.068)
+fps=29.8 triangles=119661 update_us=146.19 animator=self clip=idle face=open passes model=0.05ms hitmask=0.63ms sprite=0.00ms region=2.13ms frame_last=6.40ms
+HARNESS click down at t=4.033 x=210 y=60
+HARNESS head ndc=(-0.015,0.609)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.200,1.701,0.081)
+Dynamics release: x=0.0000 y=0.0497 vx=0.0000 vy=0.5159 squash=0.9899
+Wave: finger chains 4/4 ready
+trace: wave_left=0.55 hand=1 (-0.289,0.856) pos=1 (-0.200,1.701,0.081) elbow=(-0.290,1.519,0.011) spring0=1 (-0.075,-0.077)
+fps=30.0 triangles=119661 update_us=188.27 animator=self clip=idle face=open passes model=0.04ms hitmask=0.63ms sprite=0.00ms region=2.26ms frame_last=3.65ms
+HARNESS click down at t=5.633 x=210 y=60
+HARNESS head ndc=(-0.015,0.602)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.200,1.697,0.050)
+Dynamics release: x=0.0000 y=0.0507 vx=0.0000 vy=0.5133 squash=0.9899
+Wave: finger chains 4/4 ready
+trace: wave_left=1.15 hand=1 (-0.287,0.892) pos=1 (-0.200,1.697,0.050) elbow=(-0.296,1.514,-0.007) spring0=1 (0.024,-0.034)
+fps=29.9 triangles=119661 update_us=154.78 animator=self clip=idle face=open passes model=0.04ms hitmask=0.61ms sprite=0.00ms region=2.22ms frame_last=3.80ms
+trace: wave_left=0.13 hand=1 (-0.286,0.811) pos=1 (-0.200,1.697,0.050) elbow=(-0.300,1.515,-0.001) spring0=1 (0.098,0.033)
+fps=29.9 triangles=119661 update_us=203.43 animator=self clip=idle face=open passes model=0.04ms hitmask=0.62ms sprite=0.00ms region=2.36ms frame_last=1.29ms
+HARNESS click down at t=7.217 x=210 y=60
+HARNESS head ndc=(-0.017,0.611)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.201,1.701,0.081)
+Dynamics release: x=0.0000 y=0.0517 vx=0.0000 vy=0.5106 squash=0.9899
+Wave: finger chains 4/4 ready
+trace: wave_left=0.71 hand=1 (-0.291,0.876) pos=1 (-0.201,1.701,0.081) elbow=(-0.293,1.520,0.011) spring0=1 (0.063,0.077)
+fps=29.9 triangles=119661 update_us=209.33 animator=self clip=idle face=open passes model=0.04ms hitmask=0.63ms sprite=0.00ms region=2.39ms frame_last=2.97ms
+HARNESS click down at t=8.817 x=210 y=60
+HARNESS head ndc=(-0.017,0.603)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.201,1.697,0.050)
+Dynamics release: x=0.0000 y=0.0517 vx=0.0000 vy=0.5106 squash=0.9899
+trace: wave_left=1.28 hand=1 (-0.290,0.872) pos=1 (-0.201,1.697,0.050) elbow=(-0.297,1.514,-0.008) spring0=1 (-0.044,0.067)
+fps=28.7 triangles=119661 update_us=166.01 animator=self clip=idle face=open passes model=0.04ms hitmask=0.63ms sprite=0.00ms region=2.42ms frame_last=4.81ms
+Wave: finger chains 4/4 ready
+trace: wave_left=0.28 hand=1 (-0.288,0.822) pos=1 (-0.201,1.697,0.050) elbow=(-0.300,1.514,-0.001) spring0=1 (-0.100,0.011)
+fps=30.0 triangles=119661 update_us=170.94 animator=self clip=idle face=open passes model=0.04ms hitmask=0.63ms sprite=0.00ms region=2.51ms frame_last=3.06ms
+HARNESS click down at t=10.417 x=210 y=60
+HARNESS head ndc=(-0.015,0.612)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.200,1.701,0.081)
+Dynamics release: x=0.0000 y=0.0528 vx=0.0000 vy=0.5078 squash=0.9899
+Wave: finger chains 4/4 ready
+fps=28.9 triangles=119661 update_us=235.12 animator=self clip=idle face=open passes model=0.04ms hitmask=0.66ms sprite=0.00ms region=2.51ms frame_last=6.10ms
+trace: wave_left=0.84 hand=1 (-0.289,0.893) pos=1 (-0.200,1.701,0.081) elbow=(-0.292,1.519,0.013) spring0=1 (-0.043,-0.054)
+HARNESS click down at t=12.017 x=210 y=60
+HARNESS head ndc=(-0.015,0.602)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.200,1.697,0.050)
+Dynamics release: x=0.0000 y=0.0511 vx=0.0000 vy=0.5120 squash=0.9899
+trace: wave_left=1.45 hand=1 (-0.423,0.401) pos=1 (-0.299,1.263,0.007) elbow=(-0.103,1.179,0.025) spring0=1 (0.061,-0.080)
+fps=30.1 triangles=119661 update_us=205.84 animator=self clip=idle face=open passes model=0.04ms hitmask=0.68ms sprite=0.00ms region=2.58ms frame_last=4.36ms
+Wave: finger chains 4/4 ready
+trace: wave_left=0.45 hand=1 (-0.286,0.834) pos=1 (-0.200,1.697,0.050) elbow=(-0.299,1.515,-0.003) spring0=1 (0.098,-0.052)
+fps=29.9 triangles=119661 update_us=208.09 animator=self clip=idle face=open passes model=0.04ms hitmask=0.68ms sprite=0.00ms region=2.60ms frame_last=6.62ms
+HARNESS click down at t=13.617 x=210 y=60
+HARNESS head ndc=(-0.017,0.610)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.201,1.701,0.081)
+Dynamics release: x=0.0000 y=0.0506 vx=0.0000 vy=0.5133 squash=0.9899
+Wave: finger chains 4/4 ready
+trace: wave_left=1.05 hand=1 (-0.291,0.907) pos=1 (-0.201,1.701,0.081) elbow=(-0.294,1.520,0.013) spring0=1 (0.028,0.012)
+fps=30.1 triangles=119661 update_us=193.47 animator=self clip=idle face=open passes model=0.03ms hitmask=0.67ms sprite=0.00ms region=2.55ms frame_last=3.23ms
+trace: wave_left=0.05 hand=1 (-0.291,0.816) pos=1 (-0.201,1.701,0.081) elbow=(-0.289,1.519,0.008) spring0=1 (-0.073,0.067)
+fps=30.1 triangles=119661 update_us=166.25 animator=self clip=idle face=open passes model=0.03ms hitmask=0.67ms sprite=0.00ms region=2.52ms frame_last=0.85ms
+HARNESS click down at t=15.217 x=210 y=60
+HARNESS head ndc=(-0.017,0.601)
+pick: joint=Head(proximity) dist=0.000 kind=head
+Wave: triggered by head pat
+Wave: chain RightArm ready target=(-0.201,1.697,0.050)
+Dynamics release: x=0.0000 y=0.0507 vx=0.0000 vy=0.5133 squash=0.9899
+Wave: finger chains 4/4 ready
+trace: wave_left=0.65 hand=1 (-0.288,0.857) pos=1 (-0.201,1.697,0.050) elbow=(-0.299,1.514,-0.004) spring0=1 (-0.094,0.077)
+fps=29.9 triangles=119661 update_us=208.66 animator=self clip=idle face=open passes model=0.03ms hitmask=0.67ms sprite=0.00ms region=2.52ms frame_last=3.36ms
+fixed-step: ticks=989 elapsed=16.4833 step=0.016667

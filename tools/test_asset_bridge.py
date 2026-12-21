@@ -37,8 +37,8 @@ class AssetBridgeTests(unittest.TestCase):
         data, _ = self.listener.recvfrom(4096)
         return json.loads(data.decode("utf-8"))
 
-    def test_manifest_has_17_cards_and_valid_bounds(self):
-        self.assertEqual(len(self.bridge.cards), 17)
+    def test_manifest_has_18_cards_and_valid_bounds(self):
+        self.assertEqual(len(self.bridge.cards), 18)
         sheet_w, sheet_h = 1024, 512
         for card in self.bridge.cards.values():
             x, y, w, h = card.rect
@@ -46,6 +46,13 @@ class AssetBridgeTests(unittest.TestCase):
             self.assertGreaterEqual(y, 0)
             self.assertLessEqual(x + w, sheet_w)
             self.assertLessEqual(y + h, sheet_h)
+
+    def test_sad_expression_packet(self):
+        self.assertTrue(self.bridge.expression("sad", ttl_ms=1800))
+        payload = self._recv()
+        self.assertEqual(payload["card"], "expression/sad")
+        self.assertEqual(payload["emotion"], "sad")
+        self.assertEqual(payload["source"], "P_2D")
 
     def test_expression_packet(self):
         self.assertTrue(self.bridge.expression("happy", ttl_ms=1800))

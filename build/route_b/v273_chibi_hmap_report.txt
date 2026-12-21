@@ -1,0 +1,19 @@
+v273 chibi v47 vertical click hit map x=210 (hidden harness shellbuild_fallbackh, clickAt=0.6, duration=1.6, Head NDC (-0.017,0.476))
+ Y   pick                       kind  trig
+ 20  no pick                    -     0
+ 40  no pick                    -     0
+ 60  no pick                    -     0
+ 70  no pick                    -     0
+ 80  no pick                    -     0
+ 90  Head(proximity)            head  1
+100  Head(proximity)            head  1
+120  Head(proximity)            head  1
+140  Head (joint)               head  1
+150  Head (joint)               head  1
+160  Head (joint)               head  1
+180  Neck (joint)               head  1
+200  Neck (joint)               head  1
+220  Chest (joint)              body  0
+260  Spine (joint)              body  0
+300  Hips (joint)               body  0
+Notes: fallback active y=90..120; original joint hits start y=140 (Head), Neck at 180-200 classified head; body at 220+ classified body. No false head triggers on chest/waist/hips; no empty-space trigger above y<=80. All runs exit 0. Logs v273_chibi_y*.log (uncommitted); no code change.

@@ -38,6 +38,8 @@ TAG = os.environ.get("WHALE3D_LONGRUN_TAG", "").strip().strip("_")
 if any(ch in TAG for ch in ("/", "\\", ":", "..")):
     raise SystemExit("WHALE3D_LONGRUN_TAG must be a simple filename token")
 OFFSCREEN = os.environ.get("WHALE3D_LONGRUN_OFFSCREEN", "") == "1"
+MINIMIZE = os.environ.get("WHALE3D_LONGRUN_MINIMIZE", "") == "1"
+TITLE = os.environ.get("WHALE3D_LONGRUN_TITLE", "").strip()
 CARD = os.environ.get("WHALE3D_LONGRUN_CARD", "").strip()
 CARD_TTL_MS = int(os.environ.get("WHALE3D_LONGRUN_CARD_TTL", "2600"))
 SWP_NOSIZE = 0x0001
@@ -46,6 +48,15 @@ user32.SetWindowPos.argtypes = [ctypes.wintypes.HWND, ctypes.wintypes.HWND,
                                 ctypes.c_int, ctypes.c_int, ctypes.c_int,
                                 ctypes.c_int, ctypes.c_uint]
 user32.SetWindowPos.restype = ctypes.wintypes.BOOL
+user32.ShowWindow.argtypes = [ctypes.wintypes.HWND, ctypes.c_int]
+user32.ShowWindow.restype = ctypes.wintypes.BOOL
+user32.GetWindowThreadProcessId.argtypes = [ctypes.wintypes.HWND,
+                                            ctypes.POINTER(ctypes.wintypes.DWORD)]
+user32.GetWindowThreadProcessId.restype = ctypes.wintypes.DWORD
+user32.GetWindowTextLengthW.argtypes = [ctypes.wintypes.HWND]
+user32.GetWindowTextLengthW.restype = ctypes.c_int
+user32.SetWindowTextW.argtypes = [ctypes.wintypes.HWND, ctypes.wintypes.LPCWSTR]
+user32.SetWindowTextW.restype = ctypes.wintypes.BOOL
 
 
 def output_path(stem: str) -> Path:
@@ -67,7 +78,7 @@ def write_summary(status: str, **fields) -> None:
         "duration_s": DURATION,
         "sample_interval_s": SAMPLE_INTERVAL,
         "checkpoint_interval_s": SAMPLE_INTERVAL * 10,
-        "mode": "offscreen" if OFFSCREEN else "visible",
+        "mode": "offscreen" if OFFSCREEN else ("minimized" if MINIMIZE else "visible"),
         "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "pid": fields.pop("pid", None),
         "started_at": fields.pop("started_at", None),
@@ -77,12 +88,52 @@ def write_summary(status: str, **fields) -> None:
                               encoding="utf-8")
 
 
-def find_window(timeout: float = 12.0) -> int:
+def write_heartbeat(pid: int, elapsed: float, rss: int, cpu: float) -> None:
+    """Write a per-sample heartbeat independent of the 5-minute checkpoint.
+
+    If the app or runner is terminated between checkpoints, this file still
+    shows the last known sample and wall-clock time.
+    """
+    path = summary_path().with_suffix(".beat")
+    path.write_text(json.dumps({
+        "tag": TAG,
+        "pid": pid,
+        "elapsed_s": round(elapsed, 1),
+        "rss": rss,
+        "cpu": cpu,
+        "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }, ensure_ascii=False), encoding="utf-8")
+
+
+def find_window(pid: int, timeout: float = 12.0) -> int:
+    """Find the top-level window owned by this exact PID.
+
+    The 2026-11-30 soak proved that matching by title is unsafe in this repo:
+    the same desktop can host a source build and an installer payload, and a
+    parallel decouple process may also own a window called 鲸鱼娘. Match the
+    child PID instead, then optionally rename the title so external cleanup
+    scripts cannot target it.
+    """
+    found = []
+    enum_proc = ctypes.WINFUNCTYPE(
+        ctypes.wintypes.BOOL, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM
+    )
+
+    def callback(hwnd, _lparam):
+        owner = ctypes.wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user32.GetWindowTextLengthW(hwnd) > 0:
+            found.append(hwnd)
+            return False
+        return True
+
+    cb = enum_proc(callback)
     deadline = time.time() + timeout
     while time.time() < deadline:
-        hwnd = user32.FindWindowW(None, "鲸鱼娘")
-        if hwnd:
-            return hwnd
+        found.clear()
+        user32.EnumWindows(cb, 0)
+        if found:
+            return found[0]
         time.sleep(0.15)
     return 0
 
@@ -153,7 +204,7 @@ def main() -> int:
     err = open(err_path, "w", encoding="utf-8", buffering=1)
     proc = subprocess.Popen(
         [str(EXE)],
-        cwd=str(ROOT),
+        cwd=str(EXE.resolve().parent),
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=err,
@@ -163,15 +214,20 @@ def main() -> int:
     started_at = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     write_summary("running", pid=proc.pid, started_at=started_at, samples=[])
     try:
-        hwnd = find_window()
+        hwnd = find_window(proc.pid)
         if not hwnd:
             raise RuntimeError("3D window not found")
+        if TITLE:
+            user32.SetWindowTextW(hwnd, TITLE)
+            time.sleep(0.2)
         if OFFSCREEN:
             if not user32.SetWindowPos(hwnd, 0, -6000, -6000, 0, 0,
                                        SWP_NOSIZE | SWP_NOZORDER):
                 raise RuntimeError("SetWindowPos failed")
+        elif MINIMIZE:
+            user32.ShowWindow(hwnd, 6)  # SW_MINIMIZE
         time.sleep(2.0)
-        if OFFSCREEN:
+        if OFFSCREEN or MINIMIZE:
             anim_a = anim_b = None
         else:
             anim_a = capture(hwnd, output_path("anim_a"))
@@ -208,25 +264,32 @@ def main() -> int:
                     next_pose = start + idx * CYCLE + (6.0 if phase == 1 else
                                                       12.0 if phase == 2 else 16.0)
             if now >= next_sample:
-                samples.append((round(elapsed, 1), ps.memory_info().rss,
-                                ps.cpu_percent(interval=None)))
+                try:
+                    rss = ps.memory_info().rss
+                    cpu = ps.cpu_percent(interval=None)
+                except psutil.NoSuchProcess as exc:
+                    raise RuntimeError(
+                        f"app process disappeared at {elapsed:.1f}s"
+                    ) from exc
+                samples.append((round(elapsed, 1), rss, cpu))
+                write_heartbeat(proc.pid, elapsed, rss, cpu)
                 next_sample += SAMPLE_INTERVAL
                 if len(samples) % 10 == 0:
                     write_summary("running", pid=proc.pid, started_at=started_at,
                                   elapsed_s=round(elapsed, 1), samples=samples)
-            if not OFFSCREEN and mid is None and elapsed >= DURATION / 2:
+            if not OFFSCREEN and not MINIMIZE and mid is None and elapsed >= DURATION / 2:
                 mid = capture(hwnd, output_path("mid"))
             time.sleep(0.2)
         send("neutral", 0.0)
         time.sleep(2.0)
-        final = None if OFFSCREEN else capture(hwnd, output_path("final"))
+        final = None if (OFFSCREEN or MINIMIZE) else capture(hwnd, output_path("final"))
 
         rss_mb = [round(r / (1024 * 1024), 1) for _, r, _ in samples]
         cpu = [c for _, _, c in samples]
         fps_min, fps_max, fps_avg = fps_range(log_path)
         metrics = {
             "alive_after_soak": proc.poll() is None,
-            "animation_mean_delta": (None if OFFSCREEN
+            "animation_mean_delta": (None if (OFFSCREEN or MINIMIZE)
                                      else round(mean_delta(anim_a, anim_b), 3)),
             "rss_start_mb": rss_mb[0] if rss_mb else None,
             "rss_end_mb": rss_mb[-1] if rss_mb else None,
@@ -242,7 +305,7 @@ def main() -> int:
         print("duration_s:", DURATION)
         for key, value in metrics.items():
             print(f"{key}:", value)
-        if not OFFSCREEN:
+        if not OFFSCREEN and not MINIMIZE:
             for stem in ("anim_a", "anim_b", "mid", "final"):
                 print("saved:", output_path(stem))
 
@@ -253,8 +316,13 @@ def main() -> int:
             proc.terminate()
             proc.wait(timeout=3)
     except Exception as exc:
+        last_elapsed = samples[-1][0] if samples else 0.0
         write_summary("error", pid=proc.pid, started_at=started_at,
-                      error=repr(exc), samples=samples)
+                      error=repr(exc), error_type=type(exc).__name__,
+                      last_elapsed_s=last_elapsed,
+                      returncode=proc.poll(),
+                      finished_at=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                      samples=samples)
         raise
     finally:
         if proc.poll() is None:
