@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.1 MB，解压后目录约 19.1 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.2 MB，解压后目录约 19.9 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `D21D456C776CBC21608C231659C316A475A1F805BA1950B8936807069D3886A1` |
+| 壳 SHA256 | `CE9723FAA6EA4DFD0992A7514660763BE64EC3979E198F2CBDD3442E7F4F4CC4` |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -243,11 +243,26 @@ v3.5.6 已让两个主动作带水环/气泡反馈，但「睡觉/休息」仍�
 - 实测证据：
   - 450×660 干净背景 `_test_nap_clean.py`（3.2 s 自动醒，`nap_clean_450.log` / `_sheet.png`）：`Nap: on duration=3.2s face=blink` → 粒子 `0 → 1 → 2 → 0` → `Nap: off reason=timer elapsed=3.2s`；联系表可见闭眼、头顶 Z、醒后睁眼。
   - 150×220 真实鼠标：`_test_nap_click_wake.py`（最终壳 `D21D...`，`nap_click.log`）经托盘命令进入 `Nap: on duration=20.0s face=blink` 后，真实左键点击头部 → `pick: joint=Head(proximity)` → `Nap: off reason=click elapsed=1.5s`；`_test_nap_realmouse.py`（`nap_realmouse.log`）经真实托盘菜单 15 项中的第 9 项进入打盹，打完盹后再次打开菜单标签变为「叫醒她」（旧脚本的勾选标志查询仍是假阴性，以标签与日志为准），点击后 → `Nap: off reason=tray elapsed=1.8s`。
-  - 说明：真实鼠标点醒需要窗口处于可接收点击的状态（脚本中有一次点击仅用于激活窗口、未触发 `pick:` 的失败记录，见 `nap_realmouse.log`）；`reason=press` 是拖拽路径，尚未单独留真实鼠标日志。
+  - 说明：`reason=press` 为拖拽分支；v3.5.8 用真实鼠标复核发现，从角色上开始的拖拽会先触发按下点击唤醒（日志为 `reason=click`），未观测到 `press` 日志（见 v3.5.8 节）。
   - 互斥与联动 `_test_nap_busy.py`（`nap_busy.log`）：旋转中请求打盹 → `Nap: ignored (busy)`；打盹中请求「转个圈」→ `Nap: off reason=spin` + `Spin: start/done`；打盹中请求「蹦一下」→ `Nap: off reason=jump` + `Jump: landing fx=on` + `Jump: done`。
   - 演示素材刷新：`_make_action_gif.py` 追加打盹段后 `qban_actions.gif` 为 112 帧 / 330×480 / 2,327,908 B（SHA-256 `13C54B516F0F5C6057A583BE45516A41D6B220CA451978B841E34B10F2A81222`），打盹段 94–107、醒后 108–111；关键帧 `actions/qban_nap_contact.png`。
   - 回归：发布目录新壳 `_release_e2e.py` 8 场景 `exit=0`；模型（`B8D0FB5E...`）与 `wg3d.dll`（`60162C51...`）未变。
 - 边界说明：打盹是站姿闭眼 + 慢呼吸 + Zzz 的表现层状态，没有坐下/躺下姿态，也不驱动骨骼睡姿；450×660 下闭眼线条清晰，150×220 下闭眼幅度较细、主要靠 Zzz 与慢呼吸辨识（后续表现打磨项）；裙摆/尾巴惯性滞后仍未做。
+
+## 「打个盹」150×220 可辨识度打磨（2026-12-22，v3.5.8-qban）
+
+v3.5.7 上线后自评为“450×660 闭眼清晰，但 150×220 下闭眼偏细、Zzz 浅青近乎白底融掉、只靠微弱呼吸不易看出在打盹”。本轮只打磨表现层，**未改模型、未改 `wg3d.dll`、未改唤醒/互斥/低打扰逻辑**。
+
+- 改动：
+  - `fx.h`：Z 字形笔画加粗（横/斜笔画半宽 0.11→0.145、斜笔 0.14→0.185），`spawnZ` 尺寸 `0.090→0.125`、寿命 `1.35→1.45 s`，颜色由近白浅青 `(0.78,0.93,1.0)` 改为饱和蓝 `(0.16,0.47,0.95)`，浅色/深色桌面都可见。
+  - `main.cpp`：慢呼吸幅度约加倍（`sx=1-0.015·sin`、`sy=1+0.028·sin`，周期 3.2 s 不变）；新增 6.4 s 周期的轻微左右倾斜 `napLean=0.055·sin(...)`（约 ±3.2°），在绘制矩阵中叠加 Z 轴旋转；Z 生成间隔 `1.25→1.10 s`，起始高度 `1.50→1.47`。
+- 实测证据（新壳 `3,756,772 B / CE9723FA...`）：
+  - 150×220 干净抓帧 `_test_nap2_150.py`（`nap2_150.log` / `nap2_150_sheet.png`）：`fx trace` 粒子 0→1→2→1→0，`Nap: off reason=timer elapsed=4.0s`；联系表可见蓝色 Z 与左右轻摆，醒后 Z 淡出、睁眼恢复。
+  - 与 v3.5.7 同口径对比（相对各自开场睁眼基线 `f00` 的平均像素差，150×220 五帧）：旧版 `6.31 / 6.54 / 8.77 / 6.06 / 5.70` → 新版 `16.13 / 16.90 / 16.39 / 11.41 / 8.27`（约 2 倍）；450×660 同步提升（旧 `5.09–6.49` → 新 `7.95–11.96`），`nap2_clean_450_sheet.png` 可见闭眼、蓝 Z 与轻摆。
+  - 真实鼠标复核：`_test_nap_click_wake.py`（`nap_click.log`）→ `pick: joint=Head(proximity)` + `Nap: off reason=click elapsed=1.5s`；`_test_nap_drag_wake.py` 尝试拖拽唤醒时同样先触发 `reason=click elapsed=1.2s`，说明从角色上开始的拖拽会走点击唤醒，`reason=press` 分支未观测到可达路径（如实保留为代码分支，不再宣称已实测）。
+  - 回归：`_test_nap_busy.py` 通过（打盹中请求转圈/跳跃 → `reason=spin`/`reason=jump` 并正常完成）；`_release_e2e.py` 8 场景 `exit=0`。
+  - 演示 GIF 重录：`qban_actions.gif` 112 帧 / 330×480 / 2,399,489 B（SHA-256 `6E3BDF957578F513A4EA6869DC75359EF0B6BE5909C94B8A3CC34F669A717E5D`）；关键帧 `actions/qban_nap2_contact.png`，可见蓝色 Z、闭眼与轻摆。
+- 边界说明：仍是站姿闭眼 + 慢呼吸 + 轻摆 + Zzz 的表现层状态，没有坐下/躺下姿态；150×220 下闭眼线条本身仍细，但 Zzz 与轻摆已能清晰表达“在打盹”；裙摆/尾巴惯性滞后仍未做。
 
 ## 重新烘焙（三步）
 
@@ -283,7 +298,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + Zzz 气泡，可点击/托盘提前唤醒）；尚无坐下/躺下主动作；仍无裙摆/尾巴惯性滞后，水环/气泡为 2D billboard 表现层粒子，不是弹簧骨或布料物理（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；尚无坐下/躺下主动作；仍无裙摆/尾巴惯性滞后，水环/气泡为 2D billboard 表现层粒子，不是弹簧骨或布料物理（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
