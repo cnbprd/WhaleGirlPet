@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `030F3969BB84F84E412D5B649FE841619AC76AFF1080EC56AD635503A733288D`（`3,777,111 B`，v3.5.22） |
+| 壳 SHA256 | `F46ACFBC3F5BCFBD66DBC3CD7998158F85248C149E607AF344FB8FD8E2C0153A`（`3,776,599 B`，v3.5.23） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -58,7 +58,7 @@
 | 陪她玩球 | 20 秒冷却，精力 ≥ 8 | 心情 +15，饱食 -4，清洁 -2，精力 -10，亲密度 +2，经验 +8 | 挥手 1.4 秒 + 9 颗爱心 |
 | 送贝壳快递·打工 | 60 秒冷却，饱食 ≥ 15 且精力 ≥ 15 | 金币 +10，饱食 -8，清洁 -4，心情 -2，精力 -12，经验 +10（不加亲密度） | `open` 2.4 秒 + 5 个圆环 |
 
-- 数值（`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\pet_care.h`，header-only）：初始饱食 80 / 清洁 85 / 心情 80 / 精力 85 / Lv.1 / 金币 30 / 亲密度 10；在线每分钟饱食 -0.25、清洁 -0.12、心情 -0.10、精力 -0.18（比原版 QQ 宠物饥饿/清洁每分钟约 -2 慢约 8 倍，适合忙碌时挂着）；离线最多补 2 小时×20% 衰减；经验满 `等级×50` 升级并奖 15 金币；币不足/冷却中/精力或饱食不足/属性已满会给出明确提示并写入日志，不弹窗。以上表格数值已于 v3.5.22 按 `pet_care.h` 实际实现逐项核对修正（旧表为早期草稿值）。
+- 数值（`F:\whale3d\WhaleGirl3DEngine-0156-build\hosts\win-shell\pet_care.h`，header-only）：初始饱食 80 / 清洁 85 / 心情 80 / 精力 85 / Lv.1 / 金币 30 / 亲密度 10；在线每分钟饱食 -0.25、清洁 -0.12、心情 -0.10、精力 -0.18（比原版 QQ 宠物饥饿/清洁每分钟约 -2 慢约 8 倍，适合忙碌时挂着）；离线最多补 2 小时×20% 衰减；经验满 `等级×50` 升级并奖 15 金币；币不足/冷却中/精力或饱食不足会拒绝并写入日志（不弹窗）；饱食/清洁已满时仍可喂食/洗澡并按需扣币，主属性不再增加，但心情/精力/亲密度/经验照常结算（v3.5.23 实测 `_probe_care_full.py` 后按实现修正文案：旧文案“属性已满会给出明确提示”与实现不符，实际没有满值拒绝）。以上表格数值已于 v3.5.22 按 `pet_care.h` 实际实现逐项核对修正（旧表为早期草稿值）。
 - 入口：右键桌宠或托盘图标 → 「照顾她」→ 四个动作；子菜单首行就是当前状态；托盘 tooltip 也会追加同一行。
 - 存档：真实启动保存到 `%APPDATA%\WhaleGirlQBan\care_state.txt`（60 秒周期保存 + 每次动作后保存 + 退出保存）；下次启动自动读取并按离线衰减折算。`WHALE3D_CARE=0` 可整体关闭；`WHALE3D_CARE_FILE=<路径>` 可改存档位置；`WHALE3D_MULTI_INSTANCE=1`（自动化测试用）默认使用临时内存状态，不污染真实存档。日志关键字：`Care: state ... (loaded|new)`、`Care: requested from the tray: feed|clean|play|work`、`Care: feed ok: ...`、`Care: play rejected: cooldown=19.0s`、`Care: level up -> Lv.N`。
 - 验证证据：
@@ -66,6 +66,7 @@
   - `build/qban_v1/_test_care_realmouse.py` / `actions/care_realmouse.log`：真实鼠标右键弹出菜单，枚举到 11 个顶层项与「照顾她」子菜单 6 项（含状态行），键盘右键展开子菜单后真实左键点中「喂小鱼干（6 金币）」，日志 `Care: requested from the tray: feed` → `Care: feed ok: hunger=100 mood=86 coins=24 exp=6/50 intimacy=11`，并写出 `care_realmouse_state.txt`。
   - `build/qban_v1/_test_care_real_launch.py` / `actions/care_real_launch.log`：不带测试环境变量正式启动（150×220），日志 `Care: state C:\Users\yangmengke\AppData\Roaming\WhaleGirlQBan\care_state.txt (new)`，正常关窗后存档存在且数值完整（`hunger=79.991 clean=84.996 mood=79.997 coins=30`）。
   - `action_e2e.py` 8 场景回归仍为 `exit=0`（`build/qban_v1/run_actions_e2e_v38.txt`），轻养成不影响既有动作与表情链路。
+  - 满值行为实测（v3.5.23）：`build/qban_v1/_probe_care_full.py` 预置五维全 100、金币 100、亲密度 50，投递 1017→1017→1018，日志 `feed ok` 两次 + `clean ok` 一次，金币 100→94→88→85，经验 6→12→16，亲密度 50→51→52；确认实现没有“属性已满拒绝”，已在 v3.5.23 修正本说明文案（不改 `pet_care.h` 玩法）。
 
 ## 轻养成第二阶段（数值驱动情绪 + 低打扰桌面状态机 + 宠物日记）
 
@@ -461,6 +462,18 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
 - **文档校准（轻养成表格）**：`pet_care.h` 实际实现与 `Q版说明.md` 旧表不一致——旧表写洗澡心情 +5、玩球心情 +12/清洁 -4/亲密度 +3、打工清洁 -6/心情 -3/亲密度 +1，且未列精力/经验；实现一直是喂食精力 +2/经验 +6，洗澡心情 +4/精力 +4/经验 +4，玩球心情 +15/清洁 -2/精力 -10/亲密度 +2/经验 +8，打工清洁 -4/心情 -2/精力 -12/经验 +10 且不加亲密度。本轮只按实现修正说明表格与每分钟衰减说明，**不改 `pet_care.h` 数值、不给打工补亲密度**，避免悄悄改玩法；玩球/打工门槛（精力 ≥ 8 / 饱食 ≥ 15 且精力 ≥ 15）也一并写明。
 - **边界**：本轮只处理启动自动问好与打盹的重叠及文档失实；`surprised` 强度、全屏/输入/免打扰判定、打盹计时与姿态参数均不动；托盘双击隐藏态、DropIn 顶部边缘等仍未实测，不列为已修。
 
+## 空投坠落途中打盹边界与轻养成满值文案校准（v3.5.23-qban）
+
+「深挖bug」继续沿「显式托盘动作 × 空投坠落」衔接排查：v3.5.21 修的是“先打盹再空投”，本轮发现反向顺序“空投刚发出、角色还在半空时请求打盹/躺睡”没有守卫。
+
+- **缺陷（实测）空投途中打盹，角色坐在半空睡着并带着 Zzz 落地**：旧 `trayNap` / `trayLie` 的 busy 条件只含 `dragging || spinStart >= 0 || jumpStart >= 0 || !careFace.empty()`，不含 `dropIn`。脚本 `_test_nap_during_drop.py`（修复前 tag `bug_nap_during_drop`）：450×660 启动 1.5 秒后先投递 1015「空投下来」，0.20 秒时窗口 y=-576 仍在半空，再投递 1025「打个盹」；日志出现 `Nap: on duration=30.0s face=blink` 与 `NapPose ... applied=4/4`，随后 `drop: landed at y=390 impact=2297 px/s`；抓帧 `actions/bug_nap_during_drop_sheet.png` 显示角色在半空与落地后都是闭眼坐睡带 Zzz（第 2 帧因窗口部分出屏幕发黑，后 3 帧清晰）。
+- **修复**：`hosts/win-shell/main.cpp` 的 `trayNap` 与 `trayLie` busy 条件追加 `dropIn.active || dropIn.flag.load()`；坠落途中请求会被拒绝并写日志 `Nap: ignored (busy)` / `Lie: ignored (busy)`，落地后仍可正常打盹/躺睡。只改 `hosts/win-shell/main.cpp`（8 增 2 删），不改模型、`wg3d.dll`、计时、菜单 ID、低打扰判定、`pet_care.h`。
+- **正反实测**：
+  - 修复后 `actions/nap_during_drop_fixed.log` / `nap_during_drop_fixed_sheet.png`：同一时序投递 1015→1025→1026，日志只有 `Nap: ignored (busy)`、`Lie: ignored (busy)`，没有 `Nap: on`；随后 `drop: landed at y=390 impact=2297 px/s`、`drop: squash impulse=1.00 fx=on`；抓帧后 3 帧均为直立睁眼落地站姿（第 2 帧因窗口出画布区域发黑，属抓帧工具限制）；
+  - 正向回归：`_test_nap_explicit.py nap_explicit_v3523` 仍通过（先打盹再空投 `Nap: off reason=drop poseOut=clear` 后直立落地；空投落地后躺睡 `Lie: on`，托盘打招呼 `Nap: off reason=greet poseOut=blend` → 挥手）；`_test_greet_nap.py greet_nap_v3523` 仍 `Wave: greeting skipped (sleeping)`；`_release_e2e.py` 8 场景全部 `exit=0`（`actions_release/summary.json` 已更新）。
+- **文档校准（轻养成满值文案）**：`_probe_care_full.py` 预置五维全 100 后实测喂食两次 + 洗澡一次仍成功扣币（金币 100→85，经验与亲密度按表累加），说明旧文案“属性已满会给出明确提示”与实现不符。实现上喂食/洗澡除主属性外还给心情/精力/亲密度/经验，满值时仍可互动并非纯浪费；本轮只把说明改为“主属性已满仍可互动并按需扣币、不给满值拒绝”，不改 `pet_care.h` 数值与拒绝逻辑。
+- **边界**：本轮只处理“坠落途中请求打盹/躺睡”的重叠与满值文案失实；`surprised` 强度、全屏/输入/免打扰判定、打盹计时与姿态参数均不动；托盘双击隐藏态、DropIn 顶部边缘、设置模态打开时托盘退出的立即性仍未实测/未修，不列为已修。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -501,6 +514,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - v3.5.21 边界修复：免打扰/输入/全屏/打盹暂停自动漫步时，步态权重同步淡出而非停在步行态；打盹中点「空投下来」会即时唤醒（clear）后落下，点「打个招呼」会先 0.28 s 缓出唤醒再挥手
 - v3.5.22 边界修复：启动约 4 秒的自动问好若撞上已开始的打盹/躺睡，会取消并记录 `Wave: greeting skipped (sleeping)`，不再在睡眠姿态上只冒爱心、不挥手；同时修正轻养成表格与 `pet_care.h` 实际数值不一致
+- v3.5.23 边界修复：空投坠落途中请求打盹/躺睡会被拒绝（`Nap: ignored (busy)` / `Lie: ignored (busy)`），不会半空坐睡或带 Zzz 落地；轻养成说明修正“属性已满会提示”旧文案（实际无满值拒绝）
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
 ## 展示素材与干净抓帧
