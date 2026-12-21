@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `7304FF45ACAF40C14F5A6A536ED25303EA4632445F02F6C6B427E9EBBE61FE1D` |
+| 壳 SHA256 | `C43B12F0F15695EDE43E71A8C1E07C87EC8E4620D649CEA9E09BFF06C71BCD96` |
 | 引擎 DLL | `3d/wg3d.dll` 4,065,506 B / SHA-256 `D92CD31B8CFCC0E1EA0CE9A9544332637497EA27C3AEE0C9AA7C016A0B3EA4A6`（0.168.0，新增 selfSkel 关节旋转 override） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -336,6 +336,17 @@ v3.5.12 的坐姿打盹是瞬切（打盹开始一帧内腿全折、下移全量
 - 回归：`_release_e2e.py` 8 场景 `exit=0`；`_test_nap_click_wake.py` 仍能点击唤醒（`reason=press poseOut=clear`）；`audit_action_springs.py` 模型/引擎未变沿用 `GATE: PASS`。
 - 边界说明：缓动仅作用于四腿关节角与壳层下移，躯干/手臂不做 IK 贴合；手臂仍垂在身侧；按压唤醒按 `press` 立即清姿态（无缓出）。
 
+## 坐姿打盹双手放膝（2026-12-22，v3.5.14-qban）
+
+v3.5.13 的坐姿只有双腿折叠与下移，双臂仍垂在身侧，上半身看起来还像站着。本轮用同一 selfSkel hook 把双手收进膝上，只改壳层 `main.cpp`，不改 `wg3d.dll`/模型/唤醒/互斥逻辑：
+
+- 姿态：`LeftArm`/`RightArm` 绕局部 X 轴 `-0.60 rad`（两侧同号内收；实测右臂也需同号 `-X`，旧 `mirror=-1` 会变成一侧外展），`ForeArm` 保持 0；角度乘以缓动 `eased`，随 v3.5.13 的 0.36 s 入座 / 0.28 s 计时醒一起平滑收放；直接交互/动作唤醒仍立即清除全部 override。
+- 日志：`NapPose: self joint ... applied=4/4 dropY=0.160 arms=4/4 arm=x-0.60*1 fore=x0.00*1`。
+- 实测：450×660 `_test_nap_blend.py` → `actions/nap_arms_blend_450_sheet.png`（入座中段可见手臂随腿一起从身侧收到膝上，计时醒平滑放回）；150×220 `_test_nap_clean.py`（`actions/nap_arms_150_sheet.png`）坐姿双手贴在围裙/膝上，小尺寸可辨。扫描记录：`actions/arm_sweep1..6.png`、`actions/arm_final3.png`（x `-0.5/-0.7/-0.9` 与 `-0.55/-0.60/-0.65` 对比，取 `-0.60` 双侧对称且不穿裙）。
+- 壳：`3,766,398 B / C43B12F0F15695EDE43E71A8C1E07C87EC8E4620D649CEA9E09BFF06C71BCD96`；`wg3d.dll` 未变（`D92CD31B...`）；GIF 重录 `2,330,964 B / 99C6491C3F0DCEA5E2CFF7995C64AC3CA1792233223616BB1DE952B378ADB545`。
+- 回归：`_release_e2e.py` 8 场景 `exit=0`；`_test_nap_busy.py` 打盹中触发转圈/跳跃仍 `poseOut=clear` 并清掉手臂 override；`audit_action_springs.py` 模型/引擎未变沿用 `GATE: PASS`。
+- 边界说明：未加前臂弯曲（实测当前手位已在裙前，再折易穿裙）；头部/躯干未另做低头；按压唤醒仍即时清姿态。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -372,7 +383,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 - 小尺寸下 `surprised` 仍偏细腻：本轮已放大 Q版 `EyeWide/BrowOuterUp` 并加惊讶专用 O 形嘴（450×660 对照明显：大眼/抬眉/大 O 嘴；150×220 可区分但不如大尺寸）；未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
-- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；尚无躺下主动作，坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，直接点击/拖动/旋转/跳跃唤醒仍即时清除姿态（手臂未另调，仍垂在身侧）；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
+- 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；尚无躺下主动作，坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，v3.5.14 起打盹时双臂内收 `-0.60 rad` 双手放在膝上（与缓动同步收放）；直接点击/拖动/旋转/跳跃唤醒仍即时清除姿态；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
 - 若外部干净构建管线重新覆盖 `3d/whale3d.exe`，可从 `3d/whale3d_qban_patched.exe` 恢复，或从两个私有仓 HEAD 重新构建
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
 
