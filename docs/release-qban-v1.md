@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.9-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.10-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版在 `v3.5.8-qban` 基础上给「转个圈」「蹦一下」补上头发与尾巴的惯性滞后：复用引擎 `Model::setMotionInput` 接口，把旋转角速度与跳跃竖直速度折算为虚拟位移，驱动引擎现有的三条 spring 链（尾巴、左右发束）；`v3.5.0-qban` ~ `v3.5.8-qban` 原资产保留作历史版本。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版在 `v3.5.9-qban` 的转圈/跳跃头发与尾巴惯性滞后基础上，补做动作包络下的尾/发/裙逐三角审计，发现原增益把 2 节发束链打到接近 clamp 并切入裙/躯干，因此下调惯性增益并复跑门禁；`v3.5.0-qban` ~ `v3.5.9-qban` 原资产保留作历史版本。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,118,148 字节，约 9.12 MB，13 个条目）
-- SHA-256：`e42be29a1caa1c040d494077cb2972a8cda1bc448027baf316d8984418dbe210`
+- 文件：`WhaleGirlQBan_v1.zip`（9,120,888 字节，约 9.12 MB，13 个条目）
+- SHA-256：`20c1cae34228383f241020c8cd0ec1d5085eb186d85f3bb0ff171ffe5e001c16`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 E42BE29A1CAA1C040D494077CB2972A8CDA1BC448027BAF316D8984418DBE210
+# 输出应为 20C1CAE34228383F241020C8CD0EC1D5085EB186D85F3BB0FF171FFE5E001C16
 ```
 
 ## ⚠️ 未签名说明
@@ -33,23 +33,23 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.8-qban` 的变化
+## 相对 `v3.5.9-qban` 的变化
 
-- **转圈/跳跃的头发与尾巴惯性滞后**（只改 Q版壳 `main.cpp`，未改 `wg3d.dll`、未改模型、未改唤醒/互斥/低打扰/轻养成逻辑）：
-  - 复用 `Model::setMotionInput(dx, dy)`：引擎把输入折算为三条 spring 链（`tail` / `hair.L` / `hair.R`）的目标角与拖拽倾身；Q版模型日志为 `Springs mapped: 3/3 chains`。
-  - 转圈期间 `virtX = spinRate·3.0 + 窗口位移`、`virtY = hopV·40.0 + 窗口位移`（`spinRate=2π·6u(1−u)/T` 为平滑旋转角速度，`hopV` 为小跳速度）；跳跃期间 `virtY = jumpV·12.0`（腾空竖直速度）。非动作状态与原来的窗口位移完全一致。新增 `WHALE3D_INERTIA_TRACE=1` 日志。
-  - 实测：450×660 干净转圈 `inertia_spin_450.log`：静止 `spring[0] tail angleX=0.0000 angleZ=0.0027` → 转圈中 `Inertia: rate=6.56 spring0=(-0.084,0.257)`，采样 `tail angleZ=0.2896`、`hair.L angleZ=0.2496`、`hair.R angleZ=0.3156`（接近目标上限 ±0.32 rad）；干净跳跃 `inertia_jump_450.log`：起跳 `virtY=+7.9`、下落 `virtY=-8.9`，落地 `tail angleX=-0.1306 angleZ=-0.0958`（静止基线 0.0009）；联系表可见发梢/尾巴甩起后回落。
-  - 回归：`_test_action_busy.py` 蹦一下期间请求转圈 → `Spin: ignored (busy)`、跳跃正常完成；`_release_e2e.py` 8 场景 `exit=0`。
-  - 演示 GIF 重录：`演示/动作演示.gif` 112 帧 / 2,363,008 B（SHA-256 `9C4A4292BE6A924F17054576380219DBBEE768947239152E3B1F8DD51BAA6FE6`），关键帧 `actions/qban_inertia_contact.png`。
-- 继续沿用 `v3.5.8-qban` 的打盹可辨识度打磨（蓝色加粗 Zzz + 轻摆）、`v3.5.7-qban` 的托盘「打个盹」、`v3.5.6-qban` 的水环/气泡粒子及全部低打扰/轻养成/Toon/`surprised` 逻辑。
+- **动作惯性幅值收敛（只改 Q版壳 `main.cpp`，引擎仓提交 `6455ddb`，未改 `wg3d.dll`、未改模型、未改唤醒/互斥/低打扰/轻养成逻辑）**：
+  - 新增 `build/qban_v1/audit_action_springs.py`（Blender 4.5，逐三角 BVH 交叉检测）：以 `whale_girl_qban.vrm` 与引擎相同的 local-rotation 分布数学建模，审计 rest + 转圈/跳跃实测峰值 + ×1.25 裕量 + 16 组信息性 clamp 姿态。
+  - 审计发现：v3.5.9 原增益（`spinRate×3.0 / hopV×40 / jumpV×12`）下 `spin_mid` hair-skirt 63 对、hair-torso 34 对；幅值 ×0.65 起头发再切入裙；2 节发束链角度 >约 0.16 rad 即切入裙/躯干。tail 侧按旧尾/裙门禁（`tail3` 对裙 0 命中、间距 ≥0.030 m、裙重叠 ≤1.2× 基线且穿入 ≤基线+5 mm），hair 侧按对裙/躯干/腿新增 0（rest 贴臂 258 对为基线）判定。
+  - 调参后：`virtX += spinRate * 0.8f`、`virtY += hopV * 12.0f`、`virtY += jumpV * 3.5f`；`WHALE3D_INERTIA_TRACE=1` 日志扩展为三条链 `tail=(ax,az) hairL=(ax,az) hairR=(ax,az)`。
+  - 实测：450×660 转圈 `inertia4_spin_450.log` 峰值 `tail=(0.075,0.149)`、`hairL=(-0.100,0.029)`、`hairR=(-0.044,0.105)`；跳跃 `inertia4_jump_450.log` 峰值 `hairL=-0.131`、`hairR=0.096`、`tail=(-0.021,-0.029)`。审计复跑 `actions/action_spring_audit.txt`：`tail3` 对裙 0 命中、tail3 最小间距 0.0661–0.0819 m、裙最大穿入 0.0583–0.0639 m（基线 0.0641 m）、hair 对裙/躯干/腿新增均为 0，`GATE: PASS`（退出码 0）；tail-hair 重叠仅作信息记录（旧门禁不含）。
+  - 演示 GIF 重录：`演示/动作演示.gif` 112 帧 / 2,363,746 B（SHA-256 `CC380612761723AF8C7B31999182E77A8A3EAF609A5796609AC8B48AFCEBF83A`）。
+- 继续沿用 `v3.5.9-qban` 的转圈/跳跃惯性滞后、`v3.5.8-qban` 的打盹可辨识度打磨（蓝色加粗 Zzz + 轻摆）、`v3.5.7-qban` 的托盘「打个盹」、`v3.5.6-qban` 的水环/气泡粒子及全部低打扰/轻养成/Toon/`surprised` 逻辑。
 
 ## 本版要点
 
 - 全年龄 Q版 3D 鲸鱼女仆，默认窗口 150×220；模型 35,488 三角 / 28 关节 / 408 morph targets。
 - 默认 Toon + 1px 描边；低打扰规则（输入区让位、全屏自动隐藏、托盘免打扰开关）；轻养成与托盘菜单。
 - `whale_girl_qban.wgm` SHA-256：`B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D`
-- `whale3d.exe` SHA-256：`6A8DD645325EC8468C2B0FB19DC09EBFB88A7D57458D8BBA7DF87627BBCC4AB1`（3,759,163 字节，链接 `wg3d.dll` `60162C51...` 未变）
-- 尾/裙逐三角碰撞门禁：`GATE: PASS`（模型未变；细节见 `Q版说明.md`）。
+- `whale3d.exe` SHA-256：`53B73552531DB1241790F1C1C7F013F7159FCB54CE909E380C1357988C7DF355`（3,759,163 字节，链接 `wg3d.dll` `60162C51...` 未变）
+- 尾/裙逐三角碰撞门禁：`GATE: PASS`；动作惯性包络审计：`GATE: PASS`（模型未变；细节见 `Q版说明.md`）。
 
 ## 已知限制
 
