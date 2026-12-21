@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "54a4062f0617ff24f3ddb65faf79e98c86432622",
-  "source_commit_subject": "release: v0.158.0 preview operator v37 QOI still verification",
-  "source_tag": "v0.158.0",
+  "source_commit": "7eb34e5491adbdbd1e8d11bf559d88f9cbfab584",
+  "source_commit_subject": "release: v0.159.0 preview operator v38 baseline TIFF still verification",
+  "source_tag": "v0.159.0",
   "source_branch": "main",
-  "api_version": "0.158.0",
-  "api_version_int": 15800,
+  "api_version": "0.159.0",
+  "api_version_int": 15900,
   "c_abi_version": 1,
-  "built_at": "2026-12-21T09:12:18+08:00",
+  "built_at": "2026-12-21T11:43:33+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4060010,
-    "sha256": "F065638D6A12AA686AE5C14EA2A66664BF59C88E34867E60C1DEC2C56536615D"
+    "sha256": "1EAF383B73331EB9DC15B6C2D916D559302E20557E6C1D8048DFF81AB9480680"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 602460,
-    "sha256": "BE64347FDB0A11E88021CA1E52ED05FEC9D13C69EA1E8BB5E555CBE4862B6C3B"
+    "sha256": "295E45EDF87F1B38F1A90DAAEEAAD31385B9A42233578FDBAA039AAE32B76D63"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
