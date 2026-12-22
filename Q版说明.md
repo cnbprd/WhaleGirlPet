@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `512C42E30A32497A1D07299A78F700BB66C9868231E7343F831FFDC4B8E92A3A`（`3,783,826 B`，v3.5.49） |
+| 壳 SHA256 | `AC46DE89C6D62AAC48FDA3DC976577826F42326CB2FAA8BC4B6634DAAF7CA0D2`（`3,788,653 B`，v3.5.50） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -40,7 +40,7 @@
 
 - 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
 - 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）；若前 4 秒内已手动打盹/躺睡，则取消本次自动问好（日志 `Wave: greeting skipped (sleeping)`），不在睡眠中冒爱心或强行唤醒（v3.5.22）；若 4 秒时正处免打扰/输入/全屏低打扰，则取消本次自动问好并记 `Wave: greeting skipped (low-disturb dnd=… typing=… fullscreen=…)`，解除低打扰后也不会补发（v3.5.25）
-- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
+- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
 - 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
 - 点击头部触发摸头爱心与右手挥手 IK
@@ -817,6 +817,20 @@ v3.5.39 已给清醒时点醒缓出窗口内的头部点击加了 `Pat: ignored 
   - 回归：`_probe_pat_action.py pat_spin_reg_v3549 1023 0.12` 站立摸头校准仍 `Wave: triggered by head pat` + `Care: pat ok`（`pat log count before/after 1 1`），转圈中点头只记 `Pat: ignored (busy)`；`_probe_nap_greet_fade.py nap_greet_reg_v3549` 睡眠托盘问候仍 `cleared=41 wave=42 chain=43`、`wave_before_pose_cleared=False`；`_test_nap_click_wake.py` 睡眠点击仍 `Nap: off reason=click ... poseOut=blend`、之后站立点击可 `pick: joint=Head(proximity)`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3549.txt`）。
 - **边界**：本轮只改睡眠中头部点击（`head && napping`）的爱心/挥手时机；非头部 body 点击睡前仍立即冒 Circle 粒子（既有唤醒反馈，未改）；摸头数值、亲密度与冷却仍在点击当下结算，即使随后拖拽取消待触发爱心/挥手；未改照顾唤醒缓出内粒子/表情旧候选、`surprised` 表现或低打扰规则；只实测 450×660。
 
+## 睡眠中成功照顾在唤醒缓出未完成时就冒粒子/切表情/挥手（v3.5.50-qban）
+
+v3.5.48/49 关闭了睡眠中托盘问候与头部点击在 0.28 秒唤醒缓出内提前冒爱心/挥手的路径；但 `careCmd` 块仍有一条：睡眠中成功喂食/清洁/玩耍/工作（`cr.ok && napping && cmd != kCyclePersonality`）先 `endNap("care")`，随后**同帧**执行 `fx.spawnBurst`、`dynamics.applyImpulse`、`careFace` 2.4 秒表情覆盖，以及 `kPlay` 的 `waveUntil=t+1.4f`。抓帧可见盘腿 Z 未散就出现爱心/表情，`kPlay` 的右臂 IK 链路在 `NapPose: self joint overrides cleared` 之前就就绪。
+
+- **缺陷（实测）**：新增 `_probe_nap_care_fade.py`（450×660，`WHALE3D_MULTI_INSTANCE=1`、`WHALE3D_GREET=0`、`WHALE3D_AMBIENT=0`、`WHALE3D_FACE=open`、`WHALE3D_WAVE_TRACE=1`、`WHALE3D_NAP_SECONDS=30`；1025 打盹 0.9 s 后 `PostMessage` 1019 玩耍，50/130/230/330/480/780 ms 连续抓帧）。
+  - 修复前 `bug_nap_care_fade_v3549`：38 `Care: play ok: mood=95 hunger=76 clean=83 energy=75 exp=8/50 intimacy=12` → 39 `Nap: off reason=care elapsed=1.1s poseOut=blend` → 40 `Wave: chain RightArm ready target=(-0.250,0.990,0.088)` → 43 `NapPose: self joint overrides cleared`；`SUMMARY nap_off=39 care_ok=38 deferred=None cleared=43 resumed=None first_chain=40 chain_before_cleared=True`，`ORDER care_ok=38 nap_off=39 cleared=43 chain=40`；抓帧 `bug_nap_care_fade_v3549_sheet.png`（50 ms 帧盘腿 Z 旁已有爱心）。
+- **修复**：`hosts/win-shell/main.cpp` 新增 `int wakeCarePending = 0;`；把 `cr.ok` 后的粒子（feed 6 Heart / clean 9 Circle / play 9 Heart + `waveUntil=t+1.4f` / work 5 Ring）、`applyImpulse`、`careFace`（work `open`、其余 `smile`，2.4 秒，记住 `careRestoreFace`）提取为 lambda `applyCareVisual(act, now)`，并在 `kPlay` 设 `waveUntil` 时补 `Wave: triggered by care play` 日志。`careCmd` 中成功照顾仍即时 `care.apply`、写档、刷新面板与升级日志；若 `napPoseBlend > 0.0f`（睡眠中或唤醒缓出内）只记 `Care: deferred (waking)` 并暂存 `wakeCarePending`，否则立刻调用 `applyCareVisual`。挥手块内待 `napPoseBlend <= 0.0f` 再处理：又睡回去记 `Care: cancelled (sleeping)`；空投/转圈/跳跃/拖拽中记 `Care: cancelled (busy)`；否则记 `Care: visuals resumed` 并 `applyCareVisual(pending, t)`。备份 `build\qban_v1\_backup_shell_pre_napcare.cpp`（191,583 B / `F2C1D3943B324ED569F6830E06AFF2B488B3722FA9247C768420DDBD7D035F0B`）。模型、`wg3d.dll`、`pet_care.h` 未动。
+- **正反实测**：
+  - 修复后 `actions/nap_care_deferred_v3550.log`（1019 玩耍）：38 `Care: play ok: mood=95 hunger=76 clean=83 energy=75 exp=8/50 intimacy=12` → 39 `Nap: off reason=care ... poseOut=blend` → 40 `Care: deferred (waking)` → 42 `NapPose: self joint overrides cleared` → 43 `Care: visuals resumed` → 44 `Wave: triggered by care play` → 45 `Wave: chain RightArm ready`；`SUMMARY nap_off=39 care_ok=38 deferred=40 cleared=42 resumed=43 first_chain=45 chain_before_cleared=False`，`ORDER care_ok=38 nap_off=39 cleared=42 chain=45`；抓帧 `nap_care_deferred_v3550_sheet.png`（50/130 ms 帧盘腿/起身过渡时无新爱心，缓出结束后才冒爱心）。
+  - 喂食同类：`nap_care_feed_v3550`：38 `Care: feed ok` → 39 `Nap: off reason=care` → 40 `Care: deferred (waking)` → 42 `cleared` → 43 `Care: visuals resumed`，无 `Wave: chain`。
+  - 取消路径：`_probe_nap_care_drag.py`（打盹中 1019 玩耍，50 ms 后在身体处真实按下并拖拽过缓出）`nap_care_drag_cancel_v3550`：`Care: play ok` → `Nap: off reason=care` → `Care: deferred (waking)` → `NapPose: self joint overrides cleared` → `Care: cancelled (busy)`；`SUMMARY care_play=True deferred=True cancelled=True resumed=False wave_triggers=0 chain=False ok=True`，无挥手/无延迟爱心。
+  - 回归：`_probe_care_awake_reg.py care_awake_play_reg_v3550` 清醒玩耍仍即时 `Care: play ok`（32）→ `Wave: triggered by care play`（33）→ `Wave: chain`（34），无 `Care: deferred`；`_probe_nap_care_reject.py nap_care_reject_reg_v3550` 冷却中拒绝 play、人格切换仍保持睡眠（`still_asleep=True`），有效 feed 才 `Nap: off reason=care` → `Care: deferred (waking)` → `Care: visuals resumed`；`_probe_nap_pat_fade.py nap_pat_reg_v3550` 睡眠头部点击仍 `cleared=43` 后 `wave_trigger=44`/`chain=45`；`_test_nap_click_wake.py` 睡眠点击仍 `Nap: off reason=click ... poseOut=blend`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3550.txt`）。
+- **边界**：本轮只改成功照顾在睡眠/唤醒缓出内的视觉时机；数值、金币、经验、冷却、存档与面板仍即时结算，即使随后拖拽取消视觉；`kCyclePersonality` 与拒绝的照顾不进延迟队列，也不会唤醒；未改 `surprised` 表现、低打扰规则、非头部点击粒子或 `trayNap` 等其他候选；只实测 450×660。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -882,6 +896,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.47 注视压制×环境侧看残留边界修复：把 `ambientLookUntil` 清零从仅 `endNap` 上移到每帧检查（`napping || napPoseBlend > 0 || dragging || quietNow`），免打扰/输入区/全屏/拖拽解除后不再沿旧 glance 方向以满权重 0.55 侧看；未被中断的正常环境侧看仍按 2.3 秒窗口生效
 - v3.5.48 睡眠中托盘问候×唤醒缓出边界修复：打盹中点托盘「打个招呼」先醒来，等 `napPoseBlend` 0.28 秒缓出结束后再冒爱心并装右臂挥手 IK；缓出期间若开始拖拽则取消待触发问候（`Greet: cancelled (busy)`）
 - v3.5.49 睡眠中头部点击×唤醒缓出边界修复：打盹中点击头部先醒来，等 `napPoseBlend` 0.28 秒缓出结束后再冒爱心并装右臂挥手 IK（`Pat: deferred (waking)` → `Wave: triggered by head pat (deferred)`）；摸头数值仍在点击当下结算，缓出期间开始拖拽则取消待触发爱心/挥手（`Pat: cancelled (busy)`）
+- v3.5.50 睡眠中成功照顾×唤醒缓出边界修复：打盹中喂食/清洁/玩耍/工作成功先醒来，数值/金币/存档/面板即时结算，粒子、冲量、表情与玩耍挥手等 `napPoseBlend` 0.28 秒缓出结束后再播放（`Care: deferred (waking)` → `Care: visuals resumed`）；缓出期间开始拖拽则取消待播放视觉（`Care: cancelled (busy)`）
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
