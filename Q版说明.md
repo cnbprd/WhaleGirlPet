@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `BD45CB6F94E4A742F796756046F77CA61444A3A1AFA98127E550075C7E014C39`（`3,792,749 B`，v3.5.61） |
+| 壳 SHA256 | `2AE858D76522C7A72CDD28B61A404707AE8A2B7B219706FC379709C66F9B36C2`（`3,792,749 B`，v3.5.62） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -40,7 +40,7 @@
 
 - 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
 - 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）；若前 4 秒内已手动打盹/躺睡，则取消本次自动问好（日志 `Wave: greeting skipped (sleeping)`），不在睡眠中冒爱心或强行唤醒（v3.5.22）；若 4 秒时正处免打扰/输入/全屏低打扰，则取消本次自动问好并记 `Wave: greeting skipped (low-disturb dnd=… typing=… fullscreen=…)`，解除低打扰后也不会补发（v3.5.25）
-- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中或唤醒缓出内点击非头部身体部位，身体点击的 5 颗 Circle 粒子也等到 0.28 秒坐姿缓出结束再冒（日志 `Tap: deferred (waking)` / `Tap: visuals resumed`，v3.5.51）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；转圈或跳跃进行中点喂食/清洁/玩耍/工作统一忽略（日志 `Care: ignored (busy)`），不扣金币/冷却、不写照顾存档、不冒粒子不改表情，动作结束后再点正常执行（v3.5.52）；启动约 4 秒自动问好若撞上已进行中的照顾临时表情或挥手包络，取消本次问好并分别记 `Wave: greeting skipped (care)` / `Wave: greeting skipped (waving)`，不重置挥手计时、不重复冒爱心（v3.5.53）；转圈或跳跃进行中点非头部身体不再即时冒 5 颗 Circle 粒子，只记 `Tap: ignored (busy)`，动作结束后再点正常（v3.5.54）；托盘双击改回打开设置而非切换显示状态：首次单击造成的可见性翻转会在 `WM_LBUTTONDBLCLK` 时恢复，并吞掉双击尾随的抬起事件（v3.5.55）；打盹中从托盘「表情」子菜单选 Auto/Open/Blink/Smile 不再把睡脸顶开，所选表情会暂存并在醒来后恢复（日志 `Face: deferred while sleeping face=...`，v3.5.56）；清醒时在照顾（喂食/洗澡/陪玩/打工）或环境小开心临时表情生效的 1.6–2.4 秒内改选「表情」，临时表情结束不会再按旧基础表情覆盖掉刚选的 Blink/Open/Smile（v3.5.57）；全屏自动隐藏期间右键托盘（打开菜单再关闭）不再因 `showTrayMenu()` 的 `forceForeground(hwnd_)` 把桌宠自身进程顶成前台而清掉 `fullscreen` 状态、把窗口从自动隐藏里放出来，菜单关闭后前台还给原窗口，退出全屏后仍能恢复显示（v3.5.58）；设置 `WHALE3D_CARE=0` 时照顾功能整体关闭：托盘不再显示「照顾她」子菜单和照顾状态，喂食/洗澡/陪玩/打工/换性格命令被忽略，不加载也不写出 `WHALE3D_CARE_FILE` 存档、不扣数值/不切表情（v3.5.59）；托盘「表情」子菜单与设置窗表情下拉改按用户所选基础表情显示，不再在打盹闭眼或照顾/环境临时表情期间把临时 `blink`/`smile` 当成当前选择；打盹时打开设置直接点「应用」也不会再把基础表情静默改成 Blink，醒来仍恢复原选择（v3.5.60）；`WHALE3D_MULTI_INSTANCE=0` 与其它自动化开关一致按“非 1 即关闭”处理，不再绕过单实例互斥锁，第二次启动会静默退出（v3.5.61）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
+- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中或唤醒缓出内点击非头部身体部位，身体点击的 5 颗 Circle 粒子也等到 0.28 秒坐姿缓出结束再冒（日志 `Tap: deferred (waking)` / `Tap: visuals resumed`，v3.5.51）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；转圈或跳跃进行中点喂食/清洁/玩耍/工作统一忽略（日志 `Care: ignored (busy)`），不扣金币/冷却、不写照顾存档、不冒粒子不改表情，动作结束后再点正常执行（v3.5.52）；启动约 4 秒自动问好若撞上已进行中的照顾临时表情或挥手包络，取消本次问好并分别记 `Wave: greeting skipped (care)` / `Wave: greeting skipped (waving)`，不重置挥手计时、不重复冒爱心（v3.5.53）；转圈或跳跃进行中点非头部身体不再即时冒 5 颗 Circle 粒子，只记 `Tap: ignored (busy)`，动作结束后再点正常（v3.5.54）；托盘双击改回打开设置而非切换显示状态：首次单击造成的可见性翻转会在 `WM_LBUTTONDBLCLK` 时恢复，并吞掉双击尾随的抬起事件（v3.5.55）；打盹中从托盘「表情」子菜单选 Auto/Open/Blink/Smile 不再把睡脸顶开，所选表情会暂存并在醒来后恢复（日志 `Face: deferred while sleeping face=...`，v3.5.56）；清醒时在照顾（喂食/洗澡/陪玩/打工）或环境小开心临时表情生效的 1.6–2.4 秒内改选「表情」，临时表情结束不会再按旧基础表情覆盖掉刚选的 Blink/Open/Smile（v3.5.57）；全屏自动隐藏期间右键托盘（打开菜单再关闭）不再因 `showTrayMenu()` 的 `forceForeground(hwnd_)` 把桌宠自身进程顶成前台而清掉 `fullscreen` 状态、把窗口从自动隐藏里放出来，菜单关闭后前台还给原窗口，退出全屏后仍能恢复显示（v3.5.58）；设置 `WHALE3D_CARE=0` 时照顾功能整体关闭：托盘不再显示「照顾她」子菜单和照顾状态，喂食/洗澡/陪玩/打工/换性格命令被忽略，不加载也不写出 `WHALE3D_CARE_FILE` 存档、不扣数值/不切表情（v3.5.59）；托盘「表情」子菜单与设置窗表情下拉改按用户所选基础表情显示，不再在打盹闭眼或照顾/环境临时表情期间把临时 `blink`/`smile` 当成当前选择；打盹时打开设置直接点「应用」也不会再把基础表情静默改成 Blink，醒来仍恢复原选择（v3.5.60）；`WHALE3D_MULTI_INSTANCE=0` 与其它自动化开关一致按“非 1 即关闭”处理，不再绕过单实例互斥锁，第二次启动会静默退出（v3.5.61）；窗口被拖到工作区顶部以上时点「空投下来」不再先向下闪一帧再弹回，落点已高于常规起落点时原地落地（v3.5.62）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
 - 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
 - 点击头部触发摸头爱心与右手挥手 IK
@@ -970,6 +970,17 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归 `multi_instance_1_reg_v3561`：`=1` 时 A、B 均存活且各有 1 个窗口（`B_RC None B_ALIVE_AFTER True B_WINDOWS 1`），`RESULT PASS`；`face_nap_reg_v3561` 仍 `COMBO_INDEX 1`、醒来 `open`，`RESULT PASS`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3561.txt`）。
 - **边界**：本轮只验证 `WHALE3D_MULTI_INSTANCE=0`（应单实例）与 `=1`（允许多实例）两个值；沿用其它四处既有的 `atoi(v)==1` 约定，`true`/非数字/空字符串均视为非 1（单实例）；未改 mutex 作用域或 headless 豁免逻辑，未测试多用户会话/跨会话同时运行；只实测 450×660。
 
+## 窗口拖到工作区顶部以上时「空投下来」会先向下闪一帧再弹回（v3.5.62-qban）
+
+「深挖bug」继续检查空投落点边界。`DropInState::step()` 在触发空投时无条件把起点设成 `yv = usable.y - wh - 8`，再算 `fallHeight = targetY - yv`。当宠物窗口被拖到工作区上方、当前顶边 `targetY` 已经高于这条常规起落线时（本机 work.top=48、窗口高 660，常规起点 y=-620；把窗口拖到 y=-640，只剩底部 20px 可见），`targetY < yv`，`fallHeight` 变成负数（-20 px）：第一帧 `SDL_SetWindowPosition(x, -620)` 把窗口向下移 20px，下一帧 `yv += vy*dt` 立刻 `>= targetY`，又跳回 -640，形成一帧可见的向下闪烁。
+
+- **缺陷（实测）**：新增 `_probe_drop_top_offscreen.py`（450×660，`WHALE3D_MULTI_INSTANCE=1`、`WHALE3D_CARE=0`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`WHALE3D_DROPIN_TRACE=1`；`SetWindowPos` 把窗口放到 x=300,y=-640 后用 2ms 采样线程记录窗口 top，同时 PostMessage `1015` 触发空投）。修复前 `actions/bug_drop_top_offscreen.log` 对应 summary：`WORK_TOP 48 START_Y_FORMULA -620`，`BEFORE_Y -640 TARGET_Y -640 AFTER_Y -640`，`DROP_FROM_TO_FALL -620 -640 -20`，`EARLY_MIN_MAX_Y -640 -620`，`SAMPLES_BEYOND_TARGET [-620, ...] COUNT 13`，日志 `drop: from y=-620 to y=-640 (-20 px)`，`RESULT FAIL`。
+- **修复**：只改 `hosts/win-shell/main.cpp`（8 增 1 删）：`const int launchY = usable.y - wh - 8; yv = static_cast<float>(std::min(launchY, targetY));`，保证起点永不低于落点；落点高于常规起落线时 `fallHeight=0`、下一步原地落地，不再先向下弹一帧。备份 `build\qban_v1\_backup_main_pre_drop_top.cpp`（`197,911 B / C5EA0E402EBBDBAC65811208621ED10B91ED7201BAC91EA9837AFEF5B14CB4C8`）。`shell_ui.cpp/.h`、`wg3d.dll`、模型、`pet_care.h`、`face_mode.h` 未动；空投重力、目标 x/y、落地挤压粒子与 `onLand` 回调未改。
+- **正反实测**：
+  - 修复后 `actions/drop_top_offscreen_fixed_v3562.summary.txt`：`EXPECTED_FROM -640`，`DROP_FROM_TO_FALL -640 -640 0`，`EARLY_MIN_MAX_Y -640 -640`，`SAMPLES_BEYOND_TARGET [] COUNT 0`，日志 `drop: from y=-640 to y=-640 (0 px)` → `drop: landed at y=-640 impact=87 px/s`，`RESULT PASS`；不再出现 -620 帧。
+  - 回归：`reg_drop_top_v3562` 普通顶部窗口（y=0）仍 `drop: from y=-620 to y=0 (620 px)`，随后逐帧下落；`_probe_drop_busy.py` 仍 `Drop: ignored (busy)`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3562.txt`）。
+- **边界**：本轮只修“窗口顶边高于常规起落线”时的第一帧向下闪烁，落点仍保持当前 targetY（不把窗口拉回屏内）；无坠落空间时 `fallHeight=0` 并立即落地，日志仍写 `from y=... to y=... (0 px)`；未改空投重力/粒子/落点/与打盹·转圈·跳跃·问候的既有守卫；只实测 450×660、work.top=48、y=-640 与 y=0，未测 150×220、多显示器或其它 DPI。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -1047,6 +1058,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.59 `WHALE3D_CARE=0` 关闭边界修复：关闭后托盘隐藏「照顾她」子菜单与照顾状态、忽略全部照顾命令、不加载/不写 `WHALE3D_CARE_FILE`（即使显式指定）、不扣数值/不切表情/不冒粒子；默认照顾路径与 `WHALE3D_CARE=1` 不变
 - v3.5.60 基础表情偏好显示边界修复：托盘「表情」勾选与设置窗表情下拉改读用户基础选择 `facePref_`，不再显示打盹闭眼或照顾临时表情；打盹中打开设置直接点「应用」不会再把基础表情改成 Blink，醒来仍恢复 `Open`（只验证设置窗下拉/应用/醒来链路，托盘勾选仅代码同源）
 - v3.5.61 多实例开关解析修复：`WHALE3D_MULTI_INSTANCE` 全部按 `atoi(v)==1` 判断，`=0`/非 1 不再绕过单实例互斥锁，第二次窗口化启动静默退出；`=1` 仍允许多实例（只验证 0/1 两个值，沿用既有数值语义）
+- v3.5.62 空投顶部边界修复：窗口被拖到工作区顶部以上、落点高于常规起落线时，空投起点取 `min(usable.y - wh - 8, targetY)`，不再先向下闪一帧再弹回；无坠落空间时原地落地（`from y=... to y=... (0 px)`）；未改空投重力/粒子/落点（只验证 450×660 与 y=-640/y=0）
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
