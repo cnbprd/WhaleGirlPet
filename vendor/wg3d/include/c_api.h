@@ -881,6 +881,19 @@ int32_t wg3d_c_runtime_model_spring_collider_collision_stats(
 int32_t wg3d_c_runtime_model_spring_chain_collider_collision_stats(
     const wg3d_runtime* runtime, int32_t model, int32_t chain_index,
     int32_t collider_index, int32_t* out_pushes, float* out_worst_depth);
+/* 0.174.0 deepest spring chain x collider contact detail for the latest
+ * update. When (chain_index, collider_index) is valid and touched at
+ * least once, writes the pre-push spring joint centre in model space
+ * (3 floats), the chain-local joint index (0 = root, chain length - 1
+ * = tip) and the deepest pre-push penetration in metres, then returns 1.
+ * Returns 0 for an invalid runtime/model/chain/collider index, a NULL
+ * output, or when the pair had no contact in the latest update; outputs
+ * are written only on success. The point and joint index belong to the
+ * single deepest push for that pair (the first encountered on a tie). */
+int32_t wg3d_c_runtime_model_spring_chain_collider_contact(
+    const wg3d_runtime* runtime, int32_t model, int32_t chain_index,
+    int32_t collider_index, float* out_xyz, int32_t* out_joint_index,
+    float* out_depth);
 int32_t wg3d_c_runtime_model_set_spring_enabled(wg3d_runtime* runtime,
                                                 int32_t model,
                                                 int32_t enabled);

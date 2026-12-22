@@ -362,6 +362,18 @@ public:
                                            int colliderIndex,
                                            int& pushes,
                                            float& worstDepth) const;
+    // 0.174.0 deepest chain x collider contact detail for the latest
+    // update. For a valid pair that had at least one contact, returns
+    // true and writes the pre-push spring joint centre in model space,
+    // the chain-local joint index (0 = root, chain length - 1 = tip)
+    // and the deepest pre-push penetration in metres. The position and
+    // joint index belong to the single deepest push for that pair (the
+    // first encountered on a tie). Returns false for an invalid chain
+    // or collider index, a NULL contact array, an unloaded model, or a
+    // pair with no contact; outputs are written only on success.
+    bool springChainColliderContact(int chainIndex, int colliderIndex,
+                                    float contact[3], int& jointIndex,
+                                    float& depth) const;
     bool usesVrm() const;
     const std::string& error() const;
 
