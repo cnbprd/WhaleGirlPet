@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `9173F9D15353BB4507767BB99627F5CA43B40E34C147A5B0CF11BFBADA26388A`（`3,781,266 B`，v3.5.41） |
+| 壳 SHA256 | `013F4016898A941F3C91FC1CEC339B7513A8D1A320BEC8BC6D44D0156A674639`（`3,781,266 B`，v3.5.42） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -712,6 +712,17 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_probe_nap_gaze.py nap_gaze_reg_v3541` 睡眠中仍 `look: active=0 weight=0.00`，唤醒缓出结束 `cleared` 后 `look: active=1 weight=0.50`；`_probe_wake_wander.py wake_wander_reg_v3541` 仍 `NapPose: self joint overrides cleared` → `wander: paused=0`，缓出期间 `dx=0`（t≈0.04/0.21 s），之后才移动；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3541.txt`，`actions_release/summary.json` 8 键）。
 - **边界**：本轮只抑制打盹/躺睡及 `napPoseBlend > 0.0f` 唤醒缓出窗口内的鼠标注视与环境注视目标权重；不拦清醒后正常注视、不拦拖拽、不改情绪注视/照顾表情与挥手 IK、不改漫步/转圈/跳跃/空投/睡眠/照顾/低打扰逻辑；环境注视分支与鼠标分支共用 `gazeSuppressed`，但探针只直接验证了窗口内鼠标注视；只测 450×660、托盘 1025 唤醒，点击/计时/照顾/问候共用同一 `napPoseBlend` 路径但未逐一抓帧；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
 
+## 启动 4 秒问好撞上拖拽仍会挥手冒爱心（v3.5.42-qban）
+
+「深挖bug」离开唤醒缓出边界，转去审计启动问好的其它忙态：v3.5.22/25/33/38 已分别让启动 4 秒自动问好跳过打盹、低打扰、空投、转圈/跳跃与唤醒缓出，但**没有检查 `dragging`**。如果主人在启动后的前 4 秒内把桌宠拎起来（这是首次启动很常见的动作：先把桌子上的她拖到顺手的位置），到 4.0 秒时自动问好仍会执行：`waveUntil = t + 1.8f`、一次 `Wave: triggered by greeting`、9 颗爱心粒子、安装右臂挥手 IK——她一边被拎着一边抬手挥手并冒爱心，拖拽手感与抬臂动作相互打架。
+
+- **缺陷（实测）**：`_probe_startup_drag.py bug_startup_drag_v3541`（450×660，`WHALE3D_MULTI_INSTANCE=0`、`WHALE3D_GREET=1`、`WHALE3D_LOWDISTURB=0`；1.1 s 时在窗口左下空白区按下左键并拖动 `+70,-30`，持续按住到 4 s 之后；按下点避开头部，日志无 `pick:`/`Wave: triggered by head pat` 干扰）。按住期间日志：`Wave: triggered by greeting` → `Wave: chain RightArm ready target=(-0.249,0.990,0.099)` → `Wave: finger frame unavailable on this body`，之后才是松手的 `Dynamics release`。抓帧 `bug_startup_drag_v3541_sheet.png` 可见被按住期间右手抬起并冒出粉色爱心。
+- **修复**：`hosts/win-shell/main.cpp` 的启动 `greetPending && t >= 4.0f` 分支在 `waking` 守卫后、低打扰守卫前增加 `else if (dragging) { SDL_Log("Wave: greeting skipped (dragging)"); }`。沿用启动问好“一次性、跳过不补发”的既有语义：被拎着时取消本次问好，放下后不延迟补发。备份 `build\qban_v1\_backup_shell_pre_greetdrag.cpp`（186,259 B）。仅改壳层启动问好分支（+5 行），不改拖拽/动力学、挥手时长/IK/爱心粒子、显式托盘「打个招呼」与其它启动跳过条件，模型与 `wg3d.dll` 未动。
+- **正反实测**：
+  - 修复后 `actions/startup_drag_fixed_v3542.log`：同样从 1.12 s 按住左下空白区并拖到 5.4 s 之后，全程只出现 `Wave: greeting skipped (dragging)`，无 `Wave: triggered by greeting`、无 `Wave: chain RightArm ready`、无爱心；松手后的 `Dynamics release` 之后也没有延迟补发的 `Wave:` 行。抓帧 `startup_drag_fixed_v3542_sheet.png` 显示被按住期间双臂自然下垂、无爱心。
+  - 回归：`_test_startup_greet_nodrag.py startup_nodrag_reg_v3542` 普通启动不拖拽仍正常 `Wave: triggered by greeting` → `Wave: chain RightArm ready ...`；`_probe_wake_gaze.py wake_gaze_reg_v3542` 唤醒缓出 6/6 轮无注视提前恢复（`cycles_with_gaze_active_before_pose_cleared=0`）；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3542.txt`，`actions_release/summary.json` 8 键）。
+- **边界**：本轮只让启动 4 秒一次性问好检查 `dragging`；不拦用户显式托盘「打个招呼」、头部点击摸头在拖拽中的既有行为，不改拖拽动力学与挥手包络，不动打盹/低打扰/空投/转圈/跳跃/唤醒缓出的启动跳过逻辑；只实测 450×660 与左下空白区起拖，未复测 150×220；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -769,6 +780,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.39 摸头×主动作/唤醒缓出边界修复：转圈或跳跃进行中真实鼠标点击头部只记 `Pat: ignored (busy)`，点醒后 0.28 s 姿态缓出内点击坐姿头部只记 `Pat: ignored (waking)`，不再冒爱心、触发挥手或写入摸头数值；动作结束后再摸头正常。睡眠中点击仍先唤醒并摸头，非头部点击粒子与拖拽不受影响
 - v3.5.40 漫步×唤醒缓出边界修复：打盹/躺睡及点醒后 0.28 s 姿态缓出（`napPoseBlend > 0.0f`）期间自动漫步保持暂停，窗口不再在盘腿坐姿缓出时横向滑行、步态不再爬升；`NapPose: self joint overrides cleared` 后自动恢复漫步。拖拽与用户主动动作不受影响
 - v3.5.41 注视×唤醒缓出边界修复：打盹/躺睡及点醒后 0.28 s 姿态缓出（`napPoseBlend > 0.0f`）期间鼠标注视与环境注视保持关闭（`look: active=0 weight=0.00`），不再在仍盘腿坐姿时提前转头跟随指针；`NapPose: self joint overrides cleared` 后恢复正常跟随。清醒注视、拖拽与用户主动动作不受影响
+- v3.5.42 启动问好×拖拽边界修复：启动约 4 秒的一次性自动问好若正好撞上主人按住拖动宠物，记 `Wave: greeting skipped (dragging)` 并取消本次问好，不再在手里抬手挥手或冒爱心；放下后不延迟补发。普通不拖拽启动仍正常 `Wave: triggered by greeting`，显式托盘「打个招呼」不受影响
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
