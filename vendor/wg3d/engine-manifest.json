@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "2dbc30a19e08107c5b05f73f6e5f64461a1dac60",
-  "source_commit_subject": "release: v0.174.0 spring chain-collider contact point and joint",
-  "source_tag": "v0.174.0",
+  "source_commit": "eec6058f1ce79bda7e93a5acf27b60b9264fe1ee",
+  "source_commit_subject": "release: v0.175.0 spring chain-collider contact geometry (center, normal, surface point)",
+  "source_tag": "v0.175.0",
   "source_branch": "main",
-  "api_version": "0.174.0",
-  "api_version_int": 17400,
+  "api_version": "0.175.0",
+  "api_version_int": 17500,
   "c_abi_version": 1,
-  "built_at": "2026-12-22T17:44:28+08:00",
+  "built_at": "2026-12-22T19:59:22+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4100372,
-    "sha256": "6A9EA9DB3AF0FE1A5C269D8A830617BC1A9A351B815C0C1391A4C2C0F680744F"
+    "bytes": 4106160,
+    "sha256": "D0715E1E8742C7126A00B06D191686AEABAB21F4AEEBCB8B84D71FF024593B18"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 625016,
-    "sha256": "8000C9922BA00569814185D379D8488BACB2793A7EAE12A0C83EFDD0205BD303"
+    "bytes": 625132,
+    "sha256": "1CF2476B68ED8D9B1B171A39666389DAF0A8F9DD6C66D68559284F0F31251A1C"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

@@ -894,6 +894,21 @@ int32_t wg3d_c_runtime_model_spring_chain_collider_contact(
     const wg3d_runtime* runtime, int32_t model, int32_t chain_index,
     int32_t collider_index, float* out_xyz, int32_t* out_joint_index,
     float* out_depth);
+/* 0.175.0 contact geometry for the same deepest spring chain x collider
+ * push reported by wg3d_c_runtime_model_spring_chain_collider_contact().
+ * When the pair is valid and touched at least once, writes the collider
+ * sphere centre in model space (3 floats), the unit push-out normal from
+ * the collider centre toward the pre-push joint centre (3 floats), and the
+ * collider sphere surface point along that normal (3 floats), then returns
+ * 1. Returns 0 for an invalid runtime/model/chain/collider index, a NULL
+ * output, or when the pair had no contact in the latest update; outputs
+ * are written only on success. Values belong to the single deepest push
+ * for the pair (the first encountered on a tie); the pre-push joint
+ * centre equals surface point minus normal times depth. */
+int32_t wg3d_c_runtime_model_spring_chain_collider_contact_geometry(
+    const wg3d_runtime* runtime, int32_t model, int32_t chain_index,
+    int32_t collider_index, float* out_collider_center, float* out_normal,
+    float* out_surface_point);
 int32_t wg3d_c_runtime_model_set_spring_enabled(wg3d_runtime* runtime,
                                                 int32_t model,
                                                 int32_t enabled);

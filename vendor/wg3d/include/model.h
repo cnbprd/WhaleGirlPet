@@ -374,6 +374,21 @@ public:
     bool springChainColliderContact(int chainIndex, int colliderIndex,
                                     float contact[3], int& jointIndex,
                                     float& depth) const;
+    // 0.175.0 contact geometry for the same deepest chain x collider push
+    // reported by springChainColliderContact(). For a valid pair that had
+    // at least one contact, returns true and writes the collider sphere
+    // centre in model space at that push, the unit push-out normal pointing
+    // from the collider centre toward the pre-push joint centre, and the
+    // sphere surface point on the collider along that normal. The values
+    // belong to the single deepest push for the pair (the first encountered
+    // on a tie); contact = surfacePoint - normal * depth. Returns false for
+    // an invalid chain or collider index, a NULL output array, an unloaded
+    // model, or a pair with no contact; outputs are written only on success.
+    bool springChainColliderContactGeometry(int chainIndex,
+                                            int colliderIndex,
+                                            float colliderCenter[3],
+                                            float normal[3],
+                                            float surfacePoint[3]) const;
     bool usesVrm() const;
     const std::string& error() const;
 
