@@ -338,6 +338,12 @@ public:
                             int& jointSlot) const;
     bool springColliderCenter(int index, float center[3]) const;
     bool springCollisionStats(int& pushes, float& worstDepth) const;
+    // 0.171.0 per-chain collision stats for the latest update: pushes and
+    // deepest pre-push penetration for one spring chain (same index order as
+    // springCount()). Both are zero when that chain had no contact. Returns
+    // false for an invalid chain index or when the model is not loaded.
+    bool springChainCollisionStats(int index, int& pushes,
+                                   float& worstDepth) const;
     bool usesVrm() const;
     const std::string& error() const;
 
