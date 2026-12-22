@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `E0CC5C81B0A8712C9223DADA5B3E5D616027C7FC9AC2CF36100BD78770E5FF0A`（`3,779,730 B`，v3.5.35） |
+| 壳 SHA256 | `0FC438168F12DD473AF208D7EDA1B15E2B998D1CC178150B6263D81E1F18DC83`（`3,779,218 B`，v3.5.36） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -632,7 +632,18 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
 - **正反实测**：
   - 修复后 `actions/drop_wave_fixed_v3535.log`：`Wave: triggered by tray greet` 后 0.3 s 发 1015，日志立即出现 `Wave: cancelled (drop)` → `drop: from ...`；`WHALE3D_WAVE_TRACE=1` 显示取消后 `wave_left` 转负，落地帧手部位置已回到静止位 `(-0.383,0.396,0.048)`；抓帧 `drop_wave_fixed_v3535_sheet.png` 坠落/落地段手臂恢复下垂，不呈挥手姿态；落地后再点 1016 正常 `Wave: triggered by tray greet` + `Wave: chain RightArm ready`。
   - 回归：`_probe_drop_busy.py drop_spin_reg_v3535 1023`（转圈中空投仍 `Drop: ignored (busy)`、动作结束后重试正常落地）、`_probe_greet_drop.py explicit greet_drop_explicit_v3535`（坠落中问候仍 `Greet: ignored (busy)`、落地后正常）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3535.txt`，`actions_release/summary.json` 更新）。
-- **边界**：本轮只取消空投开始时正在播放的挥手包络；不提前清除已生成的爱心粒子（随既有生命周期淡出），不改挥手 1.8 s 时长/IK/目标与 0.50 s 淡出曲线、不改空投重力/落点/粒子；坠落中喂食/洗澡/玩球/打工的数值与粒子仍允许（其中玩球挥手会被本守卫取消，其它照顾粒子与表情窗口不改）；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
+- **边界**：本轮只取消空投开始时正在播放的挥手包络；不提前清除已生成的爱心粒子（随既有生命周期淡出），不改挥手 1.8 s 时长/IK/目标与 0.50 s 淡出曲线、不改空投重力/落点/粒子；坠落中喂食/洗澡/玩球/打工的数值与粒子仍允许（其中玩球挥手会被本守卫取消，其它照顾粒子与表情窗口不改；此项已在 v3.5.36 统一收口）；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
+
+## 空投坠落途中照顾动作仍会执行并消耗资源（v3.5.36-qban）
+
+「深挖bug」继续统一空投坠落期间的互斥语义：v3.5.32–v3.5.35 已分别拦住坠落中/逆序的转圈、跳跃、问候与挥手，但托盘的喂食、洗澡、陪她玩球、去打工在坠落期间没有 busy 守卫。实测坠落中能成功执行照顾动作：半空冒出爱心/气泡/水环、切成微笑脸、触发挤压冲量并立即写入数值、扣金币/进展/冷却；落地后想再点还被冷却拒绝或已扣费，属于真实的状态与资源错位，不只是观感问题。
+
+- **缺陷（实测）**：`_probe_drop_care.py bug_drop_care_feed_v3535 1017`（450×660，空投后约 0.18 s 发喂食）：日志 `drop: from y=-620 to y=390 (1010 px)` → `Care: requested from the tray: feed` → `Care: feed ok: hunger=100 mood=86 energy=87 coins=24 exp=6/50 intimacy=11` → 落地；抓帧 `actions/bug_drop_care_feed_v3535_sheet.png` 坠落段可见头顶爱心与微笑脸。`bug_drop_care_play_v3535 1019` 同样在半空 `Care: play ok`，落地后重试直接 `Care: play rejected: cooldown=19.0s`（冷却被空中这次提前消耗）。
+- **修复**：`hosts/win-shell/main.cpp` 的 `careCmd` 处理入口（包裹 `care.apply(cmd)` 及其唤醒/粒子/冲量/表情/存档/UI 更新整段）前增加 `if (dropIn.flag.load() || dropIn.active) { SDL_Log("Care: ignored (busy)"); } else { ... }`；空投请求已排队或坠落进行中时，一切照顾命令（喂食/洗澡/陪玩/打工/换性格）都不执行、不扣费、不写存档、不生成粒子、不改表情与数值（备份 `build\qban_v1\_backup_shell_pre_dropcare.cpp` 182,147 B）。仅改壳层空投×照顾互斥，不改 `pet_care.h` 数值/冷却、不改照顾粒子与表情时长、不改空投/挥手/旋转/跳跃/睡眠/低打扰、模型与 `wg3d.dll` 未动。
+- **正反实测**：
+  - 修复后 `actions/drop_care_fixed_feed_v3536.log`、`drop_care_fixed_clean_v3536.log`、`drop_care_fixed_play_v3536.log`、`drop_care_fixed_work_v3536.log`：坠落中发 1017/1018/1019/1020 均只记 `Care: ignored (busy)` → `drop: landed ...`，落地后再发同一命令全部正常执行（`Care: feed ok` / `Care: clean ok` / `Care: play ok` / `Care: work ok`）；`drop_care_fixed_feed_v3536_sheet.png` 第 1–4 格坠落/落地段无爱心、无提前微笑，落地重试后才出现爱心。
+  - 回归：`_probe_drop_busy.py drop_spin_reg_v3536 1023`（转圈中空投仍 `Drop: ignored (busy)`，结束后正常落地）、`_probe_drop_wave.py drop_wave_reg_v3536`（问候后空投仍 `Wave: cancelled (drop)`，落地后再问候正常）、`_probe_greet_drop.py greet_drop_explicit_v3536`（坠落中问候仍 `Greet: ignored (busy)`）、`_probe_care_nap.py`（非坠落时 `Care: feed ok` 与打盹唤醒链路未受影响）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3536.txt`，`actions_release/summary.json` 更新）。
+- **边界**：本轮只让空投排队/坠落期间的照顾命令统一 `Care: ignored (busy)`；不改坠落前已生成的粒子（随既有生命周期淡出）、不排队不补发、不改非坠落状态下照顾动作与冷却/数值/唤醒；托盘转圈/跳跃仍拒绝重复触发、空投/旋转/跳跃/问候互斥保持 v3.5.32–v3.5.35 行为；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
 
 ## 重新烘焙（三步）
 
@@ -685,6 +696,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.33 空投×问候边界修复：空投坠落途中点「打个招呼」记 `Greet: ignored (busy)`，启动 4 秒问好撞上坠落记 `Wave: greeting skipped (dropping)` 并直接取消，不再半空挥手冒爱心；落地后再点「打个招呼」正常执行
 - v3.5.34 转圈/跳跃×空投边界修复：转圈或跳跃进行中点「空投下来」记 `Drop: ignored (busy)` 并丢弃本次请求，动作结束后再点正常空投；与 v3.5.32 的“坠落中拒绝转圈/跳跃”形成双向互斥
 - v3.5.35 挥手×空投边界修复：空投开始时若已有问候/摸头/陪玩挥手的 `waveUntil` 包络在播放，记 `Wave: cancelled (drop)` 并立即结束挥手（沿用 0.50 s IK 淡出收臂），坠落/落地段不再挥手；空投请求仍正常执行，落地后再问候正常
+- v3.5.36 照顾×空投边界修复：空投请求已排队或坠落进行中时，喂食/洗澡/陪她玩球/去打工/换性格统一记 `Care: ignored (busy)`，不执行、不扣金币/冷却、不写存档、不生成爱心/气泡/水环粒子、不改临时表情与数值；落地后再点正常执行（修复前半空会 `Care: feed/play ok`、冒爱心微笑，并提前消耗冷却/金币）
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
