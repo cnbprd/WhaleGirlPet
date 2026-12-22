@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `49A88B8BA601C80FA33FC89C42EA6E66861C08EA6009B96B232924AA69F2A172`（`3,789,165 B`，v3.5.54） |
+| 壳 SHA256 | `B7CC2FD9EB79044F8944A5A1DB96C10A1F70246A3DDC48B6DF2F97F29A32410C`（`3,789,677 B`，v3.5.55） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -40,7 +40,7 @@
 
 - 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
 - 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）；若前 4 秒内已手动打盹/躺睡，则取消本次自动问好（日志 `Wave: greeting skipped (sleeping)`），不在睡眠中冒爱心或强行唤醒（v3.5.22）；若 4 秒时正处免打扰/输入/全屏低打扰，则取消本次自动问好并记 `Wave: greeting skipped (low-disturb dnd=… typing=… fullscreen=…)`，解除低打扰后也不会补发（v3.5.25）
-- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中或唤醒缓出内点击非头部身体部位，身体点击的 5 颗 Circle 粒子也等到 0.28 秒坐姿缓出结束再冒（日志 `Tap: deferred (waking)` / `Tap: visuals resumed`，v3.5.51）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；转圈或跳跃进行中点喂食/清洁/玩耍/工作统一忽略（日志 `Care: ignored (busy)`），不扣金币/冷却、不写照顾存档、不冒粒子不改表情，动作结束后再点正常执行（v3.5.52）；启动约 4 秒自动问好若撞上已进行中的照顾临时表情或挥手包络，取消本次问好并分别记 `Wave: greeting skipped (care)` / `Wave: greeting skipped (waving)`，不重置挥手计时、不重复冒爱心（v3.5.53）；转圈或跳跃进行中点非头部身体不再即时冒 5 颗 Circle 粒子，只记 `Tap: ignored (busy)`，动作结束后再点正常（v3.5.54）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
+- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中或唤醒缓出内点击非头部身体部位，身体点击的 5 颗 Circle 粒子也等到 0.28 秒坐姿缓出结束再冒（日志 `Tap: deferred (waking)` / `Tap: visuals resumed`，v3.5.51）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；转圈或跳跃进行中点喂食/清洁/玩耍/工作统一忽略（日志 `Care: ignored (busy)`），不扣金币/冷却、不写照顾存档、不冒粒子不改表情，动作结束后再点正常执行（v3.5.52）；启动约 4 秒自动问好若撞上已进行中的照顾临时表情或挥手包络，取消本次问好并分别记 `Wave: greeting skipped (care)` / `Wave: greeting skipped (waving)`，不重置挥手计时、不重复冒爱心（v3.5.53）；转圈或跳跃进行中点非头部身体不再即时冒 5 颗 Circle 粒子，只记 `Tap: ignored (busy)`，动作结束后再点正常（v3.5.54）；托盘双击改回打开设置而非切换显示状态：首次单击造成的可见性翻转会在 `WM_LBUTTONDBLCLK` 时恢复，并吞掉双击尾随的抬起事件（v3.5.55）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
 - 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
 - 点击头部触发摸头爱心与右手挥手 IK
@@ -888,6 +888,19 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：`_probe_body_awake_reg.py body_awake_reg_v3554` 清醒身体点击仍 `pick: joint=leftShoulder dist=3.271 kind=body`、`SUMMARY body_pick=True deferred=False ok=True`；`_probe_pat_action.py pat_spin_reg_v3554 1023 0.12` 站立摸头仍 `Wave: triggered by head pat`，转圈中点头只记 `Pat: ignored (busy)`；`_probe_nap_body_fade.py nap_body_reg_v3554 470` 睡眠身体点击仍 `SUMMARY y=470 pick=37 kind=body off=39 tap_deferred=38 cleared=43 tap_resumed=44 pick_before_cleared=True resumed_before_cleared=False`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3554.txt`）。
 - **边界**：本轮只拦转圈/跳跃进行中的非头部点击粒子；`MOUSE_BUTTON_DOWN` 的 `applyImpulse(0.75)` 按压反馈、旋转水环与跳跃起跳/落地粒子、醒来缓出内身体点击延迟（v3.5.51）、头部摸头（v3.5.39）与照顾守卫（v3.5.52）保持既有行为；未改 `surprised` 表现、低打扰规则、`trayNap` 或代码签名；只实测 450×660。
 
+## 托盘双击隐藏态会短暂显示、并在设置关闭后反向切换（v3.5.55-qban）
+
+「深挖bug」复查已知限制里的托盘双击：隐藏态双击托盘时，Windows 先派发一次 `WM_LBUTTONUP`，`shell_ui.cpp` 立即 `setWindowVisible(true)` 把桌宠显示出来；随后 `WM_LBUTTONDBLCLK` 打开阻塞式设置窗，主窗在设置期间保持可见；设置关闭后，双击尾随的第二次 `WM_LBUTTONUP` 才被处理，又把 `visible_` 从 true 切回 false（可见态双击则相反，关闭设置后桌宠消失）。用户看到隐藏桌宠闪出、停在设置窗后面，关掉设置后又莫名回到隐藏/消失，属于托盘双击“打开设置”与单击“显示/隐藏”语义冲突。
+
+- **缺陷（实测）**：`_probe_tray_dbl_hidden.py`（真实鼠标点托盘）修复前输出 `before True` → 单次点击隐藏 `False` → 双击第一下抬起 `True`（设置 0）→ 第二次按下 `True`（设置 0）→ 第二次抬起 `True`（设置 1、设置窗打开）→ 关闭设置 `False` → 再单次点击 `True`；日志依次 `Tray visibility: visible=1` → `Settings models: ...` → `Tray visibility: visible=0`，即设置窗打开期间隐藏桌宠被强制显示，关闭设置后又被尾随抬起事件反向隐藏。
+- **修复**：`hosts/win-shell/shell_ui.cpp` 与 `shell_ui.h` 记录首次 `WM_LBUTTONUP` 前的 `visible_`/`autoHidden_`；`WM_LBUTTONDBLCLK` 时若前一次抬起已翻转可见性，则先恢复原状态再 `showSettings()`，并置 `traySuppressNextUp_` 吞掉双击尾随的那次 `WM_LBUTTONUP`；`WM_LBUTTONDOWN` 清除陈旧的抑制标记，避免影响下一次真实单击。日志新增 `Tray: double-click restored visibility visible=... autoHidden=...` 与 `Tray: double-click trailing up ignored`。备份 `build\qban_v1\_backup_shellui_pre_dblclick.cpp`（52,070 B / `BB55BB69E6AC8BF6626B3577B282AB2A01AF3E465D43A9CB80118FEEED266B9E`）与 `_backup_shellui_pre_dblclick.h`（5,511 B / `10DD79E06CEA5279EFA6ADAEFAA86796C6574A4A92B46C6B197423DB573F36AF`）。模型、`wg3d.dll`、`pet_care.h` 未动。
+- **正反实测**：新增 `_probe_tray_dbl_fix.py`（450×660，真实鼠标点托盘；hidden/visible/single 三场景）。
+  - 隐藏态双击 `tray_dbl_fixed_hidden_v3555`：`before visible=1` → 单次隐藏 `0` → 第一下抬起 `1` → 第二次按下恢复 `0`（设置 0）→ 第二次抬起 `0`（设置 1）→ 关闭设置 `0` → 再单次点击 `1`；日志 `Tray visibility: visible=1` → `Tray: double-click restored visibility visible=0 autoHidden=0` → `Settings models: ...` → `Tray: double-click trailing up ignored`，设置窗期间桌宠保持隐藏，关闭后不再反向切换。
+  - 可见态双击 `tray_dbl_fixed_visible_v3555`：`before visible=1` → 第一下抬起 `0` → 第二次按下恢复 `1`（设置 0）→ 第二次抬起 `1`（设置 1）→ 关闭设置 `1` → 再单次点击 `0`；设置窗期间与关闭后桌宠都保持原可见状态，下一次单击仍能隐藏。
+  - 单击回归 `tray_single_reg_v3555`：`before 1` → 单次隐藏 `0` → 再次单击显示 `1`（设置 0），单击即时显示/隐藏语义不变。
+  - 回归：`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3555.txt`）。
+- **边界**：本轮只修托盘双击的可见性恢复与尾随抬起抑制；双击第一下抬起仍会短暂显示/隐藏到第二次按下触发 `WM_LBUTTONDBLCLK` 为止（系统双击间隔内的瞬时闪动仍属已知限制），但不再在设置窗打开期间保持错误可见性，也不会在设置关闭后反相切换；单击显示/隐藏、全屏自动隐藏、免打扰、设置窗本身、托盘菜单均未改；未改 `surprised` 表现、低打扰规则、`trayNap` 或代码签名；只实测 450×660。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -958,6 +971,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.52 转圈/跳跃进行中照顾动作×主动作边界修复：转圈或跳跃播放中点喂食/清洁/玩耍/工作统一记 `Care: ignored (busy)`，不扣金币/冷却、不写照顾存档、不冒粒子/改表情/挥手，动作结束后再点正常执行
 - v3.5.53 启动自动问好×照顾临时表情/已播放挥手边界修复：启动约 4 秒问好撞上 `careFace` 窗口记 `Wave: greeting skipped (care)`，撞上 `waveUntil` 挥手包络记 `Wave: greeting skipped (waving)`，取消本次问好、不重置挥手计时、不重复冒爱心
 - v3.5.54 转圈/跳跃进行中非头部身体点击×主动作边界修复：转圈或跳跃播放中点非头部身体只记 `Tap: ignored (busy)`，不再额外冒 5 颗 Circle 粒子，动作结束后再点正常执行
+- v3.5.55 托盘双击可见性边界修复：隐藏态或可见态双击托盘时，首次单击造成的可见性翻转会在 `WM_LBUTTONDBLCLK` 恢复原状态并吞掉尾随的抬起事件，设置窗期间保持原隐藏/可见状态、关闭设置后不再反相切换，下一次单击仍即时生效；第一次抬起至第二次按下之间仍会有系统双击间隔内的瞬时闪动（已知限制）
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
