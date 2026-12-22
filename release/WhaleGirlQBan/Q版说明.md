@@ -21,7 +21,7 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.84 壳 3,796,419 B / SHA-256 `BB051253344E4E7BBAD06B13E68403556E98458E915DAA4AB053003822547D60`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.85 壳 3,799,550 B / SHA-256 `62DDC55D8CF797E0B4C74AD1DF174656ADB9097E0EA10DF364940E67D5B778EE`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
 | 壳 SHA256 | `370EF7218664FA8F8CEE89B625B7BF5628DA8CF81AD900ACC8AC26BE77025C02`（`3,796,916 B`，v3.5.79） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
@@ -1055,6 +1055,23 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 打盹没有冻结 base clip：打盹前已在 walk 或打盹中从托盘选 Walk 会睡梦走并带进醒来后（v3.5.85-qban）
+
+`walk` 是 base clip，打盹只叠加闭眼表情与腿/手臂关节姿态，不冻结 base clip。因此有两条路径会让睡眠模型继续跑 `walk`：一是清醒时按调试 `W` 切到 walk 后再打盹，`startNap`/`trayLie` 不清已有 clip；二是打盹中从托盘「动作」子菜单选 Walk，`shell_ui.cpp` 直接调用 `model_->setClip()`，不检查打盹状态。两条路径都会睡梦中摆臂、并让 `clip=walk` 残留到醒来后。修复只改壳 `hosts/win-shell/main.cpp`，不改引擎 `wg3d.dll`、模型、表情或睡眠姿态逻辑。
+
+- **缺陷（实测，v3.5.84 下载包 `whale3d.exe` `BB051253...`）**：
+  - 打盹前已 walk：`_probe_nap_from_walk_v3585.py` 在 450×660、`open`、`WHALE3D_CARE=0` 下先按 W 切 walk，再经托盘 `ID_TRAY_NAP` 打盹/唤醒；`actions/bug_nap_from_walk_baseline_v3584.summary.txt` 记录 `walk_pre=walk nap_clip=walk nap_face=blink wake_clip=walk wake_face=open`、`PASS=False`，日志 `Nap: on duration=20.0s face=blink` 后仍 `fps ... clip=walk`。
+  - 打盹中从托盘选 Walk：`_probe_nap_tray_clip_v3585.py` 在坐姿打盹中发 `WM_COMMAND 1101`（托盘 Clip 子菜单 index 1 = `walk`）；`actions/bug_nap_tray_clip_baseline_v3584.summary.txt` 记录 `nap_clip=idle → after_clip=walk`、`wake_clip=walk`、`PASS=False`，日志 `Tray clip: walk` 后 `fps ... clip=walk`。
+  - 截帧对比 `actions/v3585_nap_clip_compare.png`（2×2）：上排修复前可见睡眠姿态下手臂/身体仍走 walk 动画；下排修复后保持同一坐睡姿态。睡眠单帧 diff 受呼吸/Zzz 相位影响，不作阈值，判据以 `clip=`/`face=` 日志与截帧对照为准。
+- **修复（只改壳 `hosts/win-shell/main.cpp`，引擎仓库 commit `d9b54c8`）**：新增 `napRestoreClip` 与两个 lambda：`holdNapBaseClip()` 在打盹时若 base clip 为 `walk`，经 `animation.request("idle", "nap", ...)` 切回 idle 并保存 walk（失败时回退 `model.setClip("idle")`），日志 `Nap: base clip hold walk -> idle (restore on wake)`；`restoreNapBaseClip()` 在 `endNap` 中经 `animation.request("walk", "nap-restore", ...)` 恢复（回退 `model.setClip("walk")`），日志 `Nap: base clip restored walk`。入口处（`trayNap`、`trayLie`）各调用一次，打盹帧循环中每帧再调用一次，用于兜住 `shell_ui.cpp` 直接 `model_->setClip()` 绕过主循环的情况；坐→躺 `trayswitch` 只切换睡姿、不恢复 clip，暂存一直保留到真正醒来。备份 `hosts/win-shell/main.cpp.bak_v3585`。
+- **新二进制**：`build/win-shell-0168/whale3d.exe` = 3,799,550 B / SHA-256 `62DDC55D8CF797E0B4C74AD1DF174656ADB9097E0EA10DF364940E67D5B778EE`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；`wg3d.dll` 仍 `7AC4BC8B...`，模型仍 `B8D0FB5E...`。
+- **正反实测**：
+  - 打盹前已 walk：`actions/bug_nap_from_walk_fixed_v3585.summary.txt` `walk_pre=walk nap_clip=idle nap_face=blink wake_clip=walk wake_face=open`、`PASS=True`；日志按顺序出现 `anim base: idle (source=nap)`、`Nap: base clip hold walk -> idle (restore on wake)`、`Nap: on duration=20.0s face=blink`，唤醒时 `anim base: walk (source=nap-restore)`、`Nap: base clip restored walk`。
+  - 打盹中托盘选 Walk：`actions/bug_nap_tray_clip_fixed_v3585.summary.txt` `nap_clip=idle after_clip=idle after_face=blink wake_clip=walk wake_face=open`、`PASS=True`；日志先 `Tray clip: walk`，同帧/下一帧被 `Nap: base clip hold walk -> idle (restore on wake)` 拉回 idle，醒来恢复 walk。
+  - v3.5.84 回归：`actions/reg_v3585_key_sleep_w.summary.txt` 打盹中按 W 仍 `Anim: key W ignored (sleeping)`、`after_clip=idle`、`wake_clip=idle`、`PASS=True`。
+  - 坐→躺切换回归：`actions/reg_nap_lie_from_walk_v3585.summary.txt` `pre=walk → sit=idle/blink → lie=idle/blink → wake=walk/open`、`PASS=True`；`trayswitch` 不提前恢复 walk，最终躺睡叫醒后恢复。
+- **边界**：只验证 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、托盘 `ID_TRAY_NAP`/`ID_TRAY_LIE` 与 W/托盘 Clip 子菜单；未测 150×220、自动漫步开启、计时/点击/拖动/空投等其它唤醒原因、非 `walk` 的资产 clip、多显示器/其它 DPI；行为约定为打盹中选 Walk 会延迟到醒来生效，而不是丢弃该选择。
+
 ## 打盹中按调试 W 键会切到 walk 并带进醒来后（v3.5.84-qban）
 
 `SDLK_W` 是壳的调试 clip 切换键：直接把 `model.clipName()` 在 `idle`/`walk` 间切换，未检查 `napping`/`napPoseBlend`。打盹只额外压住睡眠表情与腿/手臂关节姿态，不冻结 base clip；因此打盹中按 W 会把 base clip 切到 `walk`（睡梦中摆臂/身体动），打盹结束或托盘叫醒后 `clip=walk` 仍残留，变成原地走路。修复只改壳 `hosts/win-shell/main.cpp`，未改引擎 `wg3d.dll`、模型、表情或睡眠姿态逻辑。
@@ -1333,7 +1350,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 ## 已知限制
 
-- v3.5.84 只在睡眠/唤醒缓出期间忽略调试 W 键，不改 `startNap`/`trayLie` 对已有 walk clip 的处理；若打盹前已用 W 切到 walk，仍需在清醒时按 W 切回。验证范围限 450×660、QBan 模型、`open` 偏好、托盘坐姿打盹与 W 键
+- v3.5.85 打盹 base clip 保持只覆盖 `walk`：打盹前已在 walk 或打盹中选 Walk 会暂存并在醒来后恢复 walk；未验证自动漫步、计时/点击/拖动/空投等其它唤醒原因、非 walk 资产 clip、150×220 与多显示器组合。验证范围限 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、托盘坐姿打盹/躺睡与 W/托盘 Clip 菜单
 - v3.5.83 中文路径修复只覆盖 2D 卡面层（`main.cpp` 清单探测 + `sprite.cpp` 清单/图集读取）；核心 3D、照顾/存档、低打扰与托盘逻辑未改。中文路径仅验证 450×660、QBan 模型、强制 `expression/angry` 卡面；默认 150×220、其它卡面 ID、非中文系统代码页与多级非 ASCII 路径未测
 - `surprised` 在小尺寸下已由 v3.5.15 加强到可一眼辨认（150×220 面部 ROI 相对 neutral 约 `30.74–33.62`，约为旧权重 `18.92–20.69` 的 1.6 倍，高于同次 happy/sad）；仍未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
@@ -1401,6 +1418,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.82 打盹中按调试 E/B 键：壳在 `napping` 下对 E 忽略 `toggleSmile`、对 B 立即重按 `blink`，修复按 E 把睡眼切成 `smile` 睁眼、按 B 在 0.18–0.22 s 间可能闪现睁眼的问题；只验 450×660、QBan 模型、`open` 偏好、坐姿打盹下 E/B，未测 150×220、躺睡、其它 DPI/多显示器、打盹中 E 后醒来的完整回归，`surprised` 视觉强度弱仍为后续打磨项
 - v3.5.83 中文解压路径下 2D 卡面层不可用：壳的 2D 清单探测与图集读取改走 `SDL_IOFromFile` / `SDL_LoadFile`（UTF-8 → 宽字符）并用 `stbi_load_from_memory` 解码，修复中文目录下 `Sprite layer unavailable: manifest missing`；只验 450×660、QBan 模型、中文目录与强制 `expression/angry` 卡面，未测 150×220、非中文系统代码页、多级非 ASCII 路径、其它卡面 ID 与情绪自动触发卡面
 - v3.5.84 打盹中按调试 W 键：`SDLK_W` 在 `napping || napPoseBlend > 0.0f` 时记 `Anim: key W ignored (sleeping/waking)` 并保持当前 clip，不再把睡梦中切到 `walk`、醒来后继续原地走；清醒 W 切换 walk/idle 回归通过；未测 150×220、躺睡、打盹前已 walk、与 E/B 组合及多显示器
+- v3.5.85 打盹 base clip 冻结：打盹前已在 walk 或打盹中从托盘 Clip 选 Walk，都会在睡眠中保持 `idle`（日志 `Nap: base clip hold walk -> idle (restore on wake)`），醒来后恢复 `walk`（日志 `Nap: base clip restored walk`）；坐→躺 `trayswitch` 不提前恢复；只验 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、托盘坐/躺打盹与 W/托盘 Clip 菜单，未测 150×220、自动漫步、其它唤醒原因、非 walk 资产 clip 与多显示器
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
