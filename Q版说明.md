@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `B84E44937436446CCD59EAB39F04423ED59370C8CEC271DF491D6FB05E0AE6E3`（`3,794,968 B`，v3.5.74） |
+| 壳 SHA256 | `CCFDD68C84281C58629B48ED3D6747460DD3EAC1569A6BF87B07E6518AFAC1DC`（`3,795,480 B`，v3.5.75） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,22 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 惊讶情绪中入睡后残留“活跃情绪”（v3.5.75-qban）
+
+v3.5.74 修了托盘表情菜单的假象，但 `trayNap` / `trayLie` 进入睡眠时同样直接调用 `applyFaceModeWithBlinkHold(&model, "blink")` → `Model::setFace("blink")`，会清掉引擎情绪状态，却不清 `Model::emotion` 名字。如果入睡前最后一条 UDP 情绪是 `surprised`，壳侧 `lastEmotionCommandIntensity` 仍保留旧强度 0.9；睡醒后 `emotionFaceActive()` 仍因 `emotionName()=="surprised" && lastEmotionCommandIntensity > 0.001` 返回 true，后续喂食的临时 smile 被误判“保留活跃情绪”而跳过，照顾到期也误走保留分支。
+
+- **缺陷（实测，修复前 v3.5.74 壳 `B84E4493...`）**：`_probe_surprised_nap_wake_care.py`（450×660、`WHALE3D_FACE=open`、`EMOTION_PORT=47945`、`MULTI_INSTANCE=1`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`DYNAMICS=0`、`CARE=1`）：发 `surprised` 0.90 → 等 `Emotion: surprised` → `WM_COMMAND 1025` 托盘 Nap，等 `Nap: on` → 再发 1025 唤醒，等 `Nap: off` → 等 0.9 秒过醒姿淡出 → `WM_COMMAND 1017` 喂食，1.5 秒窗口中部采样 → 过 2.4 秒窗口后采样 → 发 `neutral` 0.0 再喂食对照。可选第 3 参数传 1026 则走 Lie（`Lie: on` / `Nap: off`）。
+  - `actions/bug_surprised_nap_wake_care_v3574.summary.txt`（Nap）：`Face: care entry kept active emotion (emotion=0.000 face=open care=smile)`、`Face: care expiry kept active emotion (...)`；`CARE1_FACES ['open','open']`、`CARE1_AFTER_WINDOW ['open','open','open','open']`、`CARE2_FACES ['smile','smile']`；`care1_face_ok=False kept_entry=True kept_expiry=True care2_face_ok=True PASS=False`、`RESULT FAIL`。
+  - `actions/bug_surprised_lie_wake_care_v3574.summary.txt`（Lie）：同样 `CARE1_FACES ['open','open']`、`kept_entry=True kept_expiry=True`、`RESULT FAIL`。
+- **修复**：只改壳 `hosts/win-shell/main.cpp`（10 增 0 删）。在 `trayNap` 与 `trayLie` 的 `applyFaceModeWithBlinkHold(&model, "blink")` 之前各新增 `lastEmotionCommandIntensity = 0.0f; lastEmotionActive = false;`：睡眠本身会清掉引擎情绪并强制闭眼，壳同步清掉旧的惊讶强度与活跃标记，醒后 `emotionFaceActive()` 不再幽灵为真；`endNap` 仍按 `napRestoreFace`（`ui.facePref()` 或取消照顾前的快照）恢复基础表情。备份 `hosts/win-shell/_backup_main_pre_nap_emotion_tracking_reset.cpp` 与 `build/qban_v1/_backup_main_pre_nap_emotion_tracking_reset.cpp`（v3.5.74 main，`206,196 B / 159BF7C371FD595DD6F4A59BFE8CCF6059CEEBAC182F94F352BB808D1504CE7C`）；新 `main.cpp` `206,862 B / BE6448E7429594BEDA1C70660D4A5C7528D6FD006F2778C805CB7A4502D0F258`；新壳 `3,795,480 B / CCFDD68C84281C58629B48ED3D6747460DD3EAC1569A6BF87B07E6518AFAC1DC`。未改 `shell_ui.cpp/.h`、`wg3d.dll`、模型、`pet_care.h`、`face_mode.h`。
+- **正反实测（修复后 v3.5.75 壳 `CCFDD68C...`）**：
+  - `actions/bug_surprised_nap_wake_care_fixed_v3575.summary.txt`（Nap）：不再出现 `kept active emotion`；`CARE1_FACES ['smile','smile']`、`CARE1_AFTER_WINDOW ['smile','smile','open','open']`、`CARE2_FACES ['smile','smile']`；`care1_face_ok=True kept_entry=False kept_expiry=False after_window_ok=True care2_face_ok=True PASS=True`、`RESULT PASS`。
+  - `actions/bug_surprised_lie_wake_care_fixed_v3575.summary.txt`（Lie）：同样 PASS。
+  - `actions/reg_manual_face_during_surprised_v3575.summary.txt`（v3.5.74 回归）：`care1_face_ok=True kept_entry=False kept_expiry=False PASS=True`；`actions/reg_face_awake_v3575.txt` 普通托盘选表情 `FPS_FACE_SEQUENCE ['smile','open']` 正常。
+  - `actions/reg_surprised_release_smile_v3575.summary.txt`、`actions/reg_surprised_release_blink_v3575.summary.txt`、`actions/reg_sad_release_face_v3575.summary.txt`、`actions/reg_angry_release_face_v3575.summary.txt`、`actions/reg_neutral_zero_face_v3575.summary.txt`、`actions/reg_happy_zero_face_v3575.summary.txt`、`actions/reg_surprised_zero_face_v3575.summary.txt` 全部 `RESULT PASS`。
+  - `actions/reg_care_entry_emotion_v3575.summary.txt`（`happy_survives=True`、`PASS=True`）、`actions/reg_care_expiry_emotion_v3575.summary.txt`（`happy_survives=True`、`PASS=True`）、`actions/reg_care_emotion_release_v3575.summary.txt`（`during_restored=True`、`PASS=True`）、`actions/reg_emotion_release_smile/blink/auto_v3575.summary.txt`、`actions/reg_nap_face_pref_v3575.summary.txt`、`actions/reg_nap_emotion_v3575.summary.txt`、`actions/reg_care_face_pref_v3575.summary.txt` 全部 PASS；`_release_e2e.py` 8 场景全部 `done`（`actions/release_e2e_v3575.txt`）。
+- **边界**：探针用 `WM_COMMAND` 1025/1026/1017 模拟托盘 Nap/Lie/feed，未真实鼠标展开托盘；只覆盖“惊讶活跃中入睡→手动唤醒→喂食”，未单独测睡眠中直接点醒（`click`）、计时器自然醒（`timer`）、greet 唤醒后的照顾入口（共用同一入睡重置路径，但未逐路径抓帧）；未测 `happy`/`sad`/`angry` 活跃中入睡后的照顾入口（它们不依赖 `emotionName()+lastEmotionCommandIntensity`）、`surprised`+已有 `careFace` 入睡、拖拽/转圈/空投跨窗口、150×220、多显示器/其它 DPI。睡眠中 UDP 整包忽略行为不变（v3.5.66）。
+
 ## 惊讶情绪中手动选表情后残留“活跃情绪”（v3.5.74-qban）
 
 托盘/设置里的「表情」菜单由 `ShellUi` 直接调用 `applyFaceModeWithBlinkHold(model_, ...)` → `Model::setFace()`，按下时会清掉引擎内的 `emotionActive/emotionCurrent/negativeFaceCurrent`，但 **不会清掉 `Model::emotion` 名字**。如果当时最后一条 UDP 情绪是 `surprised`，壳侧的 `lastEmotionCommandIntensity` 仍保留旧强度 0.9，`emotionFaceActive()` 仍满足 `emotionName()=="surprised" && lastEmotionCommandIntensity > 0.001`，于是手动表情已经生效、实际已无情绪时，壳仍误判“情绪活跃”。
@@ -1232,6 +1248,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.72 surprised 释放恢复基础表情：`emotionFaceActive()` 增查 `Model::emotionName()` 为 `surprised`/`surprise`/`shock`/`shocked`；验证基础 Smile/Blink 下 surprised 0.90 再 neutral 0.0 恢复对应基础表情，并复跑 v3.5.65~v3.5.71 回归；按命令名在 neutral 到达时恢复，惊讶 morph 仍 420 ms 淡出，未单测 surprised + 照顾组合、释放后立刻叠加另一情绪、真实托盘点击、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
 - v3.5.73 零强度情绪包恢复基础表情：`Model::applyEmotion()` 对 `neutral@0`/`happy@0`/`surprised@0` 都会清 `forcedFace`，壳记录最后已应用包强度并要求 `surprised` 活跃时强度 > 0.001，零强度包把 `faceMode()` 清成 `auto` 时同帧重套 `facePref()`/`careFace`；验证基础 Smile 下 neutral@0、happy@0、surprised@0 均保持/恢复 smile，并复跑 v3.5.65~v3.5.72 回归；未单测零强度包 + 照顾窗口组合、真实托盘点击、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
 - v3.5.74 惊讶中手动选表情：`faceCmd` 托盘表情选择时清 `lastEmotionCommandIntensity`/`lastEmotionActive`，避免 `setFace()` 清掉引擎情绪后 `emotionName()` 仍为 surprised 导致 `emotionFaceActive()` 幽灵为真、照顾入口和到期被错误跳过；验证 surprised 中选 Open 后喂食显示 smile 并按时回 Open，`neutral@0` 后喂食对照正常；未测照顾窗口内再次选表情、真实托盘鼠标展开、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
+- v3.5.75 惊讶中入睡：`trayNap`/`trayLie` 进入睡眠强制 `blink` 前清 `lastEmotionCommandIntensity`/`lastEmotionActive`，修复 `setFace("blink")` 清掉引擎情绪但 `emotionName()` 仍为 surprised 导致醒后照顾入口/到期被错误跳过；验证 Nap/Lie 两种入睡后喂食显示 smile 并按时回 Open、`neutral@0` 后对照正常；未测点击/计时器/greet 唤醒、已有 careFace 时入睡、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
