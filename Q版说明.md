@@ -23,7 +23,7 @@
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
 | 壳 SHA256 | `370EF7218664FA8F8CEE89B625B7BF5628DA8CF81AD900ACC8AC26BE77025C02`（`3,796,916 B`，v3.5.79） |
-| 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
+| 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `8A9C71E3F47C2B3DF6340D9B5D71C46284FBEF1813128B934C330F72E4919E02`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -1055,6 +1055,21 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 情绪切换残留 smile：happy 后切 sad/surprised 旧笑脸不释放（v3.5.80-qban）
+
+`Model::applyEmotion()` 对任何情绪都把 `impl_->emotionIntensity` 设成新情绪的 `target`。正向情绪（如 `happy@0.90`）把 `emotionCurrent` 推到 0.90 后，再切 `sad@0.90` 或 `surprised@0.90`，原逻辑因 `emotionCurrent > 0.001f` 继续保留 `emotionFrame = 2; emotionActive = true`，但释放目标被钉在新情绪的 0.90，于是旧 smile 叠加层一直不衰减：`surprised` 没有负向贴图遮挡，`fps ... face=smile` 一直残留；`sad` 的 `faceName()` 虽被负向层优先显示为 `sad`，底层 smile 仍以 0.90 混在负向贴图下面。根因在 `src/model.cpp` 的 `Model::applyEmotion()`（0.168.0 快照 2569 行、主源码 2792 行）。
+
+- **缺陷（实测，修复前 v3.5.79 的 `wg3d.dll` `9563EC14...`）**：
+  - `actions/bug_emotion_switch_baseline.summary.txt`：`happy@0.90` 后切 `surprised@0.90`，1.3s 后 `fps ... face=smile`（直接 `surprised` 对照为 `face=open`）；脸部像素差 `direct_surprised vs surprised_after_happy mean=14.326 n=3654`，`direct_sad vs sad_after_happy mean=11.568 n=2921`（对照呼吸/姿态噪声 `base vs released mean=8.222 n=2227`）。
+  - `actions/bug_emotion_switch_face_baseline_v3579.summary.txt`：同探针 `FACES_LAST8 ['open', 'open', 'open', 'smile', 'smile', 'smile', 'blink', 'smile']`，`last_face=smile PASS=False`，`RESULT FAIL`。
+- **修复**：只改 `src/model.cpp` 的 `Model::applyEmotion()` 一行（4 增 1 删，引擎仓库 commit `441adce`；同步改 0.168.0 构建快照 `build/v168-clean/src/model.cpp`）：`impl_->emotionIntensity = positive ? target : 0.0f;`。非正向情绪不再驱动 smile 叠加层，而是把旧 smile 的释放目标设为 0，由现有 `updateEmotion()` 按新包的 `releaseMs`（探针 300 ms）自然衰减到 0 并清除 `emotionActive/emotionFrame`；`negativeFaceTarget`、`morphSorrow/Angry/Joy/SurpriseTarget` 各自独立目标不变。备份 `src/model.cpp.bak_v3580`（主源码）与 `build/v168-clean/src/model.cpp.bak_v3580`（构建快照）。
+- **重建**：用 `build/v168-clean/build/cmake-win` 的 ninja 重新编译 0.168.0 共享库；新 `wg3d.dll` `4,071,668 B / 8A9C71E3F47C2B3DF6340D9B5D71C46284FBEF1813128B934C330F72E4919E02`（旧 `4,071,156 B / 9563EC14...` 备份于 `actions/wg3d_v3579_backup.dll`）；同步到 `3d/wg3d.dll` 与 `release/WhaleGirlQBan/3d/wg3d.dll`。壳未改（`3,796,916 B / 370EF721...`），`main.cpp`、`shell_ui.cpp`、`shell_ui.h`、模型、`pet_care.h`、`face_mode.h` 未改。
+- **正反实测（修复后 v3.5.80 `wg3d.dll` `8A9C71E3...`）**：
+  - `actions/bug_emotion_switch_face_fixed_v3580.summary.txt`：同一 `happy@0.90` → `surprised@0.90` 探针 `FACES_LAST8 ['open', 'open', 'open', 'smile', 'smile', 'smile', 'open', 'open']`，`last_face=open PASS=True`，`RESULT PASS`；应用瞬间日志仍可短暂出现旧 `face=smile`（300 ms 释放窗口内），稳定后转 `open`。
+  - 截帧 `actions/bug_emotion_switch_face_fixed_v3580_face_zoom.png`：`04_sad_after_happy` 与 `01_direct_sad` 同为负向半闭眼/O 嘴；`06_surprised_after_happy` 与 `05_direct_surprised` 同为睁大眼/O 嘴，不再出现 happy 残留笑脸。1.3s 短等待版 `bug_emotion_switch_fixed_v3580_1p3s.summary.txt` 因释放窗口未走完仍拍到了 smile 过渡帧，不作为失败；以稳定态 `face=open` 与截帧为准。
+  - 回归 `actions/reg_emotion_release_face_v3580.summary.txt`：基础 `Smile` 下 `happy@0.90` → `neutral@0` 仍恢复 `smile`，`PASS=True`；`actions/reg_settings_apply_emotion_v3580.summary.txt`（v3.5.79 设置窗直点应用）`kept_emotion=True no_manual_face=True release_ok=True no_reload=True PASS=True`；`actions/reg_emotion_four_udp_v3580.summary.txt` 四表情包 `ignored_count 0`，neutral 对 happy/sad/surprised 均有可辨像素差（mean 2.02–3.42）。
+- **边界**：只验证 450×660、`WHALE3D_FACE=open`、QBan 模型、UDP `happy@0.90` → `sad@0.90` / `surprised@0.90`（attack 100 ms / release 300 ms）与既有回归；像素差受呼吸/姿态相位影响，本轮以 `fps face` 日志与截帧观感作判据，不把单帧像素阈值当硬门禁；未测 150×220、其它 DPI/多显示器、双形态、连续快速切换、其它正向→负向组合；`surprised` 视觉强度偏弱仍是后续表现打磨项。
+
 ## 设置窗“应用”在未改模型/表情时仍原地重载并清掉活跃情绪（v3.5.79-qban）
 
 设置窗点“应用”时，`applySettings()` 把设置列表拼出的模型路径 `F:\WhaleGirlPet\3d\assets/models/whale_girl_qban.wgm`（绝对路径 + 正斜杠）与 `Model::sourcePath()` 保留的启动参数写法 `assets\models\whale_girl_qban.wgm`（相对路径 + 反斜杠）直接做字符串比较，结果永远判定为“换了模型”。于是即使只改淡入淡出、模型和表情下拉都没动，点“应用”也会原地重新加载同一个模型（实测 19–28 ms），把正在显示的 UDP 情绪和临时照顾表情一并清掉；同时 `applySettings()` 无条件再调用 `applyFaceModeWithBlinkHold(model_, faceKey)` 并把 `faceCmd` 写回主循环，即使表情选择没变也会被当成一次手动选表情，触发 `Face: selected open` 并清掉情绪跟踪。两项叠加后，外部伴侣发来的 `happy@0.90` 在用户点一次“应用”后就突然消失。
@@ -1315,6 +1330,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.77 调试键 E/B：`SDLK_E`（toggleSmile）/`SDLK_B`（triggerBlink）改表情后同步清 `lastEmotionCommandIntensity`/`lastEmotionActive`，修复惊讶活跃中按 E/B 后 `emotionFaceActive()` 仍幻真、照顾表情被跳过且基础脸不恢复的问题；验证 E（Open）与 B（Smile）两例及 10 项核心回归；探针用 `PostMessage` 投递扫描码，未测真实前台键盘、其它活跃情绪、双形态、多显示器/其它 DPI
 - v3.5.78 惊讶别名 startle：Q 版 squash 冲量改按已有的小写化 `emoLower` 判断并覆盖 `surprised`/`surprise`/`shock`/`shocked` 四种引擎已接受的惊讶名，修复 `shock`/`shocked`/大写包只应用表情、不触发 `Emotion startle:` 的缺口；验证四种惊讶输入与 `happy` 非惊讶对照、12 项核心回归；只验 startle 日志与冲量数值，未抓帧、未改表情权重、未穷举全部大小写组合，双形态/多显示器/其它 DPI 未测
 - v3.5.79 设置窗应用：模型路径改按 `GetFullPathNameW` + 大小写不敏感比较，只有模型或表情选择变化才重设表情并写 `faceCmd`，修复未改模型/表情直点“应用”仍原地重载同一模型并清掉活跃 UDP 情绪/临时照顾表情的问题；验证活跃 happy 直点应用、显式改 Blink、切 chibi_v47、打盹设置回归与 8 场景 E2E；设置窗模态期间仍阻塞主循环、关闭首帧约 860 ms 未改，未测只改 clip fade、relaunch 换模、真实鼠标点下拉、其它分辨率/DPI/多显示器
+- v3.5.80 情绪切换残留 smile：非正向情绪不再把 `emotionIntensity` 设成自身强度，而将旧 smile 释放目标置 0，修复 happy 后切 sad/surprised 旧笑脸叠加层不释放、`surprised` 一直 `face=smile` 的缺陷（`surprised` 实测稳定后 `face=open`，sad 截帧与直接 sad 一致）；只验 450×660、QBan 单模型、手动 UDP 100/300ms 包与三类既有回归，未测 150×220、其它 DPI/多显示器、双形态、连续快速切换，单帧像素阈值未作为判据
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
