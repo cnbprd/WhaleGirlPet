@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `BF9414DE2D31B0D648973CF0E7E774AFDF36D904597D3DCDFC231E79468C0949`（`3,782,290 B`，v3.5.47） |
+| 壳 SHA256 | `8A7F0F70659149609346E47EF69989D8B5EFDF3CD2DE59682C64021C004647CC`（`3,783,314 B`，v3.5.48） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -40,7 +40,7 @@
 
 - 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
 - 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）；若前 4 秒内已手动打盹/躺睡，则取消本次自动问好（日志 `Wave: greeting skipped (sleeping)`），不在睡眠中冒爱心或强行唤醒（v3.5.22）；若 4 秒时正处免打扰/输入/全屏低打扰，则取消本次自动问好并记 `Wave: greeting skipped (low-disturb dnd=… typing=… fullscreen=…)`，解除低打扰后也不会补发（v3.5.25）
-- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）
+- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）
 - 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
 - 点击头部触发摸头爱心与右手挥手 IK
@@ -789,6 +789,21 @@ v3.5.46 只在 `endNap` 醒来时清除睡前遗留的 `ambientLookUntil`，但�
   - 回归：`_probe_ambient_glance_nap.py ambient_glance_nap_reg_v3547` 睡前侧看短打盹醒来仍 `post_cleared_look=2 stale_look=0 max_weight=0.00`（v3.5.46 修复由同一守卫覆盖）；`_probe_wake_gaze.py wake_gaze_reg_v3547` 6 轮 `cycles_with_gaze_active_before_pose_cleared=0`；`_probe_ambient_wake.py ambient_wake_reg_v3547` 8 轮正常，`cycles_with_ambient_before_pose_cleared=0`、`post_cycles=8`、`ambient_after_cleared=17`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3547.txt`）。
 - **边界**：本轮把清除时机从 `endNap` 推广到所有注视压制状态；免打扰路径有修复前后对照与抓帧，打盹/躺睡路径有回归；拖拽、输入区 typing、全屏自动隐藏共用同一个每帧 `if` 条件但未单独做「旧 glance 被打断再恢复」的前后对照（只验证 DND 与既有回归）；不改未被打断 glance 的 2.3 秒窗口与调度，不改睡眠中照顾唤醒缓出内粒子/表情旧候选，只实测 450×660。
 
+## 睡眠中点「打个招呼」在唤醒缓出未完成时就冒爱心挥手（v3.5.48-qban）
+
+v3.5.38 已经禁止问候落在刚醒的 0.28 秒缓出里（`Greet: ignored (waking)`），理由是她仍盘腿坐着、Z 还在淡出时冒爱心/装挥手 IK 很违和；但**睡眠中直接点托盘「打个招呼」**走的是另一条分支：`trayGreet` 在 `napping` 为真时先 `endNap("greet")`（`smoothOut=true`，`napPoseBlend` 需 0.28 秒从 1 降到 0），却紧接着同一帧就设 `waveUntil=t+1.8`、`spawnBurst(...Heart,9)` 并装入右臂挥手 IK，和 v3.5.38 守住的场景是同一个问题。
+
+- **缺陷（实测）**：新增 `_probe_nap_greet_fade.py`（450×660，`WHALE3D_MULTI_INSTANCE=1`、`WHALE3D_GREET=0`、`WHALE3D_AMBIENT=0`、`WHALE3D_FACE=open`、`WHALE3D_WAVE_TRACE=1`、`WHALE3D_NAP_SECONDS=30`；1025 打盹 0.9 s 后发 1016 打招呼，连续抓帧）。
+  - 修复前 `bug_nap_greet_fade_v3547`：日志顺序为 `Nap: off reason=greet elapsed=1.0s poseOut=blend` → `Wave: triggered by tray greet` → `Wave: chain RightArm ready target=(-0.250,0.990,0.088)` → `NapPose: self joint overrides cleared` → `Wave: finger frame unavailable on this body`，`SUMMARY greet_off=True wave_before_pose_cleared=True chain_before_pose_cleared=True triggered=1`，`ORDER greet_off=38 wave_trigger=39 wave_chain=40 pose_cleared=42`；抓帧 `bug_nap_greet_fade_v3547_sheet.png` 可见 Z 还在淡出、爱心已经冒出。
+- **修复**：`hosts/win-shell/main.cpp` 新增 `bool wakeGreetPending = false;`；托盘「打个招呼」在 `napping` 分支只调用 `endNap("greet")` 并置 `wakeGreetPending=true`，记 `Greet: deferred (waking)`；在挥手块内待 `napPoseBlend <= 0.0f` 后再判断（若又睡回去记 `Greet: cancelled (sleeping)`；若正处于空投/转圈/跳跃/拖拽则记 `Greet: cancelled (busy)`），否则才设置 `waveUntil=t+1.8`、冒 9 颗爱心并记 `Wave: triggered by tray greet (deferred)`。清醒时托盘问候分支不变，并清掉可能残留的待触发标记。备份 `build\qban_v1\_backup_shell_pre_napgreet.cpp`（188,714 B）。模型、`wg3d.dll`、`pet_care.h` 未动。
+- **正反实测**：
+  - 修复后 `actions/nap_greet_deferred_v3548.log`：`Nap: off reason=greet` → `Greet: deferred (waking)` → `NapPose: self joint overrides cleared` → `Wave: triggered by tray greet (deferred)` → `Wave: chain RightArm ready`；`SUMMARY greet_off=True wave_before_pose_cleared=False chain_before_pose_cleared=False triggered=1`；`ORDER greet_off=38 pose_cleared=40 wave_trigger=41 wave_chain=42`；抓帧 `nap_greet_deferred_v3548_sheet.png` 中 70/180 ms 帧仍坐着且无爱心，约 300 ms 坐姿消失后才出现爱心与挥手。
+  - 取消路径：`_probe_nap_greet_drag.py`（打盹 → 1016 问候 → 0.05 s 后按住她拖拽）`nap_greet_drag_cancel_v3548`：`Greet: deferred (waking)` → `NapPose: self joint overrides cleared` → `Greet: cancelled (busy)`，`SUMMARY deferred=True cancelled=True wave_triggers=0 chain=False`，无挥手/无爱心。
+  - 缓出期间其它动作仍被拒：`_probe_nap_greet_busy.py`（打盹 → 1016 → 0.06 s 发 1023 转圈）`nap_greet_busy_cancel_v3548`：`Spin: ignored (waking)` → `NapPose: self joint overrides cleared` → `Wave: triggered by tray greet (deferred)`，`SUMMARY deferred=True cancelled=False wave_triggers=1 chain=True`；说明转圈被拒后待触发问候仍按预期落位。
+  - 清醒问候回归：`_probe_greet_action.py greet_spin_reg_v3548 1023`，转圈中 `Greet: ignored (busy)`，转圈结束后再次 1016 立即 `Wave: triggered by tray greet` + `Wave: chain RightArm ready`；`_probe_greet_dnd.py greet_dnd_reg_v3548` 启动问好在免打扰下跳过、恢复免打扰状态、`full wave triggers: 0`。
+  - 发布回归：`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3548.txt`）。
+- **边界**：本轮只改托盘「打个招呼」在睡眠中的唤醒路径；睡眠中点击头部（`pick: head` 分支）仍保留「醒来 + 摸头」原逻辑，本轮未改也未单独立项实测；未改照顾唤醒缓出内粒子/表情旧候选、`surprised` 表现或低打扰规则；只实测 450×660。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -852,6 +867,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.45 打盹/躺睡×已播放挥手边界修复：在托盘问候/摸头/陪玩等挥手包络尚未结束时点「打个盹」或「躺下睡会儿」，立即记 `Wave: cancelled (nap/lie)` 结束挥手包络（沿用 0.50 s IK 淡出收臂），打盹/躺睡照常立即开始，不再带着高举手臂和爱心入睡
 - v3.5.46 睡前环境侧看残留边界修复：`endNap` 醒来时把睡前 `Ambient: glance` 写入的 `ambientLookUntil` 清零，短打盹后叫醒不再在缓出结束瞬间沿旧方向以满权重（0.55）侧看；醒来后的新环境 glance 与鼠标注视照常生效
 - v3.5.47 注视压制×环境侧看残留边界修复：把 `ambientLookUntil` 清零从仅 `endNap` 上移到每帧检查（`napping || napPoseBlend > 0 || dragging || quietNow`），免打扰/输入区/全屏/拖拽解除后不再沿旧 glance 方向以满权重 0.55 侧看；未被中断的正常环境侧看仍按 2.3 秒窗口生效
+- v3.5.48 睡眠中托盘问候×唤醒缓出边界修复：打盹中点托盘「打个招呼」先醒来，等 `napPoseBlend` 0.28 秒缓出结束后再冒爱心并装右臂挥手 IK；缓出期间若开始拖拽则取消待触发问候（`Greet: cancelled (busy)`）
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
