@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "b32eedcb0279650f9c176b5179af76d94946dfc2",
-  "source_commit_subject": "release: v0.176.0 spring collision event log (ordered pushes, chain/collider/joint, geometry)",
-  "source_tag": "v0.176.0",
+  "source_commit": "04ac26f0188bf058a1da93054127b7d076e07089",
+  "source_commit_subject": "release: v0.177.0 spring collision event ring history (last 64 events, update serial, total count)",
+  "source_tag": "v0.177.0",
   "source_branch": "main",
-  "api_version": "0.176.0",
-  "api_version_int": 17600,
+  "api_version": "0.177.0",
+  "api_version_int": 17700,
   "c_abi_version": 1,
-  "built_at": "2026-12-22T21:53:44+08:00",
+  "built_at": "2026-12-22T23:50:46+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4113164,
-    "sha256": "16386FF475F92684B0D49DB9B3FD5D2D987EB98267228BE5138129D75FCEE21C"
+    "bytes": 4119068,
+    "sha256": "81224BF6090DE9736E108A932D91C8A638441902B642AA7B382A1A105EDF9702"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 629240,
-    "sha256": "8C16B62C746496498D34B8B21BF6FECD0721D1E1CE7A19F34561A8AED016AEC2"
+    "bytes": 632396,
+    "sha256": "13350F42756E03004D598F216802242CAD2E4D625A1D3CFDB73898523C9AE3DE"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

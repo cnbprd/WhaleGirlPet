@@ -8,6 +8,11 @@
 #include "pose_frame.h"
 #include "wg3d/version.h"
 
+// 0.177.0: fixed capacity of the rolling cross-update spring collision event
+// history (public Model::springCollisionEventHistory* accessors). Event
+// history total can exceed this; only the most recent events are retained.
+#define WG3D_SPRING_COLLISION_EVENT_HISTORY_CAPACITY 64
+
 // v3.3.2 performance layer: continuous body targets separate from the face
 // emotion. Defaults are neutral multipliers; an old client that never calls
 // applyPerformance() keeps the previous fixed idle breath/sway.
@@ -410,6 +415,27 @@ public:
                               int& colliderIndex, int& jointIndex,
                               float contact[3], float colliderCenter[3],
                               float normal[3], float& depth) const;
+    // 0.177.0 rolling cross-update spring collision event history. The model
+    // retains the most recent 64 push events (oldest retained event first,
+    // newest last) across update() calls. History and the per-update event
+    // log are appended from the same pushes; the history is not cleared by a
+    // new update, only by load/reload/shutdown.
+    // Returns the number of retained events (0..64; 0 when unloaded).
+    int springCollisionEventHistoryCount() const;
+    // Total push events recorded since the model was loaded/reloaded,
+    // including events already evicted from the 64-entry ring. Returns 0
+    // when unloaded.
+    unsigned long long springCollisionEventHistoryTotal() const;
+    // 0.177.0 describe one retained history event in chronological order.
+    // For historyIndex in [0, springCollisionEventHistoryCount()) returns
+    // true and writes the same fields as springCollisionEvent() plus the
+    // 1-based updateSerial of the pushOutSpringTips() update that produced
+    // the event. Returns false for an unloaded model, an out-of-range index
+    // or any NULL output array; outputs are written only on success.
+    bool springCollisionEventHistory(
+        int historyIndex, int& chainIndex, int& colliderIndex,
+        int& jointIndex, unsigned long long& updateSerial, float contact[3],
+        float colliderCenter[3], float normal[3], float& depth) const;
     bool usesVrm() const;
     const std::string& error() const;
 

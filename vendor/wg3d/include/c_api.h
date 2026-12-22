@@ -933,6 +933,34 @@ int32_t wg3d_c_runtime_model_spring_collision_event(
     int32_t* out_chain_index, int32_t* out_collider_index,
     int32_t* out_joint_index, float* out_contact,
     float* out_collider_center, float* out_normal, float* out_depth);
+/* 0.177.0 rolling cross-update spring collision event history. The model
+ * retains the most recent 64 push events (oldest retained first, newest last)
+ * across update() calls; history is appended from the same pushes as the
+ * per-update event log and is cleared only by load/reload/shutdown.
+ * wg3d_c_runtime_model_spring_collision_event_history_stats() writes the
+ * retained event count (0..64) and the cumulative total recorded since the
+ * model was loaded/reloaded (which may exceed 64), then returns 1; returns 0
+ * for an invalid runtime/model, an unloaded model or a NULL output (setting
+ * the runtime error), writing outputs only on success.
+ * wg3d_c_runtime_model_spring_collision_event_history() describes one
+ * retained event in chronological order. For history_index in [0, retained
+ * count) it writes chain index, collider index, the chain-local joint index
+ * (0 = root, chain length - 1 = tip), the 1-based update serial of the
+ * pushOutSpringTips() update that produced the event, the pre-push joint
+ * centre in model space (3 floats), the collider sphere centre at that push
+ * in model space (3 floats), the unit push-out normal (3 floats) and the
+ * pre-push penetration depth in metres, then returns 1. Returns 0 for an
+ * invalid runtime/model, an out-of-range history_index or any NULL output;
+ * outputs are written only on success. */
+int32_t wg3d_c_runtime_model_spring_collision_event_history_stats(
+    const wg3d_runtime* runtime, int32_t model, int32_t* out_count,
+    uint64_t* out_total);
+int32_t wg3d_c_runtime_model_spring_collision_event_history(
+    const wg3d_runtime* runtime, int32_t model, int32_t history_index,
+    int32_t* out_chain_index, int32_t* out_collider_index,
+    int32_t* out_joint_index, uint64_t* out_update_serial,
+    float* out_contact, float* out_collider_center, float* out_normal,
+    float* out_depth);
 int32_t wg3d_c_runtime_model_set_spring_enabled(wg3d_runtime* runtime,
                                                 int32_t model,
                                                 int32_t enabled);
