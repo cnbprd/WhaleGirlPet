@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `B1185E23CE9568F571DEB46F7A10B92468C4D3F875B687CD6441241F6FD5FD24`（`3,777,623 B`，v3.5.30） |
+| 壳 SHA256 | `34FEFD11ADD8DA18DA09621D29AE2B04F634B4C7B6D8CF4925FA05DB9489CAE7`（`3,779,218 B`，v3.5.31） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -569,6 +569,18 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3530.txt`，`actions_release/summary.json` 更新）。
 - **边界**：本轮只让旋转中重复点「转个圈」被拒绝（与「蹦一下」对齐）；不延长/叠加旋转、不改旋转与挤压曲线、粒子、命中掩码、漫步暂停、模型与 `wg3d.dll`；空投期间点转圈/跳跃仍允许叠加（未改）；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
 
+## 照顾/环境表情窗口内点打盹/躺睡被误判忙（v3.5.31-qban）
+
+「深挖bug」审计托盘打盹/躺睡的可用性：`trayNap`/`trayLie` 的 busy 条件把 `!careFace.empty()` 也算进去。`careFace` 是环境微笑（约 1.6 s）或喂食/洗澡/玩球/打工后的临时表情（`open`/`smile`，约 2.4 s）；用户在这段表情窗口内点「打个盹」或「躺下睡会儿」，请求被 `ignored (busy)` 且不会自动重试，表现为托盘操作失效。
+
+- **缺陷（实测）**：探针 `_probe_care_nap.py`（修复前 tag `bug_care_nap` / `bug_care_lie`，450×660；先发 1017 喂食，0.2 s 后发 1025/1026）：日志先出现 `Care: feed ok: hunger=100 mood=86 energy=87 coins=24 exp=6/50 intimacy=11`，随后 `Nap: ignored (busy)` / `Lie: ignored (busy)`；抓帧 `actions/bug_care_nap_sheet.png`、`actions/bug_care_lie_sheet.png` 到 2.8 s 仍站立未睡。
+- **修复**：`hosts/win-shell/main.cpp` 在 `trayNap`/`trayLie` 前新增 `cancelCareFaceForSleep()`：若 `careFace` 非空，清除临时 `careFace` 与到期时间，把 `napRestoreFace` 记为原基础表情（`careRestoreFace`，空则 `"auto"`）并清空 `careRestoreFace`，返回已接管；`trayNap`/`trayLie` 的 busy 条件移除 `!careFace.empty()`；入睡时无条件应用 `blink`，并在 `hadCareFace` 时不再用当前临时表情覆盖 `napRestoreFace`；唤醒仍由 `endNap` 恢复基础表情（备份 `build\qban_v1\_backup_shell_pre_carenap.cpp` 179,400 B）。仅改壳层表情衔接，不改睡眠姿态/计时/唤醒缓动、轻养成数值、低打扰、模型与 `wg3d.dll`。
+- **正反实测**：
+  - 修复后 `actions/care_nap_fixed.log`：feed 后 0.2 s 发 1025 直接 `NapPose: sit target=1.00 ...`、`Nap: on duration=30.0s face=blink`，随后 `NapPose: ... blend=1.000 applied=4/4 arms=4/4`；`care_lie_fixed.log`：`NapPose: lie ...`、`Lie: on duration=30.0s face=blink`。抓帧 `care_nap_fixed_sheet.png` 显示 150 ms 半闭→600 ms/1.4 s/2.8 s 闭眼坐睡带 Zzz；`care_lie_fixed_sheet.png` 显示切入躺睡带枕头/被子与 Zzz。
+  - 再次发同 ID 切醒：`care_nap_wake.log` 记 `Nap: off reason=tray elapsed=3.6s poseOut=blend`、`care_lie_wake.log` 记 `Nap: off reason=tray elapsed=3.7s poseOut=blend` 与 `NapPose: self joint overrides cleared`；抓帧 `care_nap_wake_sheet.png`/`care_lie_wake_sheet.png` 最后一格恢复站立睁眼正常表情，无 `blink`/临时表情残留。
+  - 回归：`_probe_nap_care_reject.py nap_care_reject_v3531` 被拒绝照顾与换性格仍不叫醒、成功照顾仍唤醒；`_test_nap_explicit.py nap_explicit_v3531` 显式动作衔接正常；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3531.txt`，`actions_release/summary.json` 更新）。
+- **边界**：本轮只修复照顾/环境临时表情期间打盹/躺睡被误拒与唤醒表情恢复；不提前结束临时表情的视觉粒子（喂食爱心随既有生命周期淡出）、不改 2.4 s 表情时长或环境微动作、不改低打扰/睡眠姿态/计时；空投期间点转圈/跳跃仍允许叠加（未改）；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -615,6 +627,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.26 全屏托盘边界修复：全屏自动隐藏期间点托盘显示/隐藏不再把 `visible_` 置为 false，退出全屏后桌宠正常恢复；在此期间托盘菜单按有效可见性显示“显示窗口”，并新增 `Tray visibility: visible=… autoHidden=…` 日志
 - v3.5.27 空投×漫步边界修复：空投坠落整段暂停自动漫步与环境微动作，不再与 `DropInState` 争抢窗口 x 或保持行走步态摆腿，落地后自动恢复漫步与步态
 - v3.5.30 转圈重复触发边界修复：旋转进行中再次点「转个圈」记 `Spin: ignored (busy)`，不再瞬间回正重播下蹲，当前旋转结束后再点可正常开始（与「蹦一下」一致）
+- v3.5.31 照顾/环境表情窗口边界修复：喂食/洗澡/玩球/打工或环境微笑的临时表情期间点「打个盹」/「躺下睡会儿」不再被误判 `ignored (busy)`，会立即取消临时表情进入睡眠，唤醒后恢复原基础表情
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
