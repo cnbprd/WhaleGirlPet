@@ -21,7 +21,7 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.82 壳 3,796,916 B / SHA-256 `40504B9C6B544AA34676E36DB34326EE1E645A98BEC9CD2A5497C802E2EE4DE1`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
 | 壳 SHA256 | `370EF7218664FA8F8CEE89B625B7BF5628DA8CF81AD900ACC8AC26BE77025C02`（`3,796,916 B`，v3.5.79） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
@@ -1055,6 +1055,24 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 打盹中按调试 E/B 键会把睡眼弄成睁眼（v3.5.82-qban）
+
+`SDLK_E` 直接调用 `Model::toggleSmile()`：该函数会把 `forcedFace` 清成 `-1` 并切到 `smile/open` 帧；`SDLK_B` 的 `triggerBlink()` 也清 `forcedFace`，0.18 s blink 结束后到 0.22 s 恢复定时器之间存在约 40 ms 的睁眼窗口。壳在打盹中只用 `applyFaceModeWithBlinkHold(&model,"blink")` 维持闭眼（`forcedFace=1`），两个调试键都没检查 `napping`。
+
+- **缺陷（实测，修复前 v3.5.81 下载包 `whale3d.exe` `8FD13DC6...`）**：
+  - `actions/bug_key_sleep_e_baseline_v3581.summary.txt`（探针 `_probe_key_sleep_face_v3582.py`，450×660、`open`、`WHALE3D_CARE=0`）：托盘 `ID_TRAY_NAP` 打盹 1.4 s 后 `nap_face=blink`；按 `E` 0.6 s 后 `after_face=smile`，按键日志 `face: smile`，`PASS=False`、`RESULT FAIL`。截帧对比 `actions/v3582_key_sleep_compare.png` 第 1 张为打盹闭眼，第 2 张按 E 后明显睁眼张嘴微笑。
+  - `B` 键在打盹中虽最终会被 220 ms 的 `napping` 分支拉回 `blink`，但 `triggerBlink` 到恢复定时器之间约 40 ms 的 `forcedFace=-1` 窗口存在睁眼闪现风险；本轮一并改为立即重按 `blink`。
+- **修复（只改壳 `hosts/win-shell/main.cpp`，引擎 `wg3d.dll` 未变）**：
+  - `SDLK_E` 分支先检查 `napping`：打盹中不调用 `toggleSmile()`，改为 `applyFaceModeWithBlinkHold(&model,"blink")`，记 `Face: key E ignored while sleeping`，再照常清 `lastEmotionCommandIntensity/lastEmotionActive` 并打印 `face: blink`；清醒时保持原 `toggleSmile()` 行为。
+  - `SDLK_B` 分支在 `triggerBlink` 后若 `napping` 立即再次 `applyFaceModeWithBlinkHold(&model,"blink")`、`blinkRestoreAtMs=0`，记 `Face: key B kept sleeping blink`；清醒时仍安排 220 ms 后恢复 `careFace` 或 `ui.facePref()`。
+  - 备份 `hosts/win-shell/main.cpp.bak_v3582`；引擎仓库 commit `38dad6e`。新壳 `build/win-shell-0168/whale3d.exe` = 3,796,916 B / SHA-256 `40504B9C6B544AA34676E36DB34326EE1E645A98BEC9CD2A5497C802E2EE4DE1`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；`wg3d.dll` 仍为 `7AC4BC8B...`，模型仍为 `B8D0FB5E...`。
+- **正反实测**：
+  - `actions/bug_key_sleep_e_baseline_v3581.summary.txt`：`nap_face=blink` → `after_face=smile`，`key_lines=['face: smile']`，`PASS=False`。
+  - `actions/bug_key_sleep_e_fixed_v3582.summary.txt`：`nap_face=blink` → `after_face=blink`，`key_lines=['Face: key E ignored while sleeping', 'face: blink']`，`PASS=True`、`RESULT PASS`；截帧对比第 3 张保持闭眼。
+  - `actions/bug_key_sleep_b_fixed_v3582.summary.txt`：`nap_face=blink` → `after_face=blink`，`key_lines=['Face: key B kept sleeping blink', 'face: blink']`，`PASS=True`、`RESULT PASS`；截帧对比第 4 张保持闭眼。
+  - 清醒回归：`actions/reg_key_face_tracking_v3582_E.summary.txt` PASS（E 仍切换笑脸）；`actions/reg_key_face_tracking_v3582_B.summary.txt` PASS（B 后恢复 pref）；`actions/reg_key_b_emotion_v3582.summary.txt` 五 case 全 PASS（B 仍清除活跃情绪并恢复 `open`）。
+- **边界**：只验证 450×660、QBan 模型、`open` 基础表情、默认照顾关闭、坐姿打盹（`ID_TRAY_NAP`）下按 E/B；未测 150×220、躺睡、其它 DPI/多显示器、打盹中按 E 后再醒来是否保持原表情的完整回归（当前实现为忽略 E，不应改基础 pref）；截帧脸部像素差受姿态/呼吸相位影响（本轮实测 diff 32–49 不可作阈值），判据以 `face:` 日志和截帧观感为准。
+
 ## 调试 B 键在活跃情绪下不眨眼且不恢复基础表情（v3.5.81-qban）
 
 `Model::triggerBlink()` 原先只把 `forcedFace` 设为 `-1` 并写 0.18 s 的 blink 帧，没有清除 `emotionActive/emotionCurrent/emotionIntensity/emotionFrame`、负向贴图状态（`negativeFace*`）和 `morphSorrow/Angry/Joy/Surprise*`。壳 `main.cpp` 的 B 键处理又在 v3.5.77 里先清了 shell 侧的 `lastEmotionCommandIntensity/lastEmotionActive`，造成引擎与壳状态不一致。
@@ -1349,6 +1367,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.79 设置窗应用：模型路径改按 `GetFullPathNameW` + 大小写不敏感比较，只有模型或表情选择变化才重设表情并写 `faceCmd`，修复未改模型/表情直点“应用”仍原地重载同一模型并清掉活跃 UDP 情绪/临时照顾表情的问题；验证活跃 happy 直点应用、显式改 Blink、切 chibi_v47、打盹设置回归与 8 场景 E2E；设置窗模态期间仍阻塞主循环、关闭首帧约 860 ms 未改，未测只改 clip fade、relaunch 换模、真实鼠标点下拉、其它分辨率/DPI/多显示器
 - v3.5.80 情绪切换残留 smile：非正向情绪不再把 `emotionIntensity` 设成自身强度，而将旧 smile 释放目标置 0，修复 happy 后切 sad/surprised 旧笑脸叠加层不释放、`surprised` 一直 `face=smile` 的缺陷（`surprised` 实测稳定后 `face=open`，sad 截帧与直接 sad 一致）；只验 450×660、QBan 单模型、手动 UDP 100/300ms 包与三类既有回归，未测 150×220、其它 DPI/多显示器、双形态、连续快速切换，单帧像素阈值未作为判据
 - v3.5.81 调试 B 键 blink：`triggerBlink()` 现在清除所有情绪/负向层/morph 状态，壳在 220 ms 后恢复 `careFace` 或 `ui.facePref()`，修复 sad/angry 下 B 键日志仍是旧情绪且不眨眼、happy 下 blink 结束后旧笑脸弹回、Smile 基础表情被丢成 auto 的问题；只验 450×660、QBan 模型、`open/smile` 偏好与 `sad/angry/happy/surprised@0.90` 手动 UDP 包，未测 150×220、其它 DPI/多显示器、Blink 偏好、打盹中按 B 的单列探针，`surprised` 视觉强度弱仍为后续打磨项
+- v3.5.82 打盹中按调试 E/B 键：壳在 `napping` 下对 E 忽略 `toggleSmile`、对 B 立即重按 `blink`，修复按 E 把睡眼切成 `smile` 睁眼、按 B 在 0.18–0.22 s 间可能闪现睁眼的问题；只验 450×660、QBan 模型、`open` 偏好、坐姿打盹下 E/B，未测 150×220、躺睡、其它 DPI/多显示器、打盹中 E 后醒来的完整回归，`surprised` 视觉强度弱仍为后续打磨项
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
