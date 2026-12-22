@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "04ac26f0188bf058a1da93054127b7d076e07089",
-  "source_commit_subject": "release: v0.177.0 spring collision event ring history (last 64 events, update serial, total count)",
-  "source_tag": "v0.177.0",
+  "source_commit": "b3061af322bde3d30404c8a851f3c74fbc18201c",
+  "source_commit_subject": "release: v0.178.0 loader hardening (WGM/glTF malformed input validation)",
+  "source_tag": "v0.178.0",
   "source_branch": "main",
-  "api_version": "0.177.0",
-  "api_version_int": 17700,
+  "api_version": "0.178.0",
+  "api_version_int": 17800,
   "c_abi_version": 1,
-  "built_at": "2026-12-22T23:50:46+08:00",
+  "built_at": "2026-12-23T01:51:25+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4119068,
-    "sha256": "81224BF6090DE9736E108A932D91C8A638441902B642AA7B382A1A105EDF9702"
+    "bytes": 4123028,
+    "sha256": "11C580A40B69243AC62D4CC21D762BFBBB9A039B49A9420942A75F8CEE387A03"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 632396,
-    "sha256": "13350F42756E03004D598F216802242CAD2E4D625A1D3CFDB73898523C9AE3DE"
+    "bytes": 635364,
+    "sha256": "21C3E61793C372491938FD5A9E8A4211720909706A900172B442D0384C2B0D71"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
