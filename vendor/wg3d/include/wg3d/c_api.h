@@ -842,6 +842,22 @@ int32_t wg3d_c_runtime_model_spring_colliders_explicit(
     const wg3d_runtime* runtime, int32_t model);
 int32_t wg3d_c_runtime_model_spring_chain_collider_count(
     const wg3d_runtime* runtime, int32_t model, int32_t index);
+/* 0.170.0 spring collision detail diagnostics. collider_info writes radius,
+ * out_offset[3] (joint-local sphere offset) and out_joint (self-skeleton slot,
+ * -1 if unresolved); collider_center writes out_xyz[3] (model-space sphere
+ * centre under the current pose); collision_stats writes the latest update's
+ * push count and deepest pre-push penetration in metres (both zero when no
+ * contact occurred). Outputs are written only on success; all return 1 on
+ * success and 0 for an invalid runtime/model/index, NULL output or an
+ * unresolved/unposed collider. */
+int32_t wg3d_c_runtime_model_spring_collider_info(
+    const wg3d_runtime* runtime, int32_t model, int32_t index,
+    float* out_radius, float* out_offset, int32_t* out_joint);
+int32_t wg3d_c_runtime_model_spring_collider_center(
+    const wg3d_runtime* runtime, int32_t model, int32_t index, float* out_xyz);
+int32_t wg3d_c_runtime_model_spring_collision_stats(
+    const wg3d_runtime* runtime, int32_t model, int32_t* out_pushes,
+    float* out_worst_depth);
 int32_t wg3d_c_runtime_model_set_spring_enabled(wg3d_runtime* runtime,
                                                 int32_t model,
                                                 int32_t enabled);

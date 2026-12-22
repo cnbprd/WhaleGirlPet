@@ -327,6 +327,17 @@ public:
     int springColliderCount() const;
     bool springCollidersExplicit() const;
     int springChainColliderCount(int index) const;
+    // 0.170.0 spring collision detail diagnostics: one resolved collider's
+    // radius, local-space offset and owning self-skeleton slot (-1 if its node
+    // was unresolved), the sphere centre in model space under the current pose,
+    // and the collision response from the latest update (sphere pushes and
+    // deepest pre-push penetration in metres; both zero when no contact).
+    // Definition/centre queries return false for an invalid index or an
+    // unresolved/unposed collider; stats returns false when not loaded.
+    bool springColliderInfo(int index, float& radius, float offset[3],
+                            int& jointSlot) const;
+    bool springColliderCenter(int index, float center[3]) const;
+    bool springCollisionStats(int& pushes, float& worstDepth) const;
     bool usesVrm() const;
     const std::string& error() const;
 
