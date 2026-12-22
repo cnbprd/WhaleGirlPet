@@ -865,6 +865,14 @@ int32_t wg3d_c_runtime_model_spring_collision_stats(
 int32_t wg3d_c_runtime_model_spring_chain_collision_stats(
     const wg3d_runtime* runtime, int32_t model, int32_t index,
     int32_t* out_pushes, float* out_worst_depth);
+/* 0.172.0 per-collider spring collision stats for the latest update. Writes
+ * that collider sphere's push count and deepest pre-push penetration in metres
+ * (both zero when the collider had no contact). Outputs are written only on
+ * success; returns 1 on success and 0 for an invalid runtime/model/collider
+ * index or NULL output. */
+int32_t wg3d_c_runtime_model_spring_collider_collision_stats(
+    const wg3d_runtime* runtime, int32_t model, int32_t index,
+    int32_t* out_pushes, float* out_worst_depth);
 int32_t wg3d_c_runtime_model_set_spring_enabled(wg3d_runtime* runtime,
                                                 int32_t model,
                                                 int32_t enabled);

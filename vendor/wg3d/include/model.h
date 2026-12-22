@@ -344,6 +344,13 @@ public:
     // false for an invalid chain index or when the model is not loaded.
     bool springChainCollisionStats(int index, int& pushes,
                                    float& worstDepth) const;
+    // 0.172.0 per-collider collision stats for the latest update: pushes and
+    // deepest pre-push penetration for one resolved collider sphere (same index
+    // order as springColliderCount()). Both are zero when that collider had no
+    // contact. Returns false for an invalid collider index or when the model is
+    // not loaded.
+    bool springColliderCollisionStats(int index, int& pushes,
+                                      float& worstDepth) const;
     bool usesVrm() const;
     const std::string& error() const;
 
