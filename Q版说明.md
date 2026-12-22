@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `AEF81E33B9E3112CBE75D52BC5BC5336BA05988DFC8ABA80D103E60AB17C2A87`（`3,789,165 B`，v3.5.52） |
+| 壳 SHA256 | `A35F675D66B987A253AB8ACCA503D2FCBB49436CB3D8B1626E28C9F3E3EF3828`（`3,789,677 B`，v3.5.53） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -40,7 +40,7 @@
 
 - 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
 - 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）；若前 4 秒内已手动打盹/躺睡，则取消本次自动问好（日志 `Wave: greeting skipped (sleeping)`），不在睡眠中冒爱心或强行唤醒（v3.5.22）；若 4 秒时正处免打扰/输入/全屏低打扰，则取消本次自动问好并记 `Wave: greeting skipped (low-disturb dnd=… typing=… fullscreen=…)`，解除低打扰后也不会补发（v3.5.25）
-- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中或唤醒缓出内点击非头部身体部位，身体点击的 5 颗 Circle 粒子也等到 0.28 秒坐姿缓出结束再冒（日志 `Tap: deferred (waking)` / `Tap: visuals resumed`，v3.5.51）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；转圈或跳跃进行中点喂食/清洁/玩耍/工作统一忽略（日志 `Care: ignored (busy)`），不扣金币/冷却、不写照顾存档、不冒粒子不改表情，动作结束后再点正常执行（v3.5.52）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
+- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中或唤醒缓出内点击非头部身体部位，身体点击的 5 颗 Circle 粒子也等到 0.28 秒坐姿缓出结束再冒（日志 `Tap: deferred (waking)` / `Tap: visuals resumed`，v3.5.51）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；转圈或跳跃进行中点喂食/清洁/玩耍/工作统一忽略（日志 `Care: ignored (busy)`），不扣金币/冷却、不写照顾存档、不冒粒子不改表情，动作结束后再点正常执行（v3.5.52）；启动约 4 秒自动问好若撞上已进行中的照顾临时表情或挥手包络，取消本次问好并分别记 `Wave: greeting skipped (care)` / `Wave: greeting skipped (waving)`，不重置挥手计时、不重复冒爱心（v3.5.53）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
 - 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
 - 点击头部触发摸头爱心与右手挥手 IK
@@ -857,6 +857,23 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：`_probe_care_awake_reg.py care_awake_reg_v3552` 清醒陪玩仍 `care_ok=34` → `wave_trig=35` → `chain=36`、`deferred=False ok=True`；`_probe_nap_care_fade.py nap_care_reg_v3552 1019` 睡眠中陪玩仍 `care_ok=38` → `nap_off=39` → `deferred=40` → `cleared=43` → `resumed=44` → `chain=46`、`chain_before_cleared=False`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3552.txt`）。
 - **边界**：本轮只补齐 `careCmd` 对转圈/跳跃的忙碌守卫；空投、睡眠中照顾延迟、清醒照顾、摸头守卫均沿用既有行为；非头部身体点击、`MOUSE_BUTTON_DOWN` 的 `applyImpulse(0.75)`、转圈/跳跃本身的冲量/粒子未改；动作结束（`spinStart/jumpStart` 回到 -1）后再点照顾正常执行；未改 `surprised` 表现、低打扰规则、`trayNap` 或代码签名；只实测 450×660。
 
+## 启动 4 秒自动问好与进行中的照顾表情/挥起重叠（v3.5.53-qban）
+
+启动约 4 秒的一次性自动问好已依次避开睡眠（v3.5.22）、免打扰/输入/全屏（v3.5.25）、空投（v3.5.33）、唤醒缓出（v3.5.38）、转圈/跳跃（v3.5.38）、拖动（v3.5.42）；但触发前只清 `greetPending`，没有检查 `!careFace.empty()` 或 `t < waveUntil`。用户在启动前 4 秒内点喂食/清洁/陪玩/打工，或摸头/托盘「打个招呼」，4 秒到点仍会额外 `Wave: triggered by greeting`：陪玩/托盘问候的挥手包络被重置并再冒 9 颗爱心；喂食/清洁/打工的临时表情窗口内又叠加一次启动问好挥手 + 爱心。
+
+- **缺陷（实测）**：新增 `_probe_startup_busy_greet.py`（450×660，`WHALE3D_MULTI_INSTANCE=0`、`WHALE3D_GREET=1`、`WHALE3D_LOWDISTURB=0`、`WHALE3D_AMBIENT=0`、`WHALE3D_FACE=open`、`WHALE3D_WAVE_TRACE=1`、`WHALE3D_CARE_FILE=<tag>.care`；窗口出现 2.65 s 后通过 `PostMessage(WM_COMMAND)` 触发动作，随后每 160 ms 抓帧）。
+  - 陪玩重叠 `bug_startup_care_v3552`：`Care: play ok` → 37 `Wave: triggered by care play` → 38 `Wave: chain RightArm ready` → 42 `Wave: triggered by greeting`；`SUMMARY mode=play first_wave=37 greeting_wave=42 skipped=None overlap=True`；抓帧 `bug_startup_care_v3552_sheet.png` 可见 160–480 ms 首轮爱心散尽后，约 800 ms 又冒出第二轮启动问好爱心。
+  - 喂食重叠 `bug_startup_feed_v3552`：`Care: feed ok` → 39 `Wave: triggered by greeting` → 40 `Wave: chain RightArm ready`；`SUMMARY mode=feed first_wave=None greeting_wave=39 skipped=None`；抓帧 `bug_startup_feed_v3552_sheet.png` 可见喂食爱心后又在 4 秒点冒启动问好爱心。
+  - 托盘问候重叠 `bug_startup_greet_v3552`：36 `Wave: triggered by tray greet` → 37 `Wave: chain` → 42 `Wave: triggered by greeting`；`SUMMARY mode=greet first_wave=36 greeting_wave=42 skipped=None overlap=True`。
+- **修复**：`hosts/win-shell/main.cpp` 的 `greetPending && t >= 4.0f` 块在 low-disturb 分支之后、正常触发之前新增两条跳过判断：`!careFace.empty()` → `SDL_Log("Wave: greeting skipped (care)")`；`t < waveUntil` → `SDL_Log("Wave: greeting skipped (waving)")`。`greetPending` 已在块首清零，按既有“跳过不补发”语义取消本次一次性问好；不重置 `waveUntil`、不再 `spawnBurst(...Heart, 9)`。备份 `build\qban_v1\_backup_shell_pre_startupbusy.cpp`（194,416 B / `AED32F4ADF60BE5FB76B780C88B2281F23144F01F03150308978194BBCE33B11`）。模型、`wg3d.dll`、`pet_care.h` 未动。
+- **正反实测**：
+  - 修复后 `actions/startupbusy_play_v3553.log`：`Care: play ok` → 38 `Wave: triggered by care play` → 43 `Wave: greeting skipped (care)`，无 `Wave: triggered by greeting`；`SUMMARY mode=play first_wave=38 greeting_wave=None skipped=43 overlap=False`；抓帧 `startupbusy_play_v3553_sheet.png` 仅首轮爱心。
+  - 修复后 `actions/startupbusy_feed_v3553.log`：`Care: feed ok` → 40 `Wave: greeting skipped (care)`，无 `Wave: triggered by greeting` / 无 `Wave: chain`；`SUMMARY mode=feed first_wave=None greeting_wave=None skipped=40 overlap=False`。
+  - 修复后 `actions/startupbusy_greet_v3553.log`：36 `Wave: triggered by tray greet` → 42 `Wave: greeting skipped (waving)`；`SUMMARY mode=greet first_wave=36 greeting_wave=None skipped=42 overlap=False`。
+  - 正常启动回归 `actions/startup_greet_normal_v3553.log`（不触发任何动作）：38 `Wave: triggered by greeting` → `Wave: chain RightArm ready target=(-0.249,0.990,0.099)`，无 skipped；`SUMMARY mode=none greeting_wave=38 skipped=None`。
+  - DND 回归 `_probe_greet_dnd.py greet_dnd_reg_v3553`：`DND_on_at_6.5s: wave_triggered= False dnd_restored= True skipped_logged= True`，关 DND 后 `full wave triggers: 0`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3553.txt`）。
+- **边界**：本轮只给启动一次性问好补 `careFace`/`waveUntil` 跳过守卫；既有的睡眠、空投、转圈/跳跃、唤醒缓出、拖动、低打扰跳过分支顺序与日志保持不变；显式托盘问候/摸头/陪玩不受影响；未改 `surprised` 表现、低打扰规则、`trayNap` 或代码签名；只实测 450×660。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -925,6 +942,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.50 睡眠中成功照顾×唤醒缓出边界修复：打盹中喂食/清洁/玩耍/工作成功先醒来，数值/金币/存档/面板即时结算，粒子、冲量、表情与玩耍挥手等 `napPoseBlend` 0.28 秒缓出结束后再播放（`Care: deferred (waking)` → `Care: visuals resumed`）；缓出期间开始拖拽则取消待播放视觉（`Care: cancelled (busy)`）
 - v3.5.51 睡眠中/唤醒缓出内身体点击×唤醒缓出边界修复：打盹中或缓出窗口内点非头部身体，5 颗 Circle 粒子等 `napPoseBlend` 0.28 秒缓出结束后再冒（`Tap: deferred (waking)` → `Tap: visuals resumed`）；缓出期间若开始拖拽则取消延迟粒子（`Tap: cancelled (busy)`）
 - v3.5.52 转圈/跳跃进行中照顾动作×主动作边界修复：转圈或跳跃播放中点喂食/清洁/玩耍/工作统一记 `Care: ignored (busy)`，不扣金币/冷却、不写照顾存档、不冒粒子/改表情/挥手，动作结束后再点正常执行
+- v3.5.53 启动自动问好×照顾临时表情/已播放挥手边界修复：启动约 4 秒问好撞上 `careFace` 窗口记 `Wave: greeting skipped (care)`，撞上 `waveUntil` 挥手包络记 `Wave: greeting skipped (waving)`，取消本次问好、不重置挥手计时、不重复冒爱心
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
