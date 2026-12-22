@@ -54,7 +54,7 @@
 | 文件 | 用途 |
 |---|---|
 | `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,325,178 字节，约 9.29 MB，12 个文件 + 目录条目）；解压后运行 `启动鲸鱼娘.lnk` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `0544e297a3fef993f3af0a16ca59dd0c64ff9a0519153712b251b015490c96cc`） |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `031bc6fb6b11b76ca916d45462f4b216d478c8317425a28ea9120e53a140322c`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状见 `feat/v3.3-observe` 分支的 `docs/code-signing.md`。
 
