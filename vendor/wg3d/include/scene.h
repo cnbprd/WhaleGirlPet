@@ -14,6 +14,7 @@
 // one camera; callers only supply the aspect ratio.
 
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -186,8 +187,12 @@ public:    Scene() = default;
                        SceneNode* parent = nullptr, NodeId id = 0) {
         NodeId assigned = id;
         if (assigned == 0) {
-            assigned = nextId_++;
-        } else if (assigned >= nextId_) {
+            assigned = nextId_;
+            if (nextId_ != std::numeric_limits<NodeId>::max()) ++nextId_;
+        } else if (assigned >= nextId_ &&
+                   assigned != std::numeric_limits<NodeId>::max()) {
+            // 0.180: an explicit UINT64_MAX id used to wrap nextId_ to 0, so
+            // the next auto-assigned node got id 0 (reserved for root).
             nextId_ = assigned + 1;
         }
         auto node = std::make_unique<SceneNode>(name, renderer, assigned);
