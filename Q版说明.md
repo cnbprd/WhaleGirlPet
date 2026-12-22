@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `3EF545F1A985E386FA35F422DDF96AD011124910DA84717BB1C93E667E028515`（`3,781,266 B`，v3.5.40） |
+| 壳 SHA256 | `9173F9D15353BB4507767BB99627F5CA43B40E34C147A5B0CF11BFBADA26388A`（`3,781,266 B`，v3.5.41） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -698,6 +698,20 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_test_nap_click_wake.py` 点击唤醒仍 `Nap: off reason=click ... poseOut=blend`，随后点击可 `pick: joint=Head(proximity)`；`_probe_drop_wander.py drop_wander_reg_v3540` 空投落地正常（`drop: landed at y=390 impact=2297 px/s`）；`_probe_spin_wander.py spin_wander_reg_v3540` 转圈/跳跃期间漫步暂停正常（`spin span(lines, wander_x, gait): (12, 0, 8)`、`jump span: (12, 0, 8)`，4 次 `wander: paused=` 切换）；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3540.txt`，`actions_release/summary.json` 8 键）。
 - **边界**：本轮只让漫步（窗口横移 + 步态混合）在打盹/躺睡及 `napPoseBlend > 0.0f` 的唤醒缓出窗口内保持暂停；不拦拖拽（`dragging` 单独条件照旧）、不拦用户主动点击/摸头/托盘动作，也不改睡眠中注视/唤醒缓出内鼠标注视（`targetWeight` 仍只检查 `!napping`，已登记为同边界后续观察项）；只实测 450×660 与 `WHALE3D_WANDER_SPEED=120`，未复测 150×220 与默认 88 px/s（按同一条件暂停，仅速度不同）；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
 
+## 唤醒缓出的 0.28 秒里鼠标注视已经提前恢复（v3.5.41-qban）
+
+「深挖bug」继续沿唤醒缓出边界收口：v3.5.29 起打盹/躺睡期间鼠标移入窗口不再让头部跟随（`targetWeight` 检查 `!napping`），但 v3.5.40 只补齐了自动漫步，**鼠标注视与环境注视**仍只看 `!napping`。点醒走 `poseOut=blend` 时 `napping` 立即变为 `false`，而 `napPoseBlend` 仍在 1→0 的 0.28 s 坐姿缓出中：鼠标本来就在窗口内（或残留环境注视尚未过期）时，`targetWeight` 立刻回到 0.55，`cursorGazeWeight` 以 6/s 爬升，头部在仍盘腿坐着、眼睛刚睁开时就转过去追随指针。
+
+- **缺陷（实测）**：`_probe_wake_gaze.py bug_wake_gaze_v3540`（450×660，`WHALE3D_GAZE_TRACE=1`、`WHALE3D_LOOKAT_TRACE=1`、`WHALE3D_NAP_SECONDS=30`，指针停在窗口右上角屏幕 `(1780,500)`，连续 6 轮托盘 1025 打盹 0.85 s 后 1025 唤醒）：
+  - 清醒基线 `look: active=1 weight=0.55 gaze=(0.75,0.84) ...`；睡眠中 `look: active=0 weight=0.00`（v3.5.29 行为）。
+  - 6 轮中有 2 轮的 `look:` 采样正好落在 0.28 s 缓出窗口内：第 1 轮 `Nap: off reason=tray elapsed=1.0s poseOut=blend` → `look: active=1 weight=0.44 gaze=(0.75,0.85) layer=0.00 axis=1 (0.14,0.25,0.96)` → `NapPose: self joint overrides cleared`；第 4 轮 `Nap: off ...` → `gaze: mouse=(1780,500) ... rel=(0.75,0.85) at=0.44` → `look: active=1 weight=0.44 ...` → `cleared`。其余轮次因 `look`/`gaze` 每 30/60 帧才采样一次，没有日志行落在 0.28 s 内，但条件对所有轮次一致。
+  - 抓帧 `bug_wake_gaze_v3540_sheet.png` 第 4 格（唤醒约 50 ms）仍是盘腿坐姿、Z 未散尽且眼睛已睁开，对应头部已开始向指针方向转动。
+- **修复**：`hosts/win-shell/main.cpp` 在鼠标注视块引入 `const bool gazeSuppressed = napping || napPoseBlend > 0.0f;`，同时用于 `targetWeight`（`inside && !dragging && !quietNow && !gazeSuppressed`）与环境注视条件（`!quietNow && !inside && !dragging && !gazeSuppressed && t < ambientLookUntil`）。打盹/躺睡与整个 0.28 s 缓出窗口内目标权重保持 0，`look` 不激活；缓出结束 `NapPose: self joint overrides cleared` 后才重新跟随鼠标。备份 `build\qban_v1\_backup_shell_pre_wakegaze.cpp`（186,006 B）。仅改壳层两处条件 + 注释（+5 / -2 行），不改模型、`wg3d.dll`、`pet_care.h`、转圈/跳跃/空投/睡眠/照顾/低打扰/漫步逻辑。
+- **正反实测**：
+  - 修复后 `actions/wake_gaze_fixed_v3541.log`（同样 6 轮）：6/6 轮缓出窗口内无 `look: active=1`、无 `gaze ... at>0.02`；第 1 轮顺序 `Nap: off reason=tray elapsed=1.2s poseOut=blend` → `look: active=0 weight=0.00 gaze=(0.78,0.85) layer=0.00` → `NapPose: self joint overrides cleared`；缓出结束后 `gaze: ... rel=(0.75,0.84) at=0.54` → `look: active=1 weight=0.54 ...`，恢复正常跟随。清醒基线仍为 `look: active=1 weight=0.55 gaze=(0.75,0.84)`。抓帧 `wake_gaze_fixed_v3541_sheet.png` 显示打盹→醒来坐姿→站立→清醒跟随。
+  - 回归：`_probe_nap_gaze.py nap_gaze_reg_v3541` 睡眠中仍 `look: active=0 weight=0.00`，唤醒缓出结束 `cleared` 后 `look: active=1 weight=0.50`；`_probe_wake_wander.py wake_wander_reg_v3541` 仍 `NapPose: self joint overrides cleared` → `wander: paused=0`，缓出期间 `dx=0`（t≈0.04/0.21 s），之后才移动；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3541.txt`，`actions_release/summary.json` 8 键）。
+- **边界**：本轮只抑制打盹/躺睡及 `napPoseBlend > 0.0f` 唤醒缓出窗口内的鼠标注视与环境注视目标权重；不拦清醒后正常注视、不拦拖拽、不改情绪注视/照顾表情与挥手 IK、不改漫步/转圈/跳跃/空投/睡眠/照顾/低打扰逻辑；环境注视分支与鼠标分支共用 `gazeSuppressed`，但探针只直接验证了窗口内鼠标注视；只测 450×660、托盘 1025 唤醒，点击/计时/照顾/问候共用同一 `napPoseBlend` 路径但未逐一抓帧；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -754,6 +768,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.38 问候×主动作/唤醒缓出边界修复：转圈或跳跃进行中点「打个招呼」记 `Greet: ignored (busy)`，点醒后 0.28 s 姿态缓出内点「打个招呼」记 `Greet: ignored (waking)`；启动约 4 秒自动问好撞转圈/跳跃记 `Wave: greeting skipped (busy)`、撞唤醒缓出记 `Wave: greeting skipped (waking)`，不再在旋转/半空/坐姿上挥手冒爱心。动作结束后再点「打个招呼」正常执行；睡眠进行中点「打个招呼」仍先缓出唤醒再挥手
 - v3.5.39 摸头×主动作/唤醒缓出边界修复：转圈或跳跃进行中真实鼠标点击头部只记 `Pat: ignored (busy)`，点醒后 0.28 s 姿态缓出内点击坐姿头部只记 `Pat: ignored (waking)`，不再冒爱心、触发挥手或写入摸头数值；动作结束后再摸头正常。睡眠中点击仍先唤醒并摸头，非头部点击粒子与拖拽不受影响
 - v3.5.40 漫步×唤醒缓出边界修复：打盹/躺睡及点醒后 0.28 s 姿态缓出（`napPoseBlend > 0.0f`）期间自动漫步保持暂停，窗口不再在盘腿坐姿缓出时横向滑行、步态不再爬升；`NapPose: self joint overrides cleared` 后自动恢复漫步。拖拽与用户主动动作不受影响
+- v3.5.41 注视×唤醒缓出边界修复：打盹/躺睡及点醒后 0.28 s 姿态缓出（`napPoseBlend > 0.0f`）期间鼠标注视与环境注视保持关闭（`look: active=0 weight=0.00`），不再在仍盘腿坐姿时提前转头跟随指针；`NapPose: self joint overrides cleared` 后恢复正常跟随。清醒注视、拖拽与用户主动动作不受影响
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
