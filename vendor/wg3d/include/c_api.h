@@ -3,8 +3,9 @@
 
 /*
  * wg3d C ABI v1 — headless data layer, plugin registries + offscreen runtime
- * (0.168.0; 136 entry points; additive-only since 0.112.0 — 0.122.0 adds
- * per-model tint, material-slot override and model-space bounds).
+ * (0.169.0; 139 entry points; additive-only since 0.112.0 — 0.122.0 adds
+ * per-model tint, material-slot override and model-space bounds; 0.169.0 adds
+ * read-only spring collider/guard diagnostics).
  *
  * This header is plain C11: it must compile with a C compiler, not only C++.
  * It exposes the scene description / scene.json layer, version identities,
@@ -830,6 +831,17 @@ int32_t wg3d_c_runtime_model_spring_count(const wg3d_runtime* runtime,
 int32_t wg3d_c_runtime_model_spring_state(const wg3d_runtime* runtime,
                                           int32_t model, int32_t index,
                                           float* out_state);
+/* 0.169.0 spring collider/guard diagnostics: total resolved collider spheres,
+ * 1 when backed by explicit VRMC_springBone groups (0 = humanoid fallback),
+ * and the effective collider count for one chain (explicit group bindings, or
+ * all colliders in fallback mode). All return -1 for an invalid runtime/model
+ * (the per-chain query also for an out-of-range index). */
+int32_t wg3d_c_runtime_model_spring_collider_count(const wg3d_runtime* runtime,
+                                                   int32_t model);
+int32_t wg3d_c_runtime_model_spring_colliders_explicit(
+    const wg3d_runtime* runtime, int32_t model);
+int32_t wg3d_c_runtime_model_spring_chain_collider_count(
+    const wg3d_runtime* runtime, int32_t model, int32_t index);
 int32_t wg3d_c_runtime_model_set_spring_enabled(wg3d_runtime* runtime,
                                                 int32_t model,
                                                 int32_t enabled);

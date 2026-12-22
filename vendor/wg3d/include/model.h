@@ -319,6 +319,14 @@ public:
     // same order as springCount(); false when out of range or not loaded.
     bool springState(int index, float& angleX, float& angleZ,
                      float& velocityX, float& velocityZ) const;
+    // 0.169.0 spring collider/guard diagnostics: total resolved collider
+    // spheres, whether they came from explicit VRMC_springBone groups (false
+    // means the humanoid fallback list), and how many colliders a chain is
+    // actually tested against (-1 for an invalid index). In fallback mode every
+    // chain is tested against all colliders; in explicit mode only its groups.
+    int springColliderCount() const;
+    bool springCollidersExplicit() const;
+    int springChainColliderCount(int index) const;
     bool usesVrm() const;
     const std::string& error() const;
 
