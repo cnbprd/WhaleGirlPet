@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `CCFDD68C84281C58629B48ED3D6747460DD3EAC1569A6BF87B07E6518AFAC1DC`（`3,795,480 B`，v3.5.75） |
+| 壳 SHA256 | `F7E269D1B20E713F2C72CF979730A0D3112B8B3152E24B1EBF12DC71B7C105DC`（`3,794,968 B`，v3.5.76） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,19 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 非零强度 neutral/calm/idle 清掉基础表情（v3.5.76-qban）
+
+v3.5.73 修了零强度情绪包（`neutral@0`/`happy@0`/`surprised@0`）清 `forcedFace` 丢基础表情的问题，但 `Model::applyEmotion()` 收到非零强度的中性包（如 `neutral@0.5`、`calm@0.7`、`idle@0.3`）时同样会无条件 `forcedFace = -1`。中性名不会驱动 `emotionCurrent` 或负向脸，`emotionFaceActive()` 返回 false；而 v3.5.73 的恢复标记只在 `intensity <= 0.001` 时置位，所以基础 `Smile`/`Blink`/`Open` 会被永久清成 Auto（睁眼/自动眨眼），没有任何恢复触发；若此前有正向情绪残留，`neutral@0.5` 还会把引擎目标强度留在 0.5，让笑脸一直不释放。
+
+- **缺陷（实测，修复前 v3.5.75 壳 `CCFDD68C...`）**：`_probe_neutral_nonzero_face.py`（450×660、`WHALE3D_FACE=smile`、`EMOTION_PORT=47946`、`MULTI_INSTANCE=1`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`DYNAMICS=0`）启动日志 `Animator: self; clip: idle; face: smile`；发单个 `neutral` 0.50 后 1.4 秒内抓 `fps face`：`actions/bug_neutral_nonzero_face_v3575.summary.txt` 得 `AFTER_FACES ['open', 'blink']`、`RESULT FAIL`；先 `happy` 0.90 再 `neutral` 0.50、基础 `Blink`：`actions/bug_happy_neutral050_old_v3575.summary.txt` 中 `AFTER_RELEASE_FACES ['smile', ...]`、`restored_ok=False`、`RESULT FAIL`。
+- **修复**：只改壳 `hosts/win-shell/main.cpp`（24 增 8 删，含 `<cctype>`）。情绪包应用前把 `neutral`/`calm`/`idle` 统一规范为 lowercase 判定 `neutralEmotion`，传给 `Model::applyEmotion()` 的强度改用 `effectiveIntensity = neutralEmotion ? 0.0f : emotion.intensity`（中性名只释放情绪，不再把正向残留目标抬高）；`lastEmotionCommandIntensity` 记录实际应用强度；恢复标记条件扩展为 `(emotion.intensity <= 0.001f || neutralEmotion) && faceMode()=="auto"`，同帧走既有恢复块重套 `ui.facePref()`/`careFace`。备份 `hosts/win-shell/_backup_main_pre_neutral_nonzero_restore.cpp` 与 `build/qban_v1/_backup_main_pre_neutral_nonzero_restore.cpp`（v3.5.75 main，`206,862 B / BE6448E7429594BEDA1C70660D4A5C7528D6FD006F2778C805CB7A4502D0F258`）；新 `main.cpp` `207,908 B / ADCF612D130D4F7D6AE2BE14B284FB7E4A29E634A920A87FB18B44072CE46C3B`；新壳 `3,794,968 B / F7E269D1B20E713F2C72CF979730A0D3112B8B3152E24B1EBF12DC71B7C105DC`。未改 `shell_ui.cpp/.h`、`wg3d.dll`、模型、`pet_care.h`、`face_mode.h`。
+- **正反实测（修复后 v3.5.76 壳 `F7E269D1...`）**：
+  - `actions/bug_neutral_nonzero_face_fixed_v3576.summary.txt`（Smile + `neutral` 0.50）：`AFTER_FACES ['smile','smile']`、`Face: restored smile after emotion release (pref=smile)`、`RESULT PASS`。
+  - `actions/bug_blink_neutral_050_v3576.summary.txt`（Blink + `neutral` 0.50，`AFTER_FACES ['blink','blink']`）、`actions/bug_open_calm_070_v3576.summary.txt`（Open + `calm` 0.70，`['open','open']`）、`actions/bug_smile_idle_030_v3576.summary.txt`（Smile + `idle` 0.30，`['smile','smile']`）均 `RESULT PASS`。
+  - `actions/reg_happy_neutral050_new_v3576.summary.txt`（Blink 先 `happy` 0.90 再 `neutral` 0.50）：`AFTER_RELEASE_FACES ['blink','blink']`、`restored_ok=True`、`RESULT PASS`（对照旧壳 `bug_happy_neutral050_old_v3575` 仍 FAIL）。
+  - `actions/reg_neutral_smile_050_v3576.summary.txt`、`reg_neutral_blink_050_v3576.summary.txt`、`reg_manual_face_v3576.summary.txt`、`reg_surprised_nap_v3576.summary.txt`、`reg_surprised_lie_v3576.summary.txt`、`reg_care_entry_v3576.summary.txt`、`reg_care_expiry_v3576.summary.txt`、`reg_care_emotion_release_v3576.summary.txt`、`reg_care_face_pref_v3576.summary.txt`、`reg_emotion_release_smile/blink/auto_v3576.summary.txt`、`reg_zero_neutral_smile_v3576.summary.txt`、`reg_surprised_release_smile_v3576.summary.txt`、`reg_sad_release_smile_v3576.summary.txt`、`reg_angry_release_smile_v3576.summary.txt`、`reg_nap_face_pref_v3576.summary.txt` 全部 `RESULT PASS`；`reg_face_awake_v3576` 托盘选表情 `FPS_FACE_SEQUENCE ['smile','blink']`、`Face lines ['Face: selected smile','Face: selected auto']` 正常；`_release_e2e.py` 8 场景全部 `done`（`actions/release_e2e_v3576.txt`）。
+- **边界**：探针用 UDP 本机 47946 端口与 `WM_COMMAND` 模拟托盘命令，未真实鼠标展开托盘；只验证 450×660 与 `WHALE3D_FACE` 的 `smile`/`blink`/`open`，未测 `auto` 之外的动画/多显示器/其它 DPI；未改引擎对 `neutral` 名字的 `.emotion` 记录（包强度仍原样写入日志，仅应用强度规范为 0）；`calm`/`idle` 与 `neutral` 同族处理，未单独抓截图，仅以 `fps face` 与恢复日志验证；未覆盖 `formModel`（双形态）场景。
+
 ## 惊讶情绪中入睡后残留“活跃情绪”（v3.5.75-qban）
 
 v3.5.74 修了托盘表情菜单的假象，但 `trayNap` / `trayLie` 进入睡眠时同样直接调用 `applyFaceModeWithBlinkHold(&model, "blink")` → `Model::setFace("blink")`，会清掉引擎情绪状态，却不清 `Model::emotion` 名字。如果入睡前最后一条 UDP 情绪是 `surprised`，壳侧 `lastEmotionCommandIntensity` 仍保留旧强度 0.9；睡醒后 `emotionFaceActive()` 仍因 `emotionName()=="surprised" && lastEmotionCommandIntensity > 0.001` 返回 true，后续喂食的临时 smile 被误判“保留活跃情绪”而跳过，照顾到期也误走保留分支。
@@ -1249,6 +1262,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.73 零强度情绪包恢复基础表情：`Model::applyEmotion()` 对 `neutral@0`/`happy@0`/`surprised@0` 都会清 `forcedFace`，壳记录最后已应用包强度并要求 `surprised` 活跃时强度 > 0.001，零强度包把 `faceMode()` 清成 `auto` 时同帧重套 `facePref()`/`careFace`；验证基础 Smile 下 neutral@0、happy@0、surprised@0 均保持/恢复 smile，并复跑 v3.5.65~v3.5.72 回归；未单测零强度包 + 照顾窗口组合、真实托盘点击、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
 - v3.5.74 惊讶中手动选表情：`faceCmd` 托盘表情选择时清 `lastEmotionCommandIntensity`/`lastEmotionActive`，避免 `setFace()` 清掉引擎情绪后 `emotionName()` 仍为 surprised 导致 `emotionFaceActive()` 幽灵为真、照顾入口和到期被错误跳过；验证 surprised 中选 Open 后喂食显示 smile 并按时回 Open，`neutral@0` 后喂食对照正常；未测照顾窗口内再次选表情、真实托盘鼠标展开、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
 - v3.5.75 惊讶中入睡：`trayNap`/`trayLie` 进入睡眠强制 `blink` 前清 `lastEmotionCommandIntensity`/`lastEmotionActive`，修复 `setFace("blink")` 清掉引擎情绪但 `emotionName()` 仍为 surprised 导致醒后照顾入口/到期被错误跳过；验证 Nap/Lie 两种入睡后喂食显示 smile 并按时回 Open、`neutral@0` 后对照正常；未测点击/计时器/greet 唤醒、已有 careFace 时入睡、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
+- v3.5.76 非零中性情绪：`neutral`/`calm`/`idle` 包应用强度规范为 0 并把恢复标记扩展到任意强度的中性包，修复 `neutral@0.5` 等把基础 `Smile`/`Blink`/`Open` 永久清成 Auto 以及正向情绪残留被 `neutral@0.5` 卡在 smile 的问题；验证 Smile/Blink/Open 三种基础脸、三种中性名、`happy`→`neutral@0.5` 与既有情绪/照顾/睡眠回归；仅 `fps face`+日志证据，未测双形态、多显示器或其它 DPI
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
