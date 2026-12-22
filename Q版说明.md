@@ -12,7 +12,7 @@
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
 - 发布版完整回归：`build/qban_v1/_release_e2e.py` 用发布目录的 exe 与默认模型跑 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised），`exit=0`；`wave.log` 含 `Wave: triggered by head pat` 与 `Wave: chain RightArm ready target=(-0.250,0.990,0.081)`，证据在 `build/qban_v1/actions_release/`（含 `actions_sheet.png`、`summary.json`）
-- 注意：安装/解压路径需使用纯英文或数字（如 `release/WhaleGirlQBan`）；实测把同一发布目录放在中文路径下时，2D 卡面层清单用窄字符 `ifstream` 打开失败（`Sprite layer unavailable: manifest missing`），核心 3D 与启动问好不受影响
+- 中文路径：v3.5.83 起已支持；设置/图集改由 `SDL_IOFromFile` / `SDL_LoadFile` 按 UTF-8 转宽字符读取，实测把发布目录放在中文路径下仍 `Sprite layer: ready` 且 `expression/angry` 卡面可见。仍建议纯英文或数字路径，降低第三方工具/旧版备份误判风险
 
 ## 当前规格
 
@@ -21,7 +21,7 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.82 壳 3,796,916 B / SHA-256 `40504B9C6B544AA34676E36DB34326EE1E645A98BEC9CD2A5497C802E2EE4DE1`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.83 壳 3,796,419 B / SHA-256 `16C65EB78765C3BBCDAF3D283CF41BEB6F9EE493A197AD88B3841E6737B8FDEE`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
 | 壳 SHA256 | `370EF7218664FA8F8CEE89B625B7BF5628DA8CF81AD900ACC8AC26BE77025C02`（`3,796,916 B`，v3.5.79） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
@@ -1055,6 +1055,22 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 中文解压路径下 2D 卡面层不可用（v3.5.83-qban）
+
+壳原先用窄字符 `std::ifstream` 探测并读取 `assets/2d_bridge/manifest.json`，`SpriteLayer::loadAtlas()` 又用 `stbi_load(atlasPath.c_str())` 读图集；Windows 下 `std::ifstream`/`fopen` 会把 UTF-8 路径按 ANSI 代码页解释，包解压到中文目录后清单打开失败，2D 卡面层整体不可用。核心 3D 模型与启动问好不受影响。修复只改壳 `hosts/win-shell/{main.cpp,sprite.cpp}`，未改引擎 `wg3d.dll`、模型、照顾/存档或低打扰逻辑。
+
+- **缺陷（实测，v3.5.82 下载包 `whale3d.exe` `40504B9C...`）**：把 `release/WhaleGirlQBan` 原样复制到 `build/qban_v1/中文路径测试_基线/`，运行 `_probe_chinese_path_v3583.py v3583_chinese_baseline ...`：日志 `Sprite overlay init failed: manifest missing: ...\中文路径测试_基线dssets/2d_bridge/manifest.json`、`Sprite layer unavailable: manifest missing ...`，`actions/v3583_chinese_baseline.summary.txt` `PASS=False`；同一 exe 在纯英文路径正常 `Sprite layer: ready`（`actions/v3583_ascii_reg.summary.txt`）。
+- **根因**：`main.cpp` 的 `std::ifstream localManifest/parentManifest` 在中文路径下都探测失败，`spriteBase` 停在 `3d/`，于是去读不存在的 `3d/assets/2d_bridge/manifest.json`；即使选对父目录，`sprite.cpp` 的 `std::ifstream` 与 `stbi_load` 仍会在 `atlas.png` 解码前失败。
+- **修复（只改壳，引擎仓库 commit `80e12e5`，`wg3d.dll` 仍为 v3.5.81 `7AC4BC8B...`）**：
+  - `main.cpp` 的 2D 清单探测改用 `SDL_IOFromFile`（SDL3 在 Windows 把 UTF-8 路径转宽字符打开），能正确选中 `../assets/2d_bridge` 父目录。
+  - `sprite.cpp` 的 `loadAtlas()` 改用 `SDL_LoadFile` 读 `manifest.json` 与图集，再把图集字节交给 `stbi_load_from_memory` 解码，不再走窄字符 `ifstream`/`fopen`。
+  - 备份 `hosts/win-shell/main.cpp.bak_v3583`、`hosts/win-shell/sprite.cpp.bak_v3583`；新壳 `build/win-shell-0168/whale3d.exe` = 3,796,419 B / SHA-256 `16C65EB78765C3BBCDAF3D283CF41BEB6F9EE493A197AD88B3841E6737B8FDEE`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；模型仍为 `B8D0FB5E...`。
+- **正反实测**：
+  - 修复前（中文路径）：`actions/v3583_chinese_baseline.summary.txt` `PASS=False`，`Sprite overlay init failed: manifest missing ...`；截帧 `actions/v3583_chinese_baseline.png` 仅桌宠、无卡面。
+  - 修复后（同一中文路径 `build/qban_v1/中文路径测试/`）：`actions/v3583_chinese_fixed.summary.txt` 日志 `Sprite layer: ready (overlay ...d\../assets/2d_bridge)`、`Sprite forced: expression/angry ttl=4000ms`，`PASS=True`；截帧 `actions/v3583_chinese_fixed.png` 在移动窗口到屏幕内后可见右上角 `angry` 卡面。
+  - 回归（修复后纯英文路径 `release/WhaleGirlQBan/3d/whale3d.exe`）：`actions/v3583_ascii_reg.summary.txt` 日志 `Sprite layer: ready`、`Sprite forced: expression/angry`，`PASS=True`。
+- **边界**：只验证 450×660、QBan 模型、Windows 中文目录 `中文路径测试/` 与强制 `WHALE3D_CARD=expression/angry`；未测默认 150×220、非中文系统代码页、多个非 ASCII 路径相互嵌套、其它卡面 ID 或情绪自动触发卡面；日志路径仍按 UTF-8 打印；`WHALE3D_NO_SPRITE=1` 与无卡面正常启动路径未单列回归。
+
 ## 打盹中按调试 E/B 键会把睡眼弄成睁眼（v3.5.82-qban）
 
 `SDLK_E` 直接调用 `Model::toggleSmile()`：该函数会把 `forcedFace` 清成 `-1` 并切到 `smile/open` 帧；`SDLK_B` 的 `triggerBlink()` 也清 `forcedFace`，0.18 s blink 结束后到 0.22 s 恢复定时器之间存在约 40 ms 的睁眼窗口。壳在打盹中只用 `applyFaceModeWithBlinkHold(&model,"blink")` 维持闭眼（`forcedFace=1`），两个调试键都没检查 `napping`。
@@ -1304,6 +1320,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 
 ## 已知限制
 
+- v3.5.83 中文路径修复只覆盖 2D 卡面层（`main.cpp` 清单探测 + `sprite.cpp` 清单/图集读取）；核心 3D、照顾/存档、低打扰与托盘逻辑未改。中文路径仅验证 450×660、QBan 模型、强制 `expression/angry` 卡面；默认 150×220、其它卡面 ID、非中文系统代码页与多级非 ASCII 路径未测
 - `surprised` 在小尺寸下已由 v3.5.15 加强到可一眼辨认（150×220 面部 ROI 相对 neutral 约 `30.74–33.62`，约为旧权重 `18.92–20.69` 的 1.6 倍，高于同次 happy/sad）；仍未加汗滴/漫画冲击符号，后续如需更强可再评估
 - 头发/花边为参数化体块拼接，并非布料级褶皱；小比例下星星、肩饰等细节辨识度有限
 - 已有托盘「转个圈」原地 360° 旋转主动作（带下蹲/小跳/落地缓冲、蓝色水环粒子）、托盘「蹦一下」独立原地跳（0.78 s，峰值 0.15 m，含起跳光点与落地水花）与托盘「打个盹」休息状态（20 s 闭眼慢呼吸 + 轻摆 + 蓝色 Zzz 气泡，点击/托盘/主动作可提前唤醒）；v3.5.12 起打盹为坐姿：引擎新增 `Model::setSelfJointRotation/clearSelfJointRotations` 作用 selfSkel，壳在打盹时折叠双腿并将绘制矩阵下移 `0.160` 贴地（`NapPose` 日志 `applied=4/4`、450/150 抓帧验证；旧版壳层 `setNodeRotation` 方案已证实对自绑定关节无效并废弃）；v3.5.17 起新增托盘「躺下睡会儿」：复用同一套打盹计时/闭眼/缓动/关节姿态，壳层叠加 `-85°` 内平面旋转与 `(-0.65, +0.50)` 平移，150×220/450×660 抓帧、真实鼠标点击头部唤醒与坐→躺切换均已验证；v3.5.18 起躺睡叠加 2D 椭圆软枕与小被子，v3.5.19 起躺睡时任意左键按下均走 0.28 s 缓出唤醒（点被子/枕头不再瞬时弹起）；躺睡仍是姿态组合而非独立动画 clip，无翻身；坐姿为关节姿态 + 壳层下移而非动画 clip；v3.5.13 起托盘点按入座有 0.36 s 缓动、计时醒有 0.28 s 缓出，v3.5.14 起打盹时双臂内收 `-0.60 rad` 双手放在膝上（与缓动同步收放）；v3.5.20 起点击/拖动（含坐姿任意左键按下）、托盘「叫醒她 / 叫醒她（躺睡）」、计时到点与照顾动作唤醒均为 0.28 s 缓出，醒后缓出窗口内请求新打盹/躺睡会 `ignored (waking)`；仅转圈/跳跃/坐→躺直接切换仍即时清除姿态；转圈/跳跃时已通过虚拟位移驱动引擎现有 3 条弹簧链（尾/左右发）产生惯性滞后，v3.5.16 起尾链运动增益 `motionGain=3.0`（发束 `1.0`），但裙体本身仍无独立弹簧骨；水环/气泡为 2D billboard 表现层粒子，不是布料物理（后续表现打磨项）
@@ -1368,6 +1385,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.80 情绪切换残留 smile：非正向情绪不再把 `emotionIntensity` 设成自身强度，而将旧 smile 释放目标置 0，修复 happy 后切 sad/surprised 旧笑脸叠加层不释放、`surprised` 一直 `face=smile` 的缺陷（`surprised` 实测稳定后 `face=open`，sad 截帧与直接 sad 一致）；只验 450×660、QBan 单模型、手动 UDP 100/300ms 包与三类既有回归，未测 150×220、其它 DPI/多显示器、双形态、连续快速切换，单帧像素阈值未作为判据
 - v3.5.81 调试 B 键 blink：`triggerBlink()` 现在清除所有情绪/负向层/morph 状态，壳在 220 ms 后恢复 `careFace` 或 `ui.facePref()`，修复 sad/angry 下 B 键日志仍是旧情绪且不眨眼、happy 下 blink 结束后旧笑脸弹回、Smile 基础表情被丢成 auto 的问题；只验 450×660、QBan 模型、`open/smile` 偏好与 `sad/angry/happy/surprised@0.90` 手动 UDP 包，未测 150×220、其它 DPI/多显示器、Blink 偏好、打盹中按 B 的单列探针，`surprised` 视觉强度弱仍为后续打磨项
 - v3.5.82 打盹中按调试 E/B 键：壳在 `napping` 下对 E 忽略 `toggleSmile`、对 B 立即重按 `blink`，修复按 E 把睡眼切成 `smile` 睁眼、按 B 在 0.18–0.22 s 间可能闪现睁眼的问题；只验 450×660、QBan 模型、`open` 偏好、坐姿打盹下 E/B，未测 150×220、躺睡、其它 DPI/多显示器、打盹中 E 后醒来的完整回归，`surprised` 视觉强度弱仍为后续打磨项
+- v3.5.83 中文解压路径下 2D 卡面层不可用：壳的 2D 清单探测与图集读取改走 `SDL_IOFromFile` / `SDL_LoadFile`（UTF-8 → 宽字符）并用 `stbi_load_from_memory` 解码，修复中文目录下 `Sprite layer unavailable: manifest missing`；只验 450×660、QBan 模型、中文目录与强制 `expression/angry` 卡面，未测 150×220、非中文系统代码页、多级非 ASCII 路径、其它卡面 ID 与情绪自动触发卡面
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
