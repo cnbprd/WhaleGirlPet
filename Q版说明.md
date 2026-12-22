@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.28 MB，解压后目录约 20 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.29 MB，解压后目录约 20 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `0FC438168F12DD473AF208D7EDA1B15E2B998D1CC178150B6263D81E1F18DC83`（`3,779,218 B`，v3.5.36） |
+| 壳 SHA256 | `74B9572EC311CBC16F1FF54A3BF36B60055894DA6FB9E5059A9524C5AAE15CFD`（`3,779,218 B`，v3.5.37） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -645,6 +645,17 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_probe_drop_busy.py drop_spin_reg_v3536 1023`（转圈中空投仍 `Drop: ignored (busy)`，结束后正常落地）、`_probe_drop_wave.py drop_wave_reg_v3536`（问候后空投仍 `Wave: cancelled (drop)`，落地后再问候正常）、`_probe_greet_drop.py greet_drop_explicit_v3536`（坠落中问候仍 `Greet: ignored (busy)`）、`_probe_care_nap.py`（非坠落时 `Care: feed ok` 与打盹唤醒链路未受影响）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3536.txt`，`actions_release/summary.json` 更新）。
 - **边界**：本轮只让空投排队/坠落期间的照顾命令统一 `Care: ignored (busy)`；不改坠落前已生成的粒子（随既有生命周期淡出）、不排队不补发、不改非坠落状态下照顾动作与冷却/数值/唤醒；托盘转圈/跳跃仍拒绝重复触发、空投/旋转/跳跃/问候互斥保持 v3.5.32–v3.5.35 行为；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
 
+## 刚醒的 0.28 秒内转圈/跳跃/空投会带着坐姿启动（v3.5.37-qban）
+
+「深挖bug」继续审计打盹唤醒后的 0.28 s 姿态缓出窗口：v3.5.20 已让窗口内再次点「打个盹」/「躺下睡会儿」记 `ignored (waking)`，但转圈、跳跃、空投没有这个守卫。点醒后立刻发动作时，`napping` 已为 false、`napPoseBlend` 仍在 1→0 的缓出中，转圈/跳跃/坠落直接开始，角色在缓出完成前仍保持盘腿坐姿：坐着旋转、坐着起跳、坐着下坠，随后才在动作中途站起。
+
+- **缺陷（实测）**：`_probe_wake_spin.py bug_wake_spin_v3536 1023`：`Nap: off reason=tray ... poseOut=blend` 后 0.04 s 发 1023，日志立即 `Spin: start duration=1.25s`，约 0.3 s 后才 `NapPose: self joint overrides cleared`；抓帧 `actions/bug_wake_spin_v3536_sheet.png` 第 3–4 格可见角色仍盘腿坐在旋转中（约 87° 侧向）。`bug_wake_jump_v3536 1024` 同样在 `poseOut=blend` 窗口内 `Jump: start`，抓帧 `bug_wake_jump_v3536_sheet.png` 起跳蹲姿仍是坐姿。`bug_wake_drop_v3536 1015` 在缓出窗口内立即 `drop: from y=-620 to y=390 (1010 px)`，抓帧 `bug_wake_drop_v3536_sheet.png` 坠落初段仍保持坐姿，约 0.28 s 后才恢复正常站姿。
+- **修复**：`hosts/win-shell/main.cpp` 在 `traySpin`/`trayJump` 的 busy 分支后增加 `else if (!napping && napPoseBlend > 0.0f) { SDL_Log("Spin: ignored (waking)"); }` / `Jump: ignored (waking)`；空投入口 busy 守卫后增加 `else if (dropIn.flag.load() && !dragging && !napping && napPoseBlend > 0.0f) { dropIn.flag.store(false); SDL_Log("Drop: ignored (waking)"); }`。与 `Nap/Lie: ignored (waking)` 保持一致；睡眠进行中（`napping=true`）点转圈/跳跃/空投仍即时 `poseOut=clear` 并正常执行，不受影响（备份 `build\qban_v1\_backup_shell_pre_wakespin.cpp` 182,738 B）。仅改壳层这三处唤醒缓出守卫，不改 Nap/Lie 缓出时长、姿态关节、转圈/跳跃/空投曲线与粒子、睡眠/低打扰/照顾逻辑，模型与 `wg3d.dll` 未动。
+- **正反实测**：
+  - 修复后 `actions/wake_spin_fixed_v3537.log`、`wake_jump_fixed_v3537.log`、`wake_drop_fixed_v3537.log`：点醒后 0.04 s 发动作分别只记 `Spin: ignored (waking)` / `Jump: ignored (waking)` / `Drop: ignored (waking)`，随后 `NapPose: self joint overrides cleared`；缓出结束（约 0.36 s）后重试分别正常 `Spin: start ... Spin: done`、`Jump: start ... Jump: done`、`drop: from ...` → `drop: landed`；`wake_spin_fixed_v3537_sheet.png` 第 3–4 格待机站立、第 5–7 格为站姿旋转。
+  - 回归：`_test_nap_busy.py`（转圈中打盹仍 `Nap: ignored (busy)`；睡眠中点转圈/跳跃仍 `Nap: off reason=spin/jump ... poseOut=clear` 后正常执行）、`_probe_drop_busy.py drop_spin_reg_v3537 1023`（转圈中空投仍 `Drop: ignored (busy)`）、`_probe_drop_wave.py drop_wave_reg_v3537`（问候后空投仍 `Wave: cancelled (drop)`、落地后再问候正常）、`_probe_drop_care.py drop_care_reg_v3537 1017`（坠落中喂食仍 `Care: ignored (busy)`，落地后 `Care: feed ok`）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3537.txt`，`actions_release/summary.json` 更新）。
+- **边界**：本轮只拦唤醒缓出 0.28 s 内的转圈/跳跃/空投；不拦问候与照顾（仍按既有行为执行），不改缓出本身与睡眠中主动作的即时清理；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -697,6 +708,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.34 转圈/跳跃×空投边界修复：转圈或跳跃进行中点「空投下来」记 `Drop: ignored (busy)` 并丢弃本次请求，动作结束后再点正常空投；与 v3.5.32 的“坠落中拒绝转圈/跳跃”形成双向互斥
 - v3.5.35 挥手×空投边界修复：空投开始时若已有问候/摸头/陪玩挥手的 `waveUntil` 包络在播放，记 `Wave: cancelled (drop)` 并立即结束挥手（沿用 0.50 s IK 淡出收臂），坠落/落地段不再挥手；空投请求仍正常执行，落地后再问候正常
 - v3.5.36 照顾×空投边界修复：空投请求已排队或坠落进行中时，喂食/洗澡/陪她玩球/去打工/换性格统一记 `Care: ignored (busy)`，不执行、不扣金币/冷却、不写存档、不生成爱心/气泡/水环粒子、不改临时表情与数值；落地后再点正常执行（修复前半空会 `Care: feed/play ok`、冒爱心微笑，并提前消耗冷却/金币）
+- v3.5.37 唤醒缓出×主动作边界修复：点醒（托盘/点击/计时）后的 0.28 s 姿态缓出窗口内点「转个圈」/「蹦一下」/「空投下来」分别记 `Spin/Jump/Drop: ignored (waking)` 并拒绝，不再带着盘腿坐姿旋转/起跳/下坠；缓出结束后重试正常执行，睡眠进行中点这些动作仍即时清除姿态并正常执行
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
