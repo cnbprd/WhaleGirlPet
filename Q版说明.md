@@ -7,7 +7,7 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.31 MB，解压后目录约 20 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.32 MB，解压后目录约 20 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
 - 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `07B6491DDD1C700FF2B7F7FCA59C1072A7AB7BEF3946795EDC8F43239AA8B003`（`3,791,213 B`，v3.5.57） |
+| 壳 SHA256 | `89DF99BC7B7458DDBE00DB9F565D588BC86395D0AA642B5123ACA047A83AEA11`（`3,790,701 B`，v3.5.58） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -40,7 +40,7 @@
 
 - 待机呼吸/微摆/周期眨眼；拖拽、空投落地、随机漫步（walk）
 - 启动问好：真实启动约 4 秒后自动挥手一次并冒爱心，约 1.8 秒后收势（自动化启动 `WHALE3D_MULTI_INSTANCE=1` 或 `WHALE3D_GREET=0` 不触发）；若前 4 秒内已手动打盹/躺睡，则取消本次自动问好（日志 `Wave: greeting skipped (sleeping)`），不在睡眠中冒爱心或强行唤醒（v3.5.22）；若 4 秒时正处免打扰/输入/全屏低打扰，则取消本次自动问好并记 `Wave: greeting skipped (low-disturb dnd=… typing=… fullscreen=…)`，解除低打扰后也不会补发（v3.5.25）
-- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中或唤醒缓出内点击非头部身体部位，身体点击的 5 颗 Circle 粒子也等到 0.28 秒坐姿缓出结束再冒（日志 `Tap: deferred (waking)` / `Tap: visuals resumed`，v3.5.51）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；转圈或跳跃进行中点喂食/清洁/玩耍/工作统一忽略（日志 `Care: ignored (busy)`），不扣金币/冷却、不写照顾存档、不冒粒子不改表情，动作结束后再点正常执行（v3.5.52）；启动约 4 秒自动问好若撞上已进行中的照顾临时表情或挥手包络，取消本次问好并分别记 `Wave: greeting skipped (care)` / `Wave: greeting skipped (waving)`，不重置挥手计时、不重复冒爱心（v3.5.53）；转圈或跳跃进行中点非头部身体不再即时冒 5 颗 Circle 粒子，只记 `Tap: ignored (busy)`，动作结束后再点正常（v3.5.54）；托盘双击改回打开设置而非切换显示状态：首次单击造成的可见性翻转会在 `WM_LBUTTONDBLCLK` 时恢复，并吞掉双击尾随的抬起事件（v3.5.55）；打盹中从托盘「表情」子菜单选 Auto/Open/Blink/Smile 不再把睡脸顶开，所选表情会暂存并在醒来后恢复（日志 `Face: deferred while sleeping face=...`，v3.5.56）；清醒时在照顾（喂食/洗澡/陪玩/打工）或环境小开心临时表情生效的 1.6–2.4 秒内改选「表情」，临时表情结束不会再按旧基础表情覆盖掉刚选的 Blink/Open/Smile（v3.5.57）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
+- 托盘菜单新增「打个招呼」：右键桌宠或托盘图标 → 打个招呼，可随时重播一次挥手 + 爱心（日志 `Greet: requested from the tray` / `Wave: triggered by tray greet`）；睡眠中点它会先醒来、等 0.28 秒坐姿缓出结束再挥手冒爱心（日志 `Greet: deferred (waking)` / `Wave: triggered by tray greet (deferred)`，v3.5.48）；睡眠中或唤醒缓出内点击非头部身体部位，身体点击的 5 颗 Circle 粒子也等到 0.28 秒坐姿缓出结束再冒（日志 `Tap: deferred (waking)` / `Tap: visuals resumed`，v3.5.51）；睡眠中喂食/清洁/玩耍/工作成功后同样先醒来，数值、金币、存档与面板即时结算，粒子/冲量/表情/玩耍挥手等到 0.28 秒坐姿缓出结束再播放（日志 `Care: deferred (waking)` / `Care: visuals resumed`，v3.5.50）；转圈或跳跃进行中点喂食/清洁/玩耍/工作统一忽略（日志 `Care: ignored (busy)`），不扣金币/冷却、不写照顾存档、不冒粒子不改表情，动作结束后再点正常执行（v3.5.52）；启动约 4 秒自动问好若撞上已进行中的照顾临时表情或挥手包络，取消本次问好并分别记 `Wave: greeting skipped (care)` / `Wave: greeting skipped (waving)`，不重置挥手计时、不重复冒爱心（v3.5.53）；转圈或跳跃进行中点非头部身体不再即时冒 5 颗 Circle 粒子，只记 `Tap: ignored (busy)`，动作结束后再点正常（v3.5.54）；托盘双击改回打开设置而非切换显示状态：首次单击造成的可见性翻转会在 `WM_LBUTTONDBLCLK` 时恢复，并吞掉双击尾随的抬起事件（v3.5.55）；打盹中从托盘「表情」子菜单选 Auto/Open/Blink/Smile 不再把睡脸顶开，所选表情会暂存并在醒来后恢复（日志 `Face: deferred while sleeping face=...`，v3.5.56）；清醒时在照顾（喂食/洗澡/陪玩/打工）或环境小开心临时表情生效的 1.6–2.4 秒内改选「表情」，临时表情结束不会再按旧基础表情覆盖掉刚选的 Blink/Open/Smile（v3.5.57）；全屏自动隐藏期间右键托盘（打开菜单再关闭）不再因 `showTrayMenu()` 的 `forceForeground(hwnd_)` 把桌宠自身进程顶成前台而清掉 `fullscreen` 状态、把窗口从自动隐藏里放出来，菜单关闭后前台还给原窗口，退出全屏后仍能恢复显示（v3.5.58）；睡眠中点击头部同样先醒来、等 0.28 秒坐姿缓出结束后再冒爱心并挥手（日志 `Pat: deferred (waking)` / `Wave: triggered by head pat (deferred)`，v3.5.49），摸头数值仍在点击当下结算
 - 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
 - 点击头部触发摸头爱心与右手挥手 IK
@@ -926,6 +926,17 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.56 打盹选表情路径 `_probe_face_nap.py` / `actions/face_nap_reg_v3557.log` 仍为 `Face: deferred while sleeping face=smile`、`FPS_FACE_SEQUENCE ['blink','blink','smile']`；清醒菜单 `_probe_face_awake_reg_v3557.py` / `face_awake_reg_v3557.log` 仍为 `Face: selected smile` → `Face: selected auto`、`FPS_FACE_SEQUENCE ['smile','open']`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3557.txt`）。
 - **边界**：本轮只修清醒时 `careFace`（照顾/环境小开心）窗口内的基础表情恢复；打盹内选择仍沿用 v3.5.56 的暂存/醒来恢复；未改 `WHALE3D_FACE` 启动默认脸、不支持表情回退、环境“小开心”的随机权重、照顾反馈时长或 `surprised` 表现；环境 perk 与照顾共用同一 `careFace`/`careRestoreFace` 路径但探针只直接触发喂食；只实测 450×660。
 
+## 全屏自动隐藏期间右键托盘菜单，会把桌宠弹出来并抢走全屏应用焦点（v3.5.58-qban）
+
+「深挖bug」检查低打扰的全屏自动隐藏与托盘菜单交互：右键托盘图标时 `ShellUi::showTrayMenu()` 为了 `TrackPopupMenu` 能正常关闭，会调用 `forceForeground(hwnd_)` 把桌宠窗口设为前台。若此时正在全屏应用里、桌宠已因全屏自动隐藏（`LowDisturb: fullscreen=1`，`autoHidden_=true`），窗口过程会阻塞在弹出菜单里；主循环的低打扰轮询看到 `GetForegroundWindow()` 变成自己进程的 `SDL_app`，跳过全屏判断并按 `fs=false` 处理，`fs != lowDisturbFullscreen` 成立后执行 `setAutoHidden(false)` 并记 `LowDisturb: fullscreen=0 class=SDL_app`。结果菜单还开着/关闭后桌宠就被从自动隐藏中放出来（在全屏应用上方弹出），且菜单关闭后前台仍停在桌宠窗口，没有还给原全屏应用。
+
+- **缺陷（实测）**：新增 `_probe_fullscreen_menu.py`（450×660，`WHALE3D_MULTI_INSTANCE=1`、`LOWDISTURB=1`、`GREET=0`、`AMBIENT=0`、`FACE=open`、独立 `WHALE3D_DND_FILE`），用 `_backdrop.py` 建一个 1920×1080 无边框置顶 Tk 窗口并点击激活。修复前 `actions/bug_fullscreen_tray_menu.log`：`LowDisturb: fullscreen=1 class=TkTopLevel` → 窗口隐藏；PostMessage 托盘右键（`WM_APP+42`，`lParam=WM_RBUTTONUP`）后 `after_menu visible False fg_is_pet True`；ESC 关菜单后 `after_esc visible True fg_is_pet True`，日志出现 `LowDisturb: fullscreen=0 class=SDL_app pid=...`，全屏状态被清、桌宠变为可见且前台没还给 Tk 全屏窗口。
+- **修复**：两处最小改动。① `hosts/win-shell/shell_ui.cpp` 的 `showTrayMenu()`：在 `forceForeground(hwnd_)` 前记录 `previousForeground = GetForegroundWindow()`，菜单关闭、恢复 `WS_EX_NOACTIVATE` 并 `PostMessage(WM_NULL)` 后，若 `previousForeground` 有效且不是自己，则 `forceForeground(previousForeground)` 把前台还回去；这同时避免全屏应用因托盘菜单失去焦点。② `hosts/win-shell/main.cpp` 低打扰轮询：记录检测到的全屏窗口 `lowDisturbFullscreenHwnd`；当 `GetForegroundWindow()` 是自己进程时，不再直接判 `fs=false`，而是仅当这个已记录的全屏窗口仍然 `IsWindow && IsWindowVisible && !IsIconic` 时保持 `fs=true`，否则才清掉自动隐藏并恢复显示（兜底 `forceForeground(previousForeground)` 失败的情况）。备份 `build\qban_v1\_backup_shell_pre_fullscreenmenu.cpp`（`197,001 B / 7EEB21A00BE6A6EE28D9EB75B7121E339B8BD559A9A7D991515B22A157153A57`）与 `build\qban_v1\_backup_shellui_pre_fullscreenmenu.cpp`（`54,122 B / E90A672D01A99D402693AC8732AEE110D02CF4A8988FCEA1E55C7FF2D26676A0`）。模型、`wg3d.dll`、`pet_care.h`、`face_mode.h` 未动；未改全屏判定阈值（窗口矩形覆盖整个显示器）、轮询周期 0.35 秒或 DND 逻辑。
+- **正反实测**：
+  - 修复后 `actions/fullscreen_menu_fixed_v3558.log`：进入全屏 `LowDisturb: fullscreen=1 class=TkTopLevel`，窗口隐藏；托盘右键菜单打开时 `after_menu visible False fg_is_pet True`（菜单需要临时前台）；ESC 关闭后 `after_esc visible False fg_is_pet False fg_is_backdrop True`（前台已还给全屏窗口，窗口仍隐藏）；关闭全屏后 `exit_fs_log True visible_restored True`，日志 `LowDisturb: fullscreen=0 class=Chrome_WidgetWin_1` 并恢复可见。
+  - 回归：`_probe_fullscreen_tray_show.py` / `actions/fullscreen_tray_reg_v3558.log`：进入全屏 `visible_during_fs=False`，全屏中发 `1001` 显示切换仍保持 `visible=False`（按既有设计延迟到退出全屏再显示），退出全屏 `visible_after_exit_fs=True`，普通状态托盘显示/隐藏切换 `False/True` 正常；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3558.txt`）。
+- **边界**：本轮只修全屏自动隐藏下的托盘右键菜单路径；不改变全屏应用的检测方式（仍看前台窗口矩形是否覆盖整个显示器且排除桌面壳），不处理全屏中点击托盘「显示窗口」以外的其他托盘动作，也不涉及 `surprised` 视觉强度、`WHALE3D_CARE=0` 门控或 `WHALE3D_MULTI_INSTANCE` 语义；全屏测试用置顶无边框 Tk 窗口模拟，未在独占全屏游戏/多显示器混合 DPI 下逐一验证；仅实测 450×660 窗口与 1920×1080 主屏。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -999,6 +1010,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.55 托盘双击可见性边界修复：隐藏态或可见态双击托盘时，首次单击造成的可见性翻转会在 `WM_LBUTTONDBLCLK` 恢复原状态并吞掉尾随的抬起事件，设置窗期间保持原隐藏/可见状态、关闭设置后不再反相切换，下一次单击仍即时生效；第一次抬起至第二次按下之间仍会有系统双击间隔内的瞬时闪动（已知限制）
 - v3.5.56 睡眠表情选择边界修复：打盹中从托盘「表情」选 Auto/Open/Blink/Smile 不再切掉闭眼 morph，只更新醒来要恢复的基础表情并记 `Face: deferred while sleeping face=...`；醒来后按最新选择恢复，选择 Blink 也不会在醒来时退回旧 `open`。清醒时表情菜单仍即时生效
 - v3.5.57 临时表情期间选表情边界修复：清醒时照顾/环境小开心临时表情（`careFace`）生效的 1.6–2.4 秒内改选 Blink/Open/Smile，会同步更新 `careRestoreFace`；到期后恢复用户最新选择，不再按旧基础表情覆盖（环境 perk 与照顾共用同一路径，但直接实测用的是喂食触发）
+- v3.5.58 全屏自动隐藏×托盘右键菜单边界修复：全屏自动隐藏期间右键托盘不再把桌宠自身进程顶成前台清掉 `fullscreen`/把窗口弹出，菜单关闭后前台还给原窗口；全屏应用退出/最小化后即使前台仍停在桌宠自身进程也会恢复显示。仅在 1920×1080 置顶无边框 Tk 模拟全屏下实测，未覆盖独占全屏游戏或多显示器混合 DPI
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
