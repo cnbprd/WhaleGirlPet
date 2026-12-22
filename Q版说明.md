@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `2D71F2123368919DF2E6C9426ECA1D75B8B378FB0BA734EDC23AAF05283993C8`（`3,792,749 B`，v3.5.68） |
+| 壳 SHA256 | `67D4CE60653DAC33DE864BDB56CF615E764F70CAA6EB040228AED27B8686B344`（`3,793,261 B`，v3.5.69） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -44,7 +44,7 @@
 - 托盘菜单新增「转个圈」：右键桌宠或托盘图标 → 转个圈，约 1.25 秒原地平滑 360° 旋转，带起跳前下蹲、腾空小跳与落地挤压缓冲（`Spin: requested from the tray` / `Spin: start ...` / `Spin: done ...`）；显式托盘触发，免打扰下也可用；旋转、缩放与抬升在渲染世界矩阵上生效，命中掩码同步；旋转中与旋转后均可正常点击/摸头
 - 托盘菜单新增「照顾她」子菜单：喂小鱼干 / 洗澡梳毛 / 陪她玩球 / 送贝壳快递·打工，首行实时显示 `Lv.1 饱食80 清洁85 心情80 金币30`（详见下一节）
 - 点击头部触发摸头爱心与右手挥手 IK
-- UDP 情绪端口 `47832`：`happy / surprised / neutral` 等表情切换（24 项 ARKit morph）；打盹/躺睡中收到 UDP 情绪包时忽略并记 `Emotion ignored (sleeping)`，不改变闭眼睡脸、不触发惊讶冲量，醒来后新包恢复生效（v3.5.66）；UDP 情绪后打盹/照顾临时表情到期恢复的是 `ShellUi::facePref()` 保存的用户基础表情，而非被情绪清成 `auto` 的 `Model::faceMode()`（v3.5.67）；清醒时情绪包以 `neutral` + `intensity: 0.0` 收束后，壳在 `emotionIntensity` 归零时恢复 `ShellUi::facePref()`（照顾临时表情窗口内优先恢复 `careFace`），不再永久退回 Auto（v3.5.68）
+- UDP 情绪端口 `47832`：`happy / surprised / neutral` 等表情切换（24 项 ARKit morph）；打盹/躺睡中收到 UDP 情绪包时忽略并记 `Emotion ignored (sleeping)`，不改变闭眼睡脸、不触发惊讶冲量，醒来后新包恢复生效（v3.5.66）；UDP 情绪后打盹/照顾临时表情到期恢复的是 `ShellUi::facePref()` 保存的用户基础表情，而非被情绪清成 `auto` 的 `Model::faceMode()`（v3.5.67）；清醒时情绪包以 `neutral` + `intensity: 0.0` 收束后，壳在 `emotionIntensity` 归零时恢复 `ShellUi::facePref()`（照顾临时表情窗口内优先恢复 `careFace`），不再永久退回 Auto（v3.5.68）；照顾/环境临时表情 1.6–2.4 s 窗口到期时，若 UDP 情绪仍生效（`emotionIntensity > 0.001`），不再调用 `applyFaceModeWithBlinkHold` 把情绪清零，而是保留情绪并记 `Face: care expiry kept active emotion`，待情绪收束后再恢复基础表情（v3.5.69）
 - 默认待机嘴型已烘焙轻微上扬，呈现开口微笑
 
 ## 轻养成·照顾她（借鉴经典桌面宠物，全年龄温和版）
@@ -1055,6 +1055,16 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 照顾临时表情到期切断仍在生效的 UDP 情绪（v3.5.69-qban）
+
+承接 v3.5.68 的清醒情绪收束边界：喂食/玩耍/环境 perk 会进入 1.6–2.4 秒的临时表情窗口（`careFace`）。如果窗口内收到 UDP 情绪且一直不释放，旧的到期处理会无条件 `applyFaceModeWithBlinkHold(careRestoreFace)`；该调用经 `Model::setFace()` 清掉 `forcedFace=-1`、`emotionActive`、`emotionCurrent`，于是情绪在临时表情到期那一刻被提前切断，而不是等发送方的 `neutral` 0.0 release 自然结束。
+
+- **缺陷（实测，修复前 v3.5.68 壳 `2D71F212...`）**：新增 `_probe_care_expiry_emotion.py`（450×660、`MULTI_INSTANCE=1`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`WHALE3D_FACE=auto`、`EMOTION_PORT=47944`、`DYNAMICS=0`）：启动后托盘消息 `1017` 喂食进入 2.4 s 临时 `smile`，0.35 s 后发 `happy` 0.95 且不发 `neutral`；跨过窗口后采样 `Emotion: happy` 之后的 `fps=... face=` 尾部。修复前：`actions/bug_care_expiry_emotion_v3568.summary.txt` 中 `tail=['smile','smile','blink','open','open']`、`happy_survives=False`、`RESULT FAIL`；随后发 `neutral` 0.0 时日志 `Emotion: neutral ... face=open`，说明 happy 已被窗口到期清掉。
+- **修复**：只改壳 `hosts/win-shell/main.cpp`（13 增 1 删）。`careFace` 到期块先取 `model.emotionIntensity()`：若 `> 0.001f`，跳过基础表情写回，仅记 `Face: care expiry kept active emotion (emotion=0.950 care=smile rest=auto)` 并清 `careFace`；情绪之后由 v3.5.68 的 `lastEmotionCurrent` 归零检测恢复 `ui.facePref()`。若情绪不活跃，仍走原来的 `applyFaceModeWithBlinkHold(careRestoreFace)`。未改 `shell_ui.cpp/.h`、`wg3d.dll`、模型、`pet_care.h`、`face_mode.h`；备份 `build\qban_v1\_backup_main_pre_care_expiry_emotion.cpp`（`201,843 B / E711FA986AD28846C3D7B78763168762BA4562EE3A88B0875DC000C43AE9F4EB`）；新 `main.cpp` `202,613 B / F67D39A314DE7611BD26260110B00D9EFD572D3FF3B76D8FE54D8836D60BF03A`；新壳 `3,793,261 B / 67D4CE60653DAC33DE864BDB56CF615E764F70CAA6EB040228AED27B8686B344`。
+- **正反实测（修复后 v3.5.69 壳 `67D4CE60...`）**：`actions/bug_care_expiry_emotion_fixed_v3569.summary.txt`：`Care: feed ok` → `Emotion: happy ... face=smile` → `Face: care expiry kept active emotion (emotion=0.950 care=smile rest=auto)` → 窗口后 `tail=['smile','smile','smile','smile','smile']`、`happy_survives=True`；发 `neutral` 0.0 后 `FACES_FINAL_AFTER_NEUTRAL ['smile','smile','smile','smile','open']`、`released_ok=True`、`RESULT PASS`。
+- **回归**：v3.5.68 清醒归零 `actions/reg_emotion_release_smile_v3569.summary.txt`（`release_faces=['smile','smile','smile']`）、`actions/reg_emotion_release_blink_v3569.summary.txt`（`['blink','blink','blink']`）、`actions/reg_emotion_release_auto_v3569.summary.txt`（`['open','open','open']`）均 `PASS=True`；照顾窗口同伴 `actions/reg_care_emotion_release_v3569.summary.txt` 仍 `during_restored=True`、`tail=['smile','smile','open']`、`PASS=True`；v3.5.67 打盹恢复 `actions/reg_nap_face_pref_v3569.summary.txt`（`wake_ok=True`）、v3.5.66 睡眠情绪 `actions/reg_nap_emotion_v3569.summary.txt`（`ignored_sleeping=2`、`awake_ok=True`）、喂食临时表情 `actions/reg_care_face_pref_v3569.summary.txt`（`tail=['smile','smile','smile','smile']`）均 `PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3569.txt`），清醒 `happy` 仍 `face=smile`、`surprised` 仍 `Emotion startle` 与 `face=open`。
+- **边界**：只覆盖 `careFace` 窗口到期与仍在生效的 UDP 情绪重叠；若窗口到期时情绪刚好已归零，仍走原基础表情恢复。探针的 5 秒固定等待按墙钟计，高负载下固定步长模拟时钟可能稍慢，但本轮基线/修复日志均出现完整窗口到期 `Face:` 行；发 `neutral` 后改为轮询 `fps` 直到脸部回 `open`（最长 6 秒）。未改 `Model::setFace()` 会清情绪的内部语义；未单独测环境 perk 重叠加情绪、`Open` 归零时序、真实托盘点击选表情、拖拽/转圈/空投跨窗口、150×220、多显示器/其它 DPI。
+
 ## 清醒时 UDP 情绪归零后丢失用户基础表情（v3.5.68-qban）
 
 「深挖bug」继续沿 v3.5.67 的基础表情边界推进：对已处于清醒状态的桌宠发送 UDP `happy`（intensity 0.90）后再发送 `neutral`（intensity 0.0，release 420ms），`Model::updateEmotion()` 会把 `emotionCurrent` 降回 0 并置 `emotionActive=false`；但 `Model::applyEmotion()` 开始时已把 `forcedFace` 清成 `-1`，因此 `updateFace()` 之后走普通眨眼定时器，画面落在 Auto 的睁眼/自动眨眼，而不是用户选的 `Smile`/`Blink`/`Open`。v3.5.67 只修了“打盹醒来/照顾临时表情到期”快照，没有覆盖清醒情绪自然结束的路径。
@@ -1156,6 +1166,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.66 打盹中 UDP 情绪边界修复：`napping=true` 期间收到的情绪包整包忽略并记 `Emotion ignored (sleeping)`，不再清掉闭眼 `forcedFace`、顶开睡眼或触发 `surprised` 冲量；不排队，醒来后新包恢复生效；只验证 450×660，未单独用 `surprised` 抓帧
 - v3.5.67 情绪后基础表情恢复修复：打盹/躺睡与照顾/环境临时表情的基础表情快照改用 `ShellUi::facePref()`，不再使用被 UDP 情绪清成 `auto` 的 `Model::faceMode()`；UDP `happy` 后打盹醒来仍恢复用户所选 `Smile`/`Blink`，喂食临时微笑到期仍恢复 `Smile`；未改清醒时情绪覆盖显式基础表情的既有优先级，环境 perk 未单独抓帧，只验证 450×660
 - v3.5.68 清醒情绪归零基础表情恢复：UDP 情绪以 `neutral` intensity 0.0 收束到 0 后，壳重新套用 `ShellUi::facePref()`（照顾临时表情窗口内优先保持 `careFace`），不再停在 Auto 的睁眼/自动眨眼；验证 `Smile`/`Blink` 与 Auto 对照及照顾窗口同伴场景；不改情绪期间优先级，未用真实托盘点击选表情，未测 `Open` 归零时序、拖拽/空投跨零点、150×220、多显示器/其它 DPI
+- v3.5.69 照顾临时表情到期保留活跃情绪：`careFace` 1.6–2.4 s 窗口到期时若 UDP 情绪仍生效（`emotionIntensity > 0.001`），跳过基础表情写回，避免 `Model::setFace()` 清掉仍在进行的情绪；验证基础 Auto 喂食窗口内 happy 0.95 跨窗口仍保持 smile、发 neutral 0.0 后回落 open，以及 v3.5.65~v3.5.68 既有回归；未单测环境 perk 重叠加情绪、真实托盘点击、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
