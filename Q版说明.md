@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `D41DC35528B3F550861D906F7F21F41D6DF27FCBFB32FEE730A82BA15C6D5E96`（`3,778,706 B`，v3.5.38） |
+| 壳 SHA256 | `3FAFB7CFE2F6C64474F35087170CEA56770276269C847EFCC5CE233402CA56FF`（`3,781,266 B`，v3.5.39） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -672,6 +672,21 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_probe_drop_busy.py drop_spin_reg_v3538 1023`（转圈中空投仍 `Drop: ignored (busy)` 后正常落地）、`_probe_drop_care.py drop_care_reg_v3538 1017`（坠落中喂食仍 `Care: ignored (busy)`，落地后 `Care: feed ok`）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3538.txt`，`actions_release/summary.json` 更新）。
 - **边界**：本轮只补齐问候（显式 1016 与启动 4 秒自动问好）的转圈/跳跃 busy 与唤醒缓出 waking 守卫；不拦问候与空投（v3.5.33 已有守卫）、不拦问候与睡眠/照顾的既有组合，不改转圈/跳跃/空投/睡眠/照顾/低打扰逻辑；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制；只测 450×660 未复测 150×220。
 
+## 摸头在转圈/跳跃与刚醒的 0.28 秒内仍会触发（v3.5.39-qban）
+
+「深挖bug」继续补齐问候家族边界：v3.5.38 已把托盘「打个招呼」（1016）与启动 4 秒自动问好接入转圈/跳跃 busy 与唤醒缓出 waking 守卫，但**真实鼠标摸头**这条最常见的问候路径没有接入。结果在转圈/跳跃进行中点头部仍会 `Wave: triggered by head pat`、生成爱心并消耗/写入摸头状态；点醒后 0.28 s 内点仍盘腿坐姿的头部同样冒爱心、触发挥手并写入数值。
+
+- **缺陷（实测）**：
+  - `_probe_pat_action.py bug_pat_spin_v3538 1023 0.55`（450×660，真实鼠标点击）：先站立摸头校准命中头部，等待挥手结束后发 1023，0.55 s 时点击头部；日志在 `Spin: trace u=0.49` 与 `Spin: trace u=0.65` 之间出现 `pick: joint=Head(proximity)` → `Wave: triggered by head pat` → `Care: pat rejected: cooldown=12.0s`。`bug_pat_jump_v3538 1024 0.12` 同样在 `Jump: trace u=0.17` 与 `Jump: trace u=0.34` 之间出现 `pick: joint=Head(proximity)` → `Wave: triggered by head pat`（抓帧可对照修复后）。
+  - `_probe_pat_wake.py bug_pat_wake_v3538`：托盘打盹 0.70 s 后点醒，0.03 s 后真实点击坐姿头部（client 225,350）；日志顺序 `Nap: off reason=tray ... poseOut=blend` → `pick: joint=Head(proximity)` → `Wave: triggered by head pat` → `Care: pat ok: mood=82 (+2) exp=2/50 intimacy=11` → `NapPose: self joint overrides cleared`，即在仍坐着、Z 未散尽时冒爱心、挥手并提前写入摸头数值。
+- **修复**：`hosts/win-shell/main.cpp` 在左键头部命中处理中，把 `fx.spawnBurst`/`pick` 日志/`Wave: triggered by head pat`/`care.apply(kPat)` 整段放进守卫：`head && (spinStart >= 0.0f || jumpStart >= 0.0f)` → `Pat: ignored (busy)`；`head && !napping && napPoseBlend > 0.0f` → `Pat: ignored (waking)`；其余保持原逻辑。睡眠中（`napping=true`）点击仍按既有行为先唤醒并摸头；非头部点击的 Circle 粒子与拖动不受影响；不排队不补发。备份 `build\qban_v1\_backup_shell_pre_patbusy.cpp`（184,824 B）。仅改壳层摸头分支，不改转圈/跳跃/空投/睡眠/照顾/低打扰逻辑，模型与 `wg3d.dll` 未动。
+- **正反实测**：
+  - 修复后 `actions/pat_spin_fixed_v3539.log`：校准阶段站立摸头仍 `Wave: triggered by head pat` + `Care: pat ok ...`；转圈 0.55 s 点头只记 `Pat: ignored (busy)`，无 `pick:`/无第二次 `Wave: triggered by head pat`/无第二次 `Care: pat`；`pat_spin_fixed_v3539_sheet.png` 旋转段无爱心。
+  - `actions/pat_jump_fixed_v3539.log`：跳跃中点头只记 `Pat: ignored (busy)`，无爱心/无挥手/无摸头数值；`pat_jump_fixed_v3539_sheet.png` 第 1–5 格跳跃段无爱心，落地后站立待机。
+  - `actions/pat_wake_fixed_v3539.log`：点醒后 0.03 s 点坐姿头部只记 `Pat: ignored (waking)` → `NapPose: self joint overrides cleared`，无 `Wave: triggered by head pat`、无 `Care: pat`；`pat_wake_fixed_v3539_sheet.png` 醒来段无爱心。
+  - 回归：`_test_nap_click_wake.py` 睡眠中真实点击仍 `Nap: off reason=click ... poseOut=blend`，随后点击可 `pick: joint=Head(proximity)`；`_probe_drop_busy.py drop_spin_reg_v3539 1023`（转圈中空投仍 `Drop: ignored (busy)` 后正常落地）；`_probe_care_nap.py`（`Care: feed ok` 与打盹链路不受影响）；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3539.txt`，`actions_release/summary.json` 更新）。
+- **边界**：本轮只拦头部命中（摸头）在转圈/跳跃 busy 与唤醒缓出 waking 内的粒子/挥手/摸头数值；不拦睡眠中点击唤醒+摸头、非头部点击 Circle 粒子、拖拽；不改转圈/跳跃/空投/睡眠/照顾/低打扰逻辑；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制；只测 450×660 未复测 150×220。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -726,6 +741,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.36 照顾×空投边界修复：空投请求已排队或坠落进行中时，喂食/洗澡/陪她玩球/去打工/换性格统一记 `Care: ignored (busy)`，不执行、不扣金币/冷却、不写存档、不生成爱心/气泡/水环粒子、不改临时表情与数值；落地后再点正常执行（修复前半空会 `Care: feed/play ok`、冒爱心微笑，并提前消耗冷却/金币）
 - v3.5.37 唤醒缓出×主动作边界修复：点醒（托盘/点击/计时）后的 0.28 s 姿态缓出窗口内点「转个圈」/「蹦一下」/「空投下来」分别记 `Spin/Jump/Drop: ignored (waking)` 并拒绝，不再带着盘腿坐姿旋转/起跳/下坠；缓出结束后重试正常执行，睡眠进行中点这些动作仍即时清除姿态并正常执行
 - v3.5.38 问候×主动作/唤醒缓出边界修复：转圈或跳跃进行中点「打个招呼」记 `Greet: ignored (busy)`，点醒后 0.28 s 姿态缓出内点「打个招呼」记 `Greet: ignored (waking)`；启动约 4 秒自动问好撞转圈/跳跃记 `Wave: greeting skipped (busy)`、撞唤醒缓出记 `Wave: greeting skipped (waking)`，不再在旋转/半空/坐姿上挥手冒爱心。动作结束后再点「打个招呼」正常执行；睡眠进行中点「打个招呼」仍先缓出唤醒再挥手
+- v3.5.39 摸头×主动作/唤醒缓出边界修复：转圈或跳跃进行中真实鼠标点击头部只记 `Pat: ignored (busy)`，点醒后 0.28 s 姿态缓出内点击坐姿头部只记 `Pat: ignored (waking)`，不再冒爱心、触发挥手或写入摸头数值；动作结束后再摸头正常。睡眠中点击仍先唤醒并摸头，非头部点击粒子与拖拽不受影响
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
