@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `F6E252845AB1D60BA83705050466BF387E523527DA98B45BED260BAD1912B914`（`3,778,194 B`，v3.5.32） |
+| 壳 SHA256 | `0F9CB80AB2E1976338BB71879E36AD56BFBF259B1DB6368836FF5380420AF0DF`（`3,779,218 B`，v3.5.33） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -595,6 +595,20 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_probe_spin_repeat.py spin_repeat_v3532` 仍拒绝旋转中重复转圈并完成单次旋转；`_probe_care_nap.py care_nap_v3532 1025` 仍能在喂食后立即打盹/切醒；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3532.txt`，`actions_release/summary.json` 更新）。
 - **边界**：本轮只让空投坠落期间拒绝转圈/跳跃；不改空投本身的重力/落点/挤压粒子，不修改旋转/跳跃在落地后的曲线与粒子，不改打盹/躺睡/漫步暂停/低打扰；顶部边缘空投（仅窗口被拖到屏外更上方时立即落地）与托盘双击瞬隐瞬显仍为已知限制。
 
+## 空投坠落途中「打个招呼」仍会半空挥手冒爱心（v3.5.33-qban）
+
+「深挖bug」继续审计空投与托盘问候的互斥一致性：v3.5.32 已让空投坠落途中拒绝转圈/跳跃，但 `trayGreet` 与启动 4 秒自动问好都没有检查 `dropIn.active || dropIn.flag.load()`。坠落途中点托盘「打个招呼」会在半空安装挥手 IK 并冒出爱心；若启动问好恰好撞上坠落，也会半空触发 `Wave: triggered by greeting`。
+
+- **缺陷（实测）**：探针 `_probe_greet_drop.py`（450×660，`WHALE3D_DROPIN_TRACE=1`；空投后 0.16 s 发 1016，或 `WHALE3D_MULTI_INSTANCE=0`+`WHALE3D_GREET=1` 在启动 4 秒前后发 1015）：
+  - `bug_greet_drop_explicit_v3532`：`drop: from y=-620 to y=390 (1010 px)` 后 0.16 s 点 1016，日志 `Greet: requested from the tray` → `Wave: triggered by tray greet` → `Wave: chain RightArm ready ...`，随后才 `drop: landed at y=390`；抓帧 `actions/bug_greet_drop_explicit_v3532_sheet.png` 第 4–6 格可见半空中挥手与头顶爱心。
+  - `bug_greet_drop_startup_3_4_v3532`（启动延迟 3.4 s 发 1015）：`drop: from ...` 后出现 `Wave: triggered by greeting`、`Wave: chain RightArm ready ...`，之后才 `drop: landed ...`，启动问好与坠落重叠。
+- **修复**：`hosts/win-shell/main.cpp` 中 `trayGreet` 处理增加 `if (dropIn.active || dropIn.flag.load()) { SDL_Log("Greet: ignored (busy)"); } else { ...原逻辑... }`；启动 4 秒问好链增加 `else if (dropIn.active || dropIn.flag.load()) SDL_Log("Wave: greeting skipped (dropping)");`，在该触发点直接取消本次启动问好、不延后补发（备份 `build\qban_v1\_backup_shell_pre_greetdrop.cpp` 180,527 B）。仅改壳层问候守卫，不改挥手 IK/目标/爱心粒子、空投重力/落点、睡眠唤醒、低打扰判定、模型与 `wg3d.dll`。
+- **正反实测**：
+  - 修复后 `actions/greet_drop_explicit_fixed_v3533.log`：坠落中 1016 记 `Greet: ignored (busy)`，无 `Wave: triggered by tray greet`/`Wave: chain` 直到 `drop: landed at y=390`；落地后再点 1016 正常 `Wave: triggered by tray greet` + `Wave: chain RightArm ready`。抓帧 `greet_drop_explicit_fixed_v3533_sheet.png`：坠落段无爱心/不挥手，落地后正常冒爱心挥手。
+  - 修复后 `actions/greet_drop_startup_fixed_v3533.log`（延迟 3.3 s 发 1015）：日志 `drop: from ...` → `Wave: greeting skipped (dropping)` → `drop: landed ...`，全程无 `Wave: triggered by greeting`/`Wave: chain`；抓帧 `greet_drop_startup_fixed_v3533_sheet.png` 坠落段无挥手。
+  - 回归：`_probe_greet_dnd.py greet_dnd_v3533` 启动问好遇免打扰仍取消且解除后不补发、`_test_nap_explicit.py nap_explicit_v3533` 打盹中点「打个招呼」仍先唤醒再挥手、打盹中点空投仍即时唤醒落地；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3533.txt`，`actions_release/summary.json` 更新）。
+- **边界**：本轮只拦截空投坠落期间新发起的显式/启动问候；不取消坠落开始前已经在播放的挥手，不改挥手 1.8 s 时长/IK/爱心粒子、空投本身、睡眠/低打扰/漫步逻辑；顶部边缘空投（仅窗口被拖到屏外更上方时立即落地）与托盘双击瞬隐瞬显仍为已知限制。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -643,6 +657,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.30 转圈重复触发边界修复：旋转进行中再次点「转个圈」记 `Spin: ignored (busy)`，不再瞬间回正重播下蹲，当前旋转结束后再点可正常开始（与「蹦一下」一致）
 - v3.5.31 照顾/环境表情窗口边界修复：喂食/洗澡/玩球/打工或环境微笑的临时表情期间点「打个盹」/「躺下睡会儿」不再被误判 `ignored (busy)`，会立即取消临时表情进入睡眠，唤醒后恢复原基础表情
 - v3.5.32 空投×主动作边界修复：空投坠落途中点「转个圈」/「蹦一下」记 `Spin: ignored (busy)` / `Jump: ignored (busy)`，不再边坠落边旋转/起跳，落地后再点正常执行
+- v3.5.33 空投×问候边界修复：空投坠落途中点「打个招呼」记 `Greet: ignored (busy)`，启动 4 秒问好撞上坠落记 `Wave: greeting skipped (dropping)` 并直接取消，不再半空挥手冒爱心；落地后再点「打个招呼」正常执行
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
