@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `74B9572EC311CBC16F1FF54A3BF36B60055894DA6FB9E5059A9524C5AAE15CFD`（`3,779,218 B`，v3.5.37） |
+| 壳 SHA256 | `D41DC35528B3F550861D906F7F21F41D6DF27FCBFB32FEE730A82BA15C6D5E96`（`3,778,706 B`，v3.5.38） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -656,6 +656,22 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_test_nap_busy.py`（转圈中打盹仍 `Nap: ignored (busy)`；睡眠中点转圈/跳跃仍 `Nap: off reason=spin/jump ... poseOut=clear` 后正常执行）、`_probe_drop_busy.py drop_spin_reg_v3537 1023`（转圈中空投仍 `Drop: ignored (busy)`）、`_probe_drop_wave.py drop_wave_reg_v3537`（问候后空投仍 `Wave: cancelled (drop)`、落地后再问候正常）、`_probe_drop_care.py drop_care_reg_v3537 1017`（坠落中喂食仍 `Care: ignored (busy)`，落地后 `Care: feed ok`）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3537.txt`，`actions_release/summary.json` 更新）。
 - **边界**：本轮只拦唤醒缓出 0.28 s 内的转圈/跳跃/空投；不拦问候与照顾（仍按既有行为执行），不改缓出本身与睡眠中主动作的即时清理；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
 
+## 问候在转圈/跳跃与刚醒的 0.28 秒内仍会触发（v3.5.38-qban）
+
+「深挖bug」继续审计 v3.5.37 留下的问候边界：转圈、跳跃、打盹、空投都已经有 busy/waking 守卫，但「打个招呼」与启动 4 秒自动问好没有检查转圈/跳跃，也没有检查唤醒缓出。结果在旋转或起跳途中点「打个招呼」（或启动 4 秒问好正好落在动作中），挥手手臂与爱心会直接叠进旋转/半空；点醒后 0.04 s 内点「打个招呼」则会在角色还盘腿坐着、Z 还没散完时冒爱心。
+
+- **缺陷（实测）**：
+  - 显式问候：`_probe_greet_action.py bug_greet_spin_v3537 1023` 在 `Spin: start duration=1.25s` 后 0.12 s 发 1016，日志出现 `Greet: requested from the tray` → `Wave: triggered by tray greet` 夹在 `Spin: trace u=0.16` 与 `Spin: done` 之间；`bug_greet_jump_v3537 1024` 同样在 `Jump: start` 与 `Jump: done` 之间触发，抓帧 `actions/bug_greet_jump_v3537_sheet.png` 可见跳起途中头顶冒爱心。抓帧 `bug_greet_spin_v3537_sheet.png` 为旋转途中冒爱心。
+  - 启动问好：`_probe_startup_action.py bug_startup_spin_v3537 1023 3.30` 日志顺序 `Spin: start` → `Wave: triggered by greeting` → `Wave: chain RightArm ready ...` → `Spin: done`，抓帧 `actions/bug_startup_spin_v3537_sheet.png` 与 `bug_startup_spin_v3537_05_t800ms.png` 可见旋转中爱心；`bug_startup_jump_v3537 1024 3.45` 同样在 `Jump: start` 与 `Jump: done` 之间触发 `Wave: triggered by greeting`。
+  - 唤醒缓出：`_probe_wake_spin.py bug_wake_greet_v3537 1016` 点醒后 0.04 s 发 1016，日志 `Nap: off reason=tray ... poseOut=blend` → `Wave: triggered by tray greet` → 约 0.3 s 后才 `NapPose: self joint overrides cleared`；抓帧 `actions/bug_wake_greet_v3537_sheet.png` 第 2–3 格可见仍盘腿坐着、Z 未散尽时头顶冒爱心。
+- **修复**：`hosts/win-shell/main.cpp` 的 `trayGreet` 在原有空投守卫后增加 `else if (spinStart >= 0.0f || jumpStart >= 0.0f) { SDL_Log("Greet: ignored (busy)"); }` 与 `else if (!napping && napPoseBlend > 0.0f) { SDL_Log("Greet: ignored (waking)"); }`；启动 4 秒问好的 `greetPending` 分支在空投守卫后增加 `else if (spinStart >= 0.0f || jumpStart >= 0.0f) { SDL_Log("Wave: greeting skipped (busy)"); }` 与 `else if (!napping && napPoseBlend > 0.0f) { SDL_Log("Wave: greeting skipped (waking)"); }`。睡眠中（`napping=true`）显式点「打个招呼」仍按既有行为先 0.28 s 缓出唤醒再挥手；启动问好撞打盹仍走 `greeting skipped (sleeping)`；不排队不补发。备份 `build\qban_v1\_backup_shell_pre_greetbusy.cpp`（183,686 B）。仅改壳层问候路径，不改转圈/跳跃/空投/睡眠/照顾/低打扰逻辑，模型与 `wg3d.dll` 未动。
+- **正反实测**：
+  - 修复后 `actions/greet_spin_fixed_v3538.log`、`greet_jump_fixed_v3538.log`：动作中 0.12 s 发 1016 分别只记 `Greet: ignored (busy)`，动作结束后重试 `Wave: triggered by tray greet` 正常；`greet_jump_fixed_v3538_sheet.png` 第 1–4 格跳跃段无爱心，第 5 格落地后重试才出现爱心；`greet_spin_fixed_v3538_sheet.png` 旋转段无爱心。
+  - `actions/greet_wake_fixed_v3538.log`：点醒后 0.04 s 的问候记 `Greet: ignored (waking)`，约 0.36 s 后重试 `Wave: triggered by tray greet` 正常；`greet_wake_fixed_v3538_sheet.png` 第 3 格站立无爱心，第 4 格后才冒爱心。
+  - `actions/startup_spin_fixed_v3538.log`、`startup_jump_fixed_v3538.log`：启动 4 秒问好撞转圈/跳跃只记 `Wave: greeting skipped (busy)`，无 `Wave: triggered by greeting`、无爱心；`greet_normal_reg_v3538`（转圈在 4 秒前结束）仍正常 `Wave: triggered by greeting`。
+  - 回归：`_probe_drop_busy.py drop_spin_reg_v3538 1023`（转圈中空投仍 `Drop: ignored (busy)` 后正常落地）、`_probe_drop_care.py drop_care_reg_v3538 1017`（坠落中喂食仍 `Care: ignored (busy)`，落地后 `Care: feed ok`）；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3538.txt`，`actions_release/summary.json` 更新）。
+- **边界**：本轮只补齐问候（显式 1016 与启动 4 秒自动问好）的转圈/跳跃 busy 与唤醒缓出 waking 守卫；不拦问候与空投（v3.5.33 已有守卫）、不拦问候与睡眠/照顾的既有组合，不改转圈/跳跃/空投/睡眠/照顾/低打扰逻辑；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制；只测 450×660 未复测 150×220。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -709,6 +725,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.35 挥手×空投边界修复：空投开始时若已有问候/摸头/陪玩挥手的 `waveUntil` 包络在播放，记 `Wave: cancelled (drop)` 并立即结束挥手（沿用 0.50 s IK 淡出收臂），坠落/落地段不再挥手；空投请求仍正常执行，落地后再问候正常
 - v3.5.36 照顾×空投边界修复：空投请求已排队或坠落进行中时，喂食/洗澡/陪她玩球/去打工/换性格统一记 `Care: ignored (busy)`，不执行、不扣金币/冷却、不写存档、不生成爱心/气泡/水环粒子、不改临时表情与数值；落地后再点正常执行（修复前半空会 `Care: feed/play ok`、冒爱心微笑，并提前消耗冷却/金币）
 - v3.5.37 唤醒缓出×主动作边界修复：点醒（托盘/点击/计时）后的 0.28 s 姿态缓出窗口内点「转个圈」/「蹦一下」/「空投下来」分别记 `Spin/Jump/Drop: ignored (waking)` 并拒绝，不再带着盘腿坐姿旋转/起跳/下坠；缓出结束后重试正常执行，睡眠进行中点这些动作仍即时清除姿态并正常执行
+- v3.5.38 问候×主动作/唤醒缓出边界修复：转圈或跳跃进行中点「打个招呼」记 `Greet: ignored (busy)`，点醒后 0.28 s 姿态缓出内点「打个招呼」记 `Greet: ignored (waking)`；启动约 4 秒自动问好撞转圈/跳跃记 `Wave: greeting skipped (busy)`、撞唤醒缓出记 `Wave: greeting skipped (waking)`，不再在旋转/半空/坐姿上挥手冒爱心。动作结束后再点「打个招呼」正常执行；睡眠进行中点「打个招呼」仍先缓出唤醒再挥手
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
