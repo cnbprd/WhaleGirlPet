@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `7F3C7D79B6830548AC4D343E9D2AE0B024665DA73859339039D6C092735764CC`（`3,794,968 B`，v3.5.77） |
+| 壳 SHA256 | `2BFD16CF6D6D47CCD9FC6F1506E87518619B53D32AB4FEFC344D6F7ACEA21F36`（`3,794,968 B`，v3.5.78） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,25 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 惊讶别名/大写漏掉 Q 版 squash 冲量（v3.5.78-qban）
+
+`Model::applyEmotion()` 与壳的 `emotionFaceActive()` 都按小写识别 `surprised`/`surprise`/`shock`/`shocked` 四种惊讶名，但 Q 版辨识度用的 startle 冲量只匹配了小写 `surprised`/`surprise`。于是 `shock`、`shocked` 和大写 `Surprised` 虽然被引擎接受并应用表情（日志有 `Emotion: ...`），却完全不触发 `Emotion startle:` 的短促 squash/回弹；在 150×220 Q 版上等于少掉最明显的“一惊”。本轮只改壳，不动 `wg3d.dll` 权重。
+
+- **缺陷（实测，修复前 v3.5.77 壳 `7F3C7D79...`）**：
+  - `actions/bug_alias_baseline_shock.summary.txt`（`shock@0.90`）：日志有 `Emotion: shock intensity=0.90 ... face=open`，无 `Emotion startle:`，`RESULT FAIL`。
+  - `actions/bug_alias_baseline_shocked.summary.txt`（`shocked@0.80`）：`Emotion: shocked intensity=0.80` 已被应用，无 startle，`RESULT FAIL`。
+  - `actions/bug_alias_baseline_upper.summary.txt`（`Surprised@0.90`）：`Emotion: Surprised intensity=0.90` 已被应用，无 startle，`RESULT FAIL`。
+  - 同基线对照 `actions/bug_alias_baseline_surprised.summary.txt`（小写 `surprised@0.90`）有 `Emotion startle: surprised intensity=0.90 squashImpulse=0.40`，`RESULT PASS`。
+- **修复**：只改 `hosts/win-shell/main.cpp`（7 增 1 删，commit `dfd61f9`）。`surprisedEmote` 复用已有的 `emoLower`（小写化后的 `emotion.emotion`）判断 `surprised`/`surprise`/`shock`/`shocked`，与引擎及 `emotionFaceActive()` 的别名集合一致。备份 `hosts/win-shell/_backup_main_pre_startle_alias.cpp` 与 `build/qban_v1/_backup_main_pre_startle_alias.cpp`（v3.5.77 main，`208,671 B / BCEF66251F1CC290BD2306E9DA66F9ED262B7AEE8BEB26623162E2730036BE25`）；新 `main.cpp` `209,147 B / B76824B1EEF4B4BFA7420A2B256F63A236AD3B53C02EA1BC30755E8A478AD362`；新壳 `3,794,968 B / 2BFD16CF6D6D47CCD9FC6F1506E87518619B53D32AB4FEFC344D6F7ACEA21F36`。未改 `shell_ui.cpp/.h`、`wg3d.dll`、模型、`pet_care.h`、`face_mode.h`。
+- **正反实测（修复后 v3.5.78 壳 `2BFD16CF...`，`WHALE3D_DYNAMICS=1`）**：
+  - `actions/bug_alias_fixed_surprised.summary.txt`（`surprised@0.90`）`Emotion startle: surprised ... squashImpulse=0.40`，`PASS=True`。
+  - `actions/bug_alias_fixed_shock.summary.txt`（`shock@0.90`）新增 `Emotion startle: shock ... squashImpulse=0.40`，`PASS=True`。
+  - `actions/bug_alias_fixed_shocked.summary.txt`（`shocked@0.80`）新增 `Emotion startle: shocked ... squashImpulse=0.36`，`PASS=True`。
+  - `actions/bug_alias_fixed_upper.summary.txt`（`Surprised@0.90`）新增 `Emotion startle: Surprised ... squashImpulse=0.40`，`PASS=True`。
+  - 非惊讶对照 `actions/bug_alias_fixed_happy_ctrl.summary.txt`（`happy@0.90`）有 `Emotion: happy ...`、无 `Emotion startle:`，`PASS=True`。
+  - 核心回归（全部 `RESULT PASS`）：`actions/reg_neutral_smile_v3578.summary.txt`、`reg_neutral_blink_v3578.summary.txt`、`reg_happy_neutral_blink_v3578.summary.txt`、`reg_manual_face_surprised_v3578.summary.txt`、`reg_surprised_nap_v3578.summary.txt`、`reg_surprised_lie_v3578.summary.txt`、`reg_emotion_release_smile_v3578.summary.txt`、`reg_care_entry_v3578.summary.txt`、`reg_care_expiry_v3578.summary.txt`、`reg_care_face_pref_v3578.summary.txt`、`reg_key_e_tracking_v3578.summary.txt`、`reg_key_b_smile_tracking_v3578.summary.txt`。
+- **边界**：本轮只验证 UDP 到达时的 `Emotion startle:` 日志与冲量数值，未抓帧/未测像素位移；`surprise` 小写、`SHOCK` 全大写、零强度/低强度（≤0.05）不触发、其它情绪别名未逐一穷举；未改引擎权重，Q 版 `surprised` 表情本身观感偏弱（相对 neutral 像素差约 1.46–2.02）仍是后续独立打磨项；未测双形态、多显示器/其它 DPI。
+
 ## 调试表情键 E/B 留下过期情绪跟踪（v3.5.77-qban）
 
 v3.5.74（托盘/设置手动选表情）和 v3.5.75（惊讶中入睡）都在 `setFace()` 清掉引擎情绪后同步清零壳侧的 `lastEmotionCommandIntensity`/`lastEmotionActive`。但键盘调试键 `E`（`toggleSmile()`）和 `B`（`triggerBlink()`）只设了 `faceTouchedThisFrame`：引擎的 `emotionActive`/负向脸已被清，`emotionName()` 却仍是上一条 UDP 命令（如 `surprised`），壳侧跟踪强度仍保留 0.9，于是 `emotionFaceActive()` 永久幻真，后续喂食等照顾表情被误判“保留活跃情绪”而跳过，基础表情偏好也回不来。
@@ -1278,6 +1297,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.75 惊讶中入睡：`trayNap`/`trayLie` 进入睡眠强制 `blink` 前清 `lastEmotionCommandIntensity`/`lastEmotionActive`，修复 `setFace("blink")` 清掉引擎情绪但 `emotionName()` 仍为 surprised 导致醒后照顾入口/到期被错误跳过；验证 Nap/Lie 两种入睡后喂食显示 smile 并按时回 Open、`neutral@0` 后对照正常；未测点击/计时器/greet 唤醒、已有 careFace 时入睡、拖拽/空投跨窗口、150×220、多显示器/其它 DPI
 - v3.5.76 非零中性情绪：`neutral`/`calm`/`idle` 包应用强度规范为 0 并把恢复标记扩展到任意强度的中性包，修复 `neutral@0.5` 等把基础 `Smile`/`Blink`/`Open` 永久清成 Auto 以及正向情绪残留被 `neutral@0.5` 卡在 smile 的问题；验证 Smile/Blink/Open 三种基础脸、三种中性名、`happy`→`neutral@0.5` 与既有情绪/照顾/睡眠回归；仅 `fps face`+日志证据，未测双形态、多显示器或其它 DPI
 - v3.5.77 调试键 E/B：`SDLK_E`（toggleSmile）/`SDLK_B`（triggerBlink）改表情后同步清 `lastEmotionCommandIntensity`/`lastEmotionActive`，修复惊讶活跃中按 E/B 后 `emotionFaceActive()` 仍幻真、照顾表情被跳过且基础脸不恢复的问题；验证 E（Open）与 B（Smile）两例及 10 项核心回归；探针用 `PostMessage` 投递扫描码，未测真实前台键盘、其它活跃情绪、双形态、多显示器/其它 DPI
+- v3.5.78 惊讶别名 startle：Q 版 squash 冲量改按已有的小写化 `emoLower` 判断并覆盖 `surprised`/`surprise`/`shock`/`shocked` 四种引擎已接受的惊讶名，修复 `shock`/`shocked`/大写包只应用表情、不触发 `Emotion startle:` 的缺口；验证四种惊讶输入与 `happy` 非惊讶对照、12 项核心回归；只验 startle 日志与冲量数值，未抓帧、未改表情权重、未穷举全部大小写组合，双形态/多显示器/其它 DPI 未测
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
