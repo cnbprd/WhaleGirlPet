@@ -389,6 +389,27 @@ public:
                                             float colliderCenter[3],
                                             float normal[3],
                                             float surfacePoint[3]) const;
+    // 0.176.0 total spring collision push events recorded during the latest
+    // update, in solver order. Every push is one event (including repeated
+    // passes, joints and colliders), not only the deepest push per pair.
+    // Returns 0 for an unloaded model or when no contact happened.
+    int springCollisionEventCount() const;
+    // 0.176.0 describe one spring collision push event from the latest
+    // update. For eventIndex in [0, springCollisionEventCount()) returns
+    // true and writes the chain index (like springCount()), collider index
+    // (like springColliderCount()), chain-local joint index (0 = root,
+    // chain length - 1 = tip), pre-push joint centre in model space
+    // (contact), collider sphere centre at that push in model space
+    // (colliderCenter), unit push-out normal from collider centre toward
+    // the pre-push joint centre, and the pre-push penetration depth in
+    // metres. contact = colliderCenter + normal * (radius - depth), so the
+    // sphere surface point is colliderCenter + normal * radius. Returns
+    // false for an unloaded model, an out-of-range eventIndex or any NULL
+    // output array; outputs are written only on success.
+    bool springCollisionEvent(int eventIndex, int& chainIndex,
+                              int& colliderIndex, int& jointIndex,
+                              float contact[3], float colliderCenter[3],
+                              float normal[3], float& depth) const;
     bool usesVrm() const;
     const std::string& error() const;
 

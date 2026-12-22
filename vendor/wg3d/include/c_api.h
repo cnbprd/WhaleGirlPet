@@ -909,6 +909,30 @@ int32_t wg3d_c_runtime_model_spring_chain_collider_contact_geometry(
     const wg3d_runtime* runtime, int32_t model, int32_t chain_index,
     int32_t collider_index, float* out_collider_center, float* out_normal,
     float* out_surface_point);
+/* 0.176.0 number of spring collision push events recorded during the latest
+ * update of a loaded model, in solver order (every push, including repeat
+ * passes and multiple joints/colliders, not only the deepest per pair).
+ * Writes the non-negative count and returns 1 on success. Returns 0 for an
+ * invalid runtime/model, an unloaded model or a NULL output (setting the
+ * runtime error); the output is written only on success.
+ * wg3d_c_runtime_model_spring_collision_event() describes one event. For
+ * event_index in [0, count) it writes chain index, collider index, the
+ * chain-local joint index (0 = root, chain length - 1 = tip), the pre-push
+ * joint centre in model space (3 floats), the collider sphere centre at that
+ * push in model space (3 floats), the unit push-out normal from collider
+ * centre toward the pre-push joint centre (3 floats) and the pre-push
+ * penetration depth in metres, then returns 1. contact = collider_center +
+ * normal * (radius - depth), so the sphere surface point is
+ * collider_center + normal * radius. Returns 0 for an invalid runtime/model,
+ * an out-of-range event_index (including any index on a model with no
+ * events), or any NULL output; outputs are written only on success. */
+int32_t wg3d_c_runtime_model_spring_collision_event_count(
+    const wg3d_runtime* runtime, int32_t model, int32_t* out_count);
+int32_t wg3d_c_runtime_model_spring_collision_event(
+    const wg3d_runtime* runtime, int32_t model, int32_t event_index,
+    int32_t* out_chain_index, int32_t* out_collider_index,
+    int32_t* out_joint_index, float* out_contact,
+    float* out_collider_center, float* out_normal, float* out_depth);
 int32_t wg3d_c_runtime_model_set_spring_enabled(wg3d_runtime* runtime,
                                                 int32_t model,
                                                 int32_t enabled);
