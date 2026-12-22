@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `34FEFD11ADD8DA18DA09621D29AE2B04F634B4C7B6D8CF4925FA05DB9489CAE7`（`3,779,218 B`，v3.5.31） |
+| 壳 SHA256 | `F6E252845AB1D60BA83705050466BF387E523527DA98B45BED260BAD1912B914`（`3,778,194 B`，v3.5.32） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -581,6 +581,20 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_probe_nap_care_reject.py nap_care_reject_v3531` 被拒绝照顾与换性格仍不叫醒、成功照顾仍唤醒；`_test_nap_explicit.py nap_explicit_v3531` 显式动作衔接正常；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3531.txt`，`actions_release/summary.json` 更新）。
 - **边界**：本轮只修复照顾/环境临时表情期间打盹/躺睡被误拒与唤醒表情恢复；不提前结束临时表情的视觉粒子（喂食爱心随既有生命周期淡出）、不改 2.4 s 表情时长或环境微动作、不改低打扰/睡眠姿态/计时；空投期间点转圈/跳跃仍允许叠加（未改）；顶部边缘空投与托盘双击瞬隐瞬显仍为已知限制。
 
+## 空投坠落途中点转圈/蹦一下会边坠落边旋转跳跃（v3.5.32-qban）
+
+「深挖bug」继续审计空投与托盘主动作的互斥一致性：v3.5.23 已让空投坠落途中拒绝打盹/躺睡，v3.5.27 已让空投整段暂停自动漫步与环境微动作，但 `traySpin`/`trayJump` 的 busy 条件只检查 `spinStart`/`jumpStart`，没有检查 `dropIn.active || dropIn.flag.load()`。结果空投尚未落地时点「转个圈」或「蹦一下」，角色会在空中旋转/起跳，与坠落位移叠加，落地后主动作还在继续。
+
+- **缺陷（实测）**：探针 `_probe_drop_action.py`（450×660，`WHALE3D_DROPIN_TRACE=1`、`WHALE3D_SPIN_TRACE=1`、`WHALE3D_JUMP_TRACE=1`；1015 空投后 0.16 s 发 1023/1024）：
+  - `bug_drop_spin_v3531 1023`：`drop: from y=-620 to y=390 (1010 px)` 后紧跟 `Spin: start duration=1.25s`，trace 已到 `u=0.32 angle=87.0 hop=0.033` 时日志才出现 `drop: landed at y=390 impact=2297 px/s`，随后继续 `u=0.48→0.88`。
+  - `bug_drop_jump_v3531 1024`：`Jump: start duration=0.78s` 与坠落并行，`u=0.34 hop=0.107`、`u=0.51 hop=0.150` 时仍在半空，落地前后才 `Jump: landing fx=on` / `Jump: done elapsed=0.80s`。
+- **修复**：`hosts/win-shell/main.cpp` 的 `traySpin` 与 `trayJump` busy 条件追加 `dropIn.active || dropIn.flag.load()`（与 `trayNap`/`trayLie` 的 v3.5.23 守卫一致），坠落中请求分别记 `Spin: ignored (busy)` / `Jump: ignored (busy)`，落地后再点恢复可用；顺带修正 `trayNap` 内“Reject the overlap like spin/jump”的旧注释指向（备份 `build\qban_v1\_backup_shell_pre_dropaction.cpp` 180,111 B）。仅改壳层互斥条件，不改空投重力/位移/落点粒子、旋转/跳跃曲线、粒子、漫步暂停、模型与 `wg3d.dll`。
+- **正反实测**：
+  - 修复后 `actions/drop_spin_fixed_v3532.log`：坠落中 1023 记 `Spin: ignored (busy)`，日志全程无 `Spin: start` 直到 `drop: landed at y=390`；落地后再次发 1023 正常 `Spin: start`、trace `u=0.16→0.96`、`Spin: done elapsed=1.27s`。抓帧 `actions/drop_spin_fixed_v3532_sheet.png`：坠落段保持直立（无旋转/下蹲），落地后再点才转圈。
+  - 修复后 `actions/drop_jump_fixed_v3532.log`：坠落中 1024 记 `Jump: ignored (busy)`，无 `Jump: start` 直到落地；落地后再次发 1024 正常 `Jump: start`、`u=0.34 hop=0.107 → u=0.53 hop=0.148`、`Jump: landing fx=on`、`Jump: done elapsed=0.78s`。抓帧 `actions/drop_jump_fixed_v3532_sheet.png`：坠落段直立，落地后跳。
+  - 回归：`_probe_spin_repeat.py spin_repeat_v3532` 仍拒绝旋转中重复转圈并完成单次旋转；`_probe_care_nap.py care_nap_v3532 1025` 仍能在喂食后立即打盹/切醒；`_release_e2e.py` 8 场景全部 `exit=0`（`actions/release_e2e_v3532.txt`，`actions_release/summary.json` 更新）。
+- **边界**：本轮只让空投坠落期间拒绝转圈/跳跃；不改空投本身的重力/落点/挤压粒子，不修改旋转/跳跃在落地后的曲线与粒子，不改打盹/躺睡/漫步暂停/低打扰；顶部边缘空投（仅窗口被拖到屏外更上方时立即落地）与托盘双击瞬隐瞬显仍为已知限制。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -628,6 +642,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.27 空投×漫步边界修复：空投坠落整段暂停自动漫步与环境微动作，不再与 `DropInState` 争抢窗口 x 或保持行走步态摆腿，落地后自动恢复漫步与步态
 - v3.5.30 转圈重复触发边界修复：旋转进行中再次点「转个圈」记 `Spin: ignored (busy)`，不再瞬间回正重播下蹲，当前旋转结束后再点可正常开始（与「蹦一下」一致）
 - v3.5.31 照顾/环境表情窗口边界修复：喂食/洗澡/玩球/打工或环境微笑的临时表情期间点「打个盹」/「躺下睡会儿」不再被误判 `ignored (busy)`，会立即取消临时表情进入睡眠，唤醒后恢复原基础表情
+- v3.5.32 空投×主动作边界修复：空投坠落途中点「转个圈」/「蹦一下」记 `Spin: ignored (busy)` / `Jump: ignored (busy)`，不再边坠落边旋转/起跳，落地后再点正常执行
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
