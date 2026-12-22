@@ -5,12 +5,12 @@
 ## 下载与校验
 
 - 文件：`WhaleGirlQBan_v1.zip`（9,325,178 字节，约 9.33 MB，12 个文件 + 目录条目）
-- SHA-256：`0544e297a3fef993f3af0a16ca59dd0c64ff9a0519153712b251b015490c96cc`
+- SHA-256：`031bc6fb6b11b76ca916d45462f4b216d478c8317425a28ea9120e53a140322c`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 0544E297A3FEF993F3AF0A16CA59DD0C64FF9A0519153712B251B015490C96CC
+# 输出应为 031BC6FB6B11B76CA916D45462F4B216D478C8317425A28EA9120E53A140322C
 ```
 
 ## ⚠️ 未签名说明
@@ -38,7 +38,7 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - **窗口被拖出屏幕左/右边缘后开启漫步一帧瞬移到边缘（只改壳 `hosts/win-shell/main.cpp` 16 增 3 删；`shell_ui.cpp/.h`、`wg3d.dll`、模型、`pet_care.h`、`face_mode.h` 未变）**：
   - **缺陷**：`WanderState::step()` 在漫步开启时先算 `nextX = wx + lround(dir*speed*dt)`，随后 `if (nextX <= minX) nextX = minX; if (nextX >= maxX) nextX = maxX;`。当窗口已被拖到边界外（x=-250 或 x=1600、maxX=1470），第一帧 `nextX` 仍越界，于是被直接夹到 0 / 1470，把「离屏多远」一次瞬移掉：单帧位移 250px / 130px，而 88px/s 下正常步长只有约 3px/帧。
   - **修复**：边界分支拆成三段：`wx < minX` 时 `dir=+1`、`nextX=min(minX, wx+step)`；`wx > maxX` 时 `dir=-1`、`nextX=max(maxX, wx-step)`；窗口在工作区内时保留原 `nextX = wx + lround(dir*speed*dt)` 与 `<=minX` / `>=maxX` 双向反弹。`step = lround(speed*dt)`，不改速度、步态、暂停条件与既有空投/转圈/跳跃/打盹/低打扰守卫。备份 `build\qban_v1\_backup_main_pre_wander_offscreen.cpp`（`198,409 B / 091E51A064E6AF099C8A024666C3C4B55876CC788B4F133F005ED8C8DAF6041D`）。
-  - **证据**：新增 `_probe_wander_offscreen.py`（450×660，`WHALE3D_MULTI_INSTANCE=1`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`CARE=0`、`WHALE3D_WANDER=0`、`WHALE3D_WANDER_TRACE=1`、`WHALE3D_WANDER_SPEED=88`；`SetWindowPos` 到 x=-250 / x=1600、y=390 后 2ms 采样 left 并 PostMessage `1014`）。修复前 `actions/wander_offscreen_before_left.summary.txt`：`BEFORE_X -250`、`FIRST_TRACE_X 0 FIRST_JUMP 250`、`MAX_FRAME_UP 250`、`RESULT FAIL`；`wander_offscreen_before_right.summary.txt`：`BEFORE_X 1600`、`FIRST_TRACE_X 1470 FIRST_JUMP -130`、`MAX_FRAME_DOWN -130`、`RESULT FAIL`。修复后 `wander_offscreen_fixed_left2.summary.txt`：`FIRST_TRACE_X -247 FIRST_JUMP 3`、`MAX_FRAME_UP 4`、`AFTER_X 67`、`RESULT PASS`；`wander_offscreen_fixed_right2.summary.txt`：`FIRST_TRACE_X 1597 FIRST_JUMP -3`、`MAX_FRAME_DOWN -3`、`AFTER_X 1278`、`RESULT PASS`。
+  - **证据**：新增 `_probe_wander_offscreen.py`（450×660，`WHALE3D_MULTI_INSTANCE=1`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`CARE=0`、`WHALE3D_WANDER=0`、`WHALE3D_WANDER_TRACE=1`、`WHALE3D_WANDER_SPEED=88`；`SetWindowPos` 到 x=-250 / x=1600、y=390 后 2ms 采样 left 并 PostMessage `1014`）。修复前 `actions/wander_offscreen_before_left.summary.txt`：`BEFORE_X -250`、`FIRST_TRACE_X 0 FIRST_JUMP 250`、`MAX_FRAME_UP 250`、`RESULT FAIL`；`wander_offscreen_before_right.summary.txt`：`BEFORE_X 1600`、`FIRST_TRACE_X 1470 FIRST_JUMP -130`、`MAX_FRAME_DOWN -130`、`RESULT FAIL`。修复后 `wander_offscreen_fixed_left2.summary.txt`：`FIRST_TRACE_X -247 FIRST_JUMP 3`、`MAX_FRAME_UP 3`、`AFTER_X 72`、`RESULT PASS`；`wander_offscreen_fixed_right2.summary.txt`：`FIRST_TRACE_X 1596 FIRST_JUMP -4`、`MAX_FRAME_DOWN -9`、`AFTER_X 1289`、`RESULT PASS`。
   - **回归**：`_test_wander_dnd.py reg_wander_dnd_v3563`（150×220）工作区内到右边界仍正常反弹 `x=1767 → 1770 dir=-1 → 1766`，DND 期间 `1536→1536`、解除后恢复 `1536→1359`；`_probe_spin_wander.py reg_spin_wander_v3563` 转圈/跳跃 `span(lines, wander_x, gait): (12, 0, 8)`；`_probe_drop_wander.py reg_drop_wander_v3563` 坠落段无 `wander: x=`；`_probe_drop_top_offscreen.py reg_drop_top_v3563` 仍 `-640/-640/0`、`RESULT PASS`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3563.txt`）。
   - **成品**：壳 `3,792,749 B / C3BE00BAD0E253E52FD113BD0D988BAC61130ED2A610DF75B654A5C3986EF15F`；`wg3d.dll` 未变 `4,071,156 B / 9563EC14...`；模型未变 `B8D0FB5E...`；演示 GIF 未重录（`2,699,174 B / 2D0FDF11...`）。
   - **边界**：只修“漫步开启时窗口已在工作区左/右边界外”的一帧瞬移；已在工作区内的正常反弹、速度、步态、暂停与 DND 逻辑不变。离屏越远走回时间越长（250px 约 2.8s，期间窗口保持部分可见，不会进一步移出屏幕）；窗口宽度不小于工作区宽（`maxX <= minX`）时仍保持原行为不移动；只实测 450×660、work=(0,48,1920,1080)、x=-250 与 x=1600，未测 150×220、多显示器或其它 DPI。

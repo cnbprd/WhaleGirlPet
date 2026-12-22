@@ -52,7 +52,7 @@
 | 文件 | 用途 |
 |---|---|
 | `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,325,178 字节，12 个文件 + 目录条目；内含 `3d\whale3d.exe`、`3d\wg3d.dll` 0.168.0、Q版模型、演示素材与 `Q版说明.md`）；解压后运行 `启动鲸鱼娘.lnk` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `0544e297a3fef993f3af0a16ca59dd0c64ff9a0519153712b251b015490c96cc`） |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `031bc6fb6b11b76ca916d45462f4b216d478c8317425a28ea9120e53a140322c`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**，SmartScreen 可能提示“未知发布者”；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。完整说明、已知限制与验证证据见 [`Q版说明.md`](Q版说明.md)，发布说明见 [`docs/release-qban-v1.md`](docs/release-qban-v1.md)。旧 `v3.4.3-test`（女仆比例测试线）仅作历史预发布保留。
 
