@@ -22,7 +22,7 @@
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
 | 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） |
-| 壳 SHA256 | `376EA944C28EBFA3B350021A7F273113DB5AFB7ABDEE29758B0EF273097FA6C4`（`3,782,290 B`，v3.5.45） |
+| 壳 SHA256 | `862C5C835616F535E07B879E9C94EEBA00D7FDE468461339BA26A35AC5FCE624`（`3,782,290 B`，v3.5.46） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,156 B / SHA-256 `9563EC140E1843DBB0CBED5E70D6A039593B52970F68496122E216E87D098E0C`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain`） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -764,6 +764,18 @@ v3.5.10 把虚拟位移驱动引入引擎 3 条弹簧链后，尾链与发链共
   - 回归：`_probe_ambient_wake.py ambient_wake_reg_v3545` 正常 8 轮打盹/唤醒，`cycles_with_ambient_before_pose_cleared=0`、`post_cycles=8`、`ambient_after_cleared=19`；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3545.txt`）。
 - **边界**：本轮只取消打盹/躺睡开始时仍在播放的 `waveUntil`（统一覆盖托盘问候、摸头、陪玩挥手；实测用托盘问候触发）；不提前清除已生成的爱心粒子（随既有生命周期淡出，与 v3.5.35/v3.5.44 一致）；不缩短 0.50 s IK 淡出，因此入睡头 0.5 秒仍可见手臂从挥手位回落；未改 `ambientLookUntil` 跨睡眠残留、睡眠中照顾唤醒缓出内粒子/表情等旧候选；只实测 450×660。
 
+## 打盹前触发的环境侧看会在醒来缓出后沿旧方向恢复（v3.5.46-qban）
+
+「深挖bug」继续沿睡眠×注视边界收口：v3.5.29 让残留环境注视在打盹/躺睡期间不再驱动头部，v3.5.41 又把 `napPoseBlend > 0.0f` 的 0.28 秒唤醒缓出纳入 `gazeSuppressed`，但**睡前环境微行为 `glance` 写入的 `ambientLookUntil = t + 2.3f` 从未在醒来时清除**。若角色刚随机侧看（<2.3 秒前）、主人短打盹后马上叫醒，缓出结束的一帧旧计时仍有效，头部会在没有任何新环境动作的情况下立刻以满权重 0.55 转回睡前那个方向。
+
+- **缺陷（实测）**：`_probe_ambient_glance_nap.py`（450×660，`WHALE3D_MULTI_INSTANCE=1`、`WHALE3D_GREET=0`、`WHALE3D_AMBIENT=1`、`WHALE3D_AMBIENT_FIRST=4.6`、`WHALE3D_AMBIENT_GAP=30`、`WHALE3D_FACE=open`、`WHALE3D_NAP_SECONDS=30`、`WHALE3D_LOOKAT_TRACE=1`、`WHALE3D_GAZE_TRACE=1`；鼠标固定在窗口外 `(2,2)`，等待日志出现 `Ambient: glance` 后立刻发 1025 打盹，0.58 s 后发 1025 叫醒，再观察缓出后的 `look:`）。
+  - `bug_ambient_glance_nap_v3545`：第 1 次尝试即命中 `Ambient: glance x=-0.41 y=0.24 personality=小太阳` → `Nap: on duration=30.0s` → `Nap: off reason=tray elapsed=0.8s poseOut=blend` → `NapPose: self joint overrides cleared`；缓出结束后两条 `look:` 为 `active=1 weight=0.30 gaze=(-0.56,0.40)`、`active=1 weight=0.55 gaze=(-0.41,0.24)`，最终 gaze 精确回到睡前 glance 的 `(-0.41,0.24)`，`SUMMARY glance=(-0.41,0.24) post_cleared_look=2 stale_look=2 max_weight=0.55`；期间没有任何新的 `Ambient:` 日志。抓帧 `bug_ambient_glance_nap_v3545_sheet.png`。
+- **修复**：`hosts/win-shell/main.cpp` 的 `endNap` lambda 在 `if (!napping) return;` 之后、`napping = false;` 之前加一行 `ambientLookUntil = -1.0f;`（+3 行注释）。醒来时（计时/托盘/点击/照顾/问候等所有走 `endNap` 的路径，含坐睡→侧卧切换）一律作废睡前遗留的环境侧看计时；不改 `gazeSuppressed`、鼠标跟随、新环境 glance 的 2.3 秒有效窗口或 `ambientNextAt` 调度。备份 `build\qban_v1\_backup_shell_pre_napambient.cpp`（188,290 B）。模型与 `wg3d.dll`、`pet_care.h` 未动。
+- **正反实测**：
+  - 修复后 `actions/ambient_glance_nap_fixed_v3546.log`：`Ambient: glance x=-0.25 y=0.05` → `Nap: on` → `Nap: off ... poseOut=blend` → `NapPose: self joint overrides cleared`，缓出后 `look: active=0 weight=0.00 gaze=(-1.00,0.85) layer=0.00 axis=1 (0.00,0.01,1.00)`；`SUMMARY glance=(-0.25,0.05) post_cleared_look=1 stale_look=0 max_weight=0.00`；抓帧 `ambient_glance_nap_fixed_v3546_sheet.png`。
+  - 回归：`_probe_wake_gaze.py wake_gaze_reg_v3546` 6 轮唤醒缓出期间 `cycles_with_gaze_active_before_pose_cleared=0`，缓出后鼠标注视仍恢复 `look: active=1 weight=0.30 gaze=(0.75,0.84)`；`_probe_ambient_wake.py ambient_wake_reg_v3546` 8 轮正常，`cycles_with_ambient_before_pose_cleared=0`、`post_cycles=8`、`ambient_after_cleared=20`（醒来后新环境微行为照常触发）；`_release_e2e.py` 8 场景 `exit=0`（`actions/release_e2e_v3546.txt`）。
+- **边界**：本轮只在 `endNap` 醒来路径清除睡前遗留的 `ambientLookUntil`；未改打盹/躺睡期间的 `gazeSuppressed`、唤醒缓出 0.28 秒、醒来后的新 glance（`ambientNextAt` 仍按原调度）或鼠标注视；未改输入区让位/免打扰期间被压制但不跨状态的旧计时（同一类残留未定性），未改睡眠中照顾唤醒缓出内粒子/表情旧候选；只实测 450×660。
+
 ## 重新烘焙（三步）
 
 ```powershell
@@ -825,6 +837,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.43 微行为×唤醒缓出边界修复：打盹/躺睡被叫醒后的 0.28 s 姿态缓出（`napPoseBlend > 0.0f`）期间，环境微行为（glance/perk/sway）暂停调度，不再在仍盘腿淡出时切 `smile`、设置侧看计时或施加冲量；缓出结束后 `Ambient:` 照常触发。启动问好×拖拽、鼠标/环境注视×唤醒缓出的既有修复回归保持通过
 - v3.5.44 转圈/跳跃×已播放挥手边界修复：在托盘问候/摸头等挥手包络尚未结束时点「转个圈」或「蹦一下」，立即记 `Wave: cancelled (spin/jump)` 结束挥手包络（沿用 0.50 s IK 淡出收臂），转圈/跳跃照常执行，动作结束后再问候正常；转圈/跳跃中再点问候仍按 v3.5.38 记 `Greet: ignored (busy)`
 - v3.5.45 打盹/躺睡×已播放挥手边界修复：在托盘问候/摸头/陪玩等挥手包络尚未结束时点「打个盹」或「躺下睡会儿」，立即记 `Wave: cancelled (nap/lie)` 结束挥手包络（沿用 0.50 s IK 淡出收臂），打盹/躺睡照常立即开始，不再带着高举手臂和爱心入睡
+- v3.5.46 睡前环境侧看残留边界修复：`endNap` 醒来时把睡前 `Ambient: glance` 写入的 `ambientLookUntil` 清零，短打盹后叫醒不再在缓出结束瞬间沿旧方向以满权重（0.55）侧看；醒来后的新环境 glance 与鼠标注视照常生效
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
