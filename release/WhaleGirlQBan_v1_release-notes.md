@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.128-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.129-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版加固设置窗过渡输入：此前 `std::wcstod()` 会接受 C99 十六进制浮点，输入 `0x1p0` 被当成 `1.0` 秒应用、`0x1.8p0` 被当成 `1.5` 秒、`-0x1p-1` 解析成 `-0.5` 后反而触发“恢复默认过渡”，` 0X1P0 `（大写/前后空格）也照常生效；现在 `applySettings()` 在 `wcstod()` 前用 `hasHexFloatPrefix()` 拒绝可选空白/正负号后的 `0x`/`0X` 前缀，走原有“不是数字、保留原值”路径；合法十进制 `0.25`、`1e-1`、` 0.5 ` 仍正常应用，`1,5` 仍拒绝。基线四项十六进制断言全 False；修复后四次十六进制输入均保留 `0.18` 且十项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,812,883 B / 8DEE69A7...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_SWITCH=relaunch` 换模型路径的一个环境变量继承问题：清空设置窗“过渡”编辑框（表示不覆盖新模型默认过渡）后再切换模型时，旧代码只在有效值/恢复默认时写 `WHALE3D_CLIP_FADE`，没有删除进程环境里上一次 Apply 留下的旧值，导致先前把过渡设为 `0.50` 秒再清空并切到第二模型时，新宠继承 `0.50` 而不是新模型默认 `0.18`；全新进程同样操作则为 `0.18`，两条路径不一致。现在 `fadeRequest==kFadeNone` 会在重启前显式删除 `WHALE3D_CLIP_FADE` 并记 `Relaunch fade: inherited override cleared (empty edit)`。基线 `stale` 场景 `new_fade=0.50`、子进程日志 `Clip fade: 0.500s (asset default 0.180s)`，修复后 `new_fade=0.18`（与 fresh 对照一致），fresh/stale 两场景八项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,812,883 B / BD7B007B...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,418,151 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`ab2e7d71a4c15ffe2876b077743614d7a8d375ae58d4e7b93667716aeca113e5`
+- 文件：`WhaleGirlQBan_v1.zip`（9,419,207 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`525b4e62103823abd4d02f94a1d8a932a1e4d80510607fa1db6e507bae025461`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 AB2E7D71A4C15FFE2876B077743614D7A8D375AE58D4E7B93667716AECA113E5
+# 输出应为 525B4E62103823ABD4D02F94A1D8A932A1E4D80510607FA1DB6E507BAE025461
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.128-qban` 的变化
+
+- **`WHALE3D_SWITCH=relaunch` 下清空过渡后切换模型，新宠继承旧宠的 `WHALE3D_CLIP_FADE` 覆盖值（只改 `shell_ui.cpp`）**：
+  - **缺陷**：`useRelaunch` 分支在 `kFadeSet` / `kFadeRestoreDefault` 时写 `WHALE3D_CLIP_FADE`，但编辑框为空（`fadeRequest=kFadeNone`，意为不覆盖新模型默认过渡）时没有清理进程环境里上一次 Apply 留下的值。实测基线（v3.5.128 壳 `8DEE69A7...`，临时副本 `_probe_relaunch_env` + `zz_broken_test.wgm` + 复制自 QBan 的 `zz_copy_test.wgm`，`actions/bug_relaunch_fade_empty_stale_baseline_v3629.summary.txt`）：先 Apply 过渡 `0.5`（`Clip fade: 0.500s (was 0.180s)`，编辑框回显 `0.50`），再清空过渡、选 `zz_copy_test.wgm`、Face=`Smile` 点 Apply；`old_exited=True`、新窗口出现，但 `new_fade=0.50`，子进程日志 `Clip fade: 0.500s (asset default 0.180s)`，`new_fade_is_model_default_018=False`、`PASS=False`。同环境的 `fresh` 对照（启动前无 `WHALE3D_CLIP_FADE`）清空过渡切模型得到 `new_fade=0.18`。
+  - **修复**：只改 `hosts/win-shell/shell_ui.cpp` 的 `applySettings()`。`useRelaunch` 分支三种 `fadeRequest` 全部显式处理：`kFadeSet` 写 `formatFadeSeconds(fadeValue)`、`kFadeRestoreDefault` 写 `-1`、新增 `else`（`kFadeNone`）调用 `SetEnvironmentVariableW(L"WHALE3D_CLIP_FADE", nullptr)` 删除旧覆盖并记 `Relaunch fade: inherited override cleared (empty edit)`。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h`、`hasHexFloatPrefix()` 十六进制拒绝逻辑或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3629`（`47CA7804...`）。
+  - **修复后**：`actions/bug_relaunch_fade_empty_fresh_final_v3629.summary.txt`：`new_fade=0.18`、八项断言全 `True`、`PASS=True`；`actions/bug_relaunch_fade_empty_stale_final_v3629.summary.txt`：日志出现 `Clip fade: 0.500s (was 0.180s)` 与 `Relaunch fade: inherited override cleared (empty edit)`，子进程无 `Clip fade: 0.500s (asset default ...)`，`new_fade=0.18`、`new_model=鲸鱼娘 v1 · zz_copy_test.wgm`、`new_face_sel=3`，八项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_fade_hex_v3629.summary.txt`（v3.5.128）、`reg_settings_fade_trailing_v3629.summary.txt`（v3.5.124）、`reg_settings_fade_precision_v3629.summary.txt`（v3.5.123）、`reg_settings_fade_reject_v3629.summary.txt`（v3.5.122）、`reg_settings_model_load_fail_v3629.summary.txt`（v3.5.125）、`reg_settings_model_rollback_v3629.summary.txt`（v3.5.126）、`reg_settings_relaunch_broken_v3629.summary.txt` / `reg_settings_relaunch_valid_v3629.summary.txt`（v3.5.127）、`reg_settings_apply_sleep_v3629.summary.txt`（v3.5.119）、`reg_settings_combo_sync_v3629.summary.txt`（v3.5.120）、`reg_model_label_apply_v3629.out.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,419,207 B / 525b4e62...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `559,818 B / 863C9E32...`；`whale3d.exe` `3,812,883 B / BD7B007B16FB23901C8D296F805AC81C40DAEBF4D1F3B6A4F4B77938AD3F5FF3`；`wg3d.dll`、模型与 v3.5.128 完全相同，正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+  - **边界**：双模型/坏模型只在发布包临时副本中验证（额外 6 字节 `zz_broken_test.wgm` 与复制自 QBan 的 `zz_copy_test.wgm`），正式包未加入额外模型；用 `CB_SETCURSEL` 模拟下拉、`WM_SETTEXT` 写过渡、`BM_CLICK` 点“应用”，未用真实鼠标/键盘输入；只验 450×660；本版只修 relaunch 路径的空过渡继承，未改非 relaunch 路径、未测其它环境变量组合、非 ASCII 模型文件名、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.127-qban` 的变化
 
