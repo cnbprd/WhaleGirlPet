@@ -21,7 +21,7 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.89 壳 3,803,327 B / SHA-256 `68C9CDF9644057E7B99F16678C755E87503BD9C3D4AA2E561E7D19DCFCE2F9B8`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.90 壳 3,802,891 B / SHA-256 `0A70BEF376B1FB28B747DD6CA721A14522344D88A2EF0225EAA99CDDB8F22882`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
 | 壳 SHA256 | `370EF7218664FA8F8CEE89B625B7BF5628DA8CF81AD900ACC8AC26BE77025C02`（`3,796,916 B`，v3.5.79） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
@@ -1055,6 +1055,19 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 设置窗打开期间从托盘改选 Clip/Face，窗内下拉变了但顶部状态行不刷新（v3.5.90-qban）
+
+v3.5.88 已让模态设置窗打开时托盘改选 Clip/Face 会同步刷新窗内下拉，但 `syncSettingsControls()` 只更新两个下拉，不更新顶部 `IDC_SET_STATUS` 状态行。用户在设置窗打开时从托盘切 Walk/Smile，会看到下拉已经变成 Walk/Smile，顶部“当前”却仍是旧的 idle / open；并且因为模态期间主循环暂停，托盘 Face 选择还停在 `faceCmd` 待应用，单读 live 模型同样无法与下拉一致。修复只改壳 `hosts/win-shell/shell_ui.cpp/.h`：抽出 `updateSettingsStatusLine()`，状态行与下拉统一按保存偏好 `clipPref_` / `facePref_` 生成（偏好为空才回退 live 模型），`buildSettingsControls()` 与 `syncSettingsControls()` 共用。
+
+- **缺陷（实测，v3.5.89 下载包 `whale3d.exe` `68C9CDF9...`）**：`_probe_settings_status_tray_v3590.py` 在 450×660、`open`、`WHALE3D_CARE=0` 下打开设置窗（初始 idle/open），再发托盘 `WM_COMMAND 1101`（Clip Walk）与 `1013`（Face Smile），读取下拉与状态行；`actions/bug_settings_status_tray_baseline_v3589.summary.txt` 记录 `combo0=0/1 shown0=('idle','open')`、改选后 `combo1=1/3 shown1=('idle','open')`、`PASS=False`。
+- **修复**：`shell_ui.cpp` 新增 `ShellUi::updateSettingsStatusLine()`，用保存偏好生成“当前：… · clip / face / animator”文本并 `SetWindowTextW(IDC_SET_STATUS)`；`buildSettingsControls()` 建好静态控件后调用，`syncSettingsControls()` 刷新下拉后调用。偏好为空时回退 live `clipName()/faceName()`。备份 `main.cpp.bak_v3590`、`shell_ui.cpp.bak_v3590`、`shell_ui.h.bak_v3590`；引擎仓库 commit `5a8fb48`（+33/-20 行）。
+- **新二进制**：`build/win-shell-0168/whale3d.exe` = 3,802,891 B / SHA-256 `0A70BEF376B1FB28B747DD6CA721A14522344D88A2EF0225EAA99CDDB8F22882`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；`wg3d.dll` 仍 `7AC4BC8B...`，模型仍 `B8D0FB5E...`。
+- **正反实测**：
+  - 修复前：`actions/bug_settings_status_tray_baseline_v3589.summary.txt` `combo1=1/3 shown1=('idle','open') PASS=False`。
+  - 修复后：`actions/bug_settings_status_tray_fixed_v3590.summary.txt` `combo0=0/1 shown0=('idle','open')`、`combo1=1/3 shown1=('walk','smile')`，状态行 `当前：鲸鱼娘 v1 · walk / smile / self　35488 三角形 / 28 关节`、`PASS=True`。
+  - 回归：`actions/reg_v3590_status_nap_exe.summary.txt`、`reg_v3590_stale_tray.summary.txt`、`reg_v3590_face_nap_change.summary.txt`、`reg_v3590_nap_clip.summary.txt`、`reg_v3590_apply_emotion.summary.txt`、`reg_v3590_settings_controls.summary.txt`、`reg_v3590_nap_clip_retoggle.summary.txt`、`reg_v3590_status_tray_exe.summary.txt` 全部 `RESULT PASS`。
+- **边界**：只验证 450×660、QBan 模型、初始 `open` 偏好、`WHALE3D_CARE=0`、设置窗打开期间经 `WM_COMMAND` 模拟托盘切 Walk/Smile 并读取下拉与状态行；未验证真实鼠标托盘右键菜单/勾选像素、模态期间改选模型/采样器/过渡值、躺睡状态行、150×220、多显示器/其它 DPI。v3.5.89 遗留的“模态期间托盘点选后状态行即时刷新”由本轮覆盖。
+
 ## 打盹中打开设置窗：下拉显示保存的 Walk/Open，但顶部状态行仍显示临时 idle / blink（v3.5.89-qban）
 
 v3.5.87/v3.5.88 已让打盹中设置窗的 Clip/Face 下拉显示保存偏好（Walk/Open），但 `showSettings()` 初始状态行仍读 `model_->clipName()` / `model_->faceName()`；睡眠期间模型被临时压在 held idle + blink，于是同一窗口出现“下拉是 Walk/Open、当前状态行是 idle / blink”的自相矛盾。修复只改壳 `hosts/win-shell/shell_ui.cpp`，只影响睡眠期间打开设置窗时的初始状态行。
@@ -1482,6 +1495,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.87 打盹设置窗 Clip 偏好同步：主循环每帧把有效偏好（有暂存 walk 则 walk，否则当前 clip）同步给 `ShellUi::clipPref_`，托盘勾选/设置窗下拉显示 Walk，设置窗原样点“应用”不再清掉暂存 Walk；验证原样应用、显式改选 Idle/Walk 与 5 条旧回归，全部 `PASS=True`，只验 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、托盘坐姿打盹，托盘勾选未单独像素断言，未测 150×220、躺睡设置窗、非 walk 资产 clip、其它唤醒原因与多显示器
 - v3.5.88 设置窗下拉同步：设置窗模态打开期间托盘点 Clip/Face 会立即用 `CB_SETCURSEL` 刷新窗内下拉，原样点“应用”不再回滚新选择；验证 idle/open→托盘 Walk/Smile→原样应用日志为 `clip=walk face=smile`，7 条回归全部 `PASS=True`，只验 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、`WM_COMMAND` 模拟托盘选择，未验真实鼠标托盘菜单与菜单勾选像素，未测设置窗打开期间改模型/采样器/过渡、打盹中托盘改选后再应用、150×220 与多显示器
 - v3.5.89 打盹设置窗状态行同步：睡眠期间初始状态行改显示保存偏好 `clipPref_`/`facePref_`，与下拉 Walk/Open 一致，不再显示临时 held idle/blink；验证 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、按 W 切 walk 后打盹，`shown=('walk','open') PASS=True`，5 条设置回归 PASS，未单独验躺睡状态行、150×220、模态打开期间状态行即时刷新、清醒 UDP 情绪/临时表情状态行与多显示器
+- v3.5.90 设置窗状态行随托盘同步：模态设置窗打开时经 `WM_COMMAND` 改选 Clip Walk/Face Smile，下拉 `1/3` 与状态行统一显示 `walk / smile`（`shown=('walk','smile') PASS=True`），修复前 v3.5.89 状态行停在 `idle / open`；验证 450×660、QBan 模型、初始 `open`、`WHALE3D_CARE=0`，8 条回归 PASS；未验证真实鼠标托盘右键菜单/勾选像素、模态期间改模型/采样器/过渡值、躺睡状态行、150×220 与多显示器/其它 DPI
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
