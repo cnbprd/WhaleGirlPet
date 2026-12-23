@@ -21,7 +21,7 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.92 壳（v3.5.93/v3.5.94 未改）3,803,782 B / SHA-256 `DAF8CED7051ECE049255617BADC4202F7021A0F0F30FCB10400C97C678616A61`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.95 壳（托盘 tooltip 偏好刷新）3,804,294 B / SHA-256 `DFE5015CDFA3FE79C9233CE9B4550B36CA818D459D2A914E7C3A5F77BDB35A42`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
 | 壳 SHA256 | `370EF7218664FA8F8CEE89B625B7BF5628DA8CF81AD900ACC8AC26BE77025C02`（`3,796,916 B`，v3.5.79） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
@@ -1055,6 +1055,20 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 托盘 tooltip 不随 W/打盹等状态刷新，停在旧 clip/face（v3.5.95-qban）
+
+托盘悬停提示（NIF_TIP）只在托盘命令/设置应用/免打扰切换等少数路径调用 `ShellUi::updateTrayTip()`，而主循环按 W 切 walk、打盹/唤醒、UDP 情绪等偏好变化每帧只经 `ShellUi::setClipPref()` 更新 `clipPref_`，不刷新 tooltip；且 `updateTrayTip()` 原本读取 live `model_->clipName()/faceName()`，与托盘的偏好勾选和设置状态行不一致。结果是按 W 后模型已经在走 `walk`，真实托盘 tooltip 仍显示 `idle · open`，直到开启免打扰等别的托盘动作间接触发刷新。v3.5.95 只改壳 `hosts/win-shell/shell_ui.h` 与 `shell_ui.cpp`：`setClipPref()` 仅在实际变化时调用 `updateTrayTip()`；`updateTrayTip()` 改为用 `clipPref_`/`facePref_`（带 null 兜底）拼提示，显示与托盘勾选/设置状态行一致的用户偏好（打盹期间仍显示保存的 walk/face，不显示临时 held idle/blink）；**未改引擎 DLL/模型/发布启动器**。
+
+- **缺陷（实测，v3.5.94 壳 `DAF8CED7...`）**：`_probe_tray_tip_stale_v3595.py` 启动 450×660 QBan（`WHALE3D_FACE=open`、`WHALE3D_CARE=0`、`WHALE3D_DYNAMICS=0`），通过 Windows UI Automation 读真实 `SystemTray.NormalButton` Name：`actions/bug_tray_tip_baseline_v3594.summary.txt` 记录 `INITIAL TIP '鲸鱼娘 · 桌面宠物 鲸鱼娘 · idle · open'`、按 W 后日志 `CLIP_NOW walk` 但 `AFTER_W TIP '... 鲸鱼娘 · idle · open'`（陈旧）；开免打扰后 `AFTER_DND_ON TIP '... whale · walk · open · 免打扰'` 才被间接触发刷新，`clip_stale=True dnd_stale=False refresh_ok=True PASS=False`。
+- **修复**：`shell_ui.h::setClipPref()` 改为空值/未变化直接返回，只有 `clip` 实际变化才更新 `clipPref_` 并调用 `updateTrayTip()`（避免每帧通知托盘）；`shell_ui.cpp::updateTrayTip()` 用 `clipPref_`/`facePref_` 并在为空时回退到 `model_->clipName()`/`faceName()`（再做 `idle`/`auto` 兜底）。备份同目录 `shell_ui.h.bak_v3595`、`shell_ui.cpp.bak_v3595`、`main.cpp.bak_v3595`；引擎仓库 main commit `1fb4fc0`（仅这两个文件，+15/-3 行）。
+- **新二进制**：`build/win-shell-0168/whale3d.exe` = 3,804,294 B / SHA-256 `DFE5015CDFA3FE79C9233CE9B4550B36CA818D459D2A914E7C3A5F77BDB35A42`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；`wg3d.dll` 仍 `7AC4BC8B...`，模型仍 `B8D0FB5E...`。
+- **正反实测**：
+  - 修复前：`actions/bug_tray_tip_baseline_v3594.summary.txt` `AFTER_W TIP '... idle · open'`、`clip_stale=True PASS=False`。
+  - 修复后：`actions/bug_tray_tip_fixed_v3595.summary.txt` `INITIAL TIP '... idle · open'` → 按 W `AFTER_W TIP '... walk · open'` → 开免打扰 `AFTER_DND_ON TIP '... walk · open · 免打扰'` → 强制 wander 刷新后不变，`clip_stale=False dnd_stale=False refresh_ok=True PASS=True`。
+  - 偏好一致性回归：`_probe_tray_tip_face_reg_v3595.py` + `actions/reg_tray_tip_face_v3595.summary.txt`：初始 `idle · open` → 托盘 Face Smile 后 `idle · smile` → 打盹（日志 `Nap: on ... face=blink`）期间 tooltip 保持 `idle · smile` → 唤醒（face 尾部 `smile`）后仍 `idle · smile`，`PASS=True`。
+  - 旧回归：`actions/reg_status_tray_v3595.txt`（设置窗状态行+托盘同步）、`actions/reg_kbd_combo_v3595.txt`（设置窗键盘/下拉 Enter 应用）、`actions/reg_dnd_menu_v3595.txt`（免打扰菜单文案与窗口可见）全部 `RESULT PASS`。
+- **边界**：tooltip 现展示用户偏好而非瞬时 live 状态，因此打盹/临时 blink 或 UDP 临时情绪期间不会在 tooltip 里闪现临时 `blink/smile`（与托盘勾选/设置状态行一致，为有意取舍）；只读真实 UIA tooltip 文本、未做悬停截屏像素断言；只验 450×660 QBan、`FACE=open`、`WHALE3D_CARE=0`、`WHALE3D_DYNAMICS=0` 与 `PostMessage` 托盘命令，未验真实鼠标托盘点选、150×220、多显示器/其它 DPI；未动 `surprised` 表现与代码签名。
+
 ## 发布包快捷方式写死开发机绝对路径，解压到别处无法启动（v3.5.94-qban）
 
 `WhaleGirlQBan_v1.zip` 根目录原有的 `启动鲸鱼娘.lnk` 是从发布目录生成的 Windows 快捷方式，内部保存的是开发机绝对路径 `F:\WhaleGirlPet\release\WhaleGirlQBan\3d\whale3d.exe`，工作目录同为绝对路径，图标还指向旧 `WhaleGirlLoli` 目录。用户把 zip 解压到别的目录或别的电脑后双击该快捷方式，要么找不到目标，要么在本机仍启动旧目录里的那一份，不是解压目录里的新副本。v3.5.94 用便携批处理 `启动鲸鱼娘.bat` 替换 `.lnk`：`cd /d "%~dp03d"` 设定工作目录，再用 `%~dp0` 启动同目录 `3d\whale3d.exe`，不写任何绝对路径；**未改壳/引擎/模型**。
@@ -1547,6 +1561,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.92 托盘免打扰文案纠偏：菜单项从“免打扰（隐藏桌宠）”改为“免打扰（静默主动行为）”，与“只静默主动行为、不隐藏窗口”的实际语义一致；实测菜单文本切换、DND 开启后窗口仍可见、6 条设置/退出回归 PASS，并顺带验证设置窗下拉方向键选值与 Enter 应用；探针用 `PostMessage`+`MN_GETHMENU` 而非真实鼠标右键/勾选像素，只验 450×660、QBan、初始 `open`、`WHALE3D_CARE=0`
 - v3.5.93 说明文案与包内菜单对齐：修正低打扰功能段仍写旧菜单名及“文案保留旧名”的过时描述，历史托盘真鼠标记录加注现菜单文案；说明探针修复前 `feature_ok=False mouse_ok=False PASS=False`、修复后 `PASS=True`，壳/引擎/模型未改；只验说明文本，未重跑真实鼠标托盘
 - v3.5.94 发布包启动器便携化：包根 `启动鲸鱼娘.lnk` 写死开发机绝对路径且图标指向旧 `WhaleGirlLoli` 目录，改用 `%~dp0` 的 `启动鲸鱼娘.bat` 并从 zip 移除旧 `.lnk`，同步 Q版说明；探针修复前 `PASS=False`、修复后发布目录/zip 解压目录 `PASS=True`，并从空格+中文独立目录经批处理实测启动到解压目录内的 exe；壳/引擎/模型未改，未在第二台电脑实机验证
+- v3.5.95 托盘 tooltip 刷新：`setClipPref()` 仅在 clip 实际变化时调用 `updateTrayTip()`，`updateTrayTip()` 改用 `clipPref_`/`facePref_`（null 兜底）显示与托盘勾选/设置状态行一致的用户偏好；修复前按 W 后 `CLIP_NOW walk` 但真实 UIA tooltip 仍 `idle · open`（`PASS=False`），修复后变为 `walk · open`、开免打扰追加 `· 免打扰`（`PASS=True`）；Face Smile→打盹→唤醒 tooltip 稳定 `idle · smile`；3 条旧回归 PASS；只验 450×660 QBan、`CARE=0`、`DYNAMICS=0` 与 UIA 文本读取，未做悬停截屏像素断言、真实鼠标托盘点选、150×220、多显示器/其它 DPI；未动 `surprised` 表现与代码签名
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率

@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.94-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.95-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复发布包启动器：zip 根目录原 `启动鲸鱼娘.lnk` 写死开发机绝对路径 `F:\WhaleGirlPet\release\WhaleGirlQBan\3d\whale3d.exe`，工作目录也是绝对路径，图标还指向旧 `WhaleGirlLoli` 目录，用户解压到别的目录或电脑后会找不到目标或启动旧目录副本；v3.5.94 改用 `%~dp0` 定位的便携 `启动鲸鱼娘.bat` 并从 zip 移除旧 `.lnk`，同步 `Q版说明.md`。只改发布包启动器与文档，未改壳/引擎/模型（`whale3d.exe` 仍 `DAF8CED7...`、3,803,782 B，`wg3d.dll` 仍 `7AC4BC8B...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复托盘 tooltip 不随状态刷新：按 W 切 walk / 打盹唤醒 / UDP 偏好同步只更新 `clipPref_` 不触发 `updateTrayTip()`，且该方法读 live `model_->clipName()/faceName()`，导致按 W 后模型已 `walk`、真实托盘 tooltip 仍 `idle · open`，直到开免打扰等托盘动作才间接触发刷新；v3.5.95 让 `setClipPref()` 仅在实际变化时刷新 tooltip，并改用 `clipPref_`/`facePref_`（null 兜底）显示与托盘勾选/设置状态行一致的用户偏好。只改壳 `shell_ui.h/.cpp`，未改引擎 DLL/模型/发布启动器（`whale3d.exe` `3,804,294 B / DFE5015C...`、`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,374,226 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`6eed16c6047cb4c23dcbfcfcb3e05093876ea39487ab24b802a1ce05fa0d5d30`
+- 文件：`WhaleGirlQBan_v1.zip`（9,375,156 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`b228a43c0f685d811027539aafe284ea403c36fe35a0c9742ebf4d1a8f638599`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 6EED16C6047CB4C23DCBFCFCB3E05093876EA39487AB24B802A1CE05FA0D5D30
+# 输出应为 B228A43C0F685D811027539AAFE284EA403C36FE35A0C9742EBF4D1A8F638599
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,17 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.94-qban` 的变化
+
+- **托盘 tooltip 不随 W/打盹等状态刷新，停在旧 clip/face（只改壳 `hosts/win-shell/{shell_ui.h,shell_ui.cpp}`）**：
+  - **缺陷**：托盘悬停提示（NIF_TIP）只在托盘命令/设置应用/免打扰切换等少数路径调用 `ShellUi::updateTrayTip()`；主循环按 W 切 walk、打盹/唤醒、UDP 情绪等只每帧经 `ShellUi::setClipPref()` 更新 `clipPref_`，不刷新 tooltip；`updateTrayTip()` 原本还读 live `model_->clipName()/faceName()`，与托盘偏好勾选/设置状态行不一致。结果按 W 后模型已在 `walk`，真实托盘 tooltip 仍 `idle · open`，直到开启免打扰等别的托盘动作间接触发刷新。
+  - **实测（修复前 v3.5.94 壳 `DAF8CED7...`）**：`_probe_tray_tip_stale_v3595.py` 启动 450×660 QBan（`FACE=open`、`CARE=0`、`DYNAMICS=0`），用 Windows UI Automation 读真实 `SystemTray.NormalButton` Name：`actions/bug_tray_tip_baseline_v3594.summary.txt` 记录 `INITIAL TIP '鲸鱼娘 · 桌面宠物 鲸鱼娘 · idle · open'`、按 W 后日志 `CLIP_NOW walk` 但 `AFTER_W TIP '... 鲸鱼娘 · idle · open'`；开免打扰后 `AFTER_DND_ON TIP '... whale · walk · open · 免打扰'` 才被间接触发刷新，`clip_stale=True dnd_stale=False refresh_ok=True PASS=False`。
+  - **修复**：`shell_ui.h::setClipPref()` 改为空值/未变化直接返回，只有 `clip` 实际变化才更新 `clipPref_` 并调用 `updateTrayTip()`（避免每帧通知托盘）；`shell_ui.cpp::updateTrayTip()` 改用 `clipPref_`/`facePref_`，为空时回退 `model_->clipName()/faceName()` 并做 `idle`/`auto` null 兜底。备份 `shell_ui.h.bak_v3595`、`shell_ui.cpp.bak_v3595`、`main.cpp.bak_v3595`；引擎 main commit `1fb4fc0`（仅两个文件，+15/-3 行）。
+  - **修复后**：`actions/bug_tray_tip_fixed_v3595.summary.txt`：`INITIAL TIP '... idle · open'` → 按 W `AFTER_W TIP '... walk · open'` → 开免打扰 `AFTER_DND_ON TIP '... walk · open · 免打扰'` → 强制 wander 刷新后不变，`clip_stale=False dnd_stale=False refresh_ok=True PASS=True`。
+  - **回归**：`actions/reg_tray_tip_face_v3595.summary.txt`：初始 `idle · open` → 托盘 Face Smile `idle · smile` → 打盹（日志 `Nap: on ... face=blink`）期间 tooltip 保持 `idle · smile` → 唤醒（face 尾部 `smile`）后仍 `idle · smile`，`PASS=True`；`actions/reg_status_tray_v3595.txt`（设置窗状态行+托盘同步）、`actions/reg_kbd_combo_v3595.txt`（设置窗键盘/下拉 Enter 应用）、`actions/reg_dnd_menu_v3595.txt`（免打扰菜单文案与窗口可见）全部 `RESULT PASS`。
+  - **新二进制**：`whale3d.exe` `3,804,294 B / DFE5015CDFA3FE79C9233CE9B4550B36CA818D459D2A914E7C3A5F77BDB35A42`；`wg3d.dll` 未变 `7AC4BC8B...`；模型未变 `B8D0FB5E...`；两份 `Q版说明.md` 同步为 `419,537 B / B32E0607797CC00870181DCFEC2D1C25F90FE950D23B648F9DE1780051D30FD4`。
+  - **边界**：tooltip 现展示用户偏好而非瞬时 live 状态，因此打盹/临时 blink 或 UDP 临时情绪期间不会闪现临时 `blink/smile`（与托盘勾选/设置状态行一致，为有意取舍）；只读 UIA tooltip 文本、未做悬停截屏像素断言；只验 450×660 QBan、`FACE=open`、`CARE=0`、`DYNAMICS=0` 与 `PostMessage` 托盘命令，未验真实鼠标托盘点选、150×220、多显示器/其它 DPI；未动 `surprised` 表现与代码签名。
 
 ## 相对 `v3.5.93-qban` 的变化
 
