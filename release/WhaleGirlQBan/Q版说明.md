@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.137 壳：存档/日记失败显式记日志） |
-| 壳 SHA256 | `E7A3DBDB0785DD6E0FB5CC98B2E7E2635732C0ED739577BDE5206C4A1C46B431`（`3,827,936 B`，v3.5.137） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径） |
+| 壳 SHA256 | `8F7D8A552760E2D3D4A4A309CCCA29DC0E53EB3A1E83FDC87968747D6C36E9FB`（`3,829,068 B`，v3.5.138） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1065,6 +1065,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 无头诊断输出在非 ANSI 路径下静默失败（v3.5.138-qban）
+
+无头模式的三路诊断输出 `--shot=<路径>`、`--summary=<路径>`、`WHALE3D_TRACE=<路径>` 仍走 `std::fopen` / `std::getenv` 窄路径。Windows CRT 按 ANSI 代码页解释这些 UTF-8 路径，目录里含 `🐟` 等码页外字符时打开失败：`--shot` 会打印 `shot: cannot open <路径>`，`--summary` 与 `WHALE3D_TRACE` 则静默不落盘，进程仍以 0 退出并打印 `headless done`，排查时像是没有采集到数据。
+
+- **缺陷（实测，v3.5.137 壳 `E7A3DBDB...`）**：新增 `_probe_unicode_diag_paths_v3638.py`，以 `--headless --frames=3 --fixed-dt=0.016667 --summary=<目录>\summary.json --shot=<目录>\frame.ppm` 并设 `WHALE3D_TRACE=<目录>\trace.jsonl`、`WHALE3D_STAT=1`。`ascii` 模式三文件齐全、`PASS=True`；`unicode` 模式输出目录 `🐟诊断` 下 `summary_exists=False`、`trace_exists=False`、`shot_exists=False`，日志 `shot: cannot open ...\🐟诊断\frame.ppm`，`PASS=False`。
+- **修复**：① `hosts/win-shell/perf_stats.h` 新增 `openUtf8()`，Windows 下把 UTF-8 路径转 UTF-16 用 `_wfopen` 打开，供 `writeSummary()` 的 `--summary` 使用；构造函数的 `WHALE3D_TRACE` 改用 `_wgetenv` + `_wfopen`。② `hosts/win-shell/main.cpp` 的 `--shot` 输出在 Windows 下改用 `wideFromUtf8(shotPath)` + `_wfopen`。非 Windows 保持 `std::fopen`。备份 `perf_stats.h.bak_v3638`（`E43912F96E8F9F59A3A170BE4B742BE2398917D8E35340F13F32CFAFF87F841C`）与 `main.cpp.bak_v3638`（`91BBF630FC91B4DF33F2E9CEB29A1038685F17F0585FD0590782DC099E885086`）。
+- **正反实测（新壳 `8F7D8A55...`）**：`unicode` 模式三文件均生成，`summary_ok=True`、`trace_ok=True`、`trace_frames=3`、`shot_size=99015`、`shot_ok=True`、无 `shot: cannot open`、`PASS=True`；`ascii` 模式仍 `PASS=True`。旧回归：照顾存档失败 `blocked`/`ok`、Unicode 照顾三模式、设置窗模型顺序、包根清单 `root_ascii` 全 `PASS=True`；`action_e2e.py` 退出 0。
+- **边界**：只修无头/诊断文件落盘路径，不改正常可见运行时的窗口、模型、存档、低打扰行为；未测超过 MAX_PATH 的超长路径或网络盘；未接入代码签名；旧 v66/0.97 仅归档。
+
 ## 照顾状态/日记写入失败时日志仍报成功（v3.5.137-qban）
 
 `PetCare::save()` 与 `PetCare::writeDiary()` 在路径不可写时会返回 false，但 `main.cpp` 的退出、喂食/摸头等动作、60 秒定时保存四处调用点都不检查返回值；退出时无论日记是否写成，都会打印 `Care: diary -> <路径>`，看起来像已保存。若存档或日记路径被不可写目录、权限或磁盘问题挡住，照顾数值和日记会静默丢失。
@@ -2018,6 +2027,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.135 畸形 `content.json` 不再启动崩溃：`content_manifest.cpp` 在解析成功后的 schema/字段校验外增加 `try/catch (std::exception)`，缺失 `files`/`model` 或 `cards` 类型错误由未处理异常（退出码 3221225501 / 0xC000001D、无 `Content manifest:` 日志）改为 `Content manifest: FAIL (content.json malformed: ...)` 退出 1；`missing_fields`/`missing_model`/`bad_cards` 三项基线 `PASS=False` → 修复后 `PASS=True`，`wrong_types`/`bad_json`/`missing_file` 与 v3.5.133/v3.5.134 清单回归全 PASS，`action_e2e.py` 8 场景完成；只改 `content_manifest.cpp`
 - v3.5.136 设置窗模型列表 QBan 优先：`shell_ui.cpp` 的 `listCookedModels()` 排序由优先 `whale_girl.wgm` 改为优先 `whale_girl_qban.wgm`，空列表兜底与 `applySettings()` 默认模型同步改为 QBan；基线探针三项多模型顺序为旧模型在前、`selected=2`、`PASS=False`，修复后 QBan 第一、`selected=0`、`PASS=True`；正式包/根目录标签探针与清单、动作回归全 PASS
 - v3.5.137 照顾状态/日记写入失败不再假报成功：`main.cpp` 增加 `saveCareChecked(where)`，动作/定时/退出保存失败打印 `Care: state save FAIL`，退出日记按 `writeDiary()` 返回值打印成功或 `Care: diary FAIL`；基线阻塞路径仍打印 `Care: diary ->` 且 `PASS=False`，修复后失败路径三项 FAIL 日志齐全 `PASS=True`，正常路径与 Unicode 照顾、模型、清单、动作回归全 PASS
+- v3.5.138 无头诊断输出支持非 ANSI 路径：`perf_stats.h` 的 `WHALE3D_TRACE` 改 `_wgetenv`+`_wfopen`、`--summary` 经 `openUtf8()` 转 UTF-16 打开，`main.cpp` 的 `--shot` 改 `wideFromUtf8`+`_wfopen`；基线 `🐟诊断` 目录 `summary/trace` 缺失、`shot: cannot open`、`PASS=False`，修复后三文件齐全且 `PASS=True`，ASCII 对照与照顾/模型/清单/动作回归全 PASS
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率

@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.137-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.138-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修照顾状态/日记写入失败的假成功：`PetCare::save()` / `writeDiary()` 失败时返回 false，但 `main.cpp` 的退出、动作、60 秒定时保存都不检查；退出仍打印 `Care: diary -> <路径>`。现在失败打印 `Care: diary FAIL ->` 与 `Care: state save FAIL (where) ->`。只改壳 `whale3d.exe`（`3,827,936 B / E7A3DBDB...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修无头诊断输出在非 ANSI 路径下的静默失败：`--shot=`、`--summary=`、`WHALE3D_TRACE=` 仍用窄 `std::fopen` / `std::getenv`，目录含 `🐟` 等码页外字符时 `--shot` 报 `shot: cannot open`，`--summary` 与 `WHALE3D_TRACE` 静默不落盘。Windows 下改用 `_wgetenv`/`_wfopen` 与 UTF-8→UTF-16 转换打开。只改壳 `whale3d.exe`（`3,829,068 B / 8F7D8A55...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,438,200 字节，约 9.44 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`0bdf29db7df13c37a01401e82c88afabf7a5ebf223c39212ca4f079aae5fd51d`
+- 文件：`WhaleGirlQBan_v1.zip`（9,439,466 字节，约 9.44 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`7415f8941a74a14d1673299f9b1c4561780879293a913682874b37c7c9fc107e`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 0BDF29DB7DF13C37A01401E82C88AFABF7A5EBF223C39212CA4F079AAE5FD51D
+# 输出应为 7415F8941A74A14D1673299F9B1C4561780879293A913682874B37C7C9FC107E
 ```
 
 ## ⚠️ 未签名说明
@@ -34,14 +34,14 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.136-qban` 的变化
+## 相对 `v3.5.137-qban` 的变化
 
-- **照顾状态/日记写入失败时日志仍报成功（只改壳 `main.cpp`）**：
-  - **缺陷**：`PetCare::save()` 与 `PetCare::writeDiary()` 失败返回 false，但退出/动作/定时保存四处调用点忽略返回值；退出无条件 `Care: diary -> <路径>`。`_probe_care_save_fail_v3637.py` 的 `blocked` 模式把 `WHALE3D_CARE_FILE` / `WHALE3D_DIARY_FILE` 指向已存在目录，喂食后退出：基线日志仍 `Care: diary -> <目录>`、无 `FAIL` 行、`care_exists=False`、`diary_exists=False`、`PASS=False`。
-  - **修复**：`main.cpp` 新增 `saveCareChecked(where)`，保存失败打印 `Care: state save FAIL (<where>) -> <路径>`；动作/定时/退出统一调用；退出按 `writeDiary()` 返回值打印 `Care: diary ->` 或 `Care: diary FAIL ->`；备份 `main.cpp.bak_v3637`（`AF079EA0...`）。
-  - **修复后**：`blocked` 输出 `Care: diary FAIL ->`、`Care: state save FAIL (action) ->`、`Care: state save FAIL (exit) ->`，无虚假成功行、`PASS=True`；`ok` 正常临时文件仍 `Care: diary ->`、无 FAIL 行、文件有效、`PASS=True`。旧回归：Unicode 照顾三模式、模型顺序/标签、包根清单、畸形清单全 `PASS=True`；`action_e2e.py` 退出 0。
-  - **新资产**：`WhaleGirlQBan_v1.zip` `9,438,200 B / 0bdf29db...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `591,160 B / D54F7358...`；`whale3d.exe` `3,827,936 B / E7A3DBDB...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
-  - **边界**：只改失败日志与返回值检查，不改存档格式、写入时机或成功日志文本；未测磁盘满/权限拒绝的系统错误码细节；未接入代码签名；旧 v66/0.97 仅归档。
+- **无头诊断输出在非 ANSI 路径下静默失败（改 `perf_stats.h` + `main.cpp`）**：
+  - **缺陷**：`_probe_unicode_diag_paths_v3638.py` 用 `--headless --frames=3` + `--summary=`/`--shot=`/`WHALE3D_TRACE=` 输出到 `🐟诊断` 目录；旧壳 `E7A3DBDB...` 下 ASCII 目录三文件齐全，Unicode 目录 `summary_exists=False`、`trace_exists=False`、`shot_exists=False`、日志 `shot: cannot open ...🐟诊断\frame.ppm`、`PASS=False`。
+  - **修复**：`perf_stats.h` 新增 `openUtf8()`（Windows 转 UTF-16 后 `_wfopen`）供 `writeSummary()` 使用，`WHALE3D_TRACE` 改 `_wgetenv`+`_wfopen`；`main.cpp` 的 `--shot` 改 `wideFromUtf8(shotPath)`+`_wfopen`；非 Windows 保持 `std::fopen`；备份 `perf_stats.h.bak_v3638`（`E43912F9...`）、`main.cpp.bak_v3638`（`91BBF630...`）。
+  - **修复后**：Unicode 目录三文件均生成，`summary_ok=True`、`trace_ok=True`、`trace_frames=3`、`shot_size=99015`、`shot_ok=True`、无 `shot: cannot open`、`PASS=True`；ASCII 对照 `PASS=True`。旧回归：照顾存档失败 `blocked`/`ok`、Unicode 照顾三模式、设置窗模型顺序、包根清单全 `PASS=True`；`action_e2e.py` 退出 0。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,439,466 B / 7415f894...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `593,853 B / E2E4899F...`；`whale3d.exe` `3,829,068 B / 8F7D8A55...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+  - **边界**：只修无头/诊断文件落盘路径，不改正常可见运行时；未测超过 MAX_PATH 的超长路径或网络盘；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
