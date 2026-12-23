@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.97-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.98-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复发布构建脚本：`build/qban_v1/_rebuild_release_zip.py` 重建 `WhaleGirlQBan_v1.zip` 后原先不更新同目录 `WhaleGirlQBan_v1.zip.sha256`，只要包内内容变化，sidecar 就仍停在上一版哈希，用户校验会失败；v3.5.97 让脚本写完 zip 后立即按同一字节计算 SHA-256 并写回 sidecar（87 B）。只改发布脚本与 `Q版说明.md`，未改壳/引擎/模型/运行行为（`whale3d.exe` 仍 `3,805,377 B / E13DBDF6...`、`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗模态阻塞：`ShellUi::showSettings()` 原先在创建窗口后跑嵌套 `GetMessageW` 循环，设置窗打开期间主帧循环停摆，不渲染也不处理 UDP 情绪（回下载/本地基线设置窗保持 2.29 s 期间 `fps` 行 0、`Emotion: happy` 0）；v3.5.98 改为非阻塞设置窗并保留 `Tab`/`Enter`/`Esc` 键盘导航，主宠物窗口仍保持禁用直到关闭设置，打盹/躺睡时设置窗应用表情/clip 改走原子命令延后。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型与运行行为（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,806,748 B / B1C5A87D...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,378,058 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`26242d74d9018788525b58977c8cbd6832374a6680d944a8a8b579d8ec2e2ddf`
+- 文件：`WhaleGirlQBan_v1.zip`（9,380,619 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`9efeb3582157b008f6dfac1b6ac479a3c1e00f826f493d264bf6156341d4ecad`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 26242D74D9018788525B58977C8CBD6832374A6680D944A8A8B579D8EC2E2DDF
+# 输出应为 9EFEB3582157B008F6DFAC1B6AC479A3C1E00F826F493D264BF6156341D4ECAD
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,16 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.97-qban` 的变化
+
+- **设置窗模态循环冻结主循环，打开期间停止渲染且 UDP 情绪不响应（只改壳 `shell_ui.cpp`）**：
+  - **缺陷**：`showSettings()` 在 `ShowWindow` 后进入嵌套 `GetMessageW` 模态循环，主帧循环被整体阻塞；设置窗打开期间 `fps` 日志为 0，UDP `happy` 也不被处理，关闭后的统计帧 `frame_last_ms` 约 860 ms。基线 `actions/bug_settings_modal_baseline_v3598.summary.txt`：设置窗保持打开 2.29 s 期间 `FPS_LINES_WHILE_SETTINGS_OPEN=0`、`EMOTION_HAPPY_WHILE_OPEN=0`、`PASS=False`。
+  - **修复**：`shell_ui.cpp` 的 `showSettings()` 创建并显示设置窗后立即返回，不再跑嵌套 `GetMessageW`；主窗口仍 `EnableWindow(FALSE)` 保持模态输入，关闭时在 `closeSettings()`/`WM_DESTROY` 重新启用；新增 `g_settingsWindow` 与 `settingsChildProc` 子类，仅把未展开下拉框上的 `Tab`/`Enter`/`Esc` 交给 `IsDialogMessageW`，方向键交还控件；`applySettings()` 检测 `napActive_`/`lieActive_`，睡眠时 clip/face 只写既有原子命令延后（日志 `Face: deferred while sleeping face=... (settings)`），避免非模态后睡眼被顶开或睡姿切 walk。未改引擎/模型/主循环源码。
+  - **修复后**：`actions/bug_settings_modal_final_v3598.summary.txt`：设置窗保持打开 2.34 s 期间 `FPS_LINES_WHILE_SETTINGS_OPEN=2`、`EMOTION_HAPPY_WHILE_OPEN=1`、`SETTINGS_STILL_OPEN=True`、`PASS=True`；`actions/reg_v3598_settings_apply_emotion2.txt`：活跃 happy 中应用设置仍保留情绪，`max_frame_last_ms=26.85 PASS=True`（此前 860.03）。
+  - **回归**：键盘 `actions/reg_v3598_settings_keyboard3.txt`（焦点 2007、Enter 应用、Tab 序列、Esc 关闭）`PASS=True`；方向键选值 `actions/reg_v3598_kbd_combo4.txt`（`before=0 after=1 applied=... clip=walk`）`PASS=True`；`settings_exit`、`settings_controls`、`settings_stale_tray`、`face_nap_settings`、`nap_clip_settings`、`status_nap`、`status_tray`、`nap_face_apply`、`face_nap_change` 全部 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,380,619 B / 9efeb358...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `431,654 B / D0B75132...`；`whale3d.exe` `3,806,748 B / B1C5A87D466BC2C7896DA1A4B913AC2022A3C2FDC8A05C32576F11345EE2DCCC`；`wg3d.dll`、模型与 v3.5.97 完全相同。
+  - **边界**：主宠物窗口在设置窗打开期间仍禁用并等待关闭（保留模态输入语义）；键盘只转发 `Tab`/`Enter`/`Esc`（下拉展开时不拦截），未用真实键盘测 `Shift+Tab` 与下拉展开时 `Enter` 选值，探针用 `PostMessage` 投递；只验 450×660、QBan 模型、`open` 偏好、`CARE=0`、单显示器；未动 `surprised` 表现与代码签名。
 
 ## 相对 `v3.5.96-qban` 的变化
 
