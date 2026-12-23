@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.117-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.118-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“设置窗状态行在打盹/躺睡时仍停在 `idle / open / self`，与托盘提示不一致”的体验缺口：`updateSettingsStatusLine()` 在 animator 后追加 ` · 打盹`/` · 躺睡`（躺睡优先），`refreshTrayTip()` 扩为 `refreshSleepUi()` 同时刷新托盘提示与设置窗状态行；设置窗在睡眠中途打开也直接显示睡眠状态，v3.5.116 托盘提示与 v3.5.89 打盹 Walk 偏好回归保持 PASS。改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,869 B / 24A86393...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“Explorer 重启后托盘图标被重新添加，但悬停提示退回通用文案 `鲸鱼娘 · 桌面宠物`，丢失 clip/face/照顾状态/打盹/免打扰”的问题：`TaskbarCreated` 分支在 `addTrayIcon()` 成功后立即调用 `updateTrayTip()` 并记录 `Tray: re-added after TaskbarCreated; tooltip refreshed`；模拟旧图标丢失后重加的基线只显示通用文案，修复后完整提示与 DND/唤醒回归均 PASS。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,869 B / A67F9A60...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,401,575 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`2d5f010f2302105d5fded23a0329ced31803fae2833b592a5df9317826a20149`
+- 文件：`WhaleGirlQBan_v1.zip`（9,402,845 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`55ab747e1b5cd33eb843ef7da5ee8c70ecfcf32dc2afcd5903384e04a4181a6d`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 2D5F010F2302105D5FDED23A0329CED31803FAE2833B592A5DF9317826A20149
+# 输出应为 55AB747E1B5CD33EB843EF7DA5EE8C70ECFCF32DC2AFCD5903384E04A4181A6D
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.117-qban` 的变化
+
+- **Explorer 重启后托盘图标提示退回通用文案（只改 `shell_ui.cpp`）**：
+  - **缺陷**：`TaskbarCreated` 分支原只 `if (!g_hosted) addTrayIcon();`。`addTrayIcon()` 写入通用提示 `鲸鱼娘 · 桌面宠物`，完整提示只在 `updateTrayTip()` 中生成且只在状态变化时调用；Explorer 重启后图标重加，提示会丢失 `idle/open/Lv.1/打盹/免打扰`，直到某次状态变化碰巧刷新。基线（v3.5.117 壳 `24A86393...`）外部 `Shell_NotifyIconW(NIM_DELETE)` 删图标再 `PostMessage(TaskbarCreated)`：`actions/bug_taskbar_created_tooltip_baseline_v3618.summary.txt` 中 `after_delete=[]`、`after_taskbar=['鲸鱼娘 · 桌面宠物']`、`restored_tip_full=False`、`readd_logged=False`、`PASS=False`；再切一次 DND 才恢复完整提示。
+  - **修复**：`TaskbarCreated` 分支改为 `if (!g_hosted && addTrayIcon()) { updateTrayTip(); SDL_Log("Tray: re-added after TaskbarCreated; tooltip refreshed"); }`。未改 `wg3d.dll`、模型或 `pet_care.h`。
+  - **修复后**：`actions/bug_taskbar_created_tooltip_final_v3618.summary.txt`：`after_taskbar=['鲸鱼娘 · 桌面宠物 鲸鱼娘 · idle · open · 打盹 · Lv.1 饱食80 清洁85 心情80 金币30 · 免打扰']`，`initial_tip_has_full_state/delete_removed_icon/readded_after_taskbar/restored_tip_full/dnd_toggle_after_still_works/wake_keeps_full_without_sleep/readd_logged` 全部 `True`、`PASS=True`；日志 `Tray: re-added after TaskbarCreated; tooltip refreshed`。回归 `actions/reg_tray_tip_sleep_v3618.summary.txt`（v3.5.116 六项）`PASS=True`；`actions/reg_settings_status_sleep_v3618.summary.txt`（v3.5.117 八项）`PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,402,845 B / 55ab747e...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `504,069 B / 5CF28C28...`；`whale3d.exe` `3,808,869 B / A67F9A60C04208CB6BE9B4CAF4CE28CCCCA2D9955C4A6DB241B61D3CCFA0E0C8`；`wg3d.dll`、模型与 v3.5.117 完全相同。
+  - **边界**：用外部 `Shell_NotifyIconW(NIM_DELETE)` + `PostMessage(TaskbarCreated)` 模拟 Explorer 重启，未真正结束/重启本机 `explorer.exe`，未验证真实重启后的托盘排序/提升图标位置；未测多显示器/其它 DPI、Windows 10 托盘 UIA、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.116-qban` 的变化
 
