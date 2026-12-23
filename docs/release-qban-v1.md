@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.107-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.108-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复打盹中在设置窗改选 Walk 并应用、醒来仍回到 Idle 的问题：非模态设置窗在睡眠时通过 `clipCmd` 延后切 clip，但 Walk 分支只打日志没有写入 `napRestoreClip`，醒来无值可恢复。v3.5.107 在睡眠 `clipCmd` 的 walk 分支补写 `napRestoreClip="walk"`。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,432 B / 3E6470DF...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复全屏自动隐藏只藏主窗、非模态设置窗仍悬在全屏应用上方的问题：`ShellUi::setAutoHidden()` 现在同步隐藏设置窗，退出全屏时以 `SW_SHOWNA` 无激活恢复同一窗口。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,432 B / BCD9B923...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,390,333 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`77504d015cb05fd5643161c1111f2e095dc477e359b8a3fa3adc9257468c114a`
+- 文件：`WhaleGirlQBan_v1.zip`（9,391,751 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`a40a297d925435123cc1301fd5bf492f6720a6dc3cfc322e16b183e5df2cfb61`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 77504D015CB05FD5643161C1111F2E095DC477E359B8A3FA3ADC9257468C114A
+# 输出应为 A40A297D925435123CC1301FD5BF492F6720A6DC3CFC322E16B183E5DF2CFB61
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.107-qban` 的变化
+
+- **全屏自动隐藏漏掉非模态设置窗（只改壳 `shell_ui.cpp`）**：
+  - **缺陷**：低打扰全屏自动让位只隐藏桌宠主窗，v3.5.98 起的非模态设置窗是独立顶层窗口，不会随主窗隐藏；设置窗打开时切到全屏应用，主窗隐藏但设置窗仍可见并压在全屏窗口上层。基线 `actions/bug_fullscreen_settings_baseline_v3608.summary.txt`：`fullscreen_log=True main_visible=False settings_visible=True fg_is_backdrop=True settings_above_backdrop_in_zorder=True`，`PASS=False`。
+  - **修复**：`ShellUi::setAutoHidden()` 在切换时同步处理 `settings_`：进入隐藏 `ShowWindow(settings_, SW_HIDE)`，退出隐藏 `ShowWindow(settings_, SW_SHOWNA)`，保留同一窗口与控制项状态，不重新创建窗口、不抢焦点。未改引擎/模型/全屏检测逻辑。
+  - **修复后**：`actions/bug_fullscreen_settings_final_v3608.summary.txt`：`fullscreen=True settings_during_fs=False zorder_above=False restore=True settings_restored=True settings_closed=True PASS=True`；回归 `actions/reg_fullscreen_tray_show_v3608.summary.txt`（全屏中托盘显示切换仍保持隐藏，退出后恢复，普通隐藏/显示正常）、`actions/reg_fullscreen_menu_v3608.summary.txt`（全屏托盘右键菜单后前台还给全屏窗口、窗口仍隐藏、退出恢复）、`actions/reg_settings_exit_v3608.summary.txt`（普通设置窗关闭与退出：`SUMMARY exited=True rc=0 settings_alive=False PASS=True`）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,391,751 B / a40a297d...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `463,031 B`；`whale3d.exe` `3,809,432 B / BCD9B923DB66B3C31F59401DAB4B8FBFBED29AFCB6860C075894963ECCD8140B`；`wg3d.dll`、模型与 v3.5.107 完全相同。
+  - **边界**：只修「设置窗已打开后进入全屏」的自动隐藏一致性；不改全屏检测，也不改变全屏期间用户显式双击托盘新开设置窗的路径；只验 QBan 模型、450×660、单显示器 1920×1080、置顶无边框 Tk 模拟全屏；未测独占全屏游戏、多显示器/混合 DPI、设置窗隐藏期间被外部关闭的极端时序与代码签名。
 
 ## 相对 `v3.5.106-qban` 的变化
 
