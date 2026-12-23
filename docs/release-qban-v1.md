@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.102-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.103-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复醒来 0.28 s 姿态缓出窗口内点击头部时，第二下被 `Pat: ignored (waking)` 早退直接丢弃的问题；v3.5.102 将 `wakePatPending` 改为计数，缓出内每下真实点头都延后恢复 Heart 与挥手。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,384 B / ADEC0604...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗未改动任何选项直接点 Apply 时，无条件调用 `setAnimator("self")` 把已保存的 Walk 基础动画静默重置回 Idle 的问题；v3.5.103 仅在采样器实际变化或换模型时切换并重应用 clip。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,384 B / 54201BD6...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,384,725 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`c9f5f0a9bc80545ad7c5c7076e2fa79728ce9c8274d70d203efa2cd72eae3477`
+- 文件：`WhaleGirlQBan_v1.zip`（9,385,577 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`9d0c2c6a796afec6db70fd554bb74aa0412350331ba3f52b160a6042cc24695b`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 C9F5F0A9BC80545AD7C5C7076E2FA79728CE9C8274D70D203EFA2CD72EAE3477
+# 输出应为 9D0C2C6A796AFEC6DB70FD554BB74AA0412350331BA3F52B160A6042CC24695B
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.102-qban` 的变化
+
+- **设置窗未改动 Apply 会把 Walk 静默重置回 Idle（只改壳 `shell_ui.cpp`）**：
+  - **缺陷**：`Model::setAnimator("self")` 会把 `activeClip` 重置为 0（Idle）；`applySettings()` 原先每次 Apply 都无条件调用 `setAnimator`，而 `applyClip` 只在 `modelChanged || clipKey != clipPref_` 时重新应用。用户启动 `WHALE3D_CLIP=walk` 后打开设置、什么都不改直接点 Apply，状态行仍打印 `clip=walk`，但 `fps=` 日志的 `clip=` 已从 walk 变成 idle。基线 `actions/bug_settings_apply_walk_reset_baseline_v3603.summary.txt`：`Settings applied: ... clip=walk ... animator=self ok=1`，但 `BEFORE=walk AFTER=idle`、`PASS=False`。
+  - **修复**：`applySettings()` 新增 `animatorChanged = modelChanged || animatorKey != model_->animatorName()`；只在 `animatorChanged` 时调用 `setAnimator`，并让 `applyClip` 在 `animatorChanged` 时强制重新应用 clip 偏好。未改引擎/模型。
+  - **修复后**：`actions/bug_settings_apply_walk_reset_final_v3603.summary.txt`：`BEFORE=walk AFTER=walk`、`SUMMARY before=walk after=walk applied=2 PASS=True`；回归 `actions/reg_v3603_settings_status_tray_v3590.summary.txt`（`PASS=True`）、`actions/reg_v3603_settings_stale_tray_v3588.summary.txt`（`PASS=True`）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,385,577 B / 9d0c2c6a...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `447,831 B / 8DEA51BF...`；`whale3d.exe` `3,807,384 B / 54201BD636D256EC631D6187A64B91CA0B5C6A5982C01CCFC7048884395A28B6`；`wg3d.dll`、模型与 v3.5.102 完全相同。
+  - **边界**：只修复“采样器未变时 Apply 不再重置基础 clip”；不改变模型切换、睡眠期间延迟应用 clip/face 的既有逻辑；只验 QBan 模型、`WHALE3D_CLIP=walk`、未改动设置的 Apply、450×660 与单显示器；未测 ozz 采样器（本构建不可用）、多显示器/其它 DPI 或代码签名。
 
 ## 相对 `v3.5.101-qban` 的变化
 
