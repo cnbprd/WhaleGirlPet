@@ -104,7 +104,7 @@ public:
     // 0.122.0 readback for hosts/preview tools.
     int materialOverride() const;
     // Key light direction in world space; the shader normalizes it. Default is
-    // the value the draw loop used to hardcode.
+    // the value the draw loop used to hardcode. Non-finite input is ignored.
     void setLightDir(float x, float y, float z);
 
     // 0.97.0 toon shading. Call after load(); both setters return false when
@@ -183,6 +183,7 @@ public:
                             float scale[3]) const;
 
     void setTint(float r, float g, float b, float a = 1.0f);
+    // Non-finite tint channels are ignored (state unchanged).
     // 0.122.0 readback (RGBA, 4 floats) and local-space AABB of the loaded
     // model for host-side framing/culling. Bounds use the retained CPU vertex
     // positions transformed by each mesh node's current global matrix; they are
@@ -304,7 +305,8 @@ public:
     // ARKit names the cooked asset actually maps (65 total). `setMorph` writes
     // a manual override that wins over emotion, speaking, blink and gaze for
     // that slot; `clearMorph` releases one slot, `clearMorphs` releases all.
-    // Weights are clamped to [0,1]. Unknown or absent targets return false.
+    // Weights are clamped to [0,1]; a non-finite weight is rejected without
+    // changing the slot. Unknown or absent targets return false.
     bool setMorph(const std::string& name, float weight);
     bool clearMorph(const std::string& name);
     void clearMorphs();
@@ -315,7 +317,8 @@ public:
     // v3.4 expression presets. A preset replaces the manual morph layer with
     // a fixed set of ARKit weights scaled by `weight`; "neutral" clears it.
     // Supported: neutral, happy/joy, sad/sorrow, angry, surprised/surprise,
-    // relaxed/calm, wink, sleepy, thinking/think, blink.
+    // relaxed/calm, wink, sleepy, thinking/think, blink. A non-finite weight
+    // returns false and leaves the current expression untouched.
     bool applyExpression(const std::string& preset, float weight = 1.0f);
     const char* expressionName() const;
     int animationCount() const;
@@ -441,6 +444,7 @@ public:
 
     // Window/body motion in pixels since the previous frame. The spring-bone
     // solver uses it as an inertial input; it never changes the mesh itself.
+    // Non-finite input is ignored so drag lean and springs stay finite.
     void setMotionInput(float dx, float dy);
     void setSpringEnabled(bool enabled);
 
@@ -481,7 +485,8 @@ public:
     //       untouched models stay bit-identical. Non-finite input leaves the
     //       current rate unchanged.
     //   setClipTime(sec)   - seeks inside the active clip, wrapped into
-    //       [0, duration). Returns false when no clip is loaded.
+    //       [0, duration). Returns false when no clip is loaded or sec is
+    //       non-finite (the current clock is left unchanged).
     //   clipTime()         - current offset inside the active clip, seconds.
     //   clipDuration()     - active clip length, 0 when there is none.
     // The first transport call seeds the internal clock from the current
@@ -495,8 +500,9 @@ public:
     // v0.80.0: crossfade length for idle/walk switches. The cooked asset
     // carries its own value; this overrides it for every following switch
     // (clamped to [0, 2] seconds, 0 = hard cut). A negative value restores the
-    // asset default. The value is read when a switch starts, so calling it in
-    // the middle of a fade does not rescale the fade that is already running.
+    // asset default; non-finite values are ignored. The value is read when a
+    // switch starts, so calling it in the middle of a fade does not rescale
+    // the fade that is already running.
     void setClipFadeSeconds(float seconds);
     float clipFadeSeconds() const;
     // Progress of the crossfade that is running right now: 0 at the switch,
@@ -505,7 +511,8 @@ public:
     float clipFadeWeight() const;
     // v0.81 continuous gait blend: weight 0 = idle pose, 1 = walk pose, values
     // between mix both clips every frame (no timed fade involved). Negative
-    // releases the override; setClip() also releases it.
+    // releases the override; setClip() also releases it. Non-finite weights
+    // are ignored.
     void setClipBlend(float weight);
     float clipBlend() const;
     // v0.82 named clips: every animation cooked into the asset can be played by
@@ -736,23 +743,27 @@ public:
     // minimal VRM/GLB atlas only has open/blink/smile, so this maps emotion to
     // the nearest face frame; pose/blend-shape expansion comes later.
     // attackMs/releaseMs shape the 0..1 intensity envelope in the renderer.
+    // Non-finite parameters return false and leave the emotion untouched.
     bool applyEmotion(const std::string& emotion, float intensity,
                       float attackMs = 180.0f, float releaseMs = 420.0f);
     // v3.3.2 continuous body targets: breath rate/depth, idle sway, head
     // tilt, and spring stiffness/drag multipliers. All values are clamped
     // again in the implementation; the renderer approaches them with the same
-    // attack/release envelope as the face/pose layers.
+    // attack/release envelope as the face/pose layers. Non-finite parameters
+    // return false and leave the current targets untouched.
     bool applyPerformance(const PerformanceParams& params,
                           float attackMs = 180.0f, float releaseMs = 420.0f);
     // v3.3 amplitude mouth: true while TTS audio is playing. Frame 3 is a
     // dedicated eyes-open mouth-open atlas frame; `level` (0..1 RMS) drives
     // the opening, with a fast attack and a slower release. Still an atlas
-    // frame blend, not a BlendShape or phoneme lip-sync.
+    // frame blend, not a BlendShape or phoneme lip-sync. A non-finite level is
+    // ignored without changing the current speaking state.
     void setSpeaking(bool speaking, float level = 1.0f);
     // Current 0..1 mouth blend after attack/release smoothing (diagnostics).
     float mouthOpen() const;
     // Optional v3.2 pose layer. x/y are normalized [-1,1]; weight 0 releases
-    // the offset and restores the sampled animation pose.
+    // the offset and restores the sampled animation pose. Non-finite values
+    // return false and leave the current targets untouched.
     bool applyGazeLean(float gazeX, float gazeY, float gazeWeight,
                        float leanX, float leanY, float leanWeight);
     const char* emotionName() const;
