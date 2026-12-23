@@ -175,7 +175,9 @@ private:
 
 // D4 asset hook. The sidecar is intentionally separate from .wgm so an asset
 // can be re-tuned without re-cooking the mesh. Returns false and fills *error
-// when the file cannot be read or parsed.
+// when the file cannot be read or parsed. 0.186: out-of-range JSON integers
+// saturate to INT_MAX/INT_MIN before DynamicsBody/DynamicsChain::configure()
+// clamps maxSubSteps/segments to their documented ranges.
 bool loadDynamicsAsset(const std::string& path, DynamicsAsset* out,
                        std::string* error = nullptr);
 
