@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.110-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.111-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复托盘单击待定期间右键打开菜单时，延迟单击定时器在菜单中触发并把桌宠隐藏的问题：右键按下/菜单打开前取消待定单击。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,513 B / 282B554D...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 Q版设置窗把唯一产品模型 `whale_girl_qban.wgm` 显示成旧版「鲸鱼娘 v1」的问题：为 `modelDisplayName()` 增加「鲸鱼娘 Q版」显示名。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,513 B / 86A42A45...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,395,458 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`4b57bac39c9040d68fcca2e70dbb313c8ec24ee2cfc1985b022645533c527c5d`
+- 文件：`WhaleGirlQBan_v1.zip`（9,397,026 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`28f14d2b32e7aff4a31209583a9b1d427c465b31b3956258f2ffc4b2aada626e`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 4B57BAC39C9040D68FCCA2E70DBB313C8EC24EE2CFC1985B022645533C527C5D
+# 输出应为 28F14D2B32E7AFF4A31209583A9B1D427C465B31B3956258F2FFC4B2AADA626E
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.110-qban` 的变化
+
+- **Q版设置窗把产品模型 `whale_girl_qban.wgm` 显示成「鲸鱼娘 v1」（只改壳 `shell_ui.cpp`）**：
+  - **缺陷**：`hosts/win-shell/shell_ui.cpp` 的 `modelDisplayName()` 没有 `whale_girl_qban.wgm` 分支，落到默认 `"鲸鱼娘 v1"`；设置窗模型下拉显示「鲸鱼娘 v1 · whale_girl_qban.wgm」，初始状态行显示「当前：鲸鱼娘 v1 · ...」，点应用后显示「已应用：鲸鱼娘 v1 · ...」。基线 `actions/bug_model_label_baseline_v3611.summary.txt`：`combo_label_ok=False status_label_ok=False PASS=False`。
+  - **修复**：在 `whale_girl.wgm` 分支后新增 `if (file == "whale_girl_qban.wgm") return "鲸鱼娘 Q版";`；其它模型显示名、设置窗布局/控件 ID/键盘/Apply 逻辑、状态行其它字段、托盘 tooltip 均不变。
+  - **修复后**：`actions/bug_model_label_final_v3611.summary.txt`：下拉 `'鲸鱼娘 Q版 · whale_girl_qban.wgm'`，初始状态「当前：鲸鱼娘 Q版 · ...」，应用后「已应用：鲸鱼娘 Q版 · ...」，`combo_label_ok=True status_label_ok=True PASS=True`；回归 `actions/reg_v3611_settings_status_tray.summary.txt`（托盘改 Walk/Smile 时下拉与状态行同步）、`actions/reg_v3611_settings_keyboard.summary.txt`（Tab/Enter/Esc）、`actions/reg_v3611_settings_apply_walk_reset.summary.txt`（未改采样器 Apply 不重置 Walk）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,397,026 B / 28f14d2b...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `476,509 B / 3C78C4B0...`；`whale3d.exe` `3,809,513 B / 86A42A45DE6204EA80926376F0C20E6B1A613E8616A9BD54ECD7C00700FDCD02`；`wg3d.dll`、模型与 v3.5.110 完全相同。
+  - **边界**：只改 Q版产品模型在设置窗下拉与状态行的显示名；未改设置窗行为、键盘/鼠标交互、Apply 日志、其它模型显示名或设置持久化；未测多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.109-qban` 的变化
 

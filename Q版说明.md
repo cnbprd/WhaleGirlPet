@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.110 壳（托盘右键打开菜单时取消待定单击）3,809,513 B / SHA-256 `282B554DD84FA7287AD8A0E7CC3621C0B81C8E5D3EDF3ED6B4E2A11D14DB2DDF`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
-| 壳 SHA256 | `282B554DD84FA7287AD8A0E7CC3621C0B81C8E5D3EDF3ED6B4E2A11D14DB2DDF`（`3,809,513 B`，v3.5.110） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.111 壳（Q版产品模型显示名由「鲸鱼娘 v1」改为「鲸鱼娘 Q版」）3,809,513 B / SHA-256 `86A42A45DE6204EA80926376F0C20E6B1A613E8616A9BD54ECD7C00700FDCD02`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 SHA256 | `86A42A45DE6204EA80926376F0C20E6B1A613E8616A9BD54ECD7C00700FDCD02`（`3,809,513 B`，v3.5.111） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,16 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## Q版设置窗把产品模型 whale_girl_qban.wgm 显示成「鲸鱼娘 v1」（v3.5.111-qban）
+
+`hosts/win-shell/shell_ui.cpp` 的 `modelDisplayName()` 只为旧模型写了显示名：`whale_girl.wgm` →「鲸鱼娘 v1」、`whale_girl_chibi*.wgm` →「鲸鱼娘 Q版 ...」等，但当前 Q 版发布包唯一的产品模型 `whale_girl_qban.wgm` 没有分支，落到函数末尾默认值 `"鲸鱼娘 v1"`。因此设置窗的模型下拉框显示「鲸鱼娘 v1 · whale_girl_qban.wgm」，初始状态行显示「当前：鲸鱼娘 v1 · ...」，点“应用”后的状态行显示「已应用：鲸鱼娘 v1 · ...」；功能不受影响，但全年龄 Q版 产品在唯一可见的设置界面里被标成了旧版成人线模型，容易让用户误判当前模型。v3.5.111 只在 `modelDisplayName()` 的 `whale_girl.wgm` 分支后新增 `whale_girl_qban.wgm` →「鲸鱼娘 Q版」，其余模型显示名、文件名行、状态行其它字段、托盘 tooltip 均不变；未改 `main.cpp`、`wg3d.dll`、模型或 `pet_care.h`。
+
+- **缺陷（实测，v3.5.110 壳 `282B554D...`）**：新增 `_probe_model_label_qban_v3611.py`（450×660、`MULTI_INSTANCE=0`、`LOWDISTURB=0`、`CARE=0`、`DYNAMICS=0`；`WM_COMMAND 1003` 打开设置窗，分别读取模型下拉 `WM_GETTEXT`、初始状态行 `2006` 和点击应用 `2004` 后的状态行）。基线 `actions/bug_model_label_baseline_v3611.summary.txt`：下拉 `'鲸鱼娘 v1 · whale_girl_qban.wgm'`，状态 `'当前：鲸鱼娘 v1 · idle / open / self  35488 三角形 / 28 关节'`，应用后 `'已应用：鲸鱼娘 v1 · idle / open / self'`，`combo_label_ok=False status_label_ok=False PASS=False`；基线截屏 `actions/bug_card_over_settings_baseline_settings_with_card.png` 可见旧标签。
+- **修复**：`shell_ui.cpp` 的 `modelDisplayName()` 新增 `if (file == "whale_girl_qban.wgm") return "鲸鱼娘 Q版";`，只影响 Q版产品模型显示名；旧 `whale_girl.wgm` / `whale_girl_chibi*.wgm` / `realistic*.wgm` 分支不变，设置窗控件 ID、布局、按键、Apply 逻辑、托盘 tooltip、多模型回退与 `pet_care.h` 未改。
+- **正反实测**：修复后 `actions/bug_model_label_final_v3611.summary.txt`：下拉 `'鲸鱼娘 Q版 · whale_girl_qban.wgm'`，初始状态 `'当前：鲸鱼娘 Q版 · idle / open / self  35488 三角形 / 28 关节'`，应用后 `'已应用：鲸鱼娘 Q版 · idle / open / self'`，`combo_label_ok=True status_label_ok=True PASS=True`；截屏 `actions/bug_card_over_settings_final_settings_with_card.png`。回归 `actions/reg_v3611_settings_status_tray.summary.txt`（设置窗打开时托盘切 Walk/Smile，下拉与状态行仍同步 `PASS=True`）、`actions/reg_v3611_settings_keyboard.summary.txt`（初始焦点 2007、Tab 顺序、Enter 应用、Esc 关闭 `PASS=True`）、`actions/reg_v3611_settings_apply_walk_reset.summary.txt`（未改采样器 Apply 不重置 Walk `PASS=True`）。
+- **新壳**：`whale3d.exe` `3,809,513 B / 86A42A45DE6204EA80926376F0C20E6B1A613E8616A9BD54ECD7C00700FDCD02`；`wg3d.dll` 仍为 v3.5.81 `7AC4BC8B...`，QBan 模型仍 `B8D0FB5E...`。
+- **边界**：只改 Q版产品模型在设置窗模型下拉与状态行的显示名；未改设置窗布局、控件 ID、键盘/鼠标交互、Apply/Apply 后日志、托盘 tooltip、其它模型显示名或设置持久化；只验 450×660、单显示器、开发工作区和 Q版发布包；未测多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
+
 ## 托盘单击待定期间右键打开菜单，延迟单击在菜单中触发并隐藏桌宠（v3.5.110-qban）
 
 托盘单击为避免和双击设置冲突，会在 `kTrayMessage` 的 `WM_LBUTTONUP` 后启动 `GetDoubleClickTime()` 定时器（本机 500 ms），到期才执行显示/隐藏。右键分支 `WM_RBUTTONUP || WM_CONTEXTMENU` 原先只调用 `showTrayMenu()`，没有取消这个待定单击；`TrackPopupMenu` 的模态消息循环仍会派发 `WM_TIMER`，于是等待中的单击在右键菜单还开着时触发 `setWindowVisible(!visible_)`，桌宠在用户操作菜单期间被隐藏，菜单关闭后也保持隐藏。v3.5.110 在 `hosts/win-shell/shell_ui.cpp` 的托盘消息处理里增加 `cancelPendingSingleClick()`：收到 `WM_RBUTTONDOWN` 或 `WM_RBUTTONUP`/`WM_CONTEXTMENU` 时先 `KillTimer(kTraySingleClickTimer)` 并清空 `trayClickPending_`，记录 `Tray: single-click cancelled (menu ...)` 后再打开菜单；单击延迟、双击打开设置和全屏菜单让位逻辑均不变，未改 `main.cpp`、引擎 DLL、模型。
@@ -1722,6 +1732,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.108 全屏自动隐藏漏掉非模态设置窗：`ShellUi::setAutoHidden()` 进入全屏时同步 `ShowWindow(settings_, SW_HIDE)`，退出时 `SW_SHOWNA` 无激活恢复同一窗口；基线 `settings_visible=True zorder_above=True PASS=False`，修复后 `settings_during_fs=False restore=True settings_restored=True PASS=True`，全屏托盘切换/全屏托盘菜单/普通设置退出回归 PASS；只改壳 `shell_ui.cpp`，未测独占全屏、多显示器/混合 DPI、全屏期间新开设置窗与代码签名
 - v3.5.109 全屏自动隐藏与设置窗的二次状态切换：`setAutoHidden()` 对设置窗可见性做幂等同步（同状态不再提前返回），`showSettings()` 可重新显示已隐藏的同一设置窗并 `forceForeground()`（新建也改用它），`main.cpp` 在外部全屏应用重新拿到前台时重复 `ui.setAutoHidden(true)`；重入基线 `settings_hidden_after_return=False PASS=False`、重开基线 `reopened=False PASS=False`，修复后两场景均 PASS，v3.5.108 原场景与托盘显示/菜单/设置退出/真实键盘回归 PASS；改 `shell_ui.cpp` 与 `main.cpp`，未测独占全屏、多显示器/混合 DPI、物理托盘双击与代码签名
 - v3.5.110 托盘单击待定期间右键打开菜单：右键分支先 `KillTimer` 并清空 `trayClickPending_`（`WM_RBUTTONDOWN` 与 `WM_RBUTTONUP`/`WM_CONTEXTMENU` 均取消）再 `showTrayMenu()`；基线 `fired_while_menu=True visible_while_menu=False PASS=False`，修复后 `fired_while_menu=False visible_while_menu=True visible_after=True PASS=True`，双击防闪烁/隐藏双击/全屏菜单回归 PASS；只改 `shell_ui.cpp`，托盘点击为消息模拟，未验物理鼠标、不同双击时间与代码签名
+- v3.5.111 Q版产品模型显示名：设置窗 `modelDisplayName()` 为 `whale_girl_qban.wgm` 补「鲸鱼娘 Q版」分支；基线下拉 `'鲸鱼娘 v1 · whale_girl_qban.wgm'`、状态行「当前：鲸鱼娘 v1」`PASS=False`，修复后「鲸鱼娘 Q版」下拉/初始状态/应用后状态均 `PASS=True`；设置窗同步/键盘/Apply 回归 PASS；只改 `shell_ui.cpp`，未验多显示器/其它 DPI、代码签名
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
