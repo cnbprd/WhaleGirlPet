@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.132 壳（Unicode 存档/日记路径）3,822,291 B / SHA-256 `EAF6750B07EB85CB109948872FF507C0BC4537DA979993E8982FEBE06F7E9F8D`；wg3d.dll 仍 `4,072,644 B / EF7102CF...`
-| 壳 SHA256 | `EAF6750B07EB85CB109948872FF507C0BC4537DA979993E8982FEBE06F7E9F8D`（`3,822,291 B`，v3.5.132） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.133 壳（Unicode 内容清单校验）3,826,091 B / SHA-256 `8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；wg3d.dll 仍 `EF7102CF...`
+| 壳 SHA256 | `8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`（`3,826,091 B`，v3.5.133） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,16 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 中文/非 ANSI 包目录下 `content.json` 内容清单被静默判为 absent（v3.5.133-qban）
+
+v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完整性校验 `hosts/win-shell/content_manifest.cpp` 仍用窄 `std::ifstream(std::string)` 打开 `content.json`、清单内文件和参与哈希的文件。`main.cpp` 把 `SDL_GetBasePath()` 返回的 UTF-8 目录直接传进来；在中文/非 ANSI 包目录（例如 `中文包\3d`）下，第一处打开 `content.json` 就失败，函数却以 `if (!in) return true; found=false` 把“打不开”等同于“没有清单”，主程序打印 `Content manifest: absent; legacy asset paths` 后继续启动。结果是：**存在 `content.json` 时整段哈希校验被跳过，哪怕清单里的模型哈希被改坏也不会拦截（fail-open）**，用户看不到任何报错。
+
+- **缺陷（实测，v3.5.132 壳 `EAF6750B...`）**：新增 `_probe_content_manifest_v3633.py`，把发布包复制到临时 ASCII/中文目录，在 `3d/content.json` 生成 `whale3d-content-package-v1` 清单（3 个文件：QBan 模型、atlas、card manifest；`cards.count=1`；`3d/assets/2d_bridge` 从包内 `assets/2d_bridge` 复制进临时副本以满足路径必须在 `3d` 下的约束）。基线：`valid_ascii` 对照 `Content manifest: verified package hashes`、`PASS=True`（证明清单 schema 有效）；`valid_cn` 却打印 `Content manifest: absent; legacy asset paths`、`PASS=False`；`corrupt_cn`（模型 sha 末位改坏）同样 `absent`，窗口仍出现、退出码 0、`PASS=False`，确认为静默 fail-open。
+- **修复（只改壳 `hosts/win-shell/content_manifest.cpp`）**：引入 `<filesystem>`，新增 `manifestFsPath(utf8) = std::filesystem::u8path(utf8)`，把 `sha256File()`、`validate()` 读取 `content.json`、读取清单文件大小共 3 处窄流改为按 `filesystem::path` 打开，使 Win32 收到正确 UTF-16 路径。未改 `main.cpp` 调用约定、`wg3d.dll`、模型、设置窗、照顾/DND、relaunch 或表情逻辑；备份 `hosts/win-shell/content_manifest.cpp.bak_v3633`（`728C2C3C3F73AD6BCADD5E5BC7EFB322E1D96326E9705307A6A491F9B60E6980`）。
+- **正反实测**：修复后（新壳 `8240388A...`）`valid_ascii`、`valid_cn` 均打印 `Content manifest: verified package hashes`、窗口出现、`PASS=True`；`corrupt_cn` 打印 `Content manifest: FAIL (content.json model sha mismatch)`，不创建窗口、退出码 1、`PASS=True`，fail-open 关闭。关键旧回归 11 项 `PASS=True`：`reg_care_explicit_cn_v3633`、`reg_care_explicit_unicode_v3633`、`reg_care_explicit_unicode_reload_v3633`、`reg_care_appdata_unicode_v3633`（v3.5.132）、`reg_cn_package_cn_othercwd_v3633`（v3.5.131，`PROBE_WAIT=8`）、`reg_unicode_model_inplace_v3633` / `reg_unicode_model_relaunch_v3633`（v3.5.130）、`reg_settings_model_load_fail_v3633`（v3.5.125）、`reg_settings_model_rollback_v3633`（v3.5.126）、`reg_settings_relaunch_broken_v3633` / `reg_settings_relaunch_valid_v3633`（v3.5.127）。
+- **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
+- **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
+
 ## 非 CP936 Unicode 的存档/日记路径下照顾状态与日记不落盘（v3.5.132-qban）
 
 v3.5.131 修了日志与资源存在性的中文路径，但照顾状态 `care_state.txt` 和日记 `diary.txt` 仍走 `std::getenv("WHALE3D_CARE_FILE"/"WHALE3D_DIARY_FILE"/"APPDATA")` + `std::ifstream` / `std::ofstream` 窄路径。CRT `getenv` 会把环境块从 UTF-16 转成当前 ANSI 代码页（本机 CP936），`🐟` 这类码页外字符变成 `?`；随后窄流按 ANSI 打开变形的路径，写文件静默失败。用户配置目录（`%APPDATA%`）或显式存档/日记路径含这类字符时，照顾数值与日记不会落盘，日志却仍打印 `Care: diary ->` 与 `Care: feed ok`，看起来像已保存。
@@ -1964,6 +1974,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.130 修复中文/非 ASCII 文件名的 `.wgm` 在设置窗可见但无法加载的问题：引擎 `src/model.cpp` 新增 `openCookedFile()` 在 Windows 下转 UTF-16 后 `_wfopen`（替换 cooked 读取/sidecar 6 处窄路径 `fopen`，用 `v168-clean` 增量重编 `wg3d.dll`），壳 `main.cpp` 用 `CommandLineToArgvW(GetCommandLineW())` 重建 UTF-8 `argv` 以保住 relaunch 子进程路径；基线 in-place `ok=0 ms=0` / ASCII 对照 `ok=1`，修复后 in-place `ok=1`、relaunch 子进程加载 `测试模型.wgm`、`--clips` 直读中文路径，十三项旧回归 PASS
 - v3.5.131 修复中文安装目录下的两处窄路径问题：`fileExists()` 改用 `SDL_IOFromFile` 支持 UTF-8 基目录，避免非 `3d` 工作目录启动时报 `Cooked load failed`；`initLog()` 改用 `moduleLogPathWide()` + `_wgetenv(L"WHALE3D_LOG")` + `_wfopen`，中文目录下 `whale3d.log` 正常生成；中文目录/ASCII 对照四模式 `PASS=True`，十五项旧回归 PASS；只改 `main.cpp`
 - v3.5.132 修复非 CP936 Unicode 路径下照顾状态/日记不落盘：`main.cpp` 通过 `_wgetenv` + `utf8FromWide` 读取 `WHALE3D_CARE_FILE` / `WHALE3D_DIARY_FILE` / `APPDATA` 并用 `CreateDirectoryW` 建目录；`pet_care.h` 用 `std::filesystem::u8path` 打开 4 处流；`🐟存档` 显式路径与 `🐟用户\AppData\Roaming` 默认目录读写及重启加载均 `PASS=True`，十九项旧回归 PASS；只改 `main.cpp` 与 `pet_care.h`
+- v3.5.133 修复中文/非 ANSI 包目录下 `content.json` 被静默判成 absent 的 fail-open：`content_manifest.cpp` 新增 `manifestFsPath`（`std::filesystem::u8path`），3 处窄 `std::ifstream` 改为 `filesystem::path`；中文目录有效清单 `verified`、损坏清单 `FAIL` 退出 1，ASCII 对照与 11 项关键旧回归 PASS；只改 `content_manifest.cpp`
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
