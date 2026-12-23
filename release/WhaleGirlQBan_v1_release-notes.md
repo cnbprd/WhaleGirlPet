@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.115-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.116-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“托盘图标左键单击还在等双击确认期间，用户直接点击桌宠（摸头/拖拽/点按）会被 500ms 后触发的延迟单击隐藏桌宠”的问题：新增 `ShellUi::cancelPendingTrayClick(const char* why)` 统一取消待定单击，SDL 左键按下时调用并记录 `Tray: single-click cancelled (pet click)`；托盘右键、桌宠右键与普通托盘单击切换显示/隐藏均保持正常。改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,357 B / 6B020178...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“托盘图标悬停提示在打盹/躺睡时仍只显示 `idle · auto`，没有睡眠状态”的体验缺口：`ShellUi::updateTrayTip()` 读取 `napActive/lieActive` 追加 ` · 打盹` 或 ` · 躺睡`（躺睡优先），主循环在进入/退出睡眠时调用 `ui.refreshTrayTip()`；打盹、躺睡、唤醒和免打扰叠加均实测通过，v3.5.115 托盘单击取消回归保持 PASS。改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,869 B / 4320B883...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,399,334 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`c3dd47fc1e4b4c304e1ca14782d7bb3ee9645ad54d09a7cc1d73d99d066b82e6`
+- 文件：`WhaleGirlQBan_v1.zip`（9,401,378 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`a83c22fc75803d08c262c99723b6a4d1df72444272353d59a6201bccc282c5e3`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 C3DD47FC1E4B4C304E1CA14782D7BB3EE9645AD54D09A7CC1D73D99D066B82E6
+# 输出应为 A83C22FC75803D08C262C99723B6A4D1DF72444272353D59A6201BCCC282C5E3
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.115-qban` 的变化
+
+- **托盘悬停提示不显示打盹/躺睡状态（改壳 `main.cpp/shell_ui.cpp/shell_ui.h`）**：
+  - **缺陷**：托盘提示只拼接 `clip · face · 照顾状态 · 免打扰`。打盹/躺睡时模型 clip 被压回 `idle`、临时强制 `blink`，提示为显示用户偏好仍写 `idle · auto`，没有任何睡眠状态，和清醒时一样。基线（v3.5.115 壳 `6B020178...`）用 UI Automation 读取本机 Windows 11 托盘按钮提示，`actions/bug_tray_tip_sleep_baseline_v3616.summary.txt`：`awake/nap/nap_dnd/nap_after_dnd/lie/wake` 均无 `打盹`/`躺睡`，`nap_shows_doze=False`、`nap_dnd_shows_both=False`、`lie_shows_lie=False`、`PASS=False`，日志同时有 `Nap: on duration=20.0s face=blink`、`Lie: on duration=20.0s face=blink`。
+  - **修复**：`shell_ui.h` 新增公有 `void refreshTrayTip() { updateTrayTip(); }`；`shell_ui.cpp` 的 `updateTrayTip()` 在 face 后、照顾状态前按 `lieActive`/`napActive` 追加 ` · 躺睡`/` · 打盹`；`main.cpp` 在 `endNap` 清除 active 后以及打盹、躺睡进入设置 active 后各调用 `ui.refreshTrayTip()`。未改 `wg3d.dll`、模型或 `pet_care.h`。
+  - **修复后**：`actions/bug_tray_tip_sleep_final_v3616.summary.txt`：`nap` 含 `idle · auto · 打盹 · Lv.1 ...`，`nap_dnd` 同时含 `打盹` 与 `免打扰`，`nap_after_dnd` 保留 `打盹` 且去掉 `免打扰`，`lie` 含 `躺睡` 不含 `打盹`，`wake` 两者皆无；`awake_no_sleep/nap_shows_doze/nap_dnd_shows_both/nap_after_dnd_keeps_doze/lie_shows_lie/wake_clears_sleep` 全部 `True`、`PASS=True`；日志保留 `Nap: on`、`Nap: off reason=trayswitch`、`Lie: on`、`Nap: off reason=tray`。回归 `actions/reg_tray_single_then_pet_click_v3616.summary.txt`：`pending=True pet_click=True fired_after_pet_click=False visible_after=True PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,401,378 B / a83c22fc...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `496,768 B / 9776706C...`；`whale3d.exe` `3,808,869 B / 4320B88395D3A3607D5E1F8368581F07B7F9CD8AC9B21F7EFBCB051E5E257730`；`wg3d.dll`、模型与 v3.5.115 完全相同。
+  - **边界**：提示文本经本机 Windows 11 托盘 UIA 名称读取（含窗口名与提示文本，按子串断言），未在 Windows 10/其它 shell 或物理悬停截图上验证；未测多显示器/其它 DPI、大字体/溢出托盘收起、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.114-qban` 的变化
 
