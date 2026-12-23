@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.95-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.96-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复托盘 tooltip 不随状态刷新：按 W 切 walk / 打盹唤醒 / UDP 偏好同步只更新 `clipPref_` 不触发 `updateTrayTip()`，且该方法读 live `model_->clipName()/faceName()`，导致按 W 后模型已 `walk`、真实托盘 tooltip 仍 `idle · open`，直到开免打扰等托盘动作才间接触发刷新；v3.5.95 让 `setClipPref()` 仅在实际变化时刷新 tooltip，并改用 `clipPref_`/`facePref_`（null 兜底）显示与托盘勾选/设置状态行一致的用户偏好。只改壳 `shell_ui.h/.cpp`，未改引擎 DLL/模型/发布启动器（`whale3d.exe` `3,804,294 B / DFE5015C...`、`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复托盘双击闪动：v3.5.55 虽在 `WM_LBUTTONDBLCLK` 恢复第一次 `WM_LBUTTONUP` 翻转的可见性，但第一次抬起仍会先隐藏/闪出桌宠，第二次点击才恢复并打开设置；v3.5.96 让 `WM_LBUTTONUP` 只启动 `GetDoubleClickTime()`（约 500 ms）的 `WM_TIMER`，双击到达即取消定时器直接打开设置、全程不改可见性，只有真正单击才在超时后切换显隐。只改壳 `shell_ui.h/.cpp`，未改引擎 DLL/模型/发布启动器（`whale3d.exe` `3,805,377 B / E13DBDF6...`、`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,375,156 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`b228a43c0f685d811027539aafe284ea403c36fe35a0c9742ebf4d1a8f638599`
+- 文件：`WhaleGirlQBan_v1.zip`（9,377,039 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`b1a92d6a03f4cbaf6a4a98075910200b1f946a19df773cbe1e301485db105a64`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 B228A43C0F685D811027539AAFE284EA403C36FE35A0C9742EBF4D1A8F638599
+# 输出应为 B1A92D6A03F4CBAF6A4A98075910200B1F946A19DF773CBE1E301485DB105A64
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,17 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.95-qban` 的变化
+
+- **托盘双击第一下就切换可见性，设置窗打开前瞬时隐藏/闪现（只改壳 `hosts/win-shell/{shell_ui.h,shell_ui.cpp}`）**：
+  - **缺陷**：v3.5.55 让托盘双击在 `WM_LBUTTONDBLCLK` 时恢复第一次 `WM_LBUTTONUP` 已翻转的可见性，但翻转本身仍发生在两次点击之间：可见态双击第一下抬起窗口立刻隐藏，隐藏态双击第一下抬起先闪出窗口再收回，用户能感知“闪一下”。
+  - **实测（修复前 v3.5.95 壳 `DFE5015C...`）**：`_probe_tray_dbl_flicker_v3596.py` 投递 `kTrayMessage` 的 `WM_LBUTTONDOWN/UP/DBLCLK` 并读 `IsWindowVisible`；`actions/bug_tray_dbl_flicker_baseline_v3595.summary.txt` 记录可见态双击 `before=1 after_up=0 during=1 after_close=1`、隐藏态双击 `before=0 after_up=1 during=0 after_close=0`，`PASS=False`；日志出现 `Tray visibility: visible=0` → `Tray: double-click restored visibility`，证明中间存在一次可见性翻转。
+  - **修复**：`shell_ui.h` 用 `trayClickPending_` 替代旧的 `trayClickToggled_`/`trayPreClickVisible_`/`trayPreClickAutoHidden_`；`shell_ui.cpp` 新增 `kTraySingleClickTimer=1`，`handleWindowMessage()` 处理 `WM_TIMER` 到期才执行单击显隐切换；`WM_LBUTTONUP` 只启动定时器并记 `Tray: single-click pending delay=... ms`；`WM_LBUTTONDBLCLK` `KillTimer` 后记 `Tray: double-click opens settings (single click cancelled)` 并打开设置；保留 `traySuppressNextUp_` 吞掉关闭设置后的尾随抬起。备份 `shell_ui.h.bak_v3596`、`shell_ui.cpp.bak_v3596`、`main.cpp.bak_v3596`；引擎 main commit `1d6b87c`（仅这两个文件，+33/-29 行）。
+  - **修复后**：`actions/bug_tray_dbl_flicker_fixed_v3596.summary.txt`：可见态 `before=1 after_up=1 during=1 after_close=1`；单击 `early=1 late=0 late2=1`（延迟约 500 ms 才切换）；隐藏态 `before=0 after_up=0 during=0 after_close=0`，`PASS=True`。
+  - **回归**：真实鼠标 `_probe_tray_dbl_fix.py` 的 hidden/visible/single 三组（`actions/reg_tray_dbl_hidden_v3596.txt`、`reg_tray_dbl_visible_v3596.txt`、`reg_tray_dbl_single_v3596.txt`）均符合预期：双击第一下抬起可见性不再变化，设置窗打开/关闭后保持原状态；单击仍能隐藏/显示；关闭设置后的下一次单击不再被吞（旧探针最后一次单击只等 0.5 s，v3.5.96 需把等待改为 0.8 s）。`actions/reg_v3596_tray_tip.txt`、`reg_v3596_kbd_combo.txt`、`reg_v3596_dnd_menu.txt` 全部 `RESULT PASS`。
+  - **新二进制**：`whale3d.exe` `3,805,377 B / E13DBDF6331DA3F3723E5FC0C183EEEE1412E06C34C56FEA8F37EA5F41DB45B7`；`wg3d.dll` 未变 `7AC4BC8B...`；模型未变 `B8D0FB5E...`；两份 `Q版说明.md` 同步为 `424,289 B / 867BA857B00B051030DC57D079C81A600BD5B5BBF63020A51361DE2DB423E5E7`。
+  - **边界**：单击托盘图标现在要等系统双击时间（当前约 500 ms）到期才切换显隐，这是与双击共用一个托盘按键的固有取舍；在该窗口内点第二次会按双击打开设置。只验 450×660 QBan、`FACE=open`、`CARE=0`、`DYNAMICS=0`；真实鼠标覆盖本机托盘 rect，未录屏测肉眼闪动、未验 150×220/多显示器/其它 DPI；未动 `surprised` 表现与代码签名。
 
 ## 相对 `v3.5.94-qban` 的变化
 

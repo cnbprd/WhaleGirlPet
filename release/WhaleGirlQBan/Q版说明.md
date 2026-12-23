@@ -21,7 +21,7 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.95 壳（托盘 tooltip 偏好刷新）3,804,294 B / SHA-256 `DFE5015CDFA3FE79C9233CE9B4550B36CA818D459D2A914E7C3A5F77BDB35A42`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.96 壳（托盘单击延迟消抖）3,805,377 B / SHA-256 `E13DBDF6331DA3F3723E5FC0C183EEEE1412E06C34C56FEA8F37EA5F41DB45B7`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
 | 壳 SHA256 | `370EF7218664FA8F8CEE89B625B7BF5628DA8CF81AD900ACC8AC26BE77025C02`（`3,796,916 B`，v3.5.79） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
@@ -1055,6 +1055,20 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 托盘双击第一下就切换可见性，设置窗打开前出现瞬时隐藏/闪现（v3.5.96-qban）
+
+v3.5.55 让托盘双击打开设置并在 `WM_LBUTTONDBLCLK` 时恢复第一次 `WM_LBUTTONUP` 已经翻转的可见性，但瞬时翻转仍发生在两次点击之间：桌宠可见时双击，第一下抬起窗口立刻隐藏，第二次点击 `WM_LBUTTONDBLCLK` 才恢复并打开设置；桌宠隐藏时双击则第一下抬起先闪出窗口，再立即隐藏。人体能感知这段“闪一下”。v3.5.96 改为单次点击延迟消抖：`WM_LBUTTONUP` 只记录 `trayClickPending_` 并启动 `GetDoubleClickTime()`（当前系统约 500 ms）的 `WM_TIMER`；`WM_LBUTTONDBLCLK` 到达则取消定时器直接 `showSettings()`，全程不碰可见性；只有定时器真正到期才执行一次单击切换。**未改引擎 DLL/模型/发布启动器**。
+
+- **缺陷（实测，v3.5.95 壳 `DFE5015C...`）**：`_probe_tray_dbl_flicker_v3596.py` 通过 `kTrayMessage` 投递 `WM_LBUTTONDOWN/UP/DBLCLK` 并读 `IsWindowVisible`：`actions/bug_tray_dbl_flicker_baseline_v3595.summary.txt` 记录可见态双击 `before=1 after_up=0 during=1 after_close=1`、隐藏态双击 `before=0 after_up=1 during=0 after_close=0`，`PASS=False`；日志出现 `Tray visibility: visible=0` → `Tray: double-click restored visibility`，证明中间存在一次可见性翻转。
+- **修复**：`shell_ui.h` 用 `trayClickPending_` 替代 `trayClickToggled_`/`trayPreClickVisible_`/`trayPreClickAutoHidden_`；`shell_ui.cpp` 新增 `kTraySingleClickTimer=1`，`handleWindowMessage()` 处理 `WM_TIMER`：到期且 `trayClickPending_` 时调用 `setWindowVisible(autoHidden_ ? true : !visible_)`；`WM_LBUTTONUP` 启动定时器并记 `Tray: single-click pending delay=... ms`；`WM_LBUTTONDBLCLK` `KillTimer` 后记 `Tray: double-click opens settings (single click cancelled)` 并打开设置，保留 `traySuppressNextUp_` 吞掉关闭设置后的尾随抬起。备份 `shell_ui.h.bak_v3596`、`shell_ui.cpp.bak_v3596`、`main.cpp.bak_v3596`；引擎 main commit `1d6b87c`（仅这两个文件，+33/-29 行）。
+- **新二进制**：`build/win-shell-0168/whale3d.exe` = 3,805,377 B / SHA-256 `E13DBDF6331DA3F3723E5FC0C183EEEE1412E06C34C56FEA8F37EA5F41DB45B7`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；`wg3d.dll` 仍 `7AC4BC8B...`，模型仍 `B8D0FB5E...`。
+- **正反实测**：
+  - 修复前：`actions/bug_tray_dbl_flicker_baseline_v3595.summary.txt` `VISIBLE_DBL ... after_up=0`、`HIDDEN_DBL ... after_up=1`，`PASS=False`。
+  - 修复后（`actions/bug_tray_dbl_flicker_fixed_v3596.summary.txt`）：可见态 `before=1 after_up=1 during=1 after_close=1`；单击 `early=1 late=0 late2=1`（延迟约 500 ms 后才切换）；隐藏态 `before=0 after_up=0 during=0 after_close=0`，`PASS=True`。
+  - 真实鼠标回归：`_probe_tray_dbl_fix.py` 的 hidden/visible/single 三组全部符合预期（`actions/reg_tray_dbl_hidden_v3596.txt`、`reg_tray_dbl_visible_v3596.txt`、`reg_tray_dbl_single_v3596.txt`）：双击第一下抬起可见性不再变化，设置窗打开期间与关闭后保持原状态；单击仍可隐藏/显示；双击关闭后的下一次单击不再被吞（注：旧探针最后一次单击只等 0.5 s，v3.5.96 单击延迟约 500 ms，需把该等待改为 0.8 s）。
+  - 旧回归：`actions/reg_v3596_tray_tip.txt`（tooltip）、`reg_v3596_kbd_combo.txt`（设置窗键盘/下拉应用）、`reg_v3596_dnd_menu.txt`（免打扰菜单文案与窗口可见）全部 `RESULT PASS`。
+- **边界**：单击托盘图标现在要等系统双击时间（当前约 500 ms）到期后才切换显隐，这是与双击共用一个托盘图标按键的固有取舍；若用户在这段窗口内点第二次，系统按双击处理（打开设置）而不是连续两次单击。只验 450×660 QBan、`FACE=open`、`CARE=0`、`DYNAMICS=0`；真实鼠标回归覆盖本机托盘图标 rect `(1611,0)-(1643,48)`，但未录屏测肉眼闪动、未验 150×220/多显示器/其它 DPI、未动 `surprised` 表现与代码签名。
+
 ## 托盘 tooltip 不随 W/打盹等状态刷新，停在旧 clip/face（v3.5.95-qban）
 
 托盘悬停提示（NIF_TIP）只在托盘命令/设置应用/免打扰切换等少数路径调用 `ShellUi::updateTrayTip()`，而主循环按 W 切 walk、打盹/唤醒、UDP 情绪等偏好变化每帧只经 `ShellUi::setClipPref()` 更新 `clipPref_`，不刷新 tooltip；且 `updateTrayTip()` 原本读取 live `model_->clipName()/faceName()`，与托盘的偏好勾选和设置状态行不一致。结果是按 W 后模型已经在走 `walk`，真实托盘 tooltip 仍显示 `idle · open`，直到开启免打扰等别的托盘动作间接触发刷新。v3.5.95 只改壳 `hosts/win-shell/shell_ui.h` 与 `shell_ui.cpp`：`setClipPref()` 仅在实际变化时调用 `updateTrayTip()`；`updateTrayTip()` 改为用 `clipPref_`/`facePref_`（带 null 兜底）拼提示，显示与托盘勾选/设置状态行一致的用户偏好（打盹期间仍显示保存的 walk/face，不显示临时 held idle/blink）；**未改引擎 DLL/模型/发布启动器**。
@@ -1562,6 +1576,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.93 说明文案与包内菜单对齐：修正低打扰功能段仍写旧菜单名及“文案保留旧名”的过时描述，历史托盘真鼠标记录加注现菜单文案；说明探针修复前 `feature_ok=False mouse_ok=False PASS=False`、修复后 `PASS=True`，壳/引擎/模型未改；只验说明文本，未重跑真实鼠标托盘
 - v3.5.94 发布包启动器便携化：包根 `启动鲸鱼娘.lnk` 写死开发机绝对路径且图标指向旧 `WhaleGirlLoli` 目录，改用 `%~dp0` 的 `启动鲸鱼娘.bat` 并从 zip 移除旧 `.lnk`，同步 Q版说明；探针修复前 `PASS=False`、修复后发布目录/zip 解压目录 `PASS=True`，并从空格+中文独立目录经批处理实测启动到解压目录内的 exe；壳/引擎/模型未改，未在第二台电脑实机验证
 - v3.5.95 托盘 tooltip 刷新：`setClipPref()` 仅在 clip 实际变化时调用 `updateTrayTip()`，`updateTrayTip()` 改用 `clipPref_`/`facePref_`（null 兜底）显示与托盘勾选/设置状态行一致的用户偏好；修复前按 W 后 `CLIP_NOW walk` 但真实 UIA tooltip 仍 `idle · open`（`PASS=False`），修复后变为 `walk · open`、开免打扰追加 `· 免打扰`（`PASS=True`）；Face Smile→打盹→唤醒 tooltip 稳定 `idle · smile`；3 条旧回归 PASS；只验 450×660 QBan、`CARE=0`、`DYNAMICS=0` 与 UIA 文本读取，未做悬停截屏像素断言、真实鼠标托盘点选、150×220、多显示器/其它 DPI；未动 `surprised` 表现与代码签名
+- v3.5.96 托盘双击消抖：第一次 `WM_LBUTTONUP` 不再立即翻转可见性，改为 `GetDoubleClickTime()`（约 500 ms） `WM_TIMER` 到期后才切单击；`WM_LBUTTONDBLCLK` 取消定时器直接打开设置，消除双击时桌宠瞬时隐藏/闪现；探针修复前可见/隐藏态 `after_up` 分别为 `0/1`（`PASS=False`），修复后 `1/0`（`PASS=True`）；真实鼠标 hidden/visible/single 三组回归符合预期；旧 tooltip/键盘/DND 回归 PASS；只验 450×660 QBan、本机托盘 rect、未录屏测肉眼闪动、未验 150×220/多显示器/其它 DPI；未动 `surprised` 与代码签名
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
