@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.127-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.128-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版加固 `WHALE3D_SWITCH=relaunch` 模型切换路径：此前选中损坏/不兼容 `.wgm` 会先关掉旧宠再启动新进程，新进程加载失败后桌面没有任何宠物窗口；现在重启前先 `loadCookedAsset()` 预检，失败则保留旧宠/旧模型/设置窗并显示 `未应用…已保留`，只有预检成功才重启；同时 `WHALE3D_CLIP_FADE` 改用 `formatFadeSeconds()` 传值，合法切换第二模型时 `0.1234` 秒不再被 `%.3f` 截成 `0.123`。坏模型基线 `old_exited=True` 且无宠物窗口、九项断言全 False；修复后 `old_exited=False`、设置窗仍开并显示 `未应用…已保留 鲸鱼娘 Q版 · idle / open`；合法切换基线 `new_fade=0.123`，修复后 `new_fade=0.1234`。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,812,371 B / 84CC481A...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版加固设置窗过渡输入：此前 `std::wcstod()` 会接受 C99 十六进制浮点，输入 `0x1p0` 被当成 `1.0` 秒应用、`0x1.8p0` 被当成 `1.5` 秒、`-0x1p-1` 解析成 `-0.5` 后反而触发“恢复默认过渡”，` 0X1P0 `（大写/前后空格）也照常生效；现在 `applySettings()` 在 `wcstod()` 前用 `hasHexFloatPrefix()` 拒绝可选空白/正负号后的 `0x`/`0X` 前缀，走原有“不是数字、保留原值”路径；合法十进制 `0.25`、`1e-1`、` 0.5 ` 仍正常应用，`1,5` 仍拒绝。基线四项十六进制断言全 False；修复后四次十六进制输入均保留 `0.18` 且十项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,812,883 B / 8DEE69A7...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,416,705 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`8085eab912e0d4c5eaa5b7e36adf86fc5906eb8ce5bf1d788d6e96d2b435dfb1`
+- 文件：`WhaleGirlQBan_v1.zip`（9,418,151 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`ab2e7d71a4c15ffe2876b077743614d7a8d375ae58d4e7b93667716aeca113e5`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 8085EAB912E0D4C5EAA5B7E36ADF86FC5906EB8CE5BF1D788D6E96D2B435DFB1
+# 输出应为 AB2E7D71A4C15FFE2876B077743614D7A8D375AE58D4E7B93667716AECA113E5
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.127-qban` 的变化
+
+- **设置窗过渡输入接受十六进制浮点（`0x1p0` 被当成 1 秒、`-0x1p-1` 反而触发恢复默认）（只改 `shell_ui.cpp`）**：
+  - **缺陷**：`applySettings()` 用 `std::wcstod()` 解析“过渡”编辑框，v3.5.124 只补了“整串消费 + 有限值”，但 `wcstod()` 同样接受 C99 十六进制浮点。实测基线（v3.5.127 壳 `84CC481A...`，`actions/bug_fade_hex_baseline_v3628.summary.txt`）：输入 `0x1p0` 后 `b_fade=1.00`（`Clip fade: 1.000s (was 0.180s)`）；`0x1.8p0` 后 `c_fade=1.50`；`-0x1p-1` 后 `d_fade=0.18` 且日志 `restored asset default 0.180s`（本应报无效）；` 0X1P0 ` 后 `e_fade=1.00`；四项十六进制断言均 `False`、`PASS=False`。`0.25`/`1e-1`/` 0.5 ` 等合法输入仍应用，`1,5` 仍拒绝。非法过渡不会让整次 Apply 失败，状态行仍显示“已应用”（既有行为）。
+  - **修复**：只改 `hosts/win-shell/shell_ui.cpp`。在 `formatFadeSeconds()` 旁新增 `hasHexFloatPrefix()`（跳过前导空白与可选 `+/-` 后检查 `0x`/`0X`）；`applySettings()` 在调用 `wcstod()` 前先检测，命中则不调用 `wcstod()` 并强制 `consumesWholeText=false`，走原有 `Clip fade: '<原输入>' is not a number; keeping <当前>s` 路径，不新增分支、不改范围校验和其他合法十进制行为。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3628`（`7CEA8F6D...`）。
+  - **修复后**：`actions/bug_fade_hex_final_v3628.summary.txt`：`0x1p0`、`0x1.8p0`、`-0x1p-1`、` 0X1P0 ` 四次均保留 `0.18`，各只新增 `Clip fade: '<输入>' is not a number; keeping 0.180s`，无新的变更/恢复默认日志；`0.25` 应用为 `0.25`（`0.250s (was 0.180s)`）、`1e-1` 应用为 `0.10`、` 0.5 ` 应用为 `0.50`、`1,5` 仍拒绝并保留 `0.50`；十项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_fade_trailing_v3628.summary.txt`（v3.5.124）、`actions/reg_settings_fade_precision_v3628.summary.txt`（v3.5.123）、`actions/reg_settings_fade_reject_v3628.summary.txt`（v3.5.122）、`actions/reg_settings_model_load_fail_v3628.summary.txt`（v3.5.125）、`actions/reg_settings_model_rollback_v3628.summary.txt`（v3.5.126）、`actions/reg_settings_relaunch_broken_v3628.summary.txt` / `actions/reg_settings_relaunch_valid_v3628.summary.txt`（v3.5.127）、`actions/reg_settings_apply_sleep_v3628.summary.txt`（v3.5.119）、`actions/reg_settings_combo_sync_v3628.summary.txt`（v3.5.120）、`actions/reg_model_label_apply_v3628.out.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,418,151 B / ab2e7d71...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `554,784 B / BA648768...`；`whale3d.exe` `3,812,883 B / 8DEE69A7895E1918CDFCE9BAFD151BCBE0EEBD5840ED0C85CE2C68AA412009DB`；`wg3d.dll`、模型与 v3.5.127 完全相同，正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+  - **边界**：用 `WM_SETTEXT` 写过渡框、`BM_CLICK` 点“应用”，未用真实键盘输入；只验 450×660；非法过渡不会让整次 Apply 失败，状态行仍显示“已应用”（既有设计）；未测其它 locale 小数分隔符行为；未测非 ASCII 模型文件名；代码签名仍未处理；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.126-qban` 的变化
 

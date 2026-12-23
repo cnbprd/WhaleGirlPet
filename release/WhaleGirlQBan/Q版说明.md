@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.127 壳（relaunch 路径先预检模型再重启，过渡精度不截断）3,812,371 B / SHA-256 `84CC481AF36955647169C4394B6A007363DB66930F234107FFCD6FFE575E2B2D`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
-| 壳 SHA256 | `84CC481AF36955647169C4394B6A007363DB66930F234107FFCD6FFE575E2B2D`（`3,812,371 B`，v3.5.127） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.128 壳（过渡输入拒绝十六进制浮点）3,812,883 B / SHA-256 `8DEE69A7895E1918CDFCE9BAFD151BCBE0EEBD5840ED0C85CE2C68AA412009DB`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 SHA256 | `8DEE69A7895E1918CDFCE9BAFD151BCBE0EEBD5840ED0C85CE2C68AA412009DB`（`3,812,883 B`，v3.5.128） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,16 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 设置窗过渡输入接受十六进制浮点（如 `0x1p0` 被当成 1 秒、`-0x1p-1` 反而触发恢复默认）（v3.5.128-qban）
+
+设置窗“过渡”编辑框走 `std::wcstod()` 解析，v3.5.124 只补了“整串必须被消费 + 结果有限”，但 C 运行库的 `wcstod()` 同时接受 C99 十六进制浮点字面量。用户按界面提示输入十进制秒数（`秒（0–2）`）时，输入 `0x1p0` 会被当成 `1.0` 秒直接应用，`0x1.8p0` 被当成 `1.5` 秒，`-0x1p-1` 解析成 `-0.5` 后反而走进“负数恢复默认过渡”分支，` 0X1P0 `（前后空格、大写）也照常应用。这些都不是界面承诺的十进制输入，却会静默改变交叉淡入长度，或者让本应报无效的值触发恢复默认。
+
+- **缺陷（实测，v3.5.127 壳 `84CC481A...`）**：新增 `_probe_settings_fade_hex_v3628.py`（450×660、`WHALE3D_MULTI_INSTANCE=0`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`FACE=open`，通过 `WM_SETTEXT` 写过渡框、`BM_CLICK` 点“应用”、`WM_GETTEXT` 读回过渡框与状态行）。基线 `actions/bug_fade_hex_baseline_v3628.summary.txt`：初始 `a_fade=0.18`；输入 `0x1p0` 后 `b_fade=1.00`、日志 `Clip fade: 1.000s (was 0.180s)`；输入 `0x1.8p0` 后 `c_fade=1.50`、日志 `Clip fade: 1.500s (was 1.000s)`；输入 `-0x1p-1` 后 `d_fade=0.18`、日志 `Clip fade: restored asset default 0.180s`（本应报无效）；输入 ` 0X1P0 ` 后 `e_fade=1.00`、日志 `Clip fade: 1.000s (was 0.180s)`；后续有效十进制 `0.25`/`1e-1`/` 0.5 ` 正常应用，`1,5` 被拒绝；四项十六进制断言均为 `False`、`PASS=False`。状态行在这些输入后仍显示“已应用”，因为过渡被拒不算整次 Apply 失败（既有行为）。
+- **修复**：只改 `hosts/win-shell/shell_ui.cpp`。在 `formatFadeSeconds()` 旁新增 `hasHexFloatPrefix()`：跳过前导空白与可选 `+/-` 后检查 `0x`/`0X` 前缀；`applySettings()` 在调用 `wcstod()` 前先检测，命中则不再调用 `wcstod()` 且强制 `consumesWholeText=false`，走原有 `Clip fade: '<原输入>' is not a number; keeping <当前>s` 日志与保留原值路径，不新增分支、不改范围校验和其他合法十进制（含 `1e-1`、前后空白、负数恢复默认）行为。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3628`（`7CEA8F6D406795DDEC09B2C357D8BB22F5B7F9880E086BC64026E806CA85C397`）。
+- **正反实测**：修复后 `actions/bug_fade_hex_final_v3628.summary.txt`：`0x1p0`、`0x1.8p0`、`-0x1p-1`、` 0X1P0 ` 四次均保留 `0.18`，各自只新增 `Clip fade: '<输入>' is not a number; keeping 0.180s` 日志、没有新的 `Clip fade: ... (was ...)` 或 `restored asset default` 变更日志；随后 `0.25` 应用为 `0.25`（`0.250s (was 0.180s)`）、`1e-1` 应用为 `0.10`（`0.100s (was 0.250s)`）、` 0.5 ` 应用为 `0.50`（`0.500s (was 0.100s)`）、`1,5` 仍被拒绝并保留 `0.50`；十项断言全 `True`、`PASS=True`。回归 v3.5.124 过渡尾随字符拒绝、v3.5.123 过渡小数精度、v3.5.122 过渡拒绝/失败 Apply、v3.5.125 损坏模型失败路径、v3.5.126 合法切换后续失败回滚、v3.5.127 relaunch 坏模型保留旧宠与合法重启过渡精度、v3.5.119 打盹 Apply、v3.5.120 同时改动画+表情、v3.5.111 模型标签/已应用确认均 `PASS=True`。
+- **新壳**：`whale3d.exe` `3,812,883 B / 8DEE69A7895E1918CDFCE9BAFD151BCBE0EEBD5840ED0C85CE2C68AA412009DB`；`wg3d.dll` 仍为 v3.5.81 `7AC4BC8B...`，QBan 模型仍 `B8D0FB5E...`；正式发布包仍只含 `whale_girl_qban.wgm` 一个模型。
+- **边界**：用 `WM_SETTEXT` 写过渡框、`BM_CLICK` 点“应用”，未用真实键盘输入；只验 450×660；非法过渡不会让整次 Apply 失败，所以状态行仍显示“已应用”（既有设计，本版未改）；未测其它 locale 的小数分隔符行为；未测非 ASCII 模型文件名；代码签名仍未处理；旧 v66/0.97 成人线仅归档。
+
 ## `WHALE3D_SWITCH=relaunch` 下选中损坏模型会先关掉旧宠、新进程加载失败后无宠物可用，且合法切换的过渡小数被截断（v3.5.127-qban）
 
 `WHALE3D_SWITCH=relaunch` 是设置窗换模型时的可选重启路径：Apply 时先设置 `WHALE3D_CLIP` / `WHALE3D_FACE` / `WHALE3D_ANIMATOR` / `WHALE3D_CLIP_FADE` 环境变量，`restartWithModel()` 启动一个 `--relaunch <旧PID> <新模型>` 辅助进程，辅助进程等旧宠物退出后再用新模型启动新宠物，旧进程收到 `WM_CLOSE` 退出。此前该路径不校验新模型就直接重启：选中损坏/不兼容 `.wgm` 时旧宠被关闭，新进程加载失败退出，用户桌面上没有任何宠物窗口，也没有“未应用”提示；同时 `WHALE3D_CLIP_FADE` 用 `%.3f` 传值，合法切到第二模型时输入的 `0.1234` 秒被截成 `0.123` 秒。
@@ -1909,6 +1919,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.125 设置窗损坏模型 Apply 失败不再假报“已应用”：`applySettings()` 用 `requestedModelFailed` 标记请求模型加载失败，`ok` 改为 `modelOk && !requestedModelFailed`，失败时整次 Apply 拒绝、过渡/动画/表情保持原值并显示 `未应用…已保留 鲸鱼娘 Q版 · idle / open`；`syncSettingsCombos()` 同步 `IDC_SET_MODEL` 回当前模型，坏文件不再反复重试；基线选坏模型后仍 `已应用 idle / smile / self`、过渡变 `0.50`、模型下拉卡在坏文件并第二次重试 `PASS=False`；修复后七项断言全 True `PASS=True`，九项旧回归均 PASS；只改 `shell_ui.cpp`，坏文件只存在于探针临时副本
 - v3.5.126 设置窗合法切换模型后若后续步骤失败则回滚旧模型：`applySettings()` 在加载新模型前捕获旧 clip/face/animator/fade，`switchedToNewModel` 标记新模型已成功加载；后续 animator/clip/face 任一步使 `ok=false` 时 reload 旧模型并恢复旧状态，记 `Model rollback` / `Model rollback ok` 日志；基线切到 `zz_copy_test.wgm` 后因 Animator=`ozz` 失败仍停在新模型、旧 Smile/0.132 丢成 auto/0.18、状态写 `未应用…已保留 鲸鱼娘 v1 · idle / auto`（PASS=False）；修复后回滚到 QBan 并保留 `idle / smile / self` 与 `0.132`，C/D 后续操作与合法切换均通过（十项断言全 True `PASS=True`），十项旧回归均 PASS；只改 `shell_ui.cpp`
 - v3.5.127 修复 `WHALE3D_SWITCH=relaunch` 模型切换路径：`applySettings()` 在 `restartWithModel()` 前先 `loadCookedAsset(newModelPath)` 预检并记 `Relaunch model precheck`，坏模型不再关闭旧宠而是按失败路径保留旧模型、设置窗和“未应用…已保留”状态；合法模型预检成功才重启；`WHALE3D_CLIP_FADE` 改用 `formatFadeSeconds()` 传值，`0.1234` 不再被 `%.3f` 截成 `0.123`；基线坏模型旧宠退出且无宠物窗口（九项断言全 False `PASS=False`）、合法切换过渡变 `0.123`；修复后坏模型旧宠存活并显示未应用、合法切换新宠 `0.1234` 保留（两项各九项断言全 True `PASS=True`），十一项旧回归均 PASS；只改 `shell_ui.cpp`
+- v3.5.128 修复设置窗过渡输入接受 C99 十六进制浮点：`applySettings()` 在 `wcstod()` 前用 `hasHexFloatPrefix()` 拒绝可选空白/正负号后的 `0x`/`0X` 前缀，`0x1p0` 不再应用为 `1.00` 秒、`0x1.8p0` 不再为 `1.50`、`-0x1p-1` 不再触发恢复默认，` 0X1P0 ` 同样拒绝；`0.25`、`1e-1`、` 0.5 ` 仍正常应用，`1,5` 仍拒绝；基线四项十六进制断言全 False `PASS=False`，修复后十项断言全 True `PASS=True`，九项旧回归均 PASS；只改 `shell_ui.cpp`
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
