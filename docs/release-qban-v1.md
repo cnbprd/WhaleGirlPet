@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.123-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.124-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗“过渡”编辑框截断合法小数：输入 `0.123` 点“应用”后真实过渡已是 `0.123s`，编辑框却被 `%.2f` 写成 `0.12`，不动控件再点一次“应用”会按 `0.12` 提交、把真实过渡静默改成 `0.120`，重开也只显示 `0.12`；现在新增 `formatFadeSeconds()`（最多 6 位小数、至少保留 2 位），初始化与 Apply 写回都用它。基线实测 `0.123→0.12→0.120` 可复现，修复后显示与生效均为 `0.123`，原样再 Apply 与重开后 Apply 都不再漂移，八项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,810,622 B / C40AA6C2...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗“过渡”输入只解析数字前缀的问题：`0.5abc` / `0.5s` 会被静默当成 `0.5` 应用，`1,5` 会被当成 `1.0` 应用，状态行还显示“已应用”；现在 `wcstod` 后要求尾部只剩空白且值为有限数，非法整段按“not a number”拒绝并保留原值，前后空白的 ` 0.5 ` 与 `0.25` 仍正常应用。基线实测 `0.5abc→0.50`、`1,5→1.00` 可复现，修复后均保持 `0.18` 并记拒绝日志，八项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,810,799 B / 354B9ACE...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,410,002 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`048fbfffe28595e339750efb9127038f9be2e85d29612719383d151778bb4231`
+- 文件：`WhaleGirlQBan_v1.zip`（9,411,268 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`c1f95abd507bc4dfd055731c1bce213747063e57357e3f7ac3523bb641a0c285`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 048FBFFFE28595E339750EFB9127038F9BE2E85D29612719383D151778BB4231
+# 输出应为 C1F95ABD507BC4DFD055731C1BCE213747063E57357E3F7AC3523BB641A0C285
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.123-qban` 的变化
+
+- **设置窗过渡输入只解析数字前缀，`0.5s` / `1,5` 被静默当 0.5 / 1.0 应用（只改 `shell_ui.cpp`）**：
+  - **缺陷**：过渡解析用 `std::wcstod()`，只检查“读到了数”而未检查尾部。`0.5abc`、`0.5s` 被当成 `0.5` 应用，`1,5` 被当成 `1.0` 应用；状态行显示 `已应用`，日志写 `Clip fade: 0.500s (was 0.180s)` / `Clip fade: 1.000s (was 0.500s)`，编辑框写回 `0.50` / `1.00`，把非法输入伪装成合法结果。基线（v3.5.123 壳 `C40AA6C2...`）`actions/bug_settings_fade_trailing_baseline_v3624.summary.txt`：`a_fade=0.18`；B `b_fade=0.50`、日志 `Clip fade: 0.500s (was 0.180s)`；C `c_fade=0.50`、日志再追加 `Clip fade: 0.500s (was 0.500s)`；D `d_fade=1.00`、日志追加 `Clip fade: 1.000s (was 0.500s)`；E `e_fade=0.50`；F `f_fade=0.25`；G `g_fade=0.25`、日志追加 `Clip fade: 0.250s (was 0.250s)`；`trailing_alpha_rejected/trailing_sec_suffix_rejected/comma_decimal_rejected/trailing_after_valid_keeps_025` 均 `False`、`PASS=False`。
+  - **修复**：只改 `shell_ui.cpp`。`wcstod` 后跳过尾部空白并要求 `*end == L'\0'`，再加 `std::isfinite(parsed)`；不满足时沿用 `'%ls' is not a number; keeping %.3fs` 日志并保留原值。新增 `#include <cmath>`。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3624`（`CC96F527...`）。
+  - **修复后**：`actions/bug_settings_fade_trailing_final_v3624.summary.txt`：`a_fade=0.18`；B `b_fade=0.18`、日志 `Clip fade: '0.5abc' is not a number; keeping 0.180s`；C `c_fade=0.18`、日志 `Clip fade: '0.5s' is not a number; keeping 0.180s`；D `d_fade=0.18`、日志 `Clip fade: '1,5' is not a number; keeping 0.180s`；E `e_fade=0.50`、日志 `Clip fade: 0.500s (was 0.180s)`；F `f_fade=0.25`、日志 `Clip fade: 0.250s (was 0.500s)`；G `g_fade=0.25`、日志 `Clip fade: '0.25xyz' is not a number; keeping 0.250s`、无新改值日志；八项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_fade_precision_v3624.summary.txt`（v3.5.123）、`actions/reg_settings_fade_reject_v3624.summary.txt`（v3.5.122）、`actions/reg_settings_failed_animator_v3624.summary.txt`（v3.5.121）、`actions/reg_settings_combo_sync_v3624.summary.txt`（v3.5.120）、`actions/reg_settings_apply_sleep_v3624.summary.txt`（v3.5.119）、`actions/reg_settings_status_sleep_v3624.summary.txt`（v3.5.117）、`actions/reg_taskbar_created_tooltip_v3624.summary.txt`（v3.5.118）、`actions/reg_model_label_apply_v3624.summary.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,411,268 B / c1f95abd...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `531,892 B / 9AD4ABAD...`；`whale3d.exe` `3,810,799 B / 354B9ACEB1E601C54478602D25F35EB654900B4CD47005A05149DE50BC394522`；`wg3d.dll`、模型与 v3.5.123 完全相同。
+  - **边界**：用 `WM_SETTEXT` 写过渡编辑框、`BM_CLICK` 触发“应用”，未用真实鼠标/键盘输入；只验 450×660、QBan 单模型；未测科学计数法（`1e0` 按完整数字仍合法）、十六进制浮点（`0x1p0` 仍被 `wcstod` 接受）、`nan`/`inf` 的新日志文案（非有限值统一走“not a number”并保留原值）、`--relaunch` 换模型路径叠加过渡、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.122-qban` 的变化
 

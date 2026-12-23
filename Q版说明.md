@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.123 壳（过渡编辑框保留合法小数精度）3,810,622 B / SHA-256 `C40AA6C252F8B025A1A821FAF0E83209B2D535C11C1B226D88EA3CF8F1907BB3`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
-| 壳 SHA256 | `C40AA6C252F8B025A1A821FAF0E83209B2D535C11C1B226D88EA3CF8F1907BB3`（`3,810,622 B`，v3.5.123） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.124 壳（设置窗过渡输入要求完整有限数字）3,810,799 B / SHA-256 `354B9ACEB1E601C54478602D25F35EB654900B4CD47005A05149DE50BC394522`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 SHA256 | `354B9ACEB1E601C54478602D25F35EB654900B4CD47005A05149DE50BC394522`（`3,810,799 B`，v3.5.124） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,16 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 设置窗过渡输入只解析数字前缀，`0.5s` / `1,5` 被静默当成 0.5 / 1.0 应用（v3.5.124-qban）
+
+设置窗过渡解析用的是 `std::wcstod()`，但只检查了“有没有读到一个数”，没检查尾部是否还有字符。于是 `0.5abc`、`0.5s` 会被解析成 `0.5` 并真的应用，`1,5`（中文用户常见的逗号小数写法）会被解析成 `1.0` 并真的应用，而用户本意更可能是 `0.5` 秒或 `1.5` 秒；状态行仍显示 `已应用`，日志记录 `Clip fade: 0.500s (was 0.180s)` / `Clip fade: 1.000s (was 0.500s)`，编辑框随后被写回 `0.50` / `1.00`，把非法输入伪装成了合法结果。语义上与既有“非数字输入拒绝并保留原值”不一致。
+
+- **缺陷（实测，v3.5.123 壳 `C40AA6C2...`）**：新增 `_probe_settings_fade_trailing_v3624.py`（450×660、`MULTI_INSTANCE=0`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`FACE=open`；开设置窗：A 读初始过渡 `0.18`；B 填 `0.5abc` 点 Apply；C 填 `0.5s` 点 Apply；D 填 `1,5` 点 Apply；E 填 ` 0.5 ` 点 Apply（合法，前后空白应仍接受）；F 填 `0.25` 点 Apply（合法）；G 填 `0.25xyz` 点 Apply；每步读 `IDC_SET_STATUS`、`IDC_SET_FADE` 与日志 `Clip fade:`）。基线 `actions/bug_settings_fade_trailing_baseline_v3624.summary.txt`：`a_fade=0.18`；B `b_fade=0.50`、日志 `Clip fade: 0.500s (was 0.180s)`；C `c_fade=0.50`、日志再追加 `Clip fade: 0.500s (was 0.500s)`；D `d_fade=1.00`、日志追加 `Clip fade: 1.000s (was 0.500s)`；E `e_fade=0.50`；F `f_fade=0.25`；G `g_fade=0.25`、日志再追加 `Clip fade: 0.250s (was 0.250s)`；`trailing_alpha_rejected/trailing_sec_suffix_rejected/comma_decimal_rejected/trailing_after_valid_keeps_025` 均 `False`、`PASS=False`。
+- **修复**：只改 `shell_ui.cpp`。过渡解析在 `wcstod` 后跳过尾部空白，要求 `*end == L'\0'`（整段内容必须是一个完整数字），并加 `std::isfinite(parsed)`；不满足时沿用原有 `'%ls' is not a number; keeping %.3fs` 日志并保留当前过渡，不产生 `FadeRequest`。新增 `#include <cmath>`。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3624`（`CC96F5274CC73C4D59E7E94B09086D2D6216693FCE70F1C4A1B7556B92EF6275`）。
+- **正反实测**：修复后 `actions/bug_settings_fade_trailing_final_v3624.summary.txt`：`a_fade=0.18`；B `b_fade=0.18`、日志 `Clip fade: '0.5abc' is not a number; keeping 0.180s`；C `c_fade=0.18`、日志 `Clip fade: '0.5s' is not a number; keeping 0.180s`；D `d_fade=0.18`、日志 `Clip fade: '1,5' is not a number; keeping 0.180s`；E `e_fade=0.50`、日志 `Clip fade: 0.500s (was 0.180s)`；F `f_fade=0.25`、日志 `Clip fade: 0.250s (was 0.500s)`；G `g_fade=0.25`、日志 `Clip fade: '0.25xyz' is not a number; keeping 0.250s`、无新的改值日志；八项断言全 `True`、`PASS=True`。回归 v3.5.123 小数精度（`actions/reg_settings_fade_precision_v3624.summary.txt`）、v3.5.122 过渡拒绝/失败 Apply、v3.5.121 采样器失败恢复、v3.5.120 同时改动画+表情、v3.5.119 打盹 Apply 状态行、v3.5.117 状态行、v3.5.118 TaskbarCreated 提示、v3.5.111 模型标签/已应用确认均 `PASS=True`。
+- **新壳**：`whale3d.exe` `3,810,799 B / 354B9ACEB1E601C54478602D25F35EB654900B4CD47005A05149DE50BC394522`；`wg3d.dll` 仍为 v3.5.81 `7AC4BC8B...`，QBan 模型仍 `B8D0FB5E...`。
+- **边界**：本轮用 `WM_SETTEXT` 写过渡编辑框、`BM_CLICK` 触发“应用”，未用真实鼠标/键盘输入；只验 450×660、QBan 单模型；未测科学计数法（`1e0` 按完整数字仍合法）、十六进制浮点（`0x1p0` 仍被 `wcstod` 接受）、`nan`/`inf`（非有限值现统一走“not a number”并保留原值）、`--relaunch` 换模型路径叠加过渡、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
+
 ## 设置窗过渡小数被 `%.2f` 截断，原样再“应用”会静默改值（v3.5.123-qban）
 
 v3.5.122 让设置窗把过渡编辑框写回“实际生效值”，但写回格式仍是 `%.2f`，只能显示两位小数。输入合法的三位小数 `0.123` 点“应用”后，真实过渡确实变成 `0.123s`，编辑框却被写成 `0.12`；此时不动任何控件再点一次“应用”，程序会按编辑框里的 `0.12` 提交，把真实过渡从 `0.123` 静默改成 `0.120`；关闭重开设置窗也只显示 `0.12`，再“应用”又提交 `0.120`。用户看到的值和真实值不一致，且“只是再确认一下”会改掉自己的设置。
@@ -1865,6 +1875,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.121 设置窗选到不支持的采样器 ozz 失败后不再卡死：`syncSettingsCombos()` 补同步 Animator 下拉框到实际 `model_->animatorName()`，`applySettings()` 写完状态文本后无条件调用它（原仅 `ok` 时）；基线选 ozz 失败后下拉停在 `(0,1,0)`，随后只改 Face=Smile 的点 Apply 仍被拒，四次 Apply 全 `ok=0` `PASS=False`；修复后失败后下拉回 `(0,1,1)`，改 Face=Smile 成功 `idle / smile / self`，再次选 Blink+ozz 失败回退 `(0,3,1)`、不动控件 Apply 成功，`rejected=2 accepted=2`、十一项断言全 True `PASS=True`，v3.5.120/119/117/118/111 五回归均 PASS；只改 `shell_ui.cpp`，未用真实鼠标操作下拉
 - v3.5.122 设置窗过渡输入被拒或 Apply 失败后不再显示/改动错误过渡：`applySettings()` 把过渡解析与写入拆开，先在 `ok` 成立后（模型加载/采样器切换成功）才 `setClipFadeSeconds` 并导出 `WHALE3D_CLIP_FADE`，末尾把 `IDC_SET_FADE` 写回实际生效值；基线 `b_fade=5/c_fade=abc/d_fade=-1`，选 `0.5`+`ozz` 失败后状态 `未应用…已保留` 但 `e_fade=0.5`、重开 `0.50` `PASS=False`；修复后 B/C/D/E 均 `0.18`，失败后重开 `0.18`、无 0.500 日志，重开后有效 `0.5` Apply 成功 `0.50`，十项断言全 True `PASS=True`，v3.5.121/120/119/117/118/111 六回归均 PASS；只改 `shell_ui.cpp`，未用真实键鼠输入
 - v3.5.123 设置窗过渡编辑框保留合法小数精度：新增 `formatFadeSeconds()`（`%.6f` 后裁尾零、至少保留两位小数），替换初始化与 Apply 写回两处 `%.2f`；基线填 `0.123` 后编辑框被截成 `0.12`、原样再 Apply 把真实过渡 `0.123` 静默改成 `0.120`、重开也显示 `0.12` `PASS=False`；修复后填 `0.123` 显示并生效 `0.123`，原样再 Apply 与重开后 Apply 均保持 `0.123`，八项断言全 True `PASS=True`，v3.5.122/121/120/119/117/118/111 七回归均 PASS；只改 `shell_ui.cpp`，未用真实键鼠输入
+- v3.5.124 设置窗过渡输入要求完整有限数字：`wcstod` 后检查尾部只允许空白且 `isfinite`，拒绝 `0.5abc`、`0.5s`、`1,5`、`0.25xyz` 并保留原值、记 `not a number` 日志；前后空白的 ` 0.5 ` 与 `0.25` 仍正常应用，基线 `0.5abc` 应用 0.50、`1,5` 应用 1.00、原值后加后缀再应用一次 `PASS=False`；修复后八项断言全 True `PASS=True`，v3.5.123/122/121/120/119/117/118/111 八回归均 PASS；只改 `shell_ui.cpp`，未用真实键鼠输入
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
