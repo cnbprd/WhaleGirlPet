@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.120-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.121-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“设置窗同时改动画和表情点‘应用’后，表情下拉框被旧偏好回写，状态行说 smile 但下拉变回 Open，再点一次‘应用’又把表情改回 Open”的问题：新增 `syncSettingsCombos()` 只同步 Clip/Face 下拉框，`applySettings()` 在提交完最终偏好、写完“已应用”状态行后补调它；基线清醒与打盹均可复现，修复后两次 Apply 均保留 smile、唤醒后也保持 smile，十五项断言全 True。只改 `shell_ui.h/cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,010 B / A06A4E7D...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“设置窗选到 QBan 不支持的采样器 `ozz` 点‘应用’失败后，采样器下拉框仍停在 ozz，随后连有效的表情修改也被一直拒绝”的问题：`syncSettingsCombos()` 补同步 Animator 下拉框到实际 `model_->animatorName()`，`applySettings()` 写完状态文本后对成功/失败都收口三个下拉框；基线选 ozz 失败后四次 Apply 全 `ok=0`，修复后失败回退 self、改 Face=Smile 成功，十一项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,522 B / 1B9BF86D...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,405,136 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`52bbebb64a52ba5b55994218c25df65caca652e292329dd388329fd642dff1f2`
+- 文件：`WhaleGirlQBan_v1.zip`（9,406,758 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`8f140a40f77a14d4e8a0b84fb587c1930b350e509f788b79b38b335b37ae8539`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 52BBEBB64A52BA5B55994218C25DF65CACA652E292329DD388329FD642DFF1F2
+# 输出应为 8F140A40F77A14D4E8A0B84FB587C1930B350E509F788B79B38B335B37AE8539
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.120-qban` 的变化
+
+- **设置窗选到不支持的采样器 ozz 失败后卡死（只改 `shell_ui.cpp`）**：
+  - **缺陷**：QBan 设置窗“采样器”下拉仍列出 `ozz`/`self`，但 QBan 模型只支持 `self`。选 `ozz` 点 Apply 后状态行正确提示 `未应用：所选模型/采样器不支持该组合，已保留 鲸鱼娘 Q版 · idle / open`，但失败后采样器下拉框仍停在 `ozz`（`applySettings()` 原来只在 `ok` 时调用 `syncSettingsCombos()`，且该函数当时只同步 Clip/Face）。此后即使用户只改 Face=`Smile` 再 Apply，`animatorChanged` 仍因下拉里残留的 `ozz` 成立而再次失败；所有后续 Apply 全部被拒，必须手动把采样器切回 `self`。基线（v3.5.120 壳 `A06A4E7D...`）`actions/bug_settings_failed_animator_baseline_v3621.summary.txt`：初始 `a_cur=(0, 1, 1)`；选 ozz 后 `b_cur1=(0, 1, 0)`、`b_cur2=(0, 1, 0)`；随后只改 Face=Smile 仍 `c_status=未应用…`、`c_cur=(0, 3, 0)`；`d_cur1=(0, 2, 0)`、`e_status=未应用…`、`e_cur=(0, 2, 0)`；`apply_events=4 rejected=4 accepted=0`，多项断言 `False`、`PASS=False`。
+  - **修复**：`syncSettingsCombos()` 在 Clip/Face 后补同步 Animator 下拉框到 `model_->animatorName()`（`self`=1，其它=0）；`applySettings()` 写完“已应用 / 未应用”状态文本后改为无条件调用 `syncSettingsCombos()`（原为 `if (ok)`），成功与失败都把三个下拉框收口到实际生效状态；失败提示行保持可见。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3621`（`8672382C...`）。
+  - **修复后**：`actions/bug_settings_failed_animator_final_v3621.summary.txt`：选 ozz 失败后 `b_status=未应用：…已保留 鲸鱼娘 Q版 · idle / open`、`b_cur1=(0, 1, 1)`、`b_cur2=(0, 1, 1)`；只改 Face=Smile 成功 `c_status=已应用：鲸鱼娘 Q版 · idle / smile / self`、`c_cur=(0, 3, 1)`；选 Blink+ozz 被拒 `d_status=未应用：…已保留 鲸鱼娘 Q版 · idle / smile`、`d_cur1=(0, 3, 1)`、`d_cur2=(0, 3, 1)`；不动控件再 Apply 成功 `e_status=已应用：鲸鱼娘 Q版 · idle / smile / self`、`e_cur=(0, 3, 1)`；`rejected=2 accepted=2`、十一项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_combo_sync_v3621.summary.txt`（v3.5.120）、`actions/reg_settings_apply_sleep_v3621.summary.txt`（v3.5.119）、`actions/reg_settings_status_sleep_v3621.summary.txt`（v3.5.117）、`actions/reg_taskbar_created_tooltip_v3621.summary.txt`（v3.5.118）、`actions/reg_model_label_apply_v3621.summary.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,406,758 B / 8f140a40...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `517,787 B / 1A80A297...`；`whale3d.exe` `3,809,522 B / 1B9BF86DB0E73BEC0840931E8C19994312ACD8EBEC4564AEEF42515A486E4E98`；`wg3d.dll`、模型与 v3.5.120 完全相同。
+  - **边界**：用 `CB_SETCURSEL` 模拟下拉选择、`BM_CLICK` 触发“应用”，未用真实鼠标点开下拉；只验 450×660、QBan 单模型；未测模型加载失败后的下拉回退、其它不支持的 Clip/Face 组合、时间轴动画运行中的采样器失败、真实键盘方向键选下拉后 Apply、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.119-qban` 的变化
 
