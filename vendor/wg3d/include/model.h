@@ -606,7 +606,8 @@ public:
     bool setClipLayer(const std::string& clipName, const std::string& mask,
                       float weight = 1.0f);
     // Fades an existing layer to `weight` over `fadeSeconds`. A zero or
-    // negative fade applies the weight immediately. Weight 0 keeps the layer
+    // negative fade applies the weight immediately; fadeSeconds is clamped to
+    // [0, 60] before conversion to milliseconds. Weight 0 keeps the layer
     // registered but stops it contributing; use clearClipLayer() to remove it.
     // Returns false when no layer is active or the model is not self-animating.
     bool setClipLayerWeight(float weight, float fadeSeconds = 0.0f);
@@ -669,6 +670,7 @@ public:
     // Per-index controls; invalid index (or model not self-animating) leaves
     // state untouched and returns false (setters) or the same defaults as the
     // singular accessors (name "", weight 0, additive false, time 0, speed 1).
+    // Fade seconds are clamped to [0, 60] before conversion to milliseconds.
     bool setClipLayerAtWeight(int index, float weight,
                               float fadeSeconds = 0.0f);
     bool setClipLayerAtAdditive(int index, bool additive);
@@ -719,7 +721,8 @@ public:
     // Removes one named chain; the legacy empty id is accepted.
     void clearTwoBoneIK(const std::string& chainId);
     // Fades one existing chain (0.74.0) to `weight` over `fadeSeconds`. A zero
-    // or negative fade applies immediately. Weight blends the effective target
+    // or negative fade applies immediately; fadeSeconds is clamped to [0, 60]
+    // before conversion to milliseconds. Weight blends the effective target
     // from the current end toward the requested target, so a fade is monotonic.
     // Weight 0 keeps the chain registered but stops solving; use
     // clearTwoBoneIK(id) to remove it.

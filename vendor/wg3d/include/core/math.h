@@ -40,9 +40,16 @@ inline Vec3 vec3Cross(const Vec3& a, const Vec3& b) {
 }
 inline float vec3Length(const Vec3& a) { return std::sqrt(vec3Dot(a, a)); }
 inline Vec3 vec3Normalize(const Vec3& a) {
-    const float len = vec3Length(a);
-    if (len < 1e-8f) return Vec3{0.0f, 0.0f, 0.0f};
-    return Vec3{a.x / len, a.y / len, a.z / len};
+    // Compute the length in double so large finite vectors (e.g. 1e20) do not
+    // overflow the squared sum and silently collapse to (0,0,0) (v0.184).
+    const double x = static_cast<double>(a.x);
+    const double y = static_cast<double>(a.y);
+    const double z = static_cast<double>(a.z);
+    const double len = std::sqrt(x * x + y * y + z * z);
+    if (!std::isfinite(len) || len < 1e-8) return Vec3{0.0f, 0.0f, 0.0f};
+    const double inv = 1.0 / len;
+    return Vec3{static_cast<float>(x * inv), static_cast<float>(y * inv),
+                static_cast<float>(z * inv)};
 }
 
 // Column-major 4x4: element (row, col) lives at m[col * 4 + row].
