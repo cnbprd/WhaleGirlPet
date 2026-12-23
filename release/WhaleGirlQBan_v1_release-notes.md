@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.114-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.115-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“托盘图标左键单击还在等双击确认期间，右键桌宠打开菜单会被延迟单击把桌宠隐藏”的问题：`ShellUi::showTrayMenu()` 开头同样取消待定单击定时器并记录 `Tray: single-click cancelled (pet menu opened)`，覆盖 SDL 右键桌宠路径；托盘图标右键原有取消路径与普通托盘单击切换显示/隐藏均保持正常。只改壳 `hosts/win-shell/shell_ui.cpp`，未改 `main.cpp`、引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` `3,807,769 B / D400A86B...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“托盘图标左键单击还在等双击确认期间，用户直接点击桌宠（摸头/拖拽/点按）会被 500ms 后触发的延迟单击隐藏桌宠”的问题：新增 `ShellUi::cancelPendingTrayClick(const char* why)` 统一取消待定单击，SDL 左键按下时调用并记录 `Tray: single-click cancelled (pet click)`；托盘右键、桌宠右键与普通托盘单击切换显示/隐藏均保持正常。改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,357 B / 6B020178...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,398,304 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`bc2bbb0730e05e92c93bc84dfe0ca8c393cb5135d362cf41b8614ecd3a122021`
+- 文件：`WhaleGirlQBan_v1.zip`（9,399,334 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`c3dd47fc1e4b4c304e1ca14782d7bb3ee9645ad54d09a7cc1d73d99d066b82e6`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 BC2BBB0730E05E92C93BC84DFE0CA8C393CB5135D362CF41B8614ECD3A122021
+# 输出应为 C3DD47FC1E4B4C304E1CA14782D7BB3EE9645AD54D09A7CC1D73D99D066B82E6
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.114-qban` 的变化
+
+- **托盘单击待定期间点击桌宠，500ms 后仍被延迟单击隐藏（改壳 `main.cpp/shell_ui.cpp/shell_ui.h`）**：
+  - **缺陷**：托盘图标左键单击为等待双击会先起 500ms 定时器（`Tray: single-click pending delay=500 ms`）。v3.5.110/v3.5.114 只覆盖托盘图标右键与桌宠右键打开菜单两条路径，未覆盖用户直接左键点击桌宠。于是点一下托盘后马上点击桌宠（摸头、拖拽或普通点按），定时器仍会在 500ms 后触发 `Tray: single-click toggle` 把桌宠隐藏。基线（v3.5.114 壳 `D400A86B...`）`actions/bug_tray_single_then_pet_click_baseline_v3615.summary.txt`：`pending=True pet_click=True fired_after_pet_click=True visible_after=False PASS=False`，日志在 `Dynamics release: ...` 之后仍出现 `Tray: single-click toggle`。
+  - **修复**：`shell_ui.h` 新增公有 `void cancelPendingTrayClick(const char* why);`；`shell_ui.cpp` 实现统一取消方法（`KillTimer` + 清 `trayClickPending_` + 日志 `Tray: single-click cancelled (%s)`），托盘 WndProc 的取消 lambda 与 `showTrayMenu()` 重复代码改为调用该方法；`main.cpp` 的 `SDL_EVENT_MOUSE_BUTTON_DOWN` 左键分支开头调用 `ui.cancelPendingTrayClick("pet click")`。未改 `wg3d.dll`、模型或 `pet_care.h`。
+  - **修复后**：`actions/bug_tray_single_then_pet_click_final_v3615.summary.txt`：`pending=True pet_click=True fired_after_pet_click=False visible_after=True PASS=True`，日志 `Tray: single-click pending delay=500 ms` → `Tray: single-click cancelled (pet click)` → `Dynamics release: ...`。回归 `actions/reg_tray_single_click_v3615.summary.txt`（普通托盘单击）`toggle1=True visible1=False toggle2=True visible2=True cancelled=False PASS=True`；`actions/reg_tray_single_pet_menu_v3615.summary.txt`（右键桌宠）`fired_while_menu=False visible_while_menu=True PASS=True`；`actions/reg_tray_single_menu_v3615.summary.txt`（托盘右键）`fired_while_menu=False visible_while_menu=True PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,399,334 B / c3dd47fc...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `493,021 B / 2BF61194...`；`whale3d.exe` `3,808,357 B / 6B02017842672875486B3623B529C65EE483C58C39A3EFD26A6B930335A10573`；`wg3d.dll`、模型与 v3.5.114 完全相同。
+  - **边界**：本轮为自动化消息复现（托盘回调 `WM_LBUTTONUP` + 主窗 `WM_LBUTTON*`），未用物理鼠标；未测多显示器/其它 DPI、不同系统双击时间、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.113-qban` 的变化
 
