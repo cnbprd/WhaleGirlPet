@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.133-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.134-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复中文/非 ANSI 包目录下 `content.json` 内容清单被静默判成 absent 的 fail-open：`content_manifest.cpp` 新增 `manifestFsPath`（`std::filesystem::u8path`），把 `content.json`、清单文件和哈希读取的 3 处窄 `std::ifstream` 改为按 `filesystem::path` 打开。中文目录有效清单 `verified`、损坏清单 `FAIL` 退出 1，ASCII 对照与 11 项关键旧回归 PASS；只改壳 `whale3d.exe`（`3,826,091 B / 8240388A...`），`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版给正式 QBan 包接入包根 `content.json` 完整性校验：`main.cpp` 新增 `packageRootForBase()`，旧 `3d/content.json` 未命中时若 exe 目录名为 `3d` 且上级有清单则按包根校验；正式包生成 `content.json`（3 文件 + 18 个 card id）并纳入 zip。基线包根清单在 ASCII/中文路径均 `absent`，修复后 `root_ascii` / `root_cn` / `legacy_exe` / 正式包均 `verified`、`corrupt_cn` 退出 1；只改壳 `whale3d.exe`（`3,828,345 B / 4969075A...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,431,162 字节，约 9.43 MB，12 个文件 + 目录条目）
-- SHA-256：`4e524dcd31e737373762f7c93cd46bc864c9821091c13bdbb6664e2f56563779`
+- 文件：`WhaleGirlQBan_v1.zip`（9,435,024 字节，约 9.44 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`296b1457a9dbebf2ce41076d5740d7ed910cb63f06c8ec31181513356f9d0a5b`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 4E524DCD31E737373762F7C93CD46BC864C9821091C13BDBB6664E2F56563779
+# 输出应为 296B1457A9DBEBF2CE41076D5740D7ED910CB63F06C8EC31181513356F9D0A5B
 ```
 
 ## ⚠️ 未签名说明
@@ -30,17 +30,22 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `启动鲸鱼娘.bat`（便携启动脚本，`%~dp0` 定位同目录 `3d\whale3d.exe`，不含绝对路径）
 - `3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、`assets/models/whale_girl_qban.wgm`
 - `assets/2d_bridge/atlas.png`、`manifest.json`
+- `content.json`（包根内容清单，启动时校验模型/图集/卡面清单哈希）
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.132-qban` 的变化
+## 相对 `v3.5.133-qban` 的变化
 
-- **中文/非 ANSI 包目录下 `content.json` 内容清单被静默判成 absent（fail-open）**：
-  - **缺陷**：`main.cpp` 把 `SDL_GetBasePath()` 返回的 UTF-8 目录传给 `content_manifest::validate()`，但 `content_manifest.cpp` 仍用窄 `std::ifstream(std::string)` 打开 `content.json`、清单文件并计算哈希。中文目录下第一处打开即失败，函数以 `if (!in) return true; found=false` 把“打不开”当成“没有清单”，主程序打印 `Content manifest: absent; legacy asset paths` 后继续启动——存在清单也会整段跳过校验，模型哈希被改坏也不会拦截。新增 `_probe_content_manifest_v3633.py`（临时包在 `3d/content.json` 写入 `whale3d-content-package-v1` 清单）：基线 `valid_ascii` 对照 `verified package hashes`、`PASS=True`；`valid_cn` 为 `absent`、`PASS=False`；`corrupt_cn`（模型 sha 末位改坏）同样 `absent`、窗口出现、退出码 0、`PASS=False`。
-  - **修复**：`hosts/win-shell/content_manifest.cpp` 引入 `<filesystem>`，新增 `manifestFsPath(utf8)=std::filesystem::u8path(utf8)`，把 `sha256File()`、`validate()` 读取 `content.json`、读取清单文件大小共 3 处窄流改为按 `filesystem::path` 打开。未改 `main.cpp` 调用约定、`wg3d.dll`、模型、设置窗、照顾/DND、relaunch 或表情；备份 `content_manifest.cpp.bak_v3633`（`728C2C3C...`）。
-  - **修复后**：`valid_ascii`、`valid_cn` 均 `verified package hashes`、窗口出现、`PASS=True`；`corrupt_cn` 打印 `Content manifest: FAIL (content.json model sha mismatch)`、无窗口、退出码 1、`PASS=True`。11 项关键旧回归（4 项照顾/Unicode 路径、中文包目录、2 项中文模型切换、2 项设置模型失败/回滚、2 项 relaunch）全 `PASS=True`，明细见 `build/qban_v1/actions/reg_*_v3633.summary.txt`。
-  - **新资产**：`WhaleGirlQBan_v1.zip` `9,431,162 B / 4e524dcd...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `578,562 B / 6AB96BAC...`；`whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`，正式包仍只有 `whale_girl_qban.wgm` 一个模型且不含 `content.json`。
-  - **边界**：正式 QBan 包无 `content.json`，中文清单校验仅在临时副本验证（额外把 `2d_bridge` 复制到 `3d/assets/`，未改正式包结构）；未重测设置窗淡入淡出/组合框等旧回归；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 仅归档。
+- **正式 QBan 包接入包根 `content.json`（只改壳 `main.cpp` + 发布清单）**：
+  - **缺陷**：v3.5.133 修了 Unicode 路径，但清单根仍固定为 `SDL_GetBasePath()`（`3d/`），而发布包精灵卡面位于同级 `assets/2d_bridge/`，清单不能引用 `3d/` 以上目录，因此正式包一直没有 `content.json`，每次启动打印 `Content manifest: absent; legacy asset paths`。新增 `_probe_content_root_v3634.py`：在临时包根写入合法清单（3 文件 + 真实 18 个 card id），基线 `root_ascii` / `root_cn` 均 `absent`、窗口出现、`PASS=False`。
+  - **修复**：`main.cpp` 新增 `wideFromUtf8()`、`fileExistsUtf8()`、`packageRootForBase()`；先查 `3d/content.json` 旧布局（兼容优先），未命中且 exe 目录名为 `3d`、上级存在 `content.json` 时再按包根校验，命中后日志先打 `Content manifest: package root=<路径>` 再打 `verified package hashes`。新增 `_write_qban_content_json_v3634.py` 生成正式包根清单，`_rebuild_zip_v3613.py` 纳入 `content.json`。未改 `content_manifest.cpp`、`wg3d.dll`、模型、设置窗、低打扰或表情；备份 `main.cpp.bak_v3634`（`CC33370E...`）。
+  - **修复后**：`root_ascii` / `root_cn` / `legacy_exe` / 正式包均 `verified`、窗口正常；`corrupt_cn` → `FAIL (content.json model sha mismatch)`、无窗口、退出 1、`PASS=True`；`absent_ascii` 仍正常启动。正式目录直接启动日志 `package root=F:\WhaleGirlPet\release\WhaleGirlQBan\` + `verified package hashes`、退出 0。旧回归：`_probe_content_manifest_v3633.py` 的 `valid_ascii` / `corrupt_cn` 仍 `PASS=True`；`action_e2e.py` 8 场景全部完成。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,435,024 B / 296b1457...`（17 条目，含 `content.json` 与唯一 `wgm`）；sidecar 87 B；两份 `Q版说明.md` `582,794 B / 7E59F506...`；`whale3d.exe` `3,828,345 B / 4969075A...`；包根 `content.json` `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+  - **边界**：包根回退仅当 exe 目录名为 `3d` 且上级存在 `content.json` 时触发；每次启动读取并校验 3 个文件哈希，未单独做启动耗时基准；未改引擎/模型/设置/低打扰；未接入签名；旧 v66/0.97 仅归档。
+
+## 相对 `v3.5.132-qban` 的变化（v3.5.133 摘要）
+
+- v3.5.133 修了 `content_manifest.cpp` 的 Unicode 路径：`manifestFsPath(u8path)` 替换 3 处窄流，中文目录有效清单 `verified`、损坏清单 `FAIL` 退出 1，ASCII 对照与 11 项旧回归 PASS；当时正式包仍缺 `content.json`（v3.5.134 已补），旧版仅在临时副本验证，代码签名仍为未签名，旧 v66/0.97 仅归档。
 
 ## 相对 `v3.5.131-qban` 的变化
 

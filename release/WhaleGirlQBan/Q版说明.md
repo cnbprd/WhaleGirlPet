@@ -7,9 +7,9 @@
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.37 MB，解压后目录约 20 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.4 MB，解压后目录约 20 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
-- 内容：`启动鲸鱼娘.bat`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
+- 内容：`启动鲸鱼娘.bat`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`content.json`（包根内容清单）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
 - 发布版完整回归：`build/qban_v1/_release_e2e.py` 用发布目录的 exe 与默认模型跑 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised），`exit=0`；`wave.log` 含 `Wave: triggered by head pat` 与 `Wave: chain RightArm ready target=(-0.250,0.990,0.081)`，证据在 `build/qban_v1/actions_release/`（含 `actions_sheet.png`、`summary.json`）
 - 中文路径：v3.5.83 起已支持；设置/图集改由 `SDL_IOFromFile` / `SDL_LoadFile` 按 UTF-8 转宽字符读取，实测把发布目录放在中文路径下仍 `Sprite layer: ready` 且 `expression/angry` 卡面可见。仍建议纯英文或数字路径，降低第三方工具/旧版备份误判风险
@@ -21,9 +21,9 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.133 壳（Unicode 内容清单校验）3,826,091 B / SHA-256 `8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；wg3d.dll 仍 `EF7102CF...`
-| 壳 SHA256 | `8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`（`3,826,091 B`，v3.5.133） |
-| 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.134 壳：包根内容清单校验） |
+| 壳 SHA256 | `4969075A697D088DCE9DD4738851987B46A1DA53A00574BB75137B3FC60126C7`（`3,828,345 B`，v3.5.134） |
+| 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
 | 渲染 | 默认 Toon + 1px 描边（`WHALE3D_TOON=0` 切 Standard；`WHALE3D_TOON_OUTLINE_PX=0` 关描边，1–4 选宽度） |
@@ -1065,6 +1065,17 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 正式 QBan 包接入包根 `content.json` 完整性校验（v3.5.134-qban）
+
+v3.5.133 修好了清单读取的 Unicode 路径，但正式 QBan 包仍然没有 `content.json`，每次启动都打印 `Content manifest: absent; legacy asset paths`。原因是清单根固定在 `SDL_GetBasePath()`（即 `3d/`），而 QBan 发布包把 exe 放在 `3d/`、精灵卡面放在同级 `assets/2d_bridge/`（`assets/2d_bridge` 中的 `atlas.png` 与 `manifest.json`），清单不能引用 `3d/` 以上的目录，所以发布包只能跳过校验。
+
+- **缺陷（实测，v3.5.133 壳 `8240388A...`）**：新增 `_probe_content_root_v3634.py`，在临时包根写入合法 `content.json`（3 个文件：`3d/assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/atlas.png`、`assets/2d_bridge/manifest.json`，`cards` 使用真实 18 个 card id）。基线 `root_ascii` 与 `root_cn` 都打印 `Content manifest: absent; legacy asset paths`、窗口正常出现、`PASS=False`：包根清单完全未生效。
+- **修复（只改壳 `hosts/win-shell/main.cpp`）**：新增 `wideFromUtf8()`、`fileExistsUtf8()` 与 `packageRootForBase()`；启动时先按原逻辑校验 exe 所在目录 `3d/content.json`（旧布局优先、保持兼容），若未发现清单，且 exe 目录名恰为 `3d`（大小写不敏感）并且上一级目录存在 `content.json`，再按包根校验一次；包根命中时先打印 `Content manifest: package root=<路径>`，再打印 `Content manifest: verified package hashes`；两处都没有时维持 `absent; legacy asset paths`。另新增 `_write_qban_content_json_v3634.py` 生成正式包根清单，并把 `content.json` 加入 `_rebuild_zip_v3613.py` 的发布文件列表。未改 `content_manifest.cpp`、`wg3d.dll`、模型、设置窗、低打扰、照顾或表情逻辑；备份 `main.cpp.bak_v3634`（`CC33370E873D215AC995C70FA2A3FDF58F86C5C5E23C9978E80D6498A336A6A2`）。
+- **正反实测**（新壳 `4969075A...`）：`root_ascii`、`root_cn`、`legacy_exe`（旧 `3d/content.json` 布局）均 `verified package hashes`、窗口出现、`PASS=True`；`corrupt_cn`（把清单 `model.sha256` 末位改坏）打印 `Content manifest: FAIL (content.json model sha mismatch)`、不创建窗口、退出码 1、`PASS=True`；`absent_ascii` 仍打印 `absent` 并正常启动、`PASS=True`。正式发布目录直接启动：`Content manifest: package root=F:\WhaleGirlPet\release\WhaleGirlQBan\`、`Content manifest: verified package hashes`、窗口出现、退出码 0、`PASS=True`（`actions/release_root_manifest_live_v3634.summary.txt`）。
+- **旧回归**：`_probe_content_manifest_v3633.py` 的 `valid_ascii` 与 `corrupt_cn` 仍 `PASS=True`（旧布局 `3d/content.json` 优先，损坏仍 `FAIL`）；`action_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部完成，日志 `build/qban_v1/run_actions_e2e_v3634.txt`，`actions/summary.json` 已更新。
+- **新资产**：壳 `whale3d.exe` `3,828,345 B / 4969075A697D088DCE9DD4738851987B46A1DA53A00574BB75137B3FC60126C7`；包根 `content.json` `1,477 B / 82AFFA8E0AA1DEB94B9367C21A2F49E8AE0201E156F5844B65167B6A9B232E5B`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；发布 zip 新增 `content.json`（共 17 条目，目录条目 4 + 文件 13）。
+- **边界**：包根回退只在 exe 目录名为 `3d` 且上级确实有 `content.json` 时触发；正式包每次启动会读取并校验 3 个文件哈希（模型约 2.1 MB、图集约 0.38 MB、清单约 5.7 KB），未单独做启动耗时基准；未改引擎/模型/设置/低打扰逻辑；未接入代码签名；旧 v66/0.97 成人线仅归档，不参与当前决策。
+
 ## 非 CP936 Unicode 的存档/日记路径下照顾状态与日记不落盘（v3.5.132-qban）
 
 v3.5.131 修了日志与资源存在性的中文路径，但照顾状态 `care_state.txt` 和日记 `diary.txt` 仍走 `std::getenv("WHALE3D_CARE_FILE"/"WHALE3D_DIARY_FILE"/"APPDATA")` + `std::ifstream` / `std::ofstream` 窄路径。CRT `getenv` 会把环境块从 UTF-16 转成当前 ANSI 代码页（本机 CP936），`🐟` 这类码页外字符变成 `?`；随后窄流按 ANSI 打开变形的路径，写文件静默失败。用户配置目录（`%APPDATA%`）或显式存档/日记路径含这类字符时，照顾数值与日记不会落盘，日志却仍打印 `Care: diary ->` 与 `Care: feed ok`，看起来像已保存。
@@ -1975,6 +1986,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.131 修复中文安装目录下的两处窄路径问题：`fileExists()` 改用 `SDL_IOFromFile` 支持 UTF-8 基目录，避免非 `3d` 工作目录启动时报 `Cooked load failed`；`initLog()` 改用 `moduleLogPathWide()` + `_wgetenv(L"WHALE3D_LOG")` + `_wfopen`，中文目录下 `whale3d.log` 正常生成；中文目录/ASCII 对照四模式 `PASS=True`，十五项旧回归 PASS；只改 `main.cpp`
 - v3.5.132 修复非 CP936 Unicode 路径下照顾状态/日记不落盘：`main.cpp` 通过 `_wgetenv` + `utf8FromWide` 读取 `WHALE3D_CARE_FILE` / `WHALE3D_DIARY_FILE` / `APPDATA` 并用 `CreateDirectoryW` 建目录；`pet_care.h` 用 `std::filesystem::u8path` 打开 4 处流；`🐟存档` 显式路径与 `🐟用户\AppData\Roaming` 默认目录读写及重启加载均 `PASS=True`，十九项旧回归 PASS；只改 `main.cpp` 与 `pet_care.h`
 - v3.5.133 修复中文/非 ANSI 包目录下 `content.json` 被静默判成 absent 的 fail-open：`content_manifest.cpp` 新增 `manifestFsPath`（`std::filesystem::u8path`），3 处窄 `std::ifstream` 改为 `filesystem::path`；中文目录有效清单 `verified`、损坏清单 `FAIL` 退出 1，ASCII 对照与 11 项关键旧回归 PASS；只改 `content_manifest.cpp`
+- v3.5.134 正式 QBan 包接入包根 `content.json`：壳 `main.cpp` 新增 `packageRootForBase()`，旧 `3d/content.json` 未命中时若 exe 目录名为 `3d` 且上级有清单则按包根校验；正式包生成 `content.json`（模型/图集/卡面清单 3 文件 + 18 个 card id）并纳入 zip；基线 `root_ascii`/`root_cn` 均 `absent`（PASS=False），修复后 `root_ascii`/`root_cn`/`legacy_exe`/正式发布目录均 `verified`、`corrupt_cn` 退出 1、`absent_ascii` 正常；旧清单 `valid_ascii`/`corrupt_cn` 与 `action_e2e.py` 8 场景回归通过；只改壳 `main.cpp` 与发布清单
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
