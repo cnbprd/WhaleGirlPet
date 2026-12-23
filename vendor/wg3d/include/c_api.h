@@ -358,10 +358,12 @@ int32_t wg3d_c_runtime_width(const wg3d_runtime* runtime);
 int32_t wg3d_c_runtime_height(const wg3d_runtime* runtime);
 
 /*
- * Advances the runtime clock by delta_seconds (>= 0, finite) and updates every
- * loaded model at the new absolute time. The delta is subdivided into steps of
- * at most 0.05 s (Model::update clamps one call to 50 ms) so clip/emotion
- * clocks follow elapsed seconds even for large steps; delta 0 is a no-op.
+ * Advances the runtime clock by delta_seconds (0 <= delta_seconds <= 60,
+ * finite) and updates every loaded model at the new absolute time. The delta
+ * is subdivided into steps of at most 0.05 s (Model::update clamps one call to
+ * 50 ms) so clip/emotion clocks follow elapsed seconds even for large steps;
+ * delta 0 is a no-op. A delta above 60 s is rejected with 0 and the clock is
+ * left unchanged (0.185: the old subtractive loop hung for huge finite deltas).
  * Returns 1, or 0 on failure.
  */
 int32_t wg3d_c_runtime_advance(wg3d_runtime* runtime, float delta_seconds);

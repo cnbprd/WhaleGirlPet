@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "fddaa2936bd9a72174ccdb2e5281184643c40936",
-  "source_commit_subject": "v0.184.0: harden vec3 normalization, look-at/IK overflow and fade duration conversion",
-  "source_tag": "v0.184.0",
+  "source_commit": "952103af6c992880c2d75fc566b2d6dd712d0494",
+  "source_commit_subject": "v0.185.0: harden DynamicsBody finite overflow and runtime advance loop",
+  "source_tag": "v0.185.0",
   "source_branch": "main",
-  "api_version": "0.184.0",
-  "api_version_int": 18400,
+  "api_version": "0.185.0",
+  "api_version_int": 18500,
   "c_abi_version": 1,
-  "built_at": "2026-12-23T11:59:09+08:00",
+  "built_at": "2026-12-23T13:40:53+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4129342,
-    "sha256": "6287AA601E49A08DE928E83E6EB7D17BE04D95B28BE65EE499A366BC24ED4711"
+    "bytes": 4131390,
+    "sha256": "2B787754758EE5796D3D6B61EFBA8423FD97999D3B557D86267C58F95473AE67"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 633832,
-    "sha256": "269AAAAA3688841809D861109776330F0A441B64706DD74B90D8433D6F71E5B1"
+    "sha256": "18F873D1B0002474E99A20B44DB367A81EE758FAB0AD08BCEC467250BC38B1A2"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
