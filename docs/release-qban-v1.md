@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.106-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.107-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_WAVE=0` 兼容回退下 `greetPending` 永远不消费、导致 ambient 的 glance/perk/sway 永久停摆的问题：v3.5.106 在挥手路径不可用时显式消费/取消启动、托盘与延后问候标志。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,920 B / DB5A224C...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复打盹中在设置窗改选 Walk 并应用、醒来仍回到 Idle 的问题：非模态设置窗在睡眠时通过 `clipCmd` 延后切 clip，但 Walk 分支只打日志没有写入 `napRestoreClip`，醒来无值可恢复。v3.5.107 在睡眠 `clipCmd` 的 walk 分支补写 `napRestoreClip="walk"`。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,432 B / 3E6470DF...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,389,273 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`2584675bbd23279c583ef07a2c6d77900691ca81604a52bd9ec4b38f34540351`
+- 文件：`WhaleGirlQBan_v1.zip`（9,390,333 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`77504d015cb05fd5643161c1111f2e095dc477e359b8a3fa3adc9257468c114a`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 2584675BBD23279C583EF07A2C6D77900691CA81604A52BD9EC4B38F34540351
+# 输出应为 77504D015CB05FD5643161C1111F2E095DC477E359B8A3FA3ADC9257468C114A
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.106-qban` 的变化
+
+- **打盹中设置窗改选 Walk 醒来仍 Idle（只改壳 `main.cpp`）**：
+  - **缺陷**：v3.5.98 非模态设置窗在睡眠中不直接 `Model::setClip()`，而是走 `notifyClipChoice()` → `clipCmd`。睡眠分支对 Walk 只打印 `Clip: deferred while sleeping clip=walk`，没有写 `napRestoreClip`；`holdNapBaseClip()` 又因模型仍是 idle 无从推导，醒来 `restoreNapBaseClip()` 空跑，仍停 Idle。基线 `actions/reg_nap_clip_settings_v3607.summary.txt`：Case A 通过，Case B `wakeB=('idle','open')`、无 `Nap: base clip restored walk`、`PASS=False`。
+  - **修复**：`clipCmd` 的 `names[index] == "walk"` 睡眠分支在日志前写入 `napRestoreClip = "walk"`；idle 分支原有 `clear()` 与托盘切 clip 路径不变。未改引擎/模型。
+  - **修复后**：`actions/bug_napclip_settings_final_v3607.summary.txt`：Case A `wakeA=('idle','open')`，Case B `wakeB=('walk','open')`，出现 `Clip: deferred while sleeping clip=walk` → `Nap: base clip restored walk`，`PASS=True`；回归 `actions/reg_napclip_retoggle_v3607.summary.txt`（`PASS=True`）、`actions/reg_settings_walk_reset_v3607.summary.txt`（`PASS=True`）、`actions/reg_settings_realkbd_v3607.summary.txt`（真实键盘 Shift+Tab 与展开下拉 Enter，`PASS=True`）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,390,333 B / 77504d01...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `459,341 B / C0D48180...`；`whale3d.exe` `3,809,432 B / 3E6470DF60F497D4593C8EED2FAC9912D1C471C05D4926293096CC4032568B6D`；`wg3d.dll`、模型与 v3.5.106 完全相同。
+  - **边界**：只修睡眠中设置窗改选 Walk 的恢复；不改打盹保持 idle 与托盘切 clip 路径；只验 QBan 模型、450×660、单显示器、ASCII 路径；未测多显示器/其它 DPI、三连以上 clip 切换与代码签名。
 
 ## 相对 `v3.5.105-qban` 的变化
 
