@@ -6,7 +6,7 @@
 
 > **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
-> **最新测试版（2026-12-23）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.101-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.101-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,383,966 字节，约 9.37 MB，**未签名**，先核对 `.sha256`）；本版修醒来 0.28 s 缓出窗口内连续两次身体点击被单布尔合并成一次 Circle 粒子的问题：改为计数并按次数恢复粒子，拖拽取消与清醒即时点击语义不变；只改壳 main.cpp，未改引擎 DLL 与模型。
+> **最新测试版（2026-12-23）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.102-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.102-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,384,725 字节，约 9.37 MB，**未签名**，先核对 `.sha256`）；本版修醒来 0.28 s 缓出窗口内第二下头部点击被直接丢弃的问题：`wakePatPending` 改计数并按次数恢复 Heart 与挥手；只改壳 main.cpp，未改引擎 DLL 与模型。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -19,14 +19,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.101-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.102-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.101-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.102-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
   ·
   <a href="https://cnbprd.github.io/WhaleGirlPet/">在线预览</a>
   ·
@@ -49,12 +49,12 @@
 
 ## 下载
 
-**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.101-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.101-qban)（2026-12-23）
+**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.102-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.102-qban)（2026-12-23）
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,383,966 字节，约 9.37 MB，12 个文件 + 目录条目）；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `b56a31d3161c152e4de0ac72166c09d7c56cb4218e6306601b13cb540de62f75`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,384,725 字节，约 9.37 MB，12 个文件 + 目录条目）；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `c9f5f0a9bc80545ad7c5c7076e2fa79728ce9c8274d70d203efa2cd72eae3477`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状见 `feat/v3.3-observe` 分支的 `docs/code-signing.md`。
 
@@ -140,7 +140,7 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 
 ### 方式二：3D 运行（预编译）
 
-3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.101-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.101-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
+3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.102-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.102-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
 
 ```powershell
 # 解压便携包后
