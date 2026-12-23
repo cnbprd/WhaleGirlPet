@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.142-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.143-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗外启动 `.wgm` 丢模型：原样“应用”会隐式切回 QBan；现保留外部模型及真实路径，原样应用不切换，显式选 QBan 仍正常。只改壳 `whale3d.exe`（`3,841,644 B / E11CAC37...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修外部模型与包内模型同名时设置窗误选包内 QBan：旧逻辑按文件名回退先命中第 0 行，导致原样“应用”仍切回包内模型且两行标签相同；现先按全路径全表匹配，并给外部行加 `（外部）` 后缀。只改壳 `whale3d.exe`（`3,841,752 B / 5F373DC5...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,453,934 字节，约 9.45 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`e34b47f8ac0ac7cdf04d719c93def9384bfa3df3a8e89e6030e3707fc118650e`
+- 文件：`WhaleGirlQBan_v1.zip`（9,455,165 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`2ba60d7df26f363acec09e8be9e6ddc33bfcec3b4e31beb10f222074c2bfbf6d`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 E34B47F8AC0AC7CDF04D719C93DEF9384BFA3DF3A8E89E6030E3707FC118650E
+# 输出应为 2BA60D7DF26F363ACEC09E8BE9E6DDC33BFCEC3B4E31BEB10F222074C2BFBF6D
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.141-qban` 的变化
+## 相对 `v3.5.142-qban` 的变化
 
-- **设置窗外启动模型被静默切回 QBan（改 `shell_ui.cpp/shell_ui.h`）**：从 `assets/models` 外启动 `.wgm` 后，旧设置窗下拉只显示 QBan，原样“应用”会切回 QBan（基线 `PASS=False`）。新增 `modelChoicePaths_`，下拉保留外部模型及真实路径，`applySettings()` 按路径映射；新壳 `E11CAC37...` 外部项可见、原样应用保持 `custom_ext.wgm`，显式选 QBan 仍可切换，`PASS=True`；重扫/真实鼠标/键盘/打盹/退出/空投/Unicode/动作 E2E 全通过。新资产：zip `9,453,934 B / e34b47f8...`、sidecar 87 B、说明 `606,316 B / 34AC8AD6...`；其余资产哈希不变。边界：未测同名外部文件并存标签歧义、多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **外部同名模型仍被静默切回包内 QBan（改 `shell_ui.cpp`）**：把 `whale_girl_qban.wgm` 复制到包外并用位置参数启动时，旧壳设置窗显示两行完全相同的 `鲸鱼娘 Q版 · whale_girl_qban.wgm`，默认选中第 0 行包内模型，原样点“应用”仍触发 `In-place model switch requested: ...\assets/models/whale_girl_qban.wgm`（基线 `PASS=False`）。修复：`refreshModelChoices()` 先按 `modelChoicePaths_` 全路径全表匹配选中项，未命中才回退文件名；非 `assets/models/<文件名>` 的行追加 `（外部）` 后缀。新壳 `5F373DC5...` 下拉为包内行 + `（外部）` 行，默认选中外部行；原样应用无 `In-place` 且保持外部项，显式选包内行仍正常切换，`PASS=True`（`_probe_external_model_label_v3643.py`）。备份 `shell_ui.cpp.bak_v3643`（`7FD9391C...`）；回归：v3.5.142 外部唯一文件、v3.5.141 重扫/真实鼠标下拉、键盘/托盘/打盹/退出（`250 ms`）/空投/Unicode/动作 E2E 全通过。新资产：zip `9,455,165 B / 2ba60d7d...`、sidecar 87 B、两份说明 `609,886 B / 6E889B24...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 

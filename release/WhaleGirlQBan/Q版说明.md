@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan） |
-| 壳 SHA256 | `E11CAC375849F5FCECE1173A77B5AE6C82E17BC998DD3039F05366D3BA24BB33`（`3,841,644 B`，v3.5.142） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan；v3.5.143 壳：外部同名模型优先按全路径选中并标注“（外部）”） |
+| 壳 SHA256 | `5F373DC564625D92363C553145BEC3E902A392453B83F4911BDDD407656F8B00`（`3,841,752 B`，v3.5.143） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1065,6 +1065,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 外部模型与包内模型同名时，设置窗仍选中包内 QBan（v3.5.143-qban）
+
+v3.5.142 已让外部启动的模型进入设置窗列表并保留真实路径，但“按文件集恢复选中”的实现有问题：选中项匹配在同一个循环里先按全路径、后按文件名回退，包内 QBan 排在第 0 行且文件名与外部同名文件相同，于是第 0 行的文件名回退先命中并结束了匹配；结果外部同名模型虽在列表中，默认仍选中包内 QBan，原样点“应用”会切回包内模型，而且两行标签完全相同、无法区分。
+
+- **缺陷（实测，v3.5.142 壳 `E11CAC37...`）**：新增 `_probe_external_model_label_v3643.py`，在临时目录把包内 `whale_girl_qban.wgm` 再复制一份到 `outside/whale_girl_qban.wgm` 并通过位置参数启动，日志确认 `Model loaded: ...\outside\whale_girl_qban.wgm`。打开设置窗后下拉为 `['鲸鱼娘 Q版 · whale_girl_qban.wgm', '鲸鱼娘 Q版 · whale_girl_qban.wgm']`（两行同字），`selected_index=0`、选中项无外部标记；不操作控件原样点“应用”日志出现 `In-place model switch requested: ...\assets/models/whale_girl_qban.wgm` 并切到包内 QBan，`PASS=False`。
+- **修复**：`shell_ui.cpp` 的 `refreshModelChoices()` 改为先把当前选中项按全路径在 `modelChoicePaths_` 全表匹配，全部未命中才退回按文件名匹配；重建下拉标签时，若某行真实路径不等于 `<assetBase>/assets/models/<显示文件名>`，追加 `（外部）` 后缀，使外部队列与包内同名模型可区分。备份 `shell_ui.cpp.bak_v3643`（`7FD9391C...`）；本版只改此文件。
+- **正反实测（新壳 `5F373DC5...`）**：同一探针中外部队列模型启动后，下拉为 `['鲸鱼娘 Q版 · whale_girl_qban.wgm', '鲸鱼娘 Q版 · whale_girl_qban.wgm（外部）']`，`selected_index=1`、选中项带 `（外部）`；原样点“应用”后日志仍为 `Settings applied: model=whale_girl_qban.wgm ... ok=1` 且没有 `In-place model switch requested`，选中项保持外部行；随后显式选第 0 行（包内 QBan）再点“应用”，日志出现 `In-place model switch requested: ...\assets/models/whale_girl_qban.wgm`，选中切到不带后缀的包内行，外部行仍带 `（外部）` 保留在列表中，`PASS=True`。回归：v3.5.142 外部唯一文件、v3.5.141 下拉重扫、真实鼠标展开下拉、设置窗键盘下拉、托盘同步、打盹裁剪、打盹中切 `realistic_v33.wgm` 保持闭眼、设置窗打开时托盘退出（`250 ms`）、顶部边缘/正常空投、Unicode 场景 JSON 全 `PASS=True`；`action_e2e.py` 退出 0。
+- **边界**：只改设置窗模型下拉的选中优先级与外部行标签，不改模型加载/切换、Clip/Face/Animator、打包资产、启动器与低打扰；外部模型探针仍用复制 QBan 模型，未新增真正不同的外部模型文件；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+
 ## 外部路径启动的模型在设置窗里消失，点“应用”被静默切回 QBan（v3.5.142-qban）
 
 壳支持从命令行位置参数加载 `assets/models` 目录之外的 `.wgm`。设置窗的“模型”下拉只枚举 `<assetBase>/assets/models/*.wgm`，且 `applySettings()` 把下拉行号映射回 `<assetBase>/assets/models/<文件名>`；因此从外部路径启动时，设置窗默认选中并显示 QBan，用户哪怕只改过渡/动画后点“应用”，也会因为“看似没改模型”而重新加载 QBan，外部模型被悄悄替换。
@@ -2068,6 +2077,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.140 顶部边缘空投不再假落地：`DropInState::step()` 在 `targetY <= launchY` 时原地落位并打印 `drop: landed in place ... (no fall room)`，不调用 `onLand()`；基线 0 px 坠落仍 `impact=87 px/s`、`squash impulse=0.35`、`PASS=False`，修复后无冲量/粒子且 `PASS=True`，正常空投仍 `impact=2253 px/s`、`squash impulse=1.00`，设置窗打开时托盘退出 238 ms 实测通过
 - v3.5.141 设置窗模型下拉即时发现新模型：`shell_ui.cpp` 新增 `refreshModelChoices()`，`CBN_DROPDOWN` 时重扫 `assets/models/*.wgm` 并保留当前选中项；基线新增 `zz_probe_model_refresh.wgm` 后下拉仍 2 项 `PASS=False`，修复后展开即 3 项并可见新模型、删除后回到 2 项，选中项 `写实 v45` 始终保留，`PASS=True`；设置/打盹/键盘下拉/动作回归全 PASS
 - v3.5.142 设置窗保留外部启动模型：`shell_ui.cpp` 增加 `modelChoicePaths_` 与 `normalizedFsPath()/sameFsPath()`，`refreshModelChoices()` 收录当前外部模型真实路径，`applySettings()` 按路径映射而不是拼 `assets/models/<文件名>`；基线外部启动 `custom_ext.wgm` 后下拉只显示 QBan、原样应用日志切回 QBan `PASS=False`，修复后外部模型显示并选中、原样应用不切换，显式选 QBan 仍可切换，`PASS=True`；新模型重扫/真实鼠标下拉/设置键盘/打盹/退出/空投/Unicode/动作回归全 PASS
+- v3.5.143 外部同名模型不再误选包内行：`refreshModelChoices()` 先按全路径全表匹配、再回退文件名，并给非 `assets/models` 行加 `（外部）` 后缀；基线外部同名 `whale_girl_qban.wgm` 启动时两行标签相同、默认选中包内第 0 行、原样应用触发 `In-place` 切回包内 QBan `PASS=False`；修复后外部行选中并标注、原样应用不切换，显式选包内行仍正常切换，`PASS=True`
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
