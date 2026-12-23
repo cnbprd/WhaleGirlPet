@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.109-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.110-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版补齐全屏自动隐藏期间设置窗的二次状态切换：已隐藏的设置窗可被托盘再次显式打开并置前，全屏中显式重开后切回全屏应用会再次隐藏。只改壳 `hosts/win-shell/shell_ui.cpp` 与 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,513 B / 5B0F2EE8...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复托盘单击待定期间右键打开菜单时，延迟单击定时器在菜单中触发并把桌宠隐藏的问题：右键按下/菜单打开前取消待定单击。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,513 B / 282B554D...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,394,218 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`18f5ac2ec7b27c043f7d5ca1c041c4b86fa00f172e131113685781786949b999`
+- 文件：`WhaleGirlQBan_v1.zip`（9,395,458 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`4b57bac39c9040d68fcca2e70dbb313c8ec24ee2cfc1985b022645533c527c5d`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 18F5AC2EC7B27C043F7D5CA1C041C4B86FA00F172E131113685781786949B999
+# 输出应为 4B57BAC39C9040D68FCCA2E70DBB313C8EC24EE2CFC1985B022645533C527C5D
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.109-qban` 的变化
+
+- **托盘单击待定期间右键打开菜单，待定单击在菜单中触发隐藏桌宠（只改壳 `shell_ui.cpp`）**：
+  - **缺陷**：托盘单击为避免和双击设置冲突，会在 `WM_LBUTTONUP` 后启动系统双击时间（本机 500 ms）定时器；右键打开菜单分支没有取消这个待定单击，`TrackPopupMenu` 模态循环继续派发 `WM_TIMER`，于是单击在菜单还开着时触发 `setWindowVisible`，桌宠被隐藏且菜单关闭后仍隐藏。基线 `actions/bug_tray_single_then_menu_baseline_v3610.summary.txt`：`pending_ok=True menu_fg=True double_click_ms=500 single_toggle_fired_while_menu=True visible_while_menu=False visible_after=False PASS=False`。
+  - **修复**：托盘回调新增 `cancelPendingSingleClick()`；收到 `WM_RBUTTONDOWN` 时提前取消（避免长按右键时先触发），`WM_RBUTTONUP`/`WM_CONTEXTMENU` 打开菜单前再取消，`KillTimer(kTraySingleClickTimer)` + 清空 `trayClickPending_`，记录 `Tray: single-click cancelled (menu button/menu opened)`。单击延迟、双击开设置、全屏菜单让位逻辑不变。
+  - **修复后**：`actions/bug_tray_single_then_menu_final_v3610.summary.txt`：`pending_ok=True menu_fg=True single_toggle_fired_while_menu=False visible_while_menu=True visible_after=True PASS=True`；回归 `actions/reg_tray_dbl_flicker_v3610.summary.txt`（双击开设置/单击延迟/隐藏后双击 `PASS=True`）、`actions/reg_tray_dbl_hidden_v3610.summary.txt`（`after_up=0 after_close=1 PASS=True`）、`actions/reg_fullscreen_menu_v3610.summary.txt`（全屏菜单期间窗口保持隐藏、ESC 后前台还给全屏窗口、退出恢复）均通过。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,395,458 B / 4b57bac3...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `472,530 B / BC8BD80A...`；`whale3d.exe` `3,809,513 B / 282B554DD84FA7287AD8A0E7CC3621C0B81C8E5D3EDF3ED6B4E2A11D14DB2DDF`；`wg3d.dll`、模型与 v3.5.109 完全相同。
+  - **边界**：只覆盖 QBan 模型、450×660、本机双击时间 500 ms；托盘点击由 `WM_APP+42` 的 `WM_LBUTTONUP`/`WM_RBUTTONUP` 消息模拟，未用物理鼠标点真实托盘图标；未测不同系统双击时间、触摸输入、Explorer 通知版本差异、全屏中「单击后立即右键」与多显示器/混合 DPI、代码签名。
 
 ## 相对 `v3.5.108-qban` 的变化
 
