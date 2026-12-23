@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.98-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.99-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗模态阻塞：`ShellUi::showSettings()` 原先在创建窗口后跑嵌套 `GetMessageW` 循环，设置窗打开期间主帧循环停摆，不渲染也不处理 UDP 情绪（回下载/本地基线设置窗保持 2.29 s 期间 `fps` 行 0、`Emotion: happy` 0）；v3.5.98 改为非阻塞设置窗并保留 `Tab`/`Enter`/`Esc` 键盘导航，主宠物窗口仍保持禁用直到关闭设置，打盹/躺睡时设置窗应用表情/clip 改走原子命令延后。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型与运行行为（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,806,748 B / B1C5A87D...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版不改表情/照顾行为，只提升惊讶情绪排查日志：实测单发 `surprised@0.90` 后引擎会持续保持惊讶 morph 直到 `neutral@0` 释放，此前 `emotion=0.000 face=open` 的照顾日志缺少情绪名与命令强度，容易误判成“幽灵情绪”；v3.5.99 在照顾入口/到期的 kept-active 日志补上 `name=surprised cmd=0.90` 并补注释说明单包保持语义，`emotionFaceActive()` 判定不变。只改壳 `hosts/win-shell/main.cpp` 日志与注释，未改引擎 DLL、模型与运行行为（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,806,360 B / 6742F92F...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,380,619 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`9efeb3582157b008f6dfac1b6ac479a3c1e00f826f493d264bf6156341d4ecad`
+- 文件：`WhaleGirlQBan_v1.zip`（9,382,422 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`1c1201faab8f8efc69f335830e9bc55f6a642f5b1ebaa82c51e710094f4fc9a6`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 9EFEB3582157B008F6DFAC1B6AC479A3C1E00F826F493D264BF6156341D4ECAD
+# 输出应为 1C1201FAAB8F8EFC69F335830E9BC55F6A642F5B1EBAA82C51E710094F4FC9A6
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,16 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.98-qban` 的变化
+
+- **活跃 surprised 的照顾日志省略情绪名与命令强度，易误判为幽灵情绪（只改壳 `main.cpp` 日志与注释）**：
+  - **前提核验**：实测单发 `surprised@0.90` 后 1.7 s 及喂食后 1.6 s 抓帧仍是明显惊讶脸，发 `neutral@0` 后才回基础 `open`；引擎 `morphSurpriseTarget` 会保持到新命令，`releaseMs` 只在目标归零后控制淡出。因此 `emotionFaceActive()` 追踪最近命令强度符合语义，**不修**该判定；旧探针 `actions/bug_surprised_stale_care_baseline_v3599.summary.txt` 的 `PASS=False` 是“单包应自然衰减”的错误假设，`actions/diag_surprised_hold_v3599.summary.txt` 与 `actions/diag_surprised_hold_v3599_face_sheet.png` 已推翻。
+  - **缺陷**：旧照顾入口/到期日志只打 `emotion=0.000 face=open`，而 `emotionIntensity()` 只反映正向微笑层、`faceName()` 不返回 `surprised`，排查时看不到当前持有 surprised 与命令强度 0.90。基线 `actions/bug_surprised_care_log_baseline_v3599.summary.txt`：入口/到期日志均缺少 `name`/`cmd`，`entry_ok=False expiry_ok=False PASS=False`。
+  - **修复**：`Face: care entry kept active emotion` 与 `Face: care expiry kept active emotion` 增加 `name=<emotionName> cmd=<lastEmotionCommandIntensity>`，并在 `emotionFaceActive()` 上方补单包保持注释；未改判定条件、情绪/照顾/表情行为，未改引擎/模型。
+  - **修复后**：`actions/bug_surprised_care_log_v3599.summary.txt`：入口 `name=surprised cmd=0.90 care=smile`、到期 `name=surprised cmd=0.90 care=smile rest=open`，`PASS=True`；`actions/reg_v3599_manual_face_surprised.summary.txt`（惊讶中选 Open 后喂食显示 smile 并按时回 open）与 `actions/reg_v3599_surprised_nap_wake_care.summary.txt`（惊讶中打盹→醒来→喂食）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,382,422 B / 1c1201fa...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `435,697 B / DDAFB867...`；`whale3d.exe` `3,806,360 B / 6742F92FE7DEC7394052033BF98210AF743132E75C03D40EE1039E16FC09DE22`；`wg3d.dll`、模型与 v3.5.98 完全相同。
+  - **边界**：行为与 v3.5.98 完全一致，单包 `surprised` 仍持续到 `neutral@0` 释放；本版只提升日志可诊断性，不调 `surprised` 视觉强度，不扩照顾优先级；只验 450×660、QBan 模型、`open` 偏好、单显示器；未复测真实键盘、多显示器/其它 DPI 或代码签名。
 
 ## 相对 `v3.5.97-qban` 的变化
 

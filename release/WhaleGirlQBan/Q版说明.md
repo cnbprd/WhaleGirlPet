@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.98 壳（设置窗非模态）3,806,748 B / SHA-256 `B1C5A87D466BC2C7896DA1A4B913AC2022A3C2FDC8A05C32576F11345EE2DCCC`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
-| 壳 SHA256 | `B1C5A87D466BC2C7896DA1A4B913AC2022A3C2FDC8A05C32576F11345EE2DCCC`（`3,806,748 B`，v3.5.98） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.99 壳（惊讶照顾日志补情绪名/强度）3,806,360 B / SHA-256 `6742F92FE7DEC7394052033BF98210AF743132E75C03D40EE1039E16FC09DE22`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 SHA256 | `6742F92FE7DEC7394052033BF98210AF743132E75C03D40EE1039E16FC09DE22`（`3,806,360 B`，v3.5.99） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,18 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 活跃 surprised 的照顾日志省略情绪名与命令强度，易误判为幽灵情绪（v3.5.99-qban）
+
+本轮先按“单发 `surprised@0.90` 后 release 420 ms 会自然衰减，`emotionFaceActive()` 却仍为真”的假设写了探针。实测推翻了这个前提：`Model::applyEmotion("surprised", 0.9)` 把 `morphSurpriseTarget` 设为 0.9，`releaseMs` 只在目标降到 0 后控制淡出速度；没有收到 `neutral@0` 等新命令时，惊讶睁眼/张嘴/抬眉的 morph 会一直保持，并非“链路通了但壳状态残留”。抓帧对比（`actions/diag_surprised_hold_v3599_face_sheet.png`）中，发 `surprised@0.90` 后 1.7 s 及喂食后 1.6 s 仍是明显惊讶脸，发 `neutral@0` 后才回落基础 `open`。因此 `emotionFaceActive()` 对 `surprised` 追踪最近命令强度是符合引擎语义的，本轮**不修改**该判定，也不把喂食被 `care entry kept active emotion` 跳过当作行为缺陷。
+
+真正遗留的是诊断信息缺失：旧日志只打印 `emotion=0.000 face=open`，而 `emotionIntensity()` 只反映正向微笑层、`faceName()` 不返回 `surprised`，排查时看不到“当前持有的是 surprised、命令强度 0.90”，这正是本轮误判的直接来源。v3.5.99 在 `Face: care entry kept active emotion` 与 `Face: care expiry kept active emotion` 两条日志中补充 `name=<emotionName>` 与 `cmd=<lastEmotionCommandIntensity>`，并在 `emotionFaceActive()` 上方注明单包保持语义；未改判定条件、未改情绪/照顾/表情行为，未改引擎 DLL 与模型。
+
+- **缺陷（实测，v3.5.98 壳 `B1C5A87D...`）**：`actions/bug_surprised_care_log_baseline_v3599.summary.txt`：单发 `surprised@0.90` 等待 1.7 s 后喂食，入口日志 `Face: care entry kept active emotion (emotion=0.000 face=open care=smile)`、到期日志 `Face: care expiry kept active emotion (emotion=0.000 face=open care=smile rest=open)`，缺少情绪名与命令强度，`entry_ok=False expiry_ok=False PASS=False`。
+- **前提核验**：`actions/diag_surprised_hold_v3599.summary.txt` 记录 1.7 s 后 `face=open` 但抓帧仍为惊讶 morph，喂食不改变惊讶脸；`neutral@0.0` 后 `Face: restored open after emotion release (pref=open)`。旧 `actions/bug_surprised_stale_care_baseline_v3599.summary.txt` 的 `PASS=False` 是探针把“单包应自然衰减”写进断言造成的假阳性，不是产品缺陷。
+- **修复**：`hosts/win-shell/main.cpp` 两条 kept-active 日志加 `name=%s cmd=%.2f`，并补充单包保持语义注释；壳 `whale3d.exe` 新 `3,806,360 B / 6742F92FE7DEC7394052033BF98210AF743132E75C03D40EE1039E16FC09DE22`（`wg3d.dll` 仍为 v3.5.81 `7AC4BC8B...`、QBan 模型 `B8D0FB5E...` 未动）。
+- **正反实测**：`actions/bug_surprised_care_log_v3599.summary.txt`：入口 `name=surprised cmd=0.90 care=smile`、到期 `name=surprised cmd=0.90 care=smile rest=open`，`PASS=True`；`actions/reg_v3599_manual_face_surprised.summary.txt`（惊讶中手动选 Open 后喂食显示 `smile` 并按时回 `open`）与 `actions/reg_v3599_surprised_nap_wake_care.summary.txt`（惊讶中打盹→醒来→喂食）均 `PASS=True`。
+- **边界**：行为与 v3.5.98 完全一致，仍保持“单包 `surprised` 持续到 `neutral@0` 释放”的协议语义；本版只提升日志可诊断性，不调整 `surprised` 视觉强度，不扩照顾优先级；只验证 450×660、QBan 模型、`open` 偏好、单显示器；未复测真实键盘、多显示器/其它 DPI 或代码签名。
+
 ## 设置窗模态循环冻结主循环，打开期间停止渲染且 UDP 情绪不响应（v3.5.98-qban）
 
 `ShellUi::showSettings()` 原先在 `CreateWindowExW` 后自己跑一个嵌套 `GetMessageW` 模态循环，主帧循环被整体阻塞：设置窗打开期间不再渲染、不再输出 `fps` 日志、UDP 情绪包也不处理；关闭设置后的首个性能统计帧 `frame_last_ms` 约 860 ms（只是主循环停摆期间的时间差）。v3.5.98 将设置窗改为非阻塞：`showSettings()` 创建并显示窗口后立即返回，主循环继续渲染与处理 UDP/环境/照顾逻辑；主宠物窗口仍 `EnableWindow(FALSE)` 保持模态输入语义，关闭时恢复。为保留键盘导航，给设置窗子控件装了轻量子类，仅把 `Tab`/`Enter`/`Esc`（下拉框未展开时）交给 `IsDialogMessageW`，方向键仍由控件自身处理（避免抢走下拉开框选值）；下拉展开时按键交还控件。另在打盹/躺睡时从设置窗点「应用」不再直接写模型 clip/face，而是走既有 `clipCmd`/`faceCmd` 原子命令由主循环延后处理（日志 `Face: deferred while sleeping face=... (settings)`），避免非模态后眼皮被设置窗直接顶开或睡姿下切 walk。仅改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型与主循环源代码。
@@ -1597,6 +1609,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.96 托盘双击消抖：第一次 `WM_LBUTTONUP` 不再立即翻转可见性，改为 `GetDoubleClickTime()`（约 500 ms） `WM_TIMER` 到期后才切单击；`WM_LBUTTONDBLCLK` 取消定时器直接打开设置，消除双击时桌宠瞬时隐藏/闪现；探针修复前可见/隐藏态 `after_up` 分别为 `0/1`（`PASS=False`），修复后 `1/0`（`PASS=True`）；真实鼠标 hidden/visible/single 三组回归符合预期；旧 tooltip/键盘/DND 回归 PASS；只验 450×660 QBan、本机托盘 rect、未录屏测肉眼闪动、未验 150×220/多显示器/其它 DPI；未动 `surprised` 与代码签名
 - v3.5.97 发布 sidecar 同源：`_rebuild_release_zip.py` 重建 zip 后自动重算并写回 `WhaleGirlQBan_v1.zip.sha256`，修复 `Q版说明.md`/壳变化后 sidecar 仍停在上一版哈希的问题；探针修复前 `STALE True PASS False`，修复后 `STALE False PASS True`，回下载包复验同样通过；只改发布脚本与说明，未改壳/引擎/模型，未测 sidecar 写入失败场景；未动 `surprised` 表现与代码签名
 - v3.5.98 设置窗非模态：`showSettings()` 移除嵌套 `GetMessageW`，设置窗改为非阻塞并用子类转发 `Tab`/`Enter`/`Esc` 保留键盘导航；修复打开设置期间主循环停摆（`fps_during=0`、UDP `happy` 不响应），关闭后 `max_frame_last_ms` 从 860.03 降至 26.85；睡眠中设置窗应用表情/clip 改走原子命令延后，避免睡眼被顶开；键盘/Tab/方向键/关闭设置/打盹设置/状态行/托盘同步回归 PASS；只改壳 `shell_ui.cpp`，未改引擎/模型；未测真实键盘 Shift+Tab、下拉展开 Enter、150×220、多显示器/其它 DPI；未动 `surprised` 与代码签名
+- v3.5.99 惊讶照顾日志可诊断性：单发 `surprised@0.9` 实测为引擎持续保持（直到 `neutral@0` 才释放），判定 `emotionFaceActive()` 追踪命令强度符合语义，未改行为；仅给照顾入口/到期 kept-active 日志补 `name=surprised cmd=0.90`，避免 `emotion=0.000 face=open` 被误读成幽灵情绪；手动表情/打盹醒来照顾回归 PASS；只改壳 `main.cpp` 日志与注释，未动引擎/模型；未调 `surprised` 视觉强度与代码签名
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
