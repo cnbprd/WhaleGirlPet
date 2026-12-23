@@ -164,14 +164,18 @@ public:
     // Gameplay/dynamics hook: add a local rotation offset to a named node.
     // The offset is composed after the animation sample on every update, and
     // is cleared by clearNodeRotation(). A node baked as a matrix (hasMatrix)
-    // cannot be offset and returns false. Values are normalized; a zero
-    // quaternion is rejected.
+    // cannot be offset and returns false. Values are normalized (in double
+    // precision since 0.183 so large finite quaternions do not overflow); a
+    // zero quaternion is rejected.
     bool setNodeRotation(const std::string& name, float x, float y, float z, float w);
     bool clearNodeRotation(const std::string& name);
     void clearNodeRotations();
     // v0.168: local rotation override on a self-skeleton (wgm) joint, composed
     // after clip/animation sampling and before skinning. Unlike setNodeRotation
     // (scene nodes only) this reaches the selfSkel joints used by QBan's body.
+    // v0.183: names use the same loose rule as jointPosition/projectJoint
+    // (case-insensitive, "mixamorig:" prefix optional) and large finite
+    // quaternions normalize in double precision instead of collapsing.
     bool setSelfJointRotation(const std::string& name, float x, float y, float z, float w);
     bool clearSelfJointRotation(const std::string& name);
     void clearSelfJointRotations();
@@ -213,6 +217,8 @@ public:
     // v3.3 decouple step 6: the node's world matrix is passed in instead of
     // being implied by a fixed root transform, so one model can be drawn at
     // several places (or several models side by side) from the same pose.
+    // v0.183: a NULL or non-finite viewProjection/modelMatrix is ignored
+    // before any GL submission or lastViewProj/lastModel cache update.
     void draw(const float viewProjection[16], const float modelMatrix[16]);
     void draw(const float viewProjection[16], const float modelMatrix[16],
               const DrawParams& params);
@@ -254,6 +260,8 @@ public:
     // grouped submit; the plain draw() path is unchanged.
     // Only a single-node, single-mesh, unskinned model is safe: the instanced
     // path intentionally ignores node-local transforms and skinning.
+    // v0.183: NULL or non-finite viewProjection / instance matrices return 0
+    // without submitting GL work.
     bool canDrawInstanced() const;
     int drawInstanced(const float viewProjection[16],
                       const float* instanceMatrices, int instanceCount,
@@ -294,6 +302,8 @@ public:
     // ("mixamorig:Head" and "Head" both resolve). Returns false before the first
     // draw, for unknown names, or when the joint is behind the camera. One frame
     // behind by nature: the host calls it after draw() and uses it next frame.
+    // v0.183: also returns false without touching ndcX/ndcY/ndcZ when the
+    // projected result overflows to a non-finite value.
     bool projectJoint(const char* jointName, float& ndcX, float& ndcY,
                       float* ndcZ = nullptr) const;
     // Model-space counterpart (0.72.0): the named joint's translation from the

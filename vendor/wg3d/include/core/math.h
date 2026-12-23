@@ -125,9 +125,15 @@ inline Mat4 matFromQuat(float x, float y, float z, float w) {
 }
 
 inline Quat quatNormalize(Quat q) {
-    const float len = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
-    if (len < 1e-8f) return Quat{0.0f, 0.0f, 0.0f, 1.0f};
-    return Quat{q.x / len, q.y / len, q.z / len, q.w / len};
+    // v0.183: normalize in double. Squaring four large finite floats (e.g.
+    // 1e20) overflows float to Inf; the old length check then missed the
+    // zero case and divided to (0,0,0,0), which silently collapsed a valid
+    // rotation to identity downstream.
+    const double dx = q.x, dy = q.y, dz = q.z, dw = q.w;
+    const double len = std::sqrt(dx * dx + dy * dy + dz * dz + dw * dw);
+    if (!std::isfinite(len) || len < 1e-8) return Quat{0.0f, 0.0f, 0.0f, 1.0f};
+    return Quat{(float)(dx / len), (float)(dy / len),
+                (float)(dz / len), (float)(dw / len)};
 }
 
 inline Quat quatSlerp(Quat a, Quat b, float t) {

@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "ab9939c77afcbe0d6b4fb19b077378b51da861e3",
-  "source_commit_subject": "release: v0.182.0 pickJoint null-deref/nonfinite pick + triggerBlink nonfinite hardening",
-  "source_tag": "v0.182.0",
+  "source_commit": "1699d4a0e4e6c374bee4768c3284464d6680c7a9",
+  "source_commit_subject": "v0.183.0: harden quaternion normalization, runtime view_projection, projectJoint and draw matrix guards",
+  "source_tag": "v0.183.0",
   "source_branch": "main",
-  "api_version": "0.182.0",
-  "api_version_int": 18200,
+  "api_version": "0.183.0",
+  "api_version_int": 18300,
   "c_abi_version": 1,
-  "built_at": "2026-12-23T08:30:55+08:00",
+  "built_at": "2026-12-23T10:28:27+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4123086,
-    "sha256": "C71B62422629A95C97FA12133E7E4BE9322D3282F9EE5E38BD2625B0A91FFF94"
+    "bytes": 4127738,
+    "sha256": "F922EECB0E25A002BE5E4A43DD839A7EDF3D18C3309629EB25516135FB3DD370"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 633832,
-    "sha256": "AFC9548723F4C478EFC5897E9E64D203D876F8DC897D1D46F7FE77299B77DE21"
+    "sha256": "779A101D6814A42E92054FB17202DC86C4C0168772A65A2FFC23C0487B3CAC74"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
