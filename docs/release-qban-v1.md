@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.108-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.109-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复全屏自动隐藏只藏主窗、非模态设置窗仍悬在全屏应用上方的问题：`ShellUi::setAutoHidden()` 现在同步隐藏设置窗，退出全屏时以 `SW_SHOWNA` 无激活恢复同一窗口。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,432 B / BCD9B923...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版补齐全屏自动隐藏期间设置窗的二次状态切换：已隐藏的设置窗可被托盘再次显式打开并置前，全屏中显式重开后切回全屏应用会再次隐藏。只改壳 `hosts/win-shell/shell_ui.cpp` 与 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,513 B / 5B0F2EE8...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,391,751 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`a40a297d925435123cc1301fd5bf492f6720a6dc3cfc322e16b183e5df2cfb61`
+- 文件：`WhaleGirlQBan_v1.zip`（9,394,218 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`18f5ac2ec7b27c043f7d5ca1c041c4b86fa00f172e131113685781786949b999`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 A40A297D925435123CC1301FD5BF492F6720A6DC3CFC322E16B183E5DF2CFB61
+# 输出应为 18F5AC2EC7B27C043F7D5CA1C041C4B86FA00F172E131113685781786949B999
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.108-qban` 的变化
+
+- **全屏自动隐藏期间设置窗的重开/重藏缺口（改壳 `shell_ui.cpp` + `main.cpp`）**：
+  - **缺陷**：v3.5.108 只在全屏自动隐藏状态切换时处理设置窗。① 设置窗已被全屏隐藏后，用户在仍全屏时再次通过托盘打开，`showSettings()` 的已有窗口分支只调 `SetForegroundWindow`，不显示隐藏窗口，重开无效；② 全屏应用已在前台时显式新开设置窗，之后点击切回全屏应用，`fs` 仍为 true，主循环不再次调 `setAutoHidden`，设置窗继续压在全屏窗口上方。基线 `actions/bug_fullscreen_settings_reopen_baseline_v3609.summary.txt`：`fullscreen=True hidden_during_fs=True reopened=False fg_is_settings=False PASS=False`；`actions/bug_fullscreen_settings_reentry_baseline_v3609.summary.txt`：`fullscreen=True main_hidden=True settings_hidden_after_return=False PASS=False`。
+  - **修复**：`ShellUi::setAutoHidden()` 对设置窗可见性做幂等同步（主窗状态未变也不提前 return）；`showSettings()` 对已存在但隐藏的同一窗口先 `ShowWindow(SW_SHOW)` 并记录 `Settings: re-shown after fullscreen auto-hide`，再 `forceForeground()`；首次新建设置窗也改用 `forceForeground()`；`main.cpp` 低打扰轮询在 `externalFullscreenFg`（前台仍是外部全屏窗口）时即使 `fs` 状态未变也重复 `ui.setAutoHidden(true)`，把设置窗再藏起来。
+  - **修复后**：`actions/bug_fullscreen_settings_reopen_final_v3609.summary.txt`：`fullscreen=True hidden_during_fs=True reopened=True fg_is_settings=True PASS=True`；`actions/bug_fullscreen_settings_reentry_final_v3609.summary.txt`：`fullscreen=True main_hidden=True settings_hidden_after_return=True PASS=True`；v3.5.108 原场景 `actions/bug_fullscreen_settings_final_v3609.summary.txt` 仍 `settings_during_fs=False restore=True settings_restored=True settings_closed=True PASS=True`。回归 `actions/reg_fullscreen_tray_show_v3609.summary.txt`、`actions/reg_fullscreen_menu_v3609.summary.txt`、`actions/reg_settings_exit_v3609.summary.txt`（`exited=True rc=0 settings_alive=False PASS=True`）、`actions/reg_settings_kbd_v3609.summary.txt`（真实键盘操作设置窗 `PASS=True`）全部通过。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,394,218 B / 18f5ac2e...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `468,597 B / D5F581FA...`；`whale3d.exe` `3,809,513 B / 5B0F2EE8CBB27D21A067562A1EDBFBF773C4A4CD3426D04EECDB073DED1537FD`；`wg3d.dll`、模型与 v3.5.108 完全相同。
+  - **边界**：只覆盖 QBan 模型、450×660、单显示器 1920×1080、置顶无边框 Tk 窗口模拟全屏；托盘路径由 `PostMessage 1003` 触发，非物理托盘双击；未测独占全屏游戏、多显示器/混合 DPI、设置窗隐藏期间被外部关闭的极端时序与代码签名。
 
 ## 相对 `v3.5.107-qban` 的变化
 
