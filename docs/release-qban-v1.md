@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.112-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.113-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复空投落地时把用户手选的 Walk 动画重置为 Idle 的问题：删除 `dropIn.onLand` 里从旧漫步切 clip 时代遗留的 walk→idle 重置（当前漫步已是 gait blend）。只改壳 `hosts/win-shell/main.cpp`，未改 `shell_ui.cpp`、引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,513 B / 58A80829...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复启动自动问好挥手进行中开启免打扰（或进入输入区/全屏）时，自动问候仍继续挥手到 1.8 秒自然结束的问题：给启动自动问候加 `waveAutoGreeting` 标记，`quietNow` 为真时立即取消并沿用 0.50 秒 IK 淡出；用户显式触发的托盘问候、摸头、照顾陪玩挥手不受影响。只改壳 `hosts/win-shell/main.cpp`，未改 `shell_ui.cpp`、引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,769 B / CD63F142...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,397,183 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`7912e93fe0a10b7c172e44ed5cd62f2926b44d10a070551f65330351af406bb6`
+- 文件：`WhaleGirlQBan_v1.zip`（9,397,320 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`69c3964c7da633386fba21a680ff92a7180e078a220a1f465a1bbe4df4981132`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 7912E93FE0A10B7C172E44ED5CD62F2926B44D10A070551F65330351AF406BB6
+# 输出应为 69C3964C7DA633386FBA21A680FF92A7180E078A220A1F465A1BBE4DF4981132
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.112-qban` 的变化
+
+- **启动自动问好挥手进行中开启免打扰不取消（只改壳 `main.cpp`）**：
+  - **缺陷**：4 秒启动问候触发后写 `waveUntil = t + 1.8f` 并打 `Wave: triggered by greeting`，但低打扰只检查 4 秒触发点，触发后没有 `waveUntil` 取消路径。自动问好挥手已经开始或爱心已飘出时，用户马上开启 DND（或进入输入区/全屏），这只主动挥手仍会继续到 1.8 秒自然结束。基线（v3.5.112 壳 `58A80829...` 从旧 zip 解压）`actions/bug_dnd_cancel_greeting_wave_baseline_v3613.summary.txt`：`greeted=True dnd_on=True cancel_logged=False positive_after=1 PASS=False`，开 DND 后第一帧 trace 仍 `wave_left=0.73 hand=1`，无 `Wave: cancelled` 日志；DND 下显式托盘问候 `0.87` 正常。
+  - **修复**：新增 `bool waveAutoGreeting = false;`，只在 4 秒启动问候触发时置 true；托盘问候、摸头、照顾陪玩、延迟摸头、延迟托盘问候以及 nap/lie/drop/spin/jump 取消处清零。`quietNow` 计算后每帧检查，若 `waveAutoGreeting && quietNow` 且 `t < waveUntil`，立即 `waveUntil = t` 并打 `Wave: cancelled (low-disturb dnd=… typing=… fullscreen=…)`；沿用现有 0.50 秒 IK 权重淡出收臂，不硬切姿势或抢焦点。显式托盘「打个招呼」、摸头、照顾陪玩仍可用。
+  - **修复后**：`actions/bug_dnd_cancel_greeting_wave_final_v3613.summary.txt`：`greeted=True dnd_on=True cancel_logged=True positive_after=0 PASS=True`，开 DND 后 trace 为 `-0.70 / -1.70 / -2.70`，日志 `Wave: triggered by greeting` → `LowDisturb: dnd on` → `Wave: cancelled (low-disturb dnd=1 typing=0 fullscreen=0)`；DND 下显式托盘问候仍 `wave_left=0.93` 且无取消日志。回归 `actions/reg_greet_dnd_startup_v3613.summary.txt`（启动前 DND 已开）：`wave_triggered=False dnd_restored=True skipped_logged=True`、`full wave triggers: 0`。抓帧 `actions/bug_dnd_cancel_greeting_wave_{baseline,final}_sheet.png`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,397,320 B / 69c3964c...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `484,975 B / EC015995...`；`whale3d.exe` `3,807,769 B / CD63F1424E372BC8F4AF4C71914C957FE03BF11323C66E2D936E16E3E7347E9F`；`wg3d.dll`、模型与 v3.5.112 完全相同。
+  - **边界**：本轮实测只覆盖 DND 中途开启取消自动问候 + DND 下显式托盘问候仍可用 + 启动前 DND 跳过问好；输入区/全屏与 DND 共用同一 `quietNow` 分支但未分别单独复跑探针；摸头/照顾陪玩/延迟问好的清零为代码审查，未单独复跑物理点击探针；未测多显示器/其它 DPI、物理托盘鼠标点击、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.111-qban` 的变化
 
