@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.141-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.142-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗模型下拉列表不刷新：设置窗打开期间向 `assets/models/` 放入新的 `.wgm` 后，再点开“模型”下拉仍是旧列表，必须关窗重开才能看到新模型。现在展开下拉时通过 `CBN_DROPDOWN` 通知重扫目录，新增文件立即出现，且保留当前选中项；删除文件后再次展开也会消失。只改壳 `whale3d.exe`（`3,833,570 B / E0546BD8...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗外启动 `.wgm` 丢模型：原样“应用”会隐式切回 QBan；现保留外部模型及真实路径，原样应用不切换，显式选 QBan 仍正常。只改壳 `whale3d.exe`（`3,841,644 B / E11CAC37...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,448,159 字节，约 9.45 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`c7e3d5e1db993fd601da3cdb345b38357b41a2df8a45047db9e1cd835f8f6fc9`
+- 文件：`WhaleGirlQBan_v1.zip`（9,453,934 字节，约 9.45 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`e34b47f8ac0ac7cdf04d719c93def9384bfa3df3a8e89e6030e3707fc118650e`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 C7E3D5E1DB993FD601DA3CDB345B38357B41A2DF8A45047DB9E1CD835F8F6FC9
+# 输出应为 E34B47F8AC0AC7CDF04D719C93DEF9384BFA3DF3A8E89E6030E3707FC118650E
 ```
 
 ## ⚠️ 未签名说明
@@ -27,21 +27,11 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 ## 内容
 
-- `启动鲸鱼娘.bat`（便携启动脚本，`%~dp0` 定位同目录 `3d\whale3d.exe`，不含绝对路径）
-- `3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、`assets/models/whale_girl_qban.wgm`
-- `assets/2d_bridge/atlas.png`、`manifest.json`
-- `content.json`（包根内容清单，启动时校验模型/图集/卡面清单哈希）
-- `Q版说明.md`
-- `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+`启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.140-qban` 的变化
+## 相对 `v3.5.141-qban` 的变化
 
-- **设置窗打开期间新放入的 `.wgm` 模型不显示在模型下拉列表（改 `shell_ui.cpp/shell_ui.h`）**：
-  - **缺陷**：设置窗创建时 `buildSettingsControls()` 只扫描一次 `assets/models/*.wgm`。用户在设置窗保持打开时复制入新的 `.wgm`，点开“模型”下拉仍看不到，必须关闭再打开设置窗。新增 `_probe_model_refresh_v3641.py` 在临时独立目录运行旧壳 `07D2D1D8...` 与 2 个模型（`whale_girl_qban.wgm`、`realistic_v45.wgm`），先选中第 2 项 `写实 v45`，再放入 `zz_probe_model_refresh.wgm` 并发送 `WM_COMMAND(CBN_DROPDOWN=7)`：`before_count=2` → `after_dropdown_count=2`、`new_visible=False`、`PASS=False`。
-  - **修复**：抽出 `ShellUi::refreshModelChoices(HWND, bool initial)`（`shell_ui.cpp` / 声明在 `shell_ui.h`），统一扫描目录、重建下拉项、按文件名恢复原选中项并打日志；`buildSettingsControls()` 改调 `refreshModelChoices(modelCombo, true)`（保留原 `Settings models: N [...]` 初始日志），`handleSettingsMessage()` 收到 `IDC_SET_MODEL` 的 `CBN_DROPDOWN` 通知时调用 `refreshModelChoices(combo)`，文件集合未变则直接返回。备份 `shell_ui.cpp.bak_v3641`（`D6049C28...`）与 `shell_ui.h.bak_v3641`（`E3FFAF81...`）。
-  - **修复后**：同一探针在新壳 `E0546BD8...` 下 `before_count=2` → 展开 `after_dropdown_count=3`、`new_visible=True`、选中项仍为 `写实 v45`（索引 1）；删除临时模型再次展开回到 `after_remove_count=2`、`new_still_visible=False`、选中项仍保持 `写实 v45`，`PASS=True`。回归：`action_e2e.py` 退出 0；打盹中设置窗原样应用（`walk` 偏好保持）`PASS=True`；设置窗下拉随托盘同步、打盹切模型、设置窗键盘下拉选择全 `PASS=True`；设置窗打开时托盘退出 `234 ms`；顶部边缘空投/正常空投与 Unicode 场景 JSON 全 `PASS=True`。
-  - **新资产**：`WhaleGirlQBan_v1.zip` `9,448,159 B / c7e3d5e1...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `602,418 B / B8DC3850...`；`whale3d.exe` `3,833,570 B / E0546BD8...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
-  - **边界**：只改设置窗模型下拉的刷新时机与重建逻辑，不改模型加载/切换、Clip/Face/Animator 逻辑、包内资产与启动器；下拉通知用程序化 `WM_COMMAND(CBN_DROPDOWN=7)` 复现，未用物理鼠标点击下拉箭头；未单独复测“设置窗打开期间模型文件被删后再点应用”的失败/回滚路径（沿用既有模型加载失败与回滚路径）；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **设置窗外启动模型被静默切回 QBan（改 `shell_ui.cpp/shell_ui.h`）**：从 `assets/models` 外启动 `.wgm` 后，旧设置窗下拉只显示 QBan，原样“应用”会切回 QBan（基线 `PASS=False`）。新增 `modelChoicePaths_`，下拉保留外部模型及真实路径，`applySettings()` 按路径映射；新壳 `E11CAC37...` 外部项可见、原样应用保持 `custom_ext.wgm`，显式选 QBan 仍可切换，`PASS=True`；重扫/真实鼠标/键盘/打盹/退出/空投/Unicode/动作 E2E 全通过。新资产：zip `9,453,934 B / e34b47f8...`、sidecar 87 B、说明 `606,316 B / 34AC8AD6...`；其余资产哈希不变。边界：未测同名外部文件并存标签歧义、多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 

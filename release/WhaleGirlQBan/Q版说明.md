@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`） |
-| 壳 SHA256 | `E0546BD8AB491E96E5DDC6E624ADE2193EC26E71FA8E10CFC716EC0F4D9DF5A5`（`3,833,570 B`，v3.5.141） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan） |
+| 壳 SHA256 | `E11CAC375849F5FCECE1173A77B5AE6C82E17BC998DD3039F05366D3BA24BB33`（`3,841,644 B`，v3.5.142） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1065,6 +1065,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 外部路径启动的模型在设置窗里消失，点“应用”被静默切回 QBan（v3.5.142-qban）
+
+壳支持从命令行位置参数加载 `assets/models` 目录之外的 `.wgm`。设置窗的“模型”下拉只枚举 `<assetBase>/assets/models/*.wgm`，且 `applySettings()` 把下拉行号映射回 `<assetBase>/assets/models/<文件名>`；因此从外部路径启动时，设置窗默认选中并显示 QBan，用户哪怕只改过渡/动画后点“应用”，也会因为“看似没改模型”而重新加载 QBan，外部模型被悄悄替换。
+
+- **缺陷（实测，v3.5.141 壳 `E0546BD8...`）**：新增 `_probe_settings_external_model_v3642.py`，在临时目录把一份 `whale_girl_qban.wgm` 复制到 `outside/custom_ext.wgm` 并通过位置参数启动，确认启动日志 `Model loaded: ...\outside\custom_ext.wgm`。打开设置窗后模型下拉只有 `['鲸鱼娘 Q版 · whale_girl_qban.wgm']`、选中索引 0、`has_external=False`；不碰任何控件直接点“应用”，日志出现 `In-place model switch requested: ...\assets/models/whale_girl_qban.wgm` 与 `Settings applied: model=whale_girl_qban.wgm ... ok=1`，`PASS=False`。
+- **修复**：`shell_ui.h` 增加与 `modelChoices_` 对齐的 `modelChoicePaths_`；`shell_ui.cpp` 新增 `normalizedFsPath()`/`sameFsPath()`，`refreshModelChoices()` 扫描后用全路径建表，若当前加载模型的真实路径不在 `assets/models` 列表内（外部启动或运行中被删除）则保留其条目与真实路径，插入 QBan 之后并优先按全路径恢复选中项；`applySettings()` 改为从 `modelChoicePaths_` 取新模型全路径（缺省才回退拼接），并用 `normalizedFsPath()` 判等；`syncSettingsCombos()` 按全路径回同步模型下拉。备份 `shell_ui.cpp.bak_v3642`（`83F278A3...`）与 `shell_ui.h.bak_v3642`（`CC4E2767...`）。
+- **正反实测（新壳 `E11CAC37...`）**：同一探针中模型下拉为 `['鲸鱼娘 Q版 · whale_girl_qban.wgm', '鲸鱼娘 v1 · custom_ext.wgm']`，选中索引 1；原样点“应用”后日志为 `Settings applied: model=custom_ext.wgm ... ok=1` 且没有 `In-place model switch requested`，下拉仍选中 `custom_ext.wgm`；随后显式选回 QBan 再点“应用”仍能正常切到 `model=whale_girl_qban.wgm`，外部条目保留在列表中，`PASS=True`。回归：v3.5.141 新模型发现与真实鼠标展开下拉均 `PASS=True`；设置窗键盘下拉、托盘同步、打盹裁剪、打盹中设置窗切 `realistic_v33.wgm` 保持闭眼、设置窗打开时托盘退出（`284 ms`）、顶部边缘/正常空投、Unicode 场景 JSON 全 `PASS=True`；`action_e2e.py` 退出 0。
+- **边界**：只改设置窗模型下拉的路径映射与选中恢复，不改模型加载/切换、Clip/Face/Animator、打包资产、启动器与低打扰；外部模型只验证了复制 `whale_girl_qban.wgm` 到包外目录并用位置参数启动（既有 `realistic_v45.wgm` 副本在当前引擎 stage 下加载报 `cooked: truncated file`，与本修复无关）；未测同名外部文件与 `assets/models` 内文件并存时的标签歧义；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+
 ## 设置窗打开期间新放入的 `.wgm` 模型不显示在模型下拉列表（v3.5.141-qban）
 
 设置窗的“模型”下拉列表在 `buildSettingsControls()` 创建对话框时只扫描一次 `assets/models/*.wgm`。如果用户让设置窗保持打开、把新的 `.wgm` 模型文件复制进 `assets/models/`，再点开“模型”下拉，列表仍是旧内容：新模型不可选，直到关闭并重新打开设置窗。对“下载模型后直接往目录里放”的便携使用方式，这是可复现的可见缺陷。
@@ -2058,6 +2067,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.139 场景 JSON 支持非 ANSI 路径：`scene_json.h` 的 `loadSceneJson()` 在 Windows 下经 `MultiByteToWideChar` 转 UTF-16 后用 `_wfopen` 读入文本再 `nlohmann::json::parse`；基线 `🐟场景\scene.json` 报 `Scene: scene: cannot open`、`PASS=False`，修复后正常解析 `Scene: main (main)`、`PASS=True`，ASCII 对照与无头诊断/照顾/模型/清单/动作回归全 PASS
 - v3.5.140 顶部边缘空投不再假落地：`DropInState::step()` 在 `targetY <= launchY` 时原地落位并打印 `drop: landed in place ... (no fall room)`，不调用 `onLand()`；基线 0 px 坠落仍 `impact=87 px/s`、`squash impulse=0.35`、`PASS=False`，修复后无冲量/粒子且 `PASS=True`，正常空投仍 `impact=2253 px/s`、`squash impulse=1.00`，设置窗打开时托盘退出 238 ms 实测通过
 - v3.5.141 设置窗模型下拉即时发现新模型：`shell_ui.cpp` 新增 `refreshModelChoices()`，`CBN_DROPDOWN` 时重扫 `assets/models/*.wgm` 并保留当前选中项；基线新增 `zz_probe_model_refresh.wgm` 后下拉仍 2 项 `PASS=False`，修复后展开即 3 项并可见新模型、删除后回到 2 项，选中项 `写实 v45` 始终保留，`PASS=True`；设置/打盹/键盘下拉/动作回归全 PASS
+- v3.5.142 设置窗保留外部启动模型：`shell_ui.cpp` 增加 `modelChoicePaths_` 与 `normalizedFsPath()/sameFsPath()`，`refreshModelChoices()` 收录当前外部模型真实路径，`applySettings()` 按路径映射而不是拼 `assets/models/<文件名>`；基线外部启动 `custom_ext.wgm` 后下拉只显示 QBan、原样应用日志切回 QBan `PASS=False`，修复后外部模型显示并选中、原样应用不切换，显式选 QBan 仍可切换，`PASS=True`；新模型重扫/真实鼠标下拉/设置键盘/打盹/退出/空投/Unicode/动作回归全 PASS
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
