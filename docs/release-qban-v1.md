@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.140-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.141-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修顶部无坠落空间时“空投下来”仍触发落地冲量与粒子：窗口顶部高于常规起落点时 `fallHeight=0`，旧代码仍跑一帧重力并调用 `onLand()`，把约 87 px/s 的假落速经最小钳制抬成 `squash impulse=0.35` 并冒 10 颗 Circle 粒子。现在 `targetY <= launchY` 时原地落位、不触发冲击。只改壳 `whale3d.exe`（`3,831,955 B / 07D2D1D8...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗模型下拉列表不刷新：设置窗打开期间向 `assets/models/` 放入新的 `.wgm` 后，再点开“模型”下拉仍是旧列表，必须关窗重开才能看到新模型。现在展开下拉时通过 `CBN_DROPDOWN` 通知重扫目录，新增文件立即出现，且保留当前选中项；删除文件后再次展开也会消失。只改壳 `whale3d.exe`（`3,833,570 B / E0546BD8...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,446,433 字节，约 9.45 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`6149a42e48209a0ecca849dd9c73a70e3fa58625f29eb86f88dad9b4d46805c8`
+- 文件：`WhaleGirlQBan_v1.zip`（9,448,159 字节，约 9.45 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`c7e3d5e1db993fd601da3cdb345b38357b41a2df8a45047db9e1cd835f8f6fc9`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 6149A42E48209A0ECCA849DD9C73A70E3FA58625F29EB86F88DAD9B4D46805C8
+# 输出应为 C7E3D5E1DB993FD601DA3CDB345B38357B41A2DF8A45047DB9E1CD835F8F6FC9
 ```
 
 ## ⚠️ 未签名说明
@@ -34,14 +34,14 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.139-qban` 的变化
+## 相对 `v3.5.140-qban` 的变化
 
-- **顶部无坠落空间时“空投下来”仍触发落地冲量与粒子（改 `main.cpp`）**：
-  - **缺陷**：`_probe_drop_top_edge_v3640.py` 把窗口移到 `y=-900` 后投递托盘命令 1015；旧壳 `780F4F4E...` 日志 `drop: from y=-900 to y=-900 (0 px)` → `drop: landed at y=-900 impact=87 px/s` → `drop: squash impulse=0.35 fx=on`，`PASS=False`。
-  - **修复**：`DropInState::step()` 在 `targetY <= launchY`（`launchY = usable.y - wh - 8`）时直接原地落位：`yv=targetY`、`vy=0`、`fallHeight=0`、`active=false`，打印 `drop: landed in place at y=<targetY> (no fall room)` 并返回，不调用 `onLand()`、不产生 squash/粒子；备份 `main.cpp.bak_v3640`（`24383BD5...`）。
-  - **修复后**：顶部模式仅 `drop: landed in place at y=-900 (no fall room)`，`fake_impact_or_squash=False`、`PASS=True`；正常空投对照仍 `drop: from y=-620 to y=390 (1010 px)` → `drop: landed at y=390 impact=2253 px/s` → `drop: squash impulse=1.00 fx=on`、`PASS=True`。回归：`action_e2e.py` 退出 0；设置窗打开时托盘退出 `238 ms` 立即退出 `PASS=True`；Unicode 场景 JSON、无头诊断三路径、照顾存档失败、模型顺序全 `PASS=True`。
-  - **新资产**：`WhaleGirlQBan_v1.zip` `9,446,433 B / 6149a42e...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `599,106 B / 309CB326...`；`whale3d.exe` `3,831,955 B / 07D2D1D8...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
-  - **边界**：只改零坠落分支，不改正常重力、落点、squash 强度曲线与粒子；设置窗打开时托盘退出已实测 238 ms 通过，旧“未测/未修”边界关闭；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **设置窗打开期间新放入的 `.wgm` 模型不显示在模型下拉列表（改 `shell_ui.cpp/shell_ui.h`）**：
+  - **缺陷**：设置窗创建时 `buildSettingsControls()` 只扫描一次 `assets/models/*.wgm`。用户在设置窗保持打开时复制入新的 `.wgm`，点开“模型”下拉仍看不到，必须关闭再打开设置窗。新增 `_probe_model_refresh_v3641.py` 在临时独立目录运行旧壳 `07D2D1D8...` 与 2 个模型（`whale_girl_qban.wgm`、`realistic_v45.wgm`），先选中第 2 项 `写实 v45`，再放入 `zz_probe_model_refresh.wgm` 并发送 `WM_COMMAND(CBN_DROPDOWN=7)`：`before_count=2` → `after_dropdown_count=2`、`new_visible=False`、`PASS=False`。
+  - **修复**：抽出 `ShellUi::refreshModelChoices(HWND, bool initial)`（`shell_ui.cpp` / 声明在 `shell_ui.h`），统一扫描目录、重建下拉项、按文件名恢复原选中项并打日志；`buildSettingsControls()` 改调 `refreshModelChoices(modelCombo, true)`（保留原 `Settings models: N [...]` 初始日志），`handleSettingsMessage()` 收到 `IDC_SET_MODEL` 的 `CBN_DROPDOWN` 通知时调用 `refreshModelChoices(combo)`，文件集合未变则直接返回。备份 `shell_ui.cpp.bak_v3641`（`D6049C28...`）与 `shell_ui.h.bak_v3641`（`E3FFAF81...`）。
+  - **修复后**：同一探针在新壳 `E0546BD8...` 下 `before_count=2` → 展开 `after_dropdown_count=3`、`new_visible=True`、选中项仍为 `写实 v45`（索引 1）；删除临时模型再次展开回到 `after_remove_count=2`、`new_still_visible=False`、选中项仍保持 `写实 v45`，`PASS=True`。回归：`action_e2e.py` 退出 0；打盹中设置窗原样应用（`walk` 偏好保持）`PASS=True`；设置窗下拉随托盘同步、打盹切模型、设置窗键盘下拉选择全 `PASS=True`；设置窗打开时托盘退出 `234 ms`；顶部边缘空投/正常空投与 Unicode 场景 JSON 全 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,448,159 B / c7e3d5e1...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `602,418 B / B8DC3850...`；`whale3d.exe` `3,833,570 B / E0546BD8...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+  - **边界**：只改设置窗模型下拉的刷新时机与重建逻辑，不改模型加载/切换、Clip/Face/Animator 逻辑、包内资产与启动器；下拉通知用程序化 `WM_COMMAND(CBN_DROPDOWN=7)` 复现，未用物理鼠标点击下拉箭头；未单独复测“设置窗打开期间模型文件被删后再点应用”的失败/回滚路径（沿用既有模型加载失败与回滚路径）；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 

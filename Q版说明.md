@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量） |
-| 壳 SHA256 | `07D2D1D809710DF2E1225F1064FF863145461655A3D207C0D609AE845B1AF1E3`（`3,831,955 B`，v3.5.140） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`） |
+| 壳 SHA256 | `E0546BD8AB491E96E5DDC6E624ADE2193EC26E71FA8E10CFC716EC0F4D9DF5A5`（`3,833,570 B`，v3.5.141） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1065,6 +1065,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 设置窗打开期间新放入的 `.wgm` 模型不显示在模型下拉列表（v3.5.141-qban）
+
+设置窗的“模型”下拉列表在 `buildSettingsControls()` 创建对话框时只扫描一次 `assets/models/*.wgm`。如果用户让设置窗保持打开、把新的 `.wgm` 模型文件复制进 `assets/models/`，再点开“模型”下拉，列表仍是旧内容：新模型不可选，直到关闭并重新打开设置窗。对“下载模型后直接往目录里放”的便携使用方式，这是可复现的可见缺陷。
+
+- **缺陷（实测，v3.5.140 壳 `07D2D1D8...`）**：新增 `_probe_model_refresh_v3641.py`，在临时独立目录运行壳与 2 个模型（`whale_girl_qban.wgm`、`realistic_v45.wgm`），先把模型下拉选到第 2 项 `写实 v45`，再向 `assets/models/` 复制 `zz_probe_model_refresh.wgm` 并发送下拉展开通知 `WM_COMMAND(CBN_DROPDOWN=7)`。基线：`before_count=2` → `after_dropdown_count=2`、`new_visible=False`、选中项 `写实 v45` 不变，`PASS=False`；再删除临时模型并展开下拉仍为 2 项。
+- **修复**：`hosts/win-shell/shell_ui.cpp` 抽出 `ShellUi::refreshModelChoices(HWND, bool initial)`，统一负责扫描、重建下拉项、按文件名恢复当前选中项与日志；`shell_ui.h` 增加声明。`buildSettingsControls()` 改调 `refreshModelChoices(modelCombo, true)`，保留原 `Settings models: N [...]` 初始日志；`handleSettingsMessage()` 收到 `IDC_SET_MODEL` 的 `CBN_DROPDOWN` 通知时调用 `refreshModelChoices(combo)`，文件集合未变则直接返回。备份 `shell_ui.cpp.bak_v3641`（`D6049C28...`）与 `shell_ui.h.bak_v3641`（`E3FFAF81...`）。
+- **正反实测（新壳 `E0546BD8...`）**：同一探针在临时目录中 `before_count=2` → 展开下拉 `after_dropdown_count=3`、`new_visible=True`、选中项仍为 `写实 v45`（索引 1）；删除临时模型后再次展开回到 `after_remove_count=2`、`new_still_visible=False`、选中项仍保持 `写实 v45`，`PASS=True`。回归：`action_e2e.py` 退出 0；打盹中设置窗原样应用（`walk` 偏好保持）`PASS=True`；设置窗下拉随托盘同步、打盹切模型与设置窗键盘下拉选择均 `PASS=True`；设置窗打开时托盘退出 `234 ms`；顶部边缘空投/正常空投与 Unicode 场景 JSON 回归全 `PASS=True`。
+- **边界**：只改设置窗模型下拉的刷新时机与重建逻辑，不改模型加载/切换、Clip/Face/Animator 逻辑、包内资产与启动器；下拉通知用程序化 `WM_COMMAND(CBN_DROPDOWN)` 复现，未用物理鼠标点击下拉箭头；未测模型文件在设置窗打开期间被删除后仍提交切换（`applySettings` 仍按原加载失败/回滚路径处理）；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+
 ## 顶部无坠落空间时“空投下来”仍触发落地冲量与粒子（v3.5.140-qban）
 
 窗口被拖到屏幕上方、当前顶部高于常规起落点时，“空投下来”的 `fallHeight` 为 0，但旧 `DropInState::step()` 仍把状态置为 `active` 并让下一帧执行一次重力积分，随后走 `onLand()`：`impact≈gravity×dt`（实测 87 px/s）被 `clamp(impact/1600, 0.35, 1.0)` 抬到最小 **0.35**，打印 `drop: squash impulse=0.35 fx=on` 并冒 10 颗 Circle 粒子。用户看到的是“原地没掉下来却抖一下、冒一圈粒子”。
@@ -2048,6 +2057,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.138 无头诊断输出支持非 ANSI 路径：`perf_stats.h` 的 `WHALE3D_TRACE` 改 `_wgetenv`+`_wfopen`、`--summary` 经 `openUtf8()` 转 UTF-16 打开，`main.cpp` 的 `--shot` 改 `wideFromUtf8`+`_wfopen`；基线 `🐟诊断` 目录 `summary/trace` 缺失、`shot: cannot open`、`PASS=False`，修复后三文件齐全且 `PASS=True`，ASCII 对照与照顾/模型/清单/动作回归全 PASS
 - v3.5.139 场景 JSON 支持非 ANSI 路径：`scene_json.h` 的 `loadSceneJson()` 在 Windows 下经 `MultiByteToWideChar` 转 UTF-16 后用 `_wfopen` 读入文本再 `nlohmann::json::parse`；基线 `🐟场景\scene.json` 报 `Scene: scene: cannot open`、`PASS=False`，修复后正常解析 `Scene: main (main)`、`PASS=True`，ASCII 对照与无头诊断/照顾/模型/清单/动作回归全 PASS
 - v3.5.140 顶部边缘空投不再假落地：`DropInState::step()` 在 `targetY <= launchY` 时原地落位并打印 `drop: landed in place ... (no fall room)`，不调用 `onLand()`；基线 0 px 坠落仍 `impact=87 px/s`、`squash impulse=0.35`、`PASS=False`，修复后无冲量/粒子且 `PASS=True`，正常空投仍 `impact=2253 px/s`、`squash impulse=1.00`，设置窗打开时托盘退出 238 ms 实测通过
+- v3.5.141 设置窗模型下拉即时发现新模型：`shell_ui.cpp` 新增 `refreshModelChoices()`，`CBN_DROPDOWN` 时重扫 `assets/models/*.wgm` 并保留当前选中项；基线新增 `zz_probe_model_refresh.wgm` 后下拉仍 2 项 `PASS=False`，修复后展开即 3 项并可见新模型、删除后回到 2 项，选中项 `写实 v45` 始终保留，`PASS=True`；设置/打盹/键盘下拉/动作回归全 PASS
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
