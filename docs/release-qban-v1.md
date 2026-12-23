@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.119-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.120-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“打盹中在设置窗点‘应用’后，状态行从 `当前：… · 打盹` 变成 `已应用：…` 并丢掉打盹/躺睡状态”的问题：新增 `currentSleepSuffix()`，普通状态行与“已应用”确认共用同一睡眠段（躺睡优先）；基线 `nap_after=已应用：鲸鱼娘 Q版 · idle / open / self` 无打盹段，修复后为 `… / self · 打盹`，十一项断言全 True。只改 `shell_ui.h/cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,452 B / 914D7C98...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“设置窗同时改动画和表情点‘应用’后，表情下拉框被旧偏好回写，状态行说 smile 但下拉变回 Open，再点一次‘应用’又把表情改回 Open”的问题：新增 `syncSettingsCombos()` 只同步 Clip/Face 下拉框，`applySettings()` 在提交完最终偏好、写完“已应用”状态行后补调它；基线清醒与打盹均可复现，修复后两次 Apply 均保留 smile、唤醒后也保持 smile，十五项断言全 True。只改 `shell_ui.h/cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,010 B / A06A4E7D...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,403,796 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`8298ceacb1a69d88f2cf7e0ae4cec88ba9664b104267ba11253fcca8a40de83a`
+- 文件：`WhaleGirlQBan_v1.zip`（9,405,136 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`52bbebb64a52ba5b55994218c25df65caca652e292329dd388329fd642dff1f2`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 8298CEACB1A69D88F2CF7E0AE4CEC88BA9664B104267BA11253FCCA8A40DE83A
+# 输出应为 52BBEBB64A52BA5B55994218C25DF65CACA652E292329DD388329FD642DFF1F2
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.119-qban` 的变化
+
+- **设置窗同时改动画+表情点“应用”后表情下拉框回退（只改 `shell_ui.h/cpp`）**：
+  - **缺陷**：`applySettings()` 先执行 `applyClip`，其中 `notifyClipChoice()` 调用 `syncSettingsControls()` 同步 Clip/Face 下拉框，但此时 `facePref_` 还是旧表情。同时改动画与表情点 Apply 后，模型和状态行应用了新表情（`已应用：… · walk / smile / self`），表情下拉框却被回写成旧 `Open`；再点一次 Apply 会按旧下拉值把表情改回 Open。基线（v3.5.119 壳 `914D7C98...`）`actions/bug_settings_combo_sync_baseline_v3620.summary.txt`：清醒 `awake_status1=… walk / smile / self`、`awake_cur1=(1, 1)`、`awake_status2=… walk / open / self`；打盹 `nap_status1=… idle / smile / self · 打盹`、`nap_cur1=(0, 1)`、`nap_status2=… idle / open / self · 打盹`；`wake=… idle / open / self`；`awake_face_combo_stays_smile/awake_second_apply_keeps_smile/nap_face_combo_stays_smile/nap_second_apply_keeps_smile/wake_keeps_chosen_smile` 均 `False`、`PASS=False`；`apply_events=4`。
+  - **修复**：`shell_ui.h` 新增私有 `void syncSettingsCombos();`；`shell_ui.cpp` 把 `syncSettingsControls()` 拆成只同步下拉框的 `syncSettingsCombos()` 与“同步下拉框 + 刷新状态行”的 `syncSettingsControls()`；`applySettings()` 写完“已应用/未应用”状态文本且 `ok` 时调用 `syncSettingsCombos()`，再 `updateTrayTip()`，保留“已应用”确认行。未改 `wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。
+  - **修复后**：`actions/bug_settings_combo_sync_final_v3620.summary.txt`：清醒 `awake_cur1=(1, 3)`、`awake_status2=已应用：鲸鱼娘 Q版 · walk / smile / self`；打盹 `nap_cur1=(0, 3)`、`nap_status2=… idle / smile / self · 打盹`；`wake=当前：鲸鱼娘 Q版 · idle / smile / self　35488 三角形 / 28 关节`；十五项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_apply_sleep_v3620.summary.txt`（v3.5.119）、`actions/reg_settings_status_sleep_v3620.summary.txt`（v3.5.117）、`actions/reg_taskbar_created_tooltip_v3620.summary.txt`（v3.5.118）、`actions/reg_model_label_apply_v3620.summary.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,405,136 B / 52bbebb6...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `512,518 B / 61164D04...`；`whale3d.exe` `3,809,010 B / A06A4E7D724872224E60DCD66D4EB109A8B00BAA20EAAFE6670242E9AEA8899F`；`wg3d.dll`、模型与 v3.5.119 完全相同。
+  - **边界**：用 `CB_SETCURSEL` 模拟下拉选择、`BM_CLICK` 触发“应用”，未用真实鼠标点开下拉；只验 450×660、QBan 单模型；未测改动画/采样器/过渡同时改模型、真实键盘方向键选下拉后 Apply、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.118-qban` 的变化
 

@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.119 壳（设置窗“已应用”确认保留打盹/躺睡状态）3,809,452 B / SHA-256 `914D7C98CEB15774C0CC1B5D6DDBD7F51F09740F359D231A0F2BB72C02A53DF9`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
-| 壳 SHA256 | `914D7C98CEB15774C0CC1B5D6DDBD7F51F09740F359D231A0F2BB72C02A53DF9`（`3,809,452 B`，v3.5.119） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.120 壳（设置窗同时改动画+表情点“应用”后下拉框不再回退）3,809,010 B / SHA-256 `A06A4E7D724872224E60DCD66D4EB109A8B00BAA20EAAFE6670242E9AEA8899F`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 SHA256 | `A06A4E7D724872224E60DCD66D4EB109A8B00BAA20EAAFE6670242E9AEA8899F`（`3,809,010 B`，v3.5.120） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,16 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 设置窗同时改动画+表情点“应用”后表情下拉框回退（v3.5.120-qban）
+
+`applySettings()` 先执行 `applyClip`，其中 `notifyClipChoice()` 会调用 `syncSettingsControls()` 把 Clip/Face 两个下拉框同步成当前偏好；但此时 `facePref_` 还没有更新为新选的表情。结果是：同时改动画（如 Idle→Walk）和表情（如 Open→Smile）点“应用”后，模型与状态行确实应用了 smile，`已应用：… · walk / smile / self`，但表情下拉框被回写成旧的 `Open`；用户再点一次“应用”，程序按下拉框当前值读取到 `Open`，静默把表情改回 Open。清醒与打盹中都能复现，打盹中唤醒后也保留错误表情。
+
+- **缺陷（实测，v3.5.119 壳 `914D7C98...`）**：新增 `_probe_settings_combo_sync_clipface_v3620.py`（450×660、`MULTI_INSTANCE=0`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`FACE=open`；打开设置窗，清醒阶段选 `Walk`+`Smile` 点一次 Apply、再点一次；随后发 `1011` 恢复 Open、发 `1025` 打盹，再选 `Idle`+`Smile` 点一次 Apply、再点一次并唤醒；每步读 `IDC_SET_STATUS`、`CB_GETCURSEL(2001/2002)` 与日志）。基线 `actions/bug_settings_combo_sync_baseline_v3620.summary.txt`：清醒 `awake_status1=已应用：鲸鱼娘 Q版 · walk / smile / self` 但 `awake_cur1=(1, 1)`（Face 下拉回到 Open），`awake_status2=... walk / open / self`；打盹 `nap_status1=... idle / smile / self · 打盹` 但 `nap_cur1=(0, 1)`，`nap_status2=... idle / open / self · 打盹`，`wake=... idle / open / self`；`awake_face_combo_stays_smile/awake_second_apply_keeps_smile/nap_face_combo_stays_smile/nap_second_apply_keeps_smile/wake_keeps_chosen_smile` 均 `False`、`PASS=False`；`apply_events=4`，四次点击帧完整。
+- **修复**：`shell_ui.h` 新增私有 `void syncSettingsCombos();`；`shell_ui.cpp` 把 `syncSettingsControls()` 拆为“只同步 Clip/Face 下拉框”的 `syncSettingsCombos()` 和“同步下拉框 + 刷新状态行”的 `syncSettingsControls()`；`applySettings()` 在写完“已应用/未应用”状态文本、且 `ok` 时调用 `syncSettingsCombos()`，再 `updateTrayTip()`，既让两个下拉框落在最终 `clipPref_/facePref_` 上，又不覆盖“已应用”确认行。未改 `wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3620`、`shell_ui.h.bak_v3620`。
+- **正反实测**：修复后 `actions/bug_settings_combo_sync_final_v3620.summary.txt`：清醒 `awake_cur1=(1, 3)`、`awake_status2=已应用：鲸鱼娘 Q版 · walk / smile / self`；打盹 `nap_status1=已应用：鲸鱼娘 Q版 · idle / smile / self · 打盹`、`nap_cur1=(0, 3)`、`nap_status2` 同样保留 smile、`wake=当前：鲸鱼娘 Q版 · idle / smile / self　35488 三角形 / 28 关节`；十五项断言（含 `awake_selection_readback_walk_smile/awake_face_combo_stays_smile/awake_second_apply_keeps_smile/nap_face_combo_stays_smile/nap_second_apply_keeps_smile/wake_keeps_chosen_smile/four_apply_events_logged`）全部 `True`、`PASS=True`。回归 v3.5.119 打盹 Apply 状态行（`actions/reg_settings_apply_sleep_v3620.summary.txt`）、v3.5.117 设置窗状态行（`actions/reg_settings_status_sleep_v3620.summary.txt`）、v3.5.118 TaskbarCreated 提示（`actions/reg_taskbar_created_tooltip_v3620.summary.txt`）、v3.5.111 模型标签/已应用确认（`actions/reg_model_label_apply_v3620.summary.txt`）均 `PASS=True`。
+- **新壳**：`whale3d.exe` `3,809,010 B / A06A4E7D724872224E60DCD66D4EB109A8B00BAA20EAAFE6670242E9AEA8899F`；`wg3d.dll` 仍为 v3.5.81 `7AC4BC8B...`，QBan 模型仍 `B8D0FB5E...`。
+- **边界**：本轮用 `CB_SETCURSEL` 模拟下拉选择、`BM_CLICK` 触发“应用”，未用真实鼠标点开下拉；只验 450×660、QBan 单模型；未测改动画/采样器/过渡同时改模型（QBan 包内仅一个模型）、真实键盘方向键选下拉后 Apply、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
+
 ## 打盹中点设置窗“应用”后状态行丢失打盹状态（v3.5.119-qban）
 
 v3.5.117 让设置窗状态行显示 ` · 打盹` / ` · 躺睡`，但设置窗的“应用”按钮仍允许在睡眠中点击。`applySettings()` 结束后会把 `IDC_SET_STATUS` 直接写成 `已应用：模型 · clip / face / animator`，没有带睡眠段；于是打开设置窗时能看到 `… · 打盹　35488 三角形 / 28 关节`，点一下“应用”就退回 `已应用：鲸鱼娘 Q版 · idle / open / self`，睡眠状态显示丢失，直到下一次托盘 Clip/Face/睡眠切换才回来。v3.5.119 把睡眠段抽成 `ShellUi::currentSleepSuffix()`，普通状态行与“已应用”确认共用同一判断（躺睡优先）。
@@ -1821,6 +1831,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.117 设置窗状态行补充打盹/躺睡状态：`updateSettingsStatusLine()` 在 animator 后追加 ` · 打盹`/` · 躺睡`，`refreshTrayTip()` 扩为 `refreshSleepUi()` 同时刷新托盘提示与设置窗；基线四段状态行均无睡眠字样 `PASS=False`，修复后打盹/躺睡/唤醒八项断言全 True `PASS=True`，v3.5.116 托盘提示与 v3.5.89 打盹 Walk 偏好回归均 PASS；只改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，程序化 WM_COMMAND、未测真实鼠标/`ozz`/多显示器/代码签名
 - v3.5.118 Explorer 重启后托盘图标提示立即恢复完整状态：`TaskbarCreated` 分支在 `addTrayIcon()` 成功后补调 `updateTrayTip()` 并记录 `Tray: re-added after TaskbarCreated; tooltip refreshed`；基线外部删图标后重加只显示 `鲸鱼娘 · 桌面宠物`、`restored_tip_full=False PASS=False`，修复后恢复含 `idle/open/打盹/Lv.1/免打扰` 的完整提示，七项断言全 True `PASS=True`，v3.5.116/117 两回归均 PASS；只改 `shell_ui.cpp`，模拟 `NIM_DELETE`+`TaskbarCreated`、未真实重启 Explorer/多显示器/代码签名
 - v3.5.119 打盹中设置窗点“应用”后状态行保留打盹/躺睡：新增 `currentSleepSuffix()` 供 `updateSettingsStatusLine()` 与 `applySettings()` 的“已应用”确认共用；基线 `nap_before` 含 `打盹`、`nap_after=已应用：... / self` 无睡眠段 `PASS=False`，修复后 `nap_after=已应用：... / self · 打盹` 十一项断言全 True `PASS=True`，v3.5.117/118/111 三回归均 PASS；只改 `shell_ui.h/cpp`，未测打盹中改 Clip/Face 后 Apply 组合与躺睡中 Apply
+- v3.5.120 设置窗同时改动画+表情点“应用”后表情下拉框不再回退：新增 `syncSettingsCombos()` 只同步 Clip/Face 下拉框，`applySettings()` 在写入“已应用”后 `ok` 时补调它；基线 `awake_cur1=(1,1)`、`awake_status2=walk / open`、打盹同理且唤醒仍 open `PASS=False`，修复后 `awake_cur1=(1,3)`、二次 Apply 仍 `walk / smile`、打盹二次 Apply 仍 `idle / smile · 打盹`、唤醒保留 smile，十五项断言全 True `PASS=True`，v3.5.119/117/118/111 四回归均 PASS；只改 `shell_ui.h/cpp`，未用真实鼠标操作下拉
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
