@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.122-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.123-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗“过渡”编辑框的两个谎报：超范围/非数字/负数输入点“应用”后仍显示 `5`/`abc`/`-1`（真实仍是 0.18），以及选 `0.5`+不支持的采样器 `ozz` 点“应用”被拒（状态写“未应用…已保留”）却把真实过渡从 0.18 改成 0.50；现在过渡先解析、在模型加载和采样器切换成功后才写入，`applySettings()` 末尾把编辑框写回实际生效值。基线超范围/非法/负数输入与失败 Apply 重开 0.50 均可复现，修复后四步均显示 0.18、失败后重开 0.18、正常 0.5 应用成功 0.50，十项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,522 B / 9E680FAF...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗“过渡”编辑框截断合法小数：输入 `0.123` 点“应用”后真实过渡已是 `0.123s`，编辑框却被 `%.2f` 写成 `0.12`，不动控件再点一次“应用”会按 `0.12` 提交、把真实过渡静默改成 `0.120`，重开也只显示 `0.12`；现在新增 `formatFadeSeconds()`（最多 6 位小数、至少保留 2 位），初始化与 Apply 写回都用它。基线实测 `0.123→0.12→0.120` 可复现，修复后显示与生效均为 `0.123`，原样再 Apply 与重开后 Apply 都不再漂移，八项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,810,622 B / C40AA6C2...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,408,436 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`dda274224fc8bb4ce9c45add61747bef82a67bf18d10cf6adb46530d0f3c3e50`
+- 文件：`WhaleGirlQBan_v1.zip`（9,410,002 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`048fbfffe28595e339750efb9127038f9be2e85d29612719383d151778bb4231`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 DDA274224FC8BB4CE9C45ADD61747BEF82A67BF18D10CF6ADB46530D0F3C3E50
+# 输出应为 048FBFFFE28595E339750EFB9127038F9BE2E85D29612719383D151778BB4231
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.122-qban` 的变化
+
+- **设置窗过渡小数被 `%.2f` 截断，原样再 Apply 静默改值（只改 `shell_ui.cpp`）**：
+  - **缺陷**：`buildSettingsControls()` 初始化与 `applySettings()` 末尾写回 `IDC_SET_FADE` 都用 `%.2f`，只显示两位小数。输入合法三位小数 `0.123` 点 Apply，真实过渡确实变为 `0.123s`，编辑框却写成 `0.12`；不动控件再点 Apply，会按编辑框的 `0.12` 提交，把真实过渡从 `0.123` 静默改成 `0.120`（日志 `Clip fade: 0.120s (was 0.123s)`）；关闭重开设置窗显示 `0.12`，再 Apply 又提交 `0.120`。基线（v3.5.122 壳 `9E680FAF...`）`actions/bug_settings_fade_precision_baseline_v3623.summary.txt`：`a_fade=0.18`；`b_fade=0.12`、`b_logs=['Clip fade: 0.123s (was 0.180s)']`；`c_fade=0.12`、日志追加 `Clip fade: 0.120s (was 0.123s)`；`reopen_fade=0.12`；`d_fade=0.12`、日志追加 `Clip fade: 0.120s (was 0.120s)`；`b_edit_keeps_0123/second_apply_keeps_0123/reopen_fade_0123/reopen_apply_keeps_0123` 均 `False`、`PASS=False`。
+  - **修复**：只改 `shell_ui.cpp`。新增匿名命名空间 helper `formatFadeSeconds(float)`：`%.6f` 格式化后裁剪末尾多余的 0，但至少保留两位小数（`0.18` → `0.18`、`0.5` → `0.50`、`0` → `0.00`、`2` → `2.00`、`0.123` → `0.123`、`0.123456` → `0.123456`），替换初始化与 Apply 写回两处 `%.2f`。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3623`（`05B6ACF0...`）。
+  - **修复后**：`actions/bug_settings_fade_precision_final_v3623.summary.txt`：`a_fade=0.18`；B `b_fade=0.123`、日志一次 `Clip fade: 0.123s (was 0.180s)`；C 不动控件再 Apply `c_fade=0.123`、日志追加 `Clip fade: 0.123s (was 0.123s)`；重开 `reopen_fade=0.123`；D 重开后原样 Apply `d_fade=0.123`、日志追加 `Clip fade: 0.123s (was 0.123s)`；八项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_fade_reject_v3623.summary.txt`（v3.5.122，含重开后有效 `0.5` 仍显示 `0.50`）、`actions/reg_settings_failed_animator_v3623.summary.txt`（v3.5.121）、`actions/reg_settings_combo_sync_v3623.summary.txt`（v3.5.120）、`actions/reg_settings_apply_sleep_v3623.summary.txt`（v3.5.119）、`actions/reg_settings_status_sleep_v3623.summary.txt`（v3.5.117）、`actions/reg_taskbar_created_tooltip_v3623.summary.txt`（v3.5.118）、`actions/reg_model_label_apply_v3623.summary.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,410,002 B / 048fbfff...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `527,462 B / 2EDF60F3...`；`whale3d.exe` `3,810,622 B / C40AA6C252F8B025A1A821FAF0E83209B2D535C11C1B226D88EA3CF8F1907BB3`；`wg3d.dll`、模型与 v3.5.122 完全相同。
+  - **边界**：用 `WM_SETTEXT` 写过渡编辑框、`BM_CLICK` 触发“应用”、`CB_SETCURSEL` 模拟下拉选择，未用真实鼠标/键盘输入；只验 450×660、QBan 单模型；未测 7 位及以上小数（编辑框限 8 字符，实际不可达）、科学计数法、`--relaunch` 换模型路径叠加过渡、多显示器/其它 DPI、代码签名、真实时间轴观察三位小数过渡手感；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.121-qban` 的变化
 
