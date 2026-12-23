@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.111-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.112-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 Q版设置窗把唯一产品模型 `whale_girl_qban.wgm` 显示成旧版「鲸鱼娘 v1」的问题：为 `modelDisplayName()` 增加「鲸鱼娘 Q版」显示名。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,513 B / 86A42A45...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复空投落地时把用户手选的 Walk 动画重置为 Idle 的问题：删除 `dropIn.onLand` 里从旧漫步切 clip 时代遗留的 walk→idle 重置（当前漫步已是 gait blend）。只改壳 `hosts/win-shell/main.cpp`，未改 `shell_ui.cpp`、引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,513 B / 58A80829...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,397,026 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`28f14d2b32e7aff4a31209583a9b1d427c465b31b3956258f2ffc4b2aada626e`
+- 文件：`WhaleGirlQBan_v1.zip`（9,397,183 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`7912e93fe0a10b7c172e44ed5cd62f2926b44d10a070551f65330351af406bb6`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 28F14D2B32E7AFF4A31209583A9B1D427C465B31B3956258F2FFC4B2AADA626E
+# 输出应为 7912E93FE0A10B7C172E44ED5CD62F2926B44D10A070551F65330351AF406BB6
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.111-qban` 的变化
+
+- **空投落地把托盘/设置手选的 Walk 重置为 Idle（只改壳 `main.cpp`）**：
+  - **缺陷**：`dropIn.onLand` 仍保留旧漫步切 clip 时代的 `if (clipName=="walk") wander.requestClip(model,"idle")`。当前漫步改为 `setClipBlend` 步态混合，不会把 base clip 切成 walk，所以落地时的 walk 只会是用户手选；旧回调在落地瞬间把手选 Walk 重置为 Idle，并让托盘 tooltip/菜单/设置状态一起同步为 Idle。基线 `actions/bug_drop_walk_pref_baseline_v3612.summary.txt`：选中 Walk 后状态为 walk，空投落地后变为 idle，`before_walk=True after_walk=False PASS=False`；日志 `Tray clip: walk` → `drop: landed` → `anim base: idle (source=wander)`。
+  - **修复**：删除 `dropIn.onLand` 中的 walk→idle 重置两行，仅保留 squash 冲量、落地粒子与日志；漫步 gait blend、DropIn 起落和手选 clip 的 pin 逻辑不变。
+  - **修复后**：`actions/bug_drop_walk_pref_final_v3612.summary.txt`：空投前后设置状态均为 `walk / open / self`，`before_walk=True after_walk=True PASS=True`；落地后不再出现 `anim base: idle (source=wander)`。回归 `actions/reg_drop_wander_v3612.summary.txt`：`WHALE3D_WANDER=1` 空投时步态 `0.67→0.05`、`wander: cadence reset rate=1.00`、`drop: landed at y=390 impact=2340 px/s`，落地位置与暂停行为保持。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,397,183 B / 7912e93f...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `480,181 B / 5DB5A6C0...`；`whale3d.exe` `3,809,513 B / 58A80829E254ABD7AF53DCA971B1AAFB0F7FA68FA5D531481F86B747D1A32FE7`；`wg3d.dll`、模型与 v3.5.111 完全相同。
+  - **边界**：只验 QBan 模型、450×660、托盘 Clip > walk + 托盘 Drop；未单独复跑 W 键/设置窗手选 Walk 的空投路径（同一旧回调已删除）；未测多显示器/其它 DPI、物理鼠标托盘点击、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.110-qban` 的变化
 
