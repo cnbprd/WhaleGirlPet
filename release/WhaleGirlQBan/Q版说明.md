@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.103 壳（设置 Apply 保留 Walk）3,807,384 B / SHA-256 `54201BD636D256EC631D6187A64B91CA0B5C6A5982C01CCFC7048884395A28B6`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
-| 壳 SHA256 | `54201BD636D256EC631D6187A64B91CA0B5C6A5982C01CCFC7048884395A28B6`（`3,807,384 B`，v3.5.103） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.104 壳（低打扰立即取消主动 ambient 微笑）3,808,920 B / SHA-256 `C7A0FCFEF76331CD945B0DEDC0728B2DB81842FF036FD562CBC74356FC2402FE`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 SHA256 | `C7A0FCFEF76331CD945B0DEDC0728B2DB81842FF036FD562CBC74356FC2402FE`（`3,808,920 B`，v3.5.104） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,15 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 主动“小太阳”微笑在开启免打扰后仍会残留约 1.6 秒（v3.5.104-qban）
+
+低打扰规则里，DND/打字/全屏应立刻压掉主动行为。原实现只清除了待执行的侧目（`ambientLookUntil = -1`），但 ambient 的“perk”会写入独立的临时表情 `careFace = "smile"` 并持续 1.6 秒；在它到期前打开免打扰，微笑仍继续挂在脸上，直到 1.6 秒窗口自然结束。v3.5.104 新增 `careFaceAmbient` 标记区分“主动 ambient 微笑”和“用户主动照顾微笑”：仅当 ambient 微笑仍有效且 `quietNow`（DND / 打字输入区 / 全屏）成立时，立即恢复基础脸并清掉临时表情；用户自己点喂食/清洁/陪玩/工作产生的 2.4 秒表情不受影响。仅改 `hosts/win-shell/main.cpp`。
+
+- **缺陷（实测，v3.5.103 壳 `54201BD6...`）**：`actions/bug_ambient_perk_dnd_baseline_v3604.summary.txt`：`Ambient: perk` 触发后立刻 `LowDisturb: dnd on`，`fps=` 的 `face=` 序列仍为 `['smile', 'open']`（微笑残留到 1.6 秒到期），没有取消日志，`PASS=False`；`actions/bug_ambient_perk_dnd_baseline_v3604_01_dnd_on_350ms.png` 可见 DND 已开仍为笑脸。
+- **修复**：新增 `bool careFaceAmbient`；ambient 的 `perk` 置 `true`，用户 care 视觉、睡眠取消与自然到期都清零。`quietNow` 分支命中时对 ambient 微笑立即调用 `applyFaceModeWithBlinkHold` 恢复 `careRestoreFace/ui.facePref`，清空 `careFace/careRestoreFace/careFaceUntil`，并打印 `Face: ambient care cancelled (low-disturb) rest=... emotion=...`。壳 `whale3d.exe` 新 `3,808,920 B / C7A0FCFEF76331CD945B0DEDC0728B2DB81842FF036FD562CBC74356FC2402FE`（`wg3d.dll` 仍 `7AC4BC8B...`、QBan 模型 `B8D0FB5E...` 未动）。
+- **正反实测**：`actions/bug_ambient_perk_dnd_final_v3604.summary.txt`：`cancel_log=True`、`faces_after_dnd_on=['open']`、`PASS=True`，脸部对比 `actions/bug_ambient_perk_dnd_final_v3604_face_zoom.png`。回归 `actions/reg_v3604_care_dnd.summary.txt`：DND 开启时用户主动喂食仍 `mid_faces=['smile']`，2.4 秒后恢复 `open`，`ambient_cancel=False PASS=True`；`actions/reg_v3604_ambient_glance_dnd.summary.txt`：DND 关闭后 `stale_look=0 max_weight=0.00`。
+- **边界**：只取消“主动 ambient 微笑”的残留；不改变用户主动照顾、打招呼/挥手等显式命令的既有表现，也不回滚已生成粒子；`quietNow` 只覆盖 DND、输入区打字、全屏三类；只验 QBan 模型、450×660、单显示器、英文/ASCII 路径的 Q版包；未测多显示器/其它 DPI、真实键盘输入法边界与代码签名。
+
 ## 设置窗未改动任何选项直接点 Apply，会悄悄把 Walk 基础动画重置回 Idle（v3.5.103-qban）
 
 引擎 `Model::setAnimator("self")` 会把 `activeClip` 重置为 0（Idle）。设置窗 `applySettings()` 原先每次点 Apply 都无条件调用 `model_->setAnimator(animatorKey)`，而后续 `applyClip` 只在 `modelChanged || clipKey != clipPref_` 时才重新应用动画。用户保存 Walk 基础动画后打开设置、什么都不改直接点 Apply：状态行仍打印 `Settings applied: ... clip=walk`，托盘/设置显示也还是 walk，但实际模型已被静默重置成 Idle，`fps=` 日志的 `clip=` 从 walk 变成 idle。v3.5.103 只在 `modelChanged || animatorKey != model_->animatorName()` 时才调用 `setAnimator`，并在 `animatorChanged` 时强制重新应用选中的 clip，未改引擎/模型。
@@ -1650,6 +1659,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.101 唤醒缓出多身体点击计数：`wakeBodyPending` 单布尔改计数，缓出内连续两次身体点击不再合并成一次 Circle 粒子，恢复日志 `Tap: visuals resumed (bursts=2)`；拖拽取消与清醒即时点击回归通过；只改壳 `main.cpp`，未动引擎/模型；未测三连及以上连点、150×220/多显示器/其它 DPI 与代码签名
 - v3.5.102 唤醒缓出头部点击不再丢弃：移除 `Pat: ignored (waking)` 早退，`wakePatPending` 改计数，缓出内第二下真实点头也延后恢复 Heart 与挥手；只改壳 `main.cpp`，未动引擎/模型；未测三连及以上连点、150×220/多显示器/其它 DPI 与代码签名
 - v3.5.103 设置窗未改动 Apply 不再重置 Walk：仅在采样器实际变化或换模型时调用 `setAnimator`，避免 `activeClip=0` 静默回 Idle；只改壳 `shell_ui.cpp`，未动引擎/模型；未测 ozz、多显示器/其它 DPI 与代码签名
+- v3.5.104 免打扰立即取消主动 ambient 微笑：新增 `careFaceAmbient` 区分主动微笑与用户照顾，DND/打字/全屏命中时立刻恢复基础脸并清临时表情；不改用户主动照顾/打招呼的既有表现，不回滚已生成粒子；只改壳 `main.cpp`，未测多显示器/其它 DPI 与代码签名
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率

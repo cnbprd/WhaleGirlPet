@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.103-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.104-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗未改动任何选项直接点 Apply 时，无条件调用 `setAnimator("self")` 把已保存的 Walk 基础动画静默重置回 Idle 的问题；v3.5.103 仅在采样器实际变化或换模型时切换并重应用 clip。只改壳 `hosts/win-shell/shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,384 B / 54201BD6...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复主动 ambient 微笑（perk）在开启免打扰/打字输入区/全屏后仍残留约 1.6 秒的问题：v3.5.104 用 `careFaceAmbient` 区分主动微笑与用户照顾，静默条件成立时立即恢复基础脸并清临时表情。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,920 B / C7A0FCFE...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,385,577 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`9d0c2c6a796afec6db70fd554bb74aa0412350331ba3f52b160a6042cc24695b`
+- 文件：`WhaleGirlQBan_v1.zip`（9,386,881 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`a2e698b04c8da51c3bc94d8057f6fcc6cb3fce74a6c3872595ce0ef4f7948940`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 9D0C2C6A796AFEC6DB70FD554BB74AA0412350331BA3F52B160A6042CC24695B
+# 输出应为 A2E698B04C8DA51C3BC94D8057F6FCC6CB3FCE74A6C3872595CE0EF4F7948940
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.103-qban` 的变化
+
+- **免打扰/打字/全屏立即取消主动 ambient 微笑（只改壳 `main.cpp`）**：
+  - **缺陷**：低打扰只清 `ambientLookUntil` 侧目，但 ambient perk 写入的 `careFace = "smile"` 有 1.6 秒窗口；期间开 DND，笑脸继续挂到窗口到期。基线 `actions/bug_ambient_perk_dnd_baseline_v3604.summary.txt`：`Ambient: perk` 后立刻 DND，`fps=` 的 `face=` 序列仍 `['smile', 'open']`、`PASS=False`；`actions/bug_ambient_perk_dnd_baseline_v3604_01_dnd_on_350ms.png` 可见 DND 开仍笑脸。
+  - **修复**：新增 `careFaceAmbient`；ambient perk 置 true，用户 care 视觉、睡眠取消与自然到期清零。`quietNow`（DND/打字/全屏）命中时立即 `applyFaceModeWithBlinkHold` 恢复基础脸、清 `careFace/careRestoreFace/careFaceUntil` 并打印 `Face: ambient care cancelled (low-disturb) rest=... emotion=...`。未改引擎/模型。
+  - **修复后**：`actions/bug_ambient_perk_dnd_final_v3604.summary.txt`：`cancel_log=True`、`faces_after_dnd_on=['open']`、`PASS=True`；脸部对比 `actions/bug_ambient_perk_dnd_final_v3604_face_zoom.png`。回归 `actions/reg_v3604_care_dnd.summary.txt`（DND 下用户喂食仍 `smile` 并在 2.4 秒后回 `open`、未触发取消日志，`PASS=True`）、`actions/reg_v3604_ambient_glance_dnd.summary.txt`（DND 关后 `stale_look=0`）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,386,881 B / a2e698b0...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `450,815 B / 077C1D28...`；`whale3d.exe` `3,808,920 B / C7A0FCFEF76331CD945B0DEDC0728B2DB81842FF036FD562CBC74356FC2402FE`；`wg3d.dll`、模型与 v3.5.103 完全相同。
+  - **边界**：只取消主动 ambient 微笑残留；不改用户主动照顾、打招呼/挥手等显式命令，也不回滚已生成粒子；quiet 只覆盖 DND/输入区打字/全屏；只验 QBan 模型、450×660、单显示器、ASCII 路径；未测多显示器/其它 DPI 与代码签名。
 
 ## 相对 `v3.5.102-qban` 的变化
 
