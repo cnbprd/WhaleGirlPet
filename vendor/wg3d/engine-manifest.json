@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "363cf7d999a49492de6570b49b575f098d33b366",
-  "source_commit_subject": "fix(core): v0.181.0 reject non-finite public Model inputs",
-  "source_tag": "v0.181.0",
+  "source_commit": "ab9939c77afcbe0d6b4fb19b077378b51da861e3",
+  "source_commit_subject": "release: v0.182.0 pickJoint null-deref/nonfinite pick + triggerBlink nonfinite hardening",
+  "source_tag": "v0.182.0",
   "source_branch": "main",
-  "api_version": "0.181.0",
-  "api_version_int": 18100,
+  "api_version": "0.182.0",
+  "api_version_int": 18200,
   "c_abi_version": 1,
-  "built_at": "2026-12-23T06:47:17+08:00",
+  "built_at": "2026-12-23T08:30:55+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4124030,
-    "sha256": "8ED0DC8407EE5D7E2E7F81B8163F4DD5B7FCCB8E73A82E0256913D1D4275ACF4"
+    "bytes": 4123086,
+    "sha256": "C71B62422629A95C97FA12133E7E4BE9322D3282F9EE5E38BD2625B0A91FFF94"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 633832,
-    "sha256": "76B2A0329F14B6B2444503D37AD7A60310F831DED345783C8D721A92C478B0E7"
+    "sha256": "AFC9548723F4C478EFC5897E9E64D203D876F8DC897D1D46F7FE77299B77DE21"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

@@ -278,7 +278,9 @@ public:
     // view-projection saved by the last draw() call and returns the first joint
     // sphere it hits. The engine answers "which bone", not "which body part":
     // the host maps joint names to head/hand/tail semantics. Returns false when
-    // the model has no joints, was never drawn, or the ray misses.
+    // the model has no joints, is unloaded (including a default-constructed or
+    // shut-down model), was never drawn, either NDC coordinate is non-finite,
+    // or the ray misses. `out` is written only when a joint is hit.
     struct JointHit {
         int index = -1;         // slot in jointCount() order
         const char* name = "";  // node name, owned by the model
@@ -735,6 +737,8 @@ public:
     // "auto" resumes the blink scheduler; "open"/"blink"/"smile" force a frame.
     bool setFace(const std::string& name);
     void toggleSmile();
+    // Closes the eyes for 0.18 s from timeSeconds. A non-finite timeSeconds is
+    // ignored without changing the face, emotion or blink scheduler state.
     void triggerBlink(float timeSeconds);
     const char* faceName() const;
     const char* faceMode() const;
