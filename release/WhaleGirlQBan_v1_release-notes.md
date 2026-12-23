@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.104-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.105-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复主动 ambient 微笑（perk）在开启免打扰/打字输入区/全屏后仍残留约 1.6 秒的问题：v3.5.104 用 `careFaceAmbient` 区分主动微笑与用户照顾，静默条件成立时立即恢复基础脸并清临时表情。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,920 B / C7A0FCFE...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复保存 Blink 偏好的桌宠在醒来 0.28 秒缓出窗口内按调试键 E 会睁开闭眼并永久切到笑脸的问题：v3.5.105 在 `napPoseBlend > 0` 时忽略 E，完全清醒后 E 仍按原逻辑切换。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,432 B / 041CAC64...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,386,881 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`a2e698b04c8da51c3bc94d8057f6fcc6cb3fce74a6c3872595ce0ef4f7948940`
+- 文件：`WhaleGirlQBan_v1.zip`（9,387,966 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`885d8f849927a11ea52d3fd52cf3ff7d4ccf3387c11f18db9efd3f9e5a4c30f9`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 A2E698B04C8DA51C3BC94D8057F6FCC6CB3FCE74A6C3872595CE0EF4F7948940
+# 输出应为 885D8F849927A11EA52D3FD52CF3FF7D4CCF3387C11F18DB9EFD3F9E5A4C30F9
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.104-qban` 的变化
+
+- **醒来缓出期按调试键 E 破坏闭眼偏好（只改壳 `main.cpp`）**：
+  - **缺陷**：基础偏好 Blink 时，托盘叫醒后 0.28 秒坐姿缓出窗口内模型保持 `face=blink`；此时按 E 调用 `toggleSmile()` 会清掉闭眼并切到 `smile/open`，醒来后永久笑脸，和保存偏好及托盘勾选不一致。基线 `actions/bug_key_wake_e_baseline_v3605.summary.txt`：`nap_face=blink mid_face=blink after_face=smile`、`Nap: off ... poseOut=blend`、`face: smile`、`PASS=False`。
+  - **修复**：`SDLK_E` 在 `napping` 后新增 `else if (napPoseBlend > 0.0f)`，打印 `Face: key E ignored (waking)`，不改脸、不清活跃情绪跟踪；打盹分支保留 v3.5.82 重持闭眼/清跟踪/`face: blink`，完全清醒分支保留 `toggleSmile()` 与 v3.5.77 跟踪清零。未改引擎/模型。
+  - **修复后**：`actions/bug_key_wake_e_final_v3605.summary.txt`：`Face: key E ignored (waking)`、`nap_face=blink mid_face=blink after_face=blink`、`PASS=True`；回归 `actions/reg_v3605_awake_e.summary.txt`（清醒 E `open -> smile`、`PASS=True`）、`actions/reg_v3605_sleep_e.summary.txt`（打盹 E 仍忽略、`PASS=True`）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,387,966 B / 885d8f84...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `453,485 B / 3D809FBB...`；`whale3d.exe` `3,809,432 B / 041CAC6481582F874DB299672FE14A054BE58A575AD0BCDD32307164786706BA`；`wg3d.dll`、模型与 v3.5.104 完全相同。
+  - **边界**：只处理醒来缓出窗口内 E；不改 B 键眨眼语义、不清醒状态 E 的调试切换语义；只验 QBan 模型、450×660、Blink/Open 偏好与托盘坐姿打盹；未测躺睡、打盹中连续按键、多显示器/其它 DPI 与代码签名。
 
 ## 相对 `v3.5.103-qban` 的变化
 
