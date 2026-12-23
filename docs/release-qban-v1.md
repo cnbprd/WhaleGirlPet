@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.135-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.136-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修畸形 `content.json` 导致的启动崩溃：v3.5.134 的清单校验只捕获 `json::parse` 语法错误，缺失 `files` / `cards` / `model` 或类型不对时 `nlohmann::json` 异常逃出 `validate()`，进程以退出码 3221225501（`0xC000001D`）终止且无 `Content manifest:` 日志。`content_manifest.cpp` 在字段校验外增加 `try/catch (std::exception)`，统一转为 `Content manifest: FAIL (content.json malformed: ...)` 退出 1；只改壳 `whale3d.exe`（`3,827,833 B / C9648D23...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗模型列表顺序：`shell_ui.cpp` 的 `listCookedModels()` 原来优先旧 `whale_girl.wgm`，开发目录里 `whale_girl_qban.wgm` 会被排到后面；现在排序、空列表兜底和 `applySettings()` 默认模型都改为 QBan 优先。只改壳 `whale3d.exe`（`3,827,321 B / 665BD25D...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,435,956 字节，约 9.44 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`5908be908420e8264312cb4d0f9e0608eda539b74f0dd4b7dd41ec7705448d47`
+- 文件：`WhaleGirlQBan_v1.zip`（9,436,395 字节，约 9.44 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`f3881ce70da679dffea3d653abf1db4f1e380c5ca009fd23db7fe4742dca713a`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 5908BE908420E8264312CB4D0F9E0608EDA539B74F0DD4B7DD41EC7705448D47
+# 输出应为 F3881CE70DA679DFFEA3D653ABF1DB4F1E380C5CA009FD23DB7FE4742DCA713A
 ```
 
 ## ⚠️ 未签名说明
@@ -34,22 +34,16 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.134-qban` 的变化
+## 相对 `v3.5.135-qban` 的变化
 
-- **畸形 `content.json` 导致启动崩溃而非干净 FAIL（只改壳 `content_manifest.cpp`）**：
-  - **缺陷**：`validate()` 只捕获 `nlohmann::json::parse` 语法错误；缺失 `files` / `cards` / `model` 或类型不对时 `.at()` / `.value()` 抛异常逃出函数，进程以未处理异常终止（基线三项退出码均 3221225501、无 `Content manifest:` 日志、`PASS=False`）。
-  - **修复**：在解析成功后的整段 schema/字段校验外增加 `try/catch (std::exception)`，统一返回 `content.json malformed: <what>`；正常清单校验顺序、字段与原有错误文本不变；备份 `content_manifest.cpp.bak_v3635`（`F20E63E7...`）。
-  - **修复后**：`missing_fields` → `FAIL (content.json malformed: ... key 'files' not found)`、`missing_model` / `bad_cards` 同样干净 FAIL、退出 1、无崩溃标记、三项 `PASS=True`；`wrong_types` / `bad_json` / `missing_file` 仍 `PASS=True`。旧回归：v3.5.134 包根清单 `root_ascii` / `root_cn` / `legacy_exe` / `corrupt_cn` / `absent_ascii` 与 v3.5.133 旧布局 `valid_ascii` / `corrupt_cn` 全 `PASS=True`；正式目录启动仍 `verified`；`action_e2e.py` 8 场景完成。
-  - **新资产**：`WhaleGirlQBan_v1.zip` `9,435,956 B / 5908be90...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `585,790 B / 92C3DCFF...`；`whale3d.exe` `3,827,833 B / C9648D23...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
-  - **边界**：只兜底 `nlohmann::json` 异常，不改 schema 定义；未测超大/深层嵌套 JSON 内存上限；未做启动耗时基准；未接入签名；旧 v66/0.97 仅归档。
+- **设置窗模型列表把旧模型排在 QBan 之前（只改壳 `shell_ui.cpp`）**：
+  - **缺陷**：正式包只有 `whale_girl_qban.wgm` 不受影响，但开发目录有 `whale_girl.wgm` 等旧模型时，`listCookedModels()` 的排序优先 `whale_girl.wgm`，与注释“product model first”不符。`_probe_model_order_v3636.py` 在临时包放入 `whale_girl.wgm` 与 `aa_custom.wgm`，旧壳 `C9648D23...` 输出 `items=['鲸鱼娘 v1 · whale_girl.wgm', '鲸鱼娘 v1 · aa_custom.wgm', '鲸鱼娘 Q版 · whale_girl_qban.wgm']`、`selected=2`、`first_qban=False`、`PASS=False`。
+  - **修复**：`listCookedModels()` 排序改为 `whale_girl_qban.wgm` 优先，其余按文件名排序；空列表兜底改为 `whale_girl_qban.wgm`；`applySettings()` 默认 `modelFile` 改为 `whale_girl_qban.wgm`；备份 `shell_ui.cpp.bak_v3636`（`2555E781...`）。
+  - **修复后**：同探针输出 QBan 第一，`items=['鲸鱼娘 Q版 · whale_girl_qban.wgm', '鲸鱼娘 v1 · aa_custom.wgm', '鲸鱼娘 v1 · whale_girl.wgm']`、`selected=0`、`first_qban=True`、`rest_sorted=True`、`PASS=True`；正式发布目录与根 `3d` 的标签探针均 `PASS=True`（“已应用：鲸鱼娘 Q版 · idle / open / self”）；`missing_fields` / `missing_model` / `bad_cards` / `wrong_types` / `bad_json` / `missing_file` 6 模式、包根清单 5 模式、旧清单 3 模式全 `PASS=True`；`action_e2e.py` 8 场景退出 0。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,436,395 B / f3881ce7...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `588,464 B / E6C0E6CC...`；`whale3d.exe` `3,827,321 B / 665BD25D...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+  - **边界**：只改排序/兜底/默认模型，未改未知 `.wgm` 的显示名回退，未删旧模型；单模型正式包可见行为不变；未接入代码签名；旧 v66/0.97 仅归档。
 
-## 相对 `v3.5.133-qban` 的变化（v3.5.134 摘要）
-
-- v3.5.134 给正式包接入包根 `content.json`：`main.cpp` 新增 `packageRootForBase()`，旧 `3d/content.json` 未命中且 exe 目录名为 `3d`、上级有清单时按包根校验；正式包生成清单（3 文件 + 18 card id）并纳入 zip。基线 `root_ascii` / `root_cn` 均 `absent`，修复后 `root_ascii` / `root_cn` / `legacy_exe` / 正式包均 `verified`、`corrupt_cn` 退出 1。
-
-## 相对 `v3.5.132-qban` 的变化（v3.5.133 摘要）
-
-- v3.5.133 修了 `content_manifest.cpp` 的 Unicode 路径：`manifestFsPath(u8path)` 替换 3 处窄流，中文目录有效清单 `verified`、损坏清单 `FAIL` 退出 1；当时正式包仍缺 `content.json`（v3.5.134 已补）。
+更早版本的变化见下方历史章节。
 
 ## 相对 `v3.5.131-qban` 的变化
 

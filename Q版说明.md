@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.135 壳：畸形清单干净 FAIL） |
-| 壳 SHA256 | `C9648D239102401D8DC8026E47B01CDC0C872F157C65A114531F8E915241822B`（`3,827,833 B`，v3.5.135） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.136 壳：设置窗模型列表 QBan 优先） |
+| 壳 SHA256 | `665BD25DF67E7F762747BADA41CB852292267147BAD87125818F356904EBBC55`（`3,827,321 B`，v3.5.136） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1065,6 +1065,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 设置窗模型列表把旧模型排在 QBan 之前（v3.5.136-qban）
+
+正式包只有一个 `whale_girl_qban.wgm`，所以下载用户不会看到顺序问题；但开发机根目录 `3d/assets/models` 里有 `whale_girl.wgm` 等旧模型，设置窗下拉会把旧模型排在前面。`shell_ui.cpp` 的 `listCookedModels()` 注释写着 product model first，实际排序比较的却是 `a == "whale_girl.wgm"`；空列表兜底和 `applySettings()` 的默认模型也仍是旧文件名。
+
+- **缺陷（实测，v3.5.135 壳 `C9648D23...`）**：新增 `_probe_model_order_v3636.py`，复制正式发布包到临时目录，并额外复制出 `whale_girl.wgm` 与 `aa_custom.wgm`，启动后打开设置窗读取模型下拉：`items=['鲸鱼娘 v1 · whale_girl.wgm', '鲸鱼娘 v1 · aa_custom.wgm', '鲸鱼娘 Q版 · whale_girl_qban.wgm']`、`selected=2`、`first_qban=False`、`rest_sorted=False`、`PASS=False`。
+- **修复（只改壳 `hosts/win-shell/shell_ui.cpp`）**：① `listCookedModels()` 排序比较改为 `a == "whale_girl_qban.wgm"` / `b == "whale_girl_qban.wgm"` 优先，其余仍按文件名排序；② 空列表兜底改为 `whale_girl_qban.wgm`；③ `applySettings()` 默认 `modelFile` 改为 `whale_girl_qban.wgm`。备份 `shell_ui.cpp.bak_v3636`（`2555E7819F7B1B8A24ECB56BBD761B94584658B5078E830599A90721C03CF2EA`）。
+- **正反实测（新壳 `665BD25D...`）**：同一探针输出 `items=['鲸鱼娘 Q版 · whale_girl_qban.wgm', '鲸鱼娘 v1 · aa_custom.wgm', '鲸鱼娘 v1 · whale_girl.wgm']`、`selected=0`、`first_qban=True`、`rest_sorted=True`、`selected_ok=True`、`status_ok=True`、`PASS=True`；`_probe_model_label_qban_v3611.py` 在正式发布目录与根 `3d` 均 `PASS=True`（点击 Apply 显示“已应用：鲸鱼娘 Q版 · idle / open / self”）；畸形清单 6 模式、包根清单 5 模式、旧清单 3 模式全 `PASS=True`；`action_e2e.py` 8 场景退出 0。
+- **边界**：只改排序/兜底/默认模型，没改 `modelDisplayName()` 对未知 `.wgm` 的旧回退名，也没删旧模型；旧模型仍可在下拉中手动选择，只是排在 QBan 之后。单模型正式包的可见行为不变。未接入代码签名；旧 v66/0.97 仅归档。
+
 ## 畸形 `content.json` 导致启动崩溃而非干净 FAIL（v3.5.135-qban）
 
 v3.5.134 让正式包每次启动都读包根 `content.json`，但 `content_manifest::validate()` 只捕获了 `json::parse` 的语法错误；`files` / `cards` / `model` 缺失或类型不对时，`doc.at(...)` / `.value(...)` 会抛 `nlohmann::json` 异常并逃出函数，进程以未处理异常终止（实测退出码 3221225501 / `0xC000001D`），而不是返回 `Content manifest: FAIL` + 退出码 1。
@@ -1998,6 +2007,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.133 修复中文/非 ANSI 包目录下 `content.json` 被静默判成 absent 的 fail-open：`content_manifest.cpp` 新增 `manifestFsPath`（`std::filesystem::u8path`），3 处窄 `std::ifstream` 改为 `filesystem::path`；中文目录有效清单 `verified`、损坏清单 `FAIL` 退出 1，ASCII 对照与 11 项关键旧回归 PASS；只改 `content_manifest.cpp`
 - v3.5.134 正式 QBan 包接入包根 `content.json`：壳 `main.cpp` 新增 `packageRootForBase()`，旧 `3d/content.json` 未命中时若 exe 目录名为 `3d` 且上级有清单则按包根校验；正式包生成 `content.json`（模型/图集/卡面清单 3 文件 + 18 个 card id）并纳入 zip；基线 `root_ascii`/`root_cn` 均 `absent`（PASS=False），修复后 `root_ascii`/`root_cn`/`legacy_exe`/正式发布目录均 `verified`、`corrupt_cn` 退出 1、`absent_ascii` 正常；旧清单 `valid_ascii`/`corrupt_cn` 与 `action_e2e.py` 8 场景回归通过；只改壳 `main.cpp` 与发布清单
 - v3.5.135 畸形 `content.json` 不再启动崩溃：`content_manifest.cpp` 在解析成功后的 schema/字段校验外增加 `try/catch (std::exception)`，缺失 `files`/`model` 或 `cards` 类型错误由未处理异常（退出码 3221225501 / 0xC000001D、无 `Content manifest:` 日志）改为 `Content manifest: FAIL (content.json malformed: ...)` 退出 1；`missing_fields`/`missing_model`/`bad_cards` 三项基线 `PASS=False` → 修复后 `PASS=True`，`wrong_types`/`bad_json`/`missing_file` 与 v3.5.133/v3.5.134 清单回归全 PASS，`action_e2e.py` 8 场景完成；只改 `content_manifest.cpp`
+- v3.5.136 设置窗模型列表 QBan 优先：`shell_ui.cpp` 的 `listCookedModels()` 排序由优先 `whale_girl.wgm` 改为优先 `whale_girl_qban.wgm`，空列表兜底与 `applySettings()` 默认模型同步改为 QBan；基线探针三项多模型顺序为旧模型在前、`selected=2`、`PASS=False`，修复后 QBan 第一、`selected=0`、`PASS=True`；正式包/根目录标签探针与清单、动作回归全 PASS
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
