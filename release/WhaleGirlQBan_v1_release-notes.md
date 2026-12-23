@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.105-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.106-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复保存 Blink 偏好的桌宠在醒来 0.28 秒缓出窗口内按调试键 E 会睁开闭眼并永久切到笑脸的问题：v3.5.105 在 `napPoseBlend > 0` 时忽略 E，完全清醒后 E 仍按原逻辑切换。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,432 B / 041CAC64...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_WAVE=0` 兼容回退下 `greetPending` 永远不消费、导致 ambient 的 glance/perk/sway 永久停摆的问题：v3.5.106 在挥手路径不可用时显式消费/取消启动、托盘与延后问候标志。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,920 B / DB5A224C...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,387,966 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`885d8f849927a11ea52d3fd52cf3ff7d4ccf3387c11f18db9efd3f9e5a4c30f9`
+- 文件：`WhaleGirlQBan_v1.zip`（9,389,273 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`2584675bbd23279c583ef07a2c6d77900691ca81604a52bd9ec4b38f34540351`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 885D8F849927A11EA52D3FD52CF3FF7D4CCF3387C11F18DB9EFD3F9E5A4C30F9
+# 输出应为 2584675BBD23279C583EF07A2C6D77900691CA81604A52BD9EC4B38F34540351
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.105-qban` 的变化
+
+- **`WHALE3D_WAVE=0` 下问候标志常驻锁死 ambient（只改壳 `main.cpp`）**：
+  - **缺陷**：`greetPending`/`trayGreet`/`wakeGreetPending` 只在 `if (aimModel && waveOn)` 内消费。`WHALE3D_WAVE=0`（文档保留的 pre-0.76 回退）下启动 4 秒后 `greetPending` 保持 `true`，而 ambient `busy` 含 `greetPending`，glance/perk/sway 永不触发。基线 `actions/bug_waveoff_ambient_baseline_v3606.summary.txt`：`ambient_count=0`、`greet_skip_logged=False`、`PASS=False`。
+  - **修复**：在 `if (aimModel && waveOn)` 前新增 `if (!(aimModel && waveOn))`：`trayGreet` 打印 `Greet: ignored (wave unavailable)`；4 秒后清 `greetPending` 并打印 `Wave: greeting skipped (wave unavailable)`；`wakeGreetPending` 清标志并打印 `Greet: cancelled (wave unavailable)`。未改引擎/模型。
+  - **修复后**：`actions/bug_waveoff_ambient_final_v3606.summary.txt`：`Wave: greeting skipped (wave unavailable)` + 3 条 ambient、`ambient_count=3`、`PASS=True`；回归 `actions/reg_v3606_greet_on.summary.txt`（默认 WAVE=1 仍 `Wave: triggered by greeting` + ambient 2 条、`PASS=True`）、`actions/reg_v3606_waveoff_tray.summary.txt`（WAVE=0 托盘问候被消费并记 ignored、后续 ambient 3 条、`PASS=True`）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,389,273 B / 2584675b...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `456,186 B / 9DFB97BF...`；`whale3d.exe` `3,808,920 B / DB5A224C94AD39A62ED2C2BECEAB946DA1745103EE3BE5645EC822B2376CD12B`；`wg3d.dll`、模型与 v3.5.105 完全相同。
+  - **边界**：只修挥手路径不可用时问候标志不消费导致 ambient 卡死；不改默认 WAVE=1 的问候/挥手/粒子，也不让 WAVE=0 补出挥手；只验 QBan 模型、450×660、单显示器、ASCII 路径；未测无有效 aimModel 的真实模型、多显示器/其它 DPI 与代码签名。
 
 ## 相对 `v3.5.104-qban` 的变化
 
