@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "760ebe533af423fb1af09593a5fbf1b7a99c902b",
-  "source_commit_subject": "test(mcp): shift v29..v45 roadmap indices for v0.187",
-  "source_tag": "v0.187.0",
+  "source_commit": "941182d04c552f87b4621b68e879cdbcc1126577",
+  "source_commit_subject": "chore(abi): refresh exported symbol allowlist for v0.188 (695)",
+  "source_tag": "v0.188.0",
   "source_branch": "main",
-  "api_version": "0.187.0",
-  "api_version_int": 18700,
+  "api_version": "0.188.0",
+  "api_version_int": 18800,
   "c_abi_version": 1,
-  "built_at": "2026-12-23T20:13:46+08:00",
+  "built_at": "2026-12-23T22:22:31+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4144614,
-    "sha256": "268D91547C2F5FB05270EA77DB40E034B5E480ADE2EAEE9A2CB6453EEC6929A0"
+    "bytes": 4135174,
+    "sha256": "592BB1C58265DBDCACE6081CFA15B5B7C2A5A67B3B9B458F5498385435428936"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 628396,
-    "sha256": "1A8505F46B6C5A1EDAB32DF5493B26E8F891AD7C85B5064A2EDBEB447B576235"
+    "bytes": 619520,
+    "sha256": "EEFE9F455ADF2D9A6C9216BAC119DE4B6AE8585BA4148B6053FC17492C17C475"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
