@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.99-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.100-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版不改表情/照顾行为，只提升惊讶情绪排查日志：实测单发 `surprised@0.90` 后引擎会持续保持惊讶 morph 直到 `neutral@0` 释放，此前 `emotion=0.000 face=open` 的照顾日志缺少情绪名与命令强度，容易误判成“幽灵情绪”；v3.5.99 在照顾入口/到期的 kept-active 日志补上 `name=surprised cmd=0.90` 并补注释说明单包保持语义，`emotionFaceActive()` 判定不变。只改壳 `hosts/win-shell/main.cpp` 日志与注释，未改引擎 DLL、模型与运行行为（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,806,360 B / 6742F92F...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复睡眠醒来 0.28 s 姿态缓出窗口内连续两个照顾动作时，单槽 `wakeCarePending` 被后一个命令覆盖、第一个动作视觉（如喂食爱心）被静默丢掉的问题；v3.5.100 改为按受理顺序保存的 `std::vector<int>`，缓出结束后逐个恢复视觉，睡眠/拖拽繁忙取消语义不变。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,896 B / E354726F...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,382,422 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`1c1201faab8f8efc69f335830e9bc55f6a642f5b1ebaa82c51e710094f4fc9a6`
+- 文件：`WhaleGirlQBan_v1.zip`（9,383,995 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`4a196ec575c7b6975ba9f6917dc5807e7c4730c0d9eb1971d0412f309d0c1733`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 1C1201FAAB8F8EFC69F335830E9BC55F6A642F5B1EBAA82C51E710094F4FC9A6
+# 输出应为 4A196EC575C7B6975BA9F6917DC5807E7C4730C0D9EB1971D0412F309D0C1733
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.99-qban` 的变化
+
+- **睡眠醒来缓出窗口内连续两个照顾动作，第一个动作视觉被覆盖（只改壳 `main.cpp`）**：
+  - **缺陷**：打盹/躺睡中成功执行照顾动作会唤醒并把粒子/冲量/临时表情/玩耍挥手延后到 0.28 s 姿态缓出结束；原 `wakeCarePending` 是单个 `int`。缓出窗口内先喂食 1017、40 ms 后再陪玩 1019，两次 `Care: feed ok`/`Care: play ok` 与两次 `Care: deferred (waking)` 都成立，但最终只出现一次 `Care: visuals resumed` 与玩耍挥手，喂食爱心被覆盖。基线 `actions/bug_wake_care_overlap_baseline_v3600.summary.txt`：`feed_ok=True play_ok=True deferred=2 resumed=1 play_wave=True PASS=False`。
+  - **修复**：`wakeCarePending` 改为 `std::vector<int>`，受理时 `push_back(cmd)`；缓出结束且非繁忙时复制并清空队列，按受理顺序逐个 `SDL_Log("Care: visuals resumed")` 并调用 `applyCareVisual(cmd, t)`；睡眠中取消时清空队列并记一次 `Care: cancelled (sleeping)`，拖拽/转圈/跳跃/空投繁忙取消时清空并记一次 `Care: cancelled (busy)`。未改引擎/模型。
+  - **修复后**：`actions/bug_wake_care_overlap_final_v3600.summary.txt`：同序列 `deferred=2 resumed=2 play_wave=True PASS=True`；`actions/reg_v3600_nap_care_fade.summary.txt`（单次陪玩缓出 `deferred → 缓出清除 → resumed → Wave: triggered by care play`）、`actions/reg_v3600_nap_care_drag.summary.txt`（缓出中拖拽取消 `Care: cancelled (busy)`、`resumed=False`）、`actions/reg_v3600_waveoff_wake_care.summary.txt`（`WAVE=0` 仍 `RESULT PASS`）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,383,995 B / 4a196ec5...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `439,001 B / 82C7E89C...`；`whale3d.exe` `3,807,896 B / E354726F7207C640022E1C2DC862D074F5064C92F4231A9A6917E47E0FFA6141`；`wg3d.dll`、模型与 v3.5.99 完全相同。
+  - **边界**：只保证缓出窗口内多个已受理照顾命令的视觉依次恢复，不新增冷却、不改数值/金币/存档；多个动作共用同一 2.4 s 临时表情窗口（最后受理的 `careFace` 生效）；只验 450×660、QBan 模型、`open` 偏好、单显示器与 `WM_COMMAND` 模拟托盘命令；未测真实鼠标连点、三连及以上命令、多显示器/其它 DPI 或代码签名。
 
 ## 相对 `v3.5.98-qban` 的变化
 
