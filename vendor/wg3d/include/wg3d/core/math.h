@@ -168,31 +168,55 @@ inline Quat quatSlerp(Quat a, Quat b, float t) {
                 a.z * s0 + b.z * s1, a.w * s0 + b.w * s1};
 }
 
+// v0.189: projection terms are derived in double and saturated to finite
+// float. Valid clip planes near 1 / 3.4e38 or with a tiny relative gap used to
+// overflow float intermediates (2*far, far+near) into an Inf projection matrix.
+static inline float finiteProjectionTerm(double value) {
+    if (!std::isfinite(value)) return 0.0f;
+    const double maxFloat = static_cast<double>(3.4028234663852886e+38f);
+    if (value > maxFloat) return 3.4028234663852886e+38f;
+    if (value < -maxFloat) return -3.4028234663852886e+38f;
+    return static_cast<float>(value);
+}
+
 // Column-major orthographic projection, same clip convention as matPerspective
 // (z in [-1,1]). Used by Camera in Orthographic mode.
 inline Mat4 matOrthographic(float halfHeight, float aspect, float nearZ, float farZ) {
-    if (halfHeight <= 0.0f) halfHeight = 1.0f;
-    if (aspect <= 0.0f) aspect = 1.0f;
-    const float halfWidth = halfHeight * aspect;
+    if (!(halfHeight > 0.0f) || !std::isfinite(halfHeight)) halfHeight = 1.0f;
+    if (!(aspect > 0.0f) || !std::isfinite(aspect)) aspect = 1.0f;
+    const double halfWidth = static_cast<double>(halfHeight) *
+                             static_cast<double>(aspect);
+    const double span = static_cast<double>(farZ) - static_cast<double>(nearZ);
     Mat4 m = matIdentity();
-    m.m[0] = 1.0f / halfWidth;
-    m.m[5] = 1.0f / halfHeight;
-    m.m[10] = -2.0f / (farZ - nearZ);
+    m.m[0] = finiteProjectionTerm(1.0 / halfWidth);
+    m.m[5] = finiteProjectionTerm(1.0 / static_cast<double>(halfHeight));
+    m.m[10] = span != 0.0 ? finiteProjectionTerm(-2.0 / span) : 0.0f;
     m.m[12] = 0.0f;
     m.m[13] = 0.0f;
-    m.m[14] = -(farZ + nearZ) / (farZ - nearZ);
+    m.m[14] = span != 0.0
+                  ? finiteProjectionTerm(
+                        -(static_cast<double>(farZ) + static_cast<double>(nearZ)) / span)
+                  : 0.0f;
     m.m[15] = 1.0f;
     return m;
 }
 
 inline Mat4 matPerspective(float fovy, float aspect, float nearZ, float farZ) {
     Mat4 r{};
-    const float f = 1.0f / std::tan(fovy * 0.5f);
-    r.m[0] = f / aspect;
-    r.m[5] = f;
-    r.m[10] = (farZ + nearZ) / (nearZ - farZ);
+    const double f = 1.0 / std::tan(static_cast<double>(fovy) * 0.5);
+    const double span = static_cast<double>(nearZ) - static_cast<double>(farZ);
+    r.m[0] = finiteProjectionTerm(f / static_cast<double>(aspect));
+    r.m[5] = finiteProjectionTerm(f);
+    r.m[10] = span != 0.0
+                  ? finiteProjectionTerm(
+                        (static_cast<double>(farZ) + static_cast<double>(nearZ)) / span)
+                  : 0.0f;
     r.m[11] = -1.0f;
-    r.m[14] = (2.0f * farZ * nearZ) / (nearZ - farZ);
+    r.m[14] = span != 0.0
+                  ? finiteProjectionTerm(
+                        (2.0 * static_cast<double>(farZ) *
+                         static_cast<double>(nearZ)) / span)
+                  : 0.0f;
     return r;
 }
 

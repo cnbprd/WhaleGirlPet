@@ -223,8 +223,14 @@ public:    Scene() = default;
     // Remove a node (and its subtree) by name. The scene never owns the
     // renderer, so the caller must release the Model/resource handle after the
     // node is gone. Draw lists are invalidated; the next updateWorld() rebuilds
-    // them from the remaining nodes.
+    // them from the remaining nodes. A camera following a removed node is
+    // detached first so syncFromNode() cannot dereference freed memory.
     bool removeNode(const std::string& name) {
+        SceneNode* target = findIn(root_, name);
+        if (!target) return false;
+        if (camera_.followNode && subtreeContains(*target, camera_.followNode)) {
+            camera_.followNode = nullptr;
+        }
         if (!removeFrom(root_, name)) return false;
         drawList_.clear();
         groups_.clear();
@@ -272,6 +278,15 @@ public:    Scene() = default;
     }
 
 private:
+    static bool subtreeContains(const SceneNode& node, const SceneNode* target) {
+        if (!target) return false;
+        if (&node == target) return true;
+        for (const auto& child : node.children()) {
+            if (subtreeContains(*child, target)) return true;
+        }
+        return false;
+    }
+
     static bool removeFrom(SceneNode& parent, const std::string& name) {
         auto& children = parent.children_;
         for (auto it = children.begin(); it != children.end(); ++it) {
