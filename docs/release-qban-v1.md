@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.116-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.117-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“托盘图标悬停提示在打盹/躺睡时仍只显示 `idle · auto`，没有睡眠状态”的体验缺口：`ShellUi::updateTrayTip()` 读取 `napActive/lieActive` 追加 ` · 打盹` 或 ` · 躺睡`（躺睡优先），主循环在进入/退出睡眠时调用 `ui.refreshTrayTip()`；打盹、躺睡、唤醒和免打扰叠加均实测通过，v3.5.115 托盘单击取消回归保持 PASS。改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,869 B / 4320B883...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“设置窗状态行在打盹/躺睡时仍停在 `idle / open / self`，与托盘提示不一致”的体验缺口：`updateSettingsStatusLine()` 在 animator 后追加 ` · 打盹`/` · 躺睡`（躺睡优先），`refreshTrayTip()` 扩为 `refreshSleepUi()` 同时刷新托盘提示与设置窗状态行；设置窗在睡眠中途打开也直接显示睡眠状态，v3.5.116 托盘提示与 v3.5.89 打盹 Walk 偏好回归保持 PASS。改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,808,869 B / 24A86393...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,401,378 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`a83c22fc75803d08c262c99723b6a4d1df72444272353d59a6201bccc282c5e3`
+- 文件：`WhaleGirlQBan_v1.zip`（9,401,575 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`2d5f010f2302105d5fded23a0329ced31803fae2833b592a5df9317826a20149`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 A83C22FC75803D08C262C99723B6A4D1DF72444272353D59A6201BCCC282C5E3
+# 输出应为 2D5F010F2302105D5FDED23A0329CED31803FAE2833B592A5DF9317826A20149
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.116-qban` 的变化
+
+- **设置窗状态行不显示打盹/躺睡状态（改壳 `main.cpp/shell_ui.cpp/shell_ui.h`）**：
+  - **缺陷**：v3.5.116 只给托盘悬停提示补了睡眠段；设置窗 `IDC_SET_STATUS`（控件 2006）仍只显示 `clip / face / animator`。非模态设置窗打开期间打盹/躺睡时，状态行一直停在 `idle / open / self`。基线（v3.5.116 壳 `4320B883...`）`actions/bug_settings_status_sleep_baseline_v3617.summary.txt`：醒着/打盹/躺睡/唤醒四段均为 `当前：鲸鱼娘 Q版 · idle / open / self　35488 三角形 / 28 关节`，`nap_shows_doze=False`、`lie_shows_lie=False`、`PASS=False`，其余模型/计数/偏好断言均 True。
+  - **修复**：`shell_ui.h` 将 `refreshTrayTip()` 改为 `refreshSleepUi() { updateTrayTip(); updateSettingsStatusLine(); }`；`shell_ui.cpp` 的 `updateSettingsStatusLine()` 在 animator 后拼 `sleepSuffix`（`lieActive` 优先）；`main.cpp` 三处睡眠进入/退出调用同步改名。未改 `wg3d.dll`、模型或 `pet_care.h`。
+  - **修复后**：`actions/bug_settings_status_sleep_final_v3617.summary.txt`：`nap=当前：鲸鱼娘 Q版 · idle / open / self · 打盹　35488 三角形 / 28 关节`、`lie=... / self · 躺睡　...`，`awake`/`wake` 无睡眠段；`awake_no_sleep/nap_shows_doze/lie_shows_lie/wake_clears_sleep/keeps_model_and_counts/keeps_saved_prefs_awake/keeps_saved_prefs_nap/keeps_saved_prefs_lie=True`、`PASS=True`。回归 `actions/reg_tray_tip_sleep_v3617.summary.txt`（v3.5.116 托盘提示六项）`PASS=True`；`actions/reg_settings_status_nap_v3617.summary.txt`（v3.5.89 打盹中保存 Walk 偏好）`PRE walk NAP idle/blink COMBO 1/1 SHOWN ('walk','open') PASS=True`，状态行现为 `... · walk / open / self · 打盹　...`，clip/face 偏好解析仍正常。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,401,575 B / 2d5f010f...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `500,361 B / F72875FE...`；`whale3d.exe` `3,808,869 B / 24A86393392C4C339F19F1B734C1E3058A006E5B2509F492FD27981CE85C0D46`；`wg3d.dll`、模型与 v3.5.116 完全相同。
+  - **边界**：只验证 450×660、QBan 模型、`FACE=open`、`self` animator、程序化 `WM_COMMAND` 触发，未用真实鼠标操作设置窗/托盘、未抓设置窗像素截图；未测 `ozz` animator、150×220、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.115-qban` 的变化
 

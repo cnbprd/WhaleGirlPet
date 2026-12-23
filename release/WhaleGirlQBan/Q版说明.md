@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.116 壳（托盘悬停提示补充打盹/躺睡状态）3,808,869 B / SHA-256 `4320B88395D3A3607D5E1F8368581F07B7F9CD8AC9B21F7EFBCB051E5E257730`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
-| 壳 SHA256 | `4320B88395D3A3607D5E1F8368581F07B7F9CD8AC9B21F7EFBCB051E5E257730`（`3,808,869 B`，v3.5.116） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.117 壳（设置窗状态行补充打盹/躺睡状态）3,808,869 B / SHA-256 `24A86393392C4C339F19F1B734C1E3058A006E5B2509F492FD27981CE85C0D46`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 SHA256 | `24A86393392C4C339F19F1B734C1E3058A006E5B2509F492FD27981CE85C0D46`（`3,808,869 B`，v3.5.117） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,16 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 设置窗状态行不显示打盹/躺睡状态（v3.5.117-qban）
+
+v3.5.116 已让托盘悬停提示显示打盹/躺睡，但设置窗 `IDC_SET_STATUS`（控件 2006）仍只写“当前：鲸鱼娘 Q版 · clip / face / animator　三角形 / 关节”。打开设置窗（非模态，可一边挂机一边看）后打盹或躺睡时，状态行仍停在 `idle / open / self`，和托盘提示不一致。v3.5.117 在 `updateSettingsStatusLine()` 的 animator 后追加同样的 ` · 打盹` / ` · 躺睡`（`lieActive` 优先），并把原 `refreshTrayTip()` 扩为 `refreshSleepUi()`：睡眠进入/退出时同时刷新托盘提示与设置窗状态行；设置窗在睡眠中途打开时初始状态行也直接带睡眠段。
+
+- **缺陷（实测，v3.5.116 壳 `4320B883...`）**：新增 `_probe_settings_status_sleep_v3617.py`（450×660、`MULTI_INSTANCE=0`、`GREET=0`、`AMBIENT=0`、`LOWDISTURB=0`、`FACE=open`；托盘命令 1003 打开非模态设置窗，向控件 2006 发 `WM_GETTEXT` 依次读醒着/打盹/躺睡/唤醒四段状态）。基线 `actions/bug_settings_status_sleep_baseline_v3617.summary.txt`：四段均为 `当前：鲸鱼娘 Q版 · idle / open / self　35488 三角形 / 28 关节`，`nap_shows_doze=False`、`lie_shows_lie=False`、`PASS=False`，其余模型/计数/偏好断言均 True，确认不是设置窗未刷新或模型重载。
+- **修复**：`hosts/win-shell/shell_ui.h` 把 `refreshTrayTip()` 改为 `refreshSleepUi() { updateTrayTip(); updateSettingsStatusLine(); }`；`shell_ui.cpp` 的 `updateSettingsStatusLine()` 在 animator 后拼 `sleepSuffix`（` · 躺睡` / ` · 打盹`）；`main.cpp` 三处睡眠进入/退出调用同步改为 `ui.refreshSleepUi()`。未改 `wg3d.dll`、模型或 `pet_care.h`。
+- **正反实测**：修复后 `actions/bug_settings_status_sleep_final_v3617.summary.txt`：`nap=当前：鲸鱼娘 Q版 · idle / open / self · 打盹　35488 三角形 / 28 关节`，`lie=... / self · 躺睡　...`，`awake`/`wake` 无睡眠段；`awake_no_sleep/nap_shows_doze/lie_shows_lie/wake_clears_sleep/keeps_model_and_counts/keeps_saved_prefs_awake/keeps_saved_prefs_nap/keeps_saved_prefs_lie=True`、`PASS=True`。回归 `actions/reg_tray_tip_sleep_v3617.summary.txt`（v3.5.116 托盘提示六项）`PASS=True`；`actions/reg_settings_status_nap_v3617.summary.txt`（v3.5.89 打盹中保存 Walk 偏好）`PRE walk NAP idle/blink COMBO 1/1 SHOWN ('walk','open') PASS=True`，状态行现为 `... · walk / open / self · 打盹　...`，说明新增睡眠段未破坏 clip/face 偏好解析。
+- **新壳**：`whale3d.exe` `3,808,869 B / 24A86393392C4C339F19F1B734C1E3058A006E5B2509F492FD27981CE85C0D46`；`wg3d.dll` 仍为 v3.5.81 `7AC4BC8B...`，QBan 模型仍 `B8D0FB5E...`。
+- **边界**：只验证 450×660、QBan 模型、`FACE=open`、`self` animator、程序化 `WM_COMMAND` 触发，未用真实鼠标操作设置窗/托盘、未抓设置窗像素截图；未测 `ozz` animator、150×220、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
+
 ## 托盘悬停提示不显示打盹/躺睡状态（v3.5.116-qban）
 
 托盘图标悬停提示原本只拼接 `clip · face · 照顾状态 · 免打扰`。打盹/躺睡时模型 clip 被压回 `idle`、临时强制 `blink`，而提示为了显示用户偏好仍写 `idle · auto`，整个提示里没有任何睡眠状态，看起来和清醒时完全一样。v3.5.116 在 `ShellUi::updateTrayTip()` 中读取主循环维护的 `napActive/lieActive` 原子标志，打盹追加 ` · 打盹`、躺睡追加 ` · 躺睡`（`lieActive` 优先，因为核心在躺睡期间仍保持 `napActive=true`）；并新增 `ShellUi::refreshTrayTip()`，由主循环在打盹/躺睡进入与 `endNap` 退出时主动刷新。
@@ -1788,6 +1798,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.114 托盘单击待定期间右键桌宠打开菜单不再被延迟单击隐藏：`ShellUi::showTrayMenu()` 开头同样 KillTimer 并记录 `Tray: single-click cancelled (pet menu opened)`，覆盖 SDL 右键桌宠路径；基线 `fired_while_menu=True visible_while_menu=False PASS=False`，修复后 `fired_while_menu=False visible_while_menu=True visible_after=True PASS=True`；托盘图标右键与普通单击双回归均 PASS；只改 `shell_ui.cpp`，自动化消息复现、未用物理鼠标/多显示器/代码签名未验
 - v3.5.115 托盘单击待定期间点击桌宠不再 500ms 后隐藏桌宠：新增 `ShellUi::cancelPendingTrayClick(why)` 统一取消待定单击，SDL 左键按下时调用并记录 `Tray: single-click cancelled (pet click)`；基线 `fired_after_pet_click=True visible_after=False PASS=False`，修复后 `fired_after_pet_click=False visible_after=True PASS=True`；普通托盘单击、托盘右键、桌宠右键三回归均 PASS；改 `main.cpp/shell_ui.cpp/shell_ui.h`，自动化消息复现、未用物理鼠标/多显示器/代码签名未验
 - v3.5.116 托盘悬停提示补充打盹/躺睡状态：`updateTrayTip()` 按 `napActive/lieActive` 追加 ` · 打盹` 或 ` · 躺睡`（躺睡优先），主循环在进入/退出睡眠时调用 `ui.refreshTrayTip()`；基线六段提示均无睡眠字样 `PASS=False`，修复后打盹/躺睡/唤醒与免打扰叠加六项断言全 True `PASS=True`，v3.5.115 托盘单击回归 PASS；只改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，UIA 读提示文本、未测 Windows 10 物理悬停/多显示器/代码签名
+- v3.5.117 设置窗状态行补充打盹/躺睡状态：`updateSettingsStatusLine()` 在 animator 后追加 ` · 打盹`/` · 躺睡`，`refreshTrayTip()` 扩为 `refreshSleepUi()` 同时刷新托盘提示与设置窗；基线四段状态行均无睡眠字样 `PASS=False`，修复后打盹/躺睡/唤醒八项断言全 True `PASS=True`，v3.5.116 托盘提示与 v3.5.89 打盹 Walk 偏好回归均 PASS；只改壳 `main.cpp/shell_ui.cpp/shell_ui.h`，程序化 WM_COMMAND、未测真实鼠标/`ozz`/多显示器/代码签名
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
