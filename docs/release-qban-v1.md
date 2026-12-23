@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.125-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.126-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗选中损坏/不兼容 `.wgm` 模型后的假成功：旧模型回退成功后 `modelOk` 又被置回 `true`，同一次 Apply 继续改表情/过渡并显示 `已应用：…`，模型下拉还卡在坏文件上、之后每次 Apply 反复重试坏文件；现在请求模型加载失败会标记 `requestedModelFailed`，整次 Apply 走“未应用…已保留”并保持过渡/动画/表情原值，模型下拉同步回真正在用的模型。基线 `已应用 idle / smile / self`、过渡变 `0.50`、模型下拉仍坏文件可复现；修复后显示 `未应用…已保留 鲸鱼娘 Q版 · idle / open`、过渡保持 `0.18`，再改表情/过渡可正常应用。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,810,799 B / B56B487E...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗“合法切换模型成功、但同一次 Apply 的后续步骤失败”后的半生效：新模型已经原地加载并重置默认状态，状态行却报 `未应用…已保留`，旧 Face/过渡丢失；现在加载新模型前先记住旧模型的 clip/face/animator/fade，后续 animator/clip/face 任一步失败时把旧模型重新加载并恢复旧状态，再如实显示 `未应用…已保留 鲸鱼娘 Q版 · idle / smile`。基线切到第二模型后因 Animator=`ozz` 失败仍停在新模型、旧 `Smile`/`0.132` 丢成 `auto`/`0.18` 可复现；修复后回滚到 QBan 并保留旧状态，后续改设置与再次合法切换模型都正常。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,812,883 B / 51CC9502...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,412,826 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`cbde699688784982da5d9806972a853eff29ae4e9ce9d9efb4e0b84fe1dbc489`
+- 文件：`WhaleGirlQBan_v1.zip`（9,415,138 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`023aaa9794d85dbd0e2f03fc7f42edf3a662c4d2a80d12f7e7cc0a4766c08f29`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 CBDE699688784982DA5D9806972A853EFF29AE4E9CE9D9EFB4E0B84FE1DBC489
+# 输出应为 023AAA9794D85DBD0E2F03FC7F42EDF3A662C4D2A80D12F7E7CC0A4766C08F29
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.125-qban` 的变化
+
+- **设置窗合法切换模型后若后续步骤失败，模型已切走但状态报“未应用”、旧表情/过渡丢失（只改 `shell_ui.cpp`）**：
+  - **缺陷**：模型下拉可选 `3d/assets/models/*.wgm` 中的第二模型。若新模型本身合法、`loadCookedAsset()` 成功，但同一次 Apply 的后续步骤失败（例如新模型不支持 Animator=`ozz`），`applySettings()` 在模型已原地换成新文件之后才把 `ok` 置为 `false`，形成半生效：模型实际已切到新文件并套用新模型默认 `auto` / `0.18`，状态行却写 `未应用：…已保留 鲸鱼娘 v1 · idle / auto`，旧 Face=`Smile`、过渡 `0.132` 丢失，模型下拉也停在新模型；Face 下拉因 `facePref_` 未变仍显示 `Smile`，界面与实际状态分叉。基线（v3.5.125 壳 `B56B487E...`，临时双模型副本 + 复制自 QBan 的合法 `zz_copy_test.wgm`）`actions/bug_settings_model_rollback_baseline_v3626.summary.txt`：A `已应用：鲸鱼娘 Q版 · idle / smile / self`、过渡 `0.132`；B `b_status=未应用：所选模型/采样器不支持该组合，已保留 鲸鱼娘 v1 · idle / auto`、`b_model=鲸鱼娘 v1 · zz_copy_test.wgm`、`b_face=3`、`b_fade=0.18`；日志 `In-place model load: zz_copy_test.wgm ok=1 ms=35`、`Settings applied: model=zz_copy_test.wgm model_ok=1 clip=idle face=auto animator=self ok=0`，无 `Model rollback`；六项断言 `False`、`PASS=False`。
+  - **修复**：只改 `shell_ui.cpp` 的 `applySettings()`。加载新模型前捕获旧模型 `oldClipName` / `oldFaceName` / `oldAnimatorName` / `oldFadeSeconds`，新增 `switchedToNewModel` 并在新模型加载成功后置位；若后续 animator/clip/face 任一步使 `ok=false` 且 `switchedToNewModel` 为真，在写状态行前 `loadCookedAsset(oldModelPath)` 回滚旧模型，成功后恢复旧 clip、face（沿用 `applyFaceModeWithBlinkHold`）、animator（`setAnimator`）与过渡秒数，记 `Model rollback:` / `Model rollback ok: ...` 日志；回滚失败记 `Model rollback failed: ...`。`ok` 保持 `false`，失败状态行、`syncSettingsCombos()` 与 `IDC_SET_FADE` 写回会展示回滚后的真实模型和旧状态。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3626`（`94F92975...`）。
+  - **修复后**：`actions/bug_settings_model_rollback_final_v3626.summary.txt`：B `b_status=未应用：所选模型/采样器不支持该组合，已保留 鲸鱼娘 Q版 · idle / smile`、`b_model=鲸鱼娘 Q版 · whale_girl_qban.wgm`、`b_face=3`、`b_anim=1`、`b_fade=0.132`；日志 `In-place model load: zz_copy_test.wgm ok=1 ms=33`、`Model rollback: restoring assets\models\whale_girl_qban.wgm after failed Apply`、`Model rollback ok: whale_girl_qban.wgm clip=idle face=smile animator=self fade=0.132s`、`Settings applied: model=whale_girl_qban.wgm model_ok=1 clip=idle face=smile animator=self ok=0`，B 步区间内 `b_fade_changes=[]`；C 在已回滚对话框上改 Face=`Blink`、过渡 `0.25` 成功：`c_status=已应用：鲸鱼娘 Q版 · idle / blink / self`、`c_model=鲸鱼娘 Q版 · whale_girl_qban.wgm`、`c_fade=0.25`；D 合法切到第二模型成功：`d_status=已应用：鲸鱼娘 v1 · idle / smile / self`、`d_model=鲸鱼娘 v1 · zz_copy_test.wgm`、`d_fade=0.132`；十项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_model_load_fail_v3626.summary.txt`（v3.5.125）、`actions/reg_settings_fade_trailing_v3626.summary.txt`（v3.5.124）、`actions/reg_settings_fade_precision_v3626.summary.txt`（v3.5.123）、`actions/reg_settings_fade_reject_v3626.summary.txt`（v3.5.122）、`actions/reg_settings_failed_animator_v3626.summary.txt`（v3.5.121）、`actions/reg_settings_combo_sync_v3626.summary.txt`（v3.5.120）、`actions/reg_settings_apply_sleep_v3626.summary.txt`（v3.5.119）、`actions/reg_settings_status_sleep_v3626.summary.txt`（v3.5.117）、`actions/reg_taskbar_created_tooltip_v3626.summary.txt`（v3.5.118）均 `PASS=True`，`actions/reg_model_label_apply_v3626.out.txt`（v3.5.111）`PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,415,138 B / 023aaa97...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `544,015 B / 0367D4A5...`；`whale3d.exe` `3,812,883 B / 51CC950285A2075F61E1612CEA2A0B60C668898B68A8CE67DDA3CC339D889C23`；`wg3d.dll`、模型与 v3.5.125 完全相同，正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+  - **边界**：双模型只在发布包临时副本中验证（额外复制自 QBan 的合法 `zz_copy_test.wgm`），正式包未加入额外模型；用 `CB_SETCURSEL` 模拟下拉、`WM_SETTEXT` 写过渡、`BM_CLICK` 触发“应用”，未用真实鼠标/键盘输入；只验 450×660；本轮只覆盖原地加载路径，未测 `WHALE3D_SWITCH=relaunch` 路径、模型加载中崩溃/超时、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.124-qban` 的变化
 
