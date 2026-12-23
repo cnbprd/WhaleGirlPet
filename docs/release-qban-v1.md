@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.96-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.97-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复托盘双击闪动：v3.5.55 虽在 `WM_LBUTTONDBLCLK` 恢复第一次 `WM_LBUTTONUP` 翻转的可见性，但第一次抬起仍会先隐藏/闪出桌宠，第二次点击才恢复并打开设置；v3.5.96 让 `WM_LBUTTONUP` 只启动 `GetDoubleClickTime()`（约 500 ms）的 `WM_TIMER`，双击到达即取消定时器直接打开设置、全程不改可见性，只有真正单击才在超时后切换显隐。只改壳 `shell_ui.h/.cpp`，未改引擎 DLL/模型/发布启动器（`whale3d.exe` `3,805,377 B / E13DBDF6...`、`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复发布构建脚本：`build/qban_v1/_rebuild_release_zip.py` 重建 `WhaleGirlQBan_v1.zip` 后原先不更新同目录 `WhaleGirlQBan_v1.zip.sha256`，只要包内内容变化，sidecar 就仍停在上一版哈希，用户校验会失败；v3.5.97 让脚本写完 zip 后立即按同一字节计算 SHA-256 并写回 sidecar（87 B）。只改发布脚本与 `Q版说明.md`，未改壳/引擎/模型/运行行为（`whale3d.exe` 仍 `3,805,377 B / E13DBDF6...`、`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,377,039 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`b1a92d6a03f4cbaf6a4a98075910200b1f946a19df773cbe1e301485db105a64`
+- 文件：`WhaleGirlQBan_v1.zip`（9,378,058 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`26242d74d9018788525b58977c8cbd6832374a6680d944a8a8b579d8ec2e2ddf`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 B1A92D6A03F4CBAF6A4A98075910200B1F946A19DF773CBE1E301485DB105A64
+# 输出应为 26242D74D9018788525B58977C8CBD6832374A6680D944A8A8B579D8EC2E2DDF
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,16 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.96-qban` 的变化
+
+- **发布脚本重建 zip 后不更新 `.sha256`，校验值停在旧包（只改发布脚本与 `Q版说明.md`）**：
+  - **缺陷**：`build/qban_v1/_rebuild_release_zip.py` 只重写 `release/WhaleGirlQBan_v1.zip`，不更新 `release/WhaleGirlQBan_v1.zip.sha256`；当新版 `Q版说明.md` 或壳 exe 改变后，新 zip 的 SHA-256 与 sidecar 里的旧值不一致，用户按 `.sha256` 校验失败。v3.5.95 与 v3.5.96 两轮实际都靠手工重写 sidecar 才发布。
+  - **实测（修复前旧脚本）**：先把 `Q版说明.md` 更新到 v3.5.97，运行旧 `_rebuild_release_zip.py` 后用 `_probe_release_sidecar_v3597.py` 检查：`actions/bug_release_sidecar_baseline_v3596.summary.txt` 记录 `ZIP_SHA256=26242d74...`、`SIDECAR_SHA256=b1a92d6a...`、`STALE=True FORMAT_OK=False PASS=False`。
+  - **修复**：`_rebuild_release_zip.py` 增加 `hashlib`，在 `zipfile.ZipFile` 关闭后读取刚写出的 zip 字节计算 SHA-256，并按 `f"{digest}  {out.name}\n"` 写入 `release/WhaleGirlQBan_v1.zip.sha256`，同时打印 `sha256` 与 sidecar 字节数。未改壳/引擎/模型。
+  - **修复后**：重新运行修复后的 `_rebuild_release_zip.py`，`actions/bug_release_sidecar_fixed_v3597.summary.txt` 记录 `ZIP_SHA256=26242d74d9018788525b58977c8cbd6832374a6680d944a8a8b579d8ec2e2ddf`、`SIDECAR_SHA256` 相同、`STALE=False FORMAT_OK=True PASS=True`；`actions/rebuild_zip_v3597.txt` 输出 zip 9,378,058 B、sidecar 87 B。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,378,058 B / 26242d74...`；sidecar `87 B` 由脚本自动生成；两份 `Q版说明.md` 同步为 `426,923 B / 9B7292FC4EDB0CAF9576351AAA9A6AC7D8ADA0BFC4DCC1B4433249FD8E691B0B`；`whale3d.exe`、`wg3d.dll`、模型与 v3.5.96 完全相同。
+  - **边界**：本轮只修发布构建脚本与说明文档，不改产品代码与运行行为；脚本仍按固定文件清单和固定时间戳（2026-12-23 00:00:00）打包；只验证本机脚本与本次回下载资产，未模拟磁盘写满/权限拒绝等 sidecar 写入失败场景；未动 `surprised` 表现与代码签名。
 
 ## 相对 `v3.5.95-qban` 的变化
 
