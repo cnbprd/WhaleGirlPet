@@ -3,13 +3,13 @@
 > 依据参考图 `素材库/人物素材/大肥鱼Q版形态.jpg` 程序化建模的全年龄 Q 版 3D 鲸鱼女仆桌宠。
 > 成人版模型 `whale_girl.wgm` 保留但不再默认加载。
 
-**启动方式**：双击项目根目录的快捷方式 `启动鲸鱼娘.lnk`（或直接运行 `3d\whale3d.exe`）；启动约 4 秒后会自动挥手问好一次。
+**启动方式**：双击解压目录里的便携启动脚本 `启动鲸鱼娘.bat`（脚本用 `%~dp0` 定位同目录 `3d\whale3d.exe`，解压到任意盘符/目录均可用；也可直接运行 `3d\whale3d.exe`）；启动约 4 秒后会自动挥手问好一次。
 
 ## 分发版（release）
 
-- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.33 MB，解压后目录约 20 MB）
+- 目录：`release/WhaleGirlQBan/`，压缩包：`release/WhaleGirlQBan_v1.zip`（压缩后约 9.37 MB，解压后目录约 20 MB）
 - 签名状态：**未签名（NotSigned）**，Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”；校验值见同目录 `release/WhaleGirlQBan_v1.zip.sha256`，下载后先运行 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 对比，再选择“更多信息 → 仍要运行”
-- 内容：`启动鲸鱼娘.lnk`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
+- 内容：`启动鲸鱼娘.bat`、`3d/whale3d.exe` + `SDL3.dll` + `wg3d.dll` + `assets/models/whale_girl_qban.wgm`、`assets/2d_bridge/`（2D 卡面贴图）、`Q版说明.md`、`演示/`（总览海报、启动问好 GIF、动作演示 GIF、尺寸对照）
 - 独立启动验收：从发布目录启动日志 `Model loaded: ... (35488 triangles, 28 joints, 408 morph targets)`、`Sprite layer: ready`、`Hit mask ready: 150x220`、`Wave: triggered by greeting`，窗口「鲸鱼娘」、`AboveNormal`，fps 约 30
 - 发布版完整回归：`build/qban_v1/_release_e2e.py` 用发布目录的 exe 与默认模型跑 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised），`exit=0`；`wave.log` 含 `Wave: triggered by head pat` 与 `Wave: chain RightArm ready target=(-0.250,0.990,0.081)`，证据在 `build/qban_v1/actions_release/`（含 `actions_sheet.png`、`summary.json`）
 - 中文路径：v3.5.83 起已支持；设置/图集改由 `SDL_IOFromFile` / `SDL_LoadFile` 按 UTF-8 转宽字符读取，实测把发布目录放在中文路径下仍 `Sprite layer: ready` 且 `expression/angry` 卡面可见。仍建议纯英文或数字路径，降低第三方工具/旧版备份误判风险
@@ -21,7 +21,7 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.89 壳 3,803,327 B / SHA-256 `68C9CDF9644057E7B99F16678C755E87503BD9C3D4AA2E561E7D19DCFCE2F9B8`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.92 壳（v3.5.93/v3.5.94 未改）3,803,782 B / SHA-256 `DAF8CED7051ECE049255617BADC4202F7021A0F0F30FCB10400C97C678616A61`；wg3d.dll 仍为 v3.5.81 `7AC4BC8B...`
 | 壳 SHA256 | `370EF7218664FA8F8CEE89B625B7BF5628DA8CF81AD900ACC8AC26BE77025C02`（`3,796,916 B`，v3.5.79） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
@@ -100,7 +100,7 @@
 
 本阶段只打一个主矛盾：日常桌面下“主动行为不打扰用户，但用户主动交互仍可用”。实现分为三条，全部有正反实测：
 
-- **免打扰开关（托盘，手动优先级最高）**：托盘菜单新增可勾选「免打扰（隐藏桌宠）」（命令 ID `1022`，文案保留旧名以免用户找不到，实际语义为静默主动行为而不隐藏窗口）。开启后：环境微动作、自动漫步、光标注视全部暂停，启动问好在 4 秒触发点若处于免打扰则取消本次且不补发（v3.5.25）；**桌宠窗口保持可见、可点击**，用户主动摸头、托盘「打个招呼 / 照顾她」、UDP 显式情绪仍生效。托盘提示追加 `· 免打扰`。状态持久化到 `%APPDATA%\WhaleGirlQBan\dnd_state.txt`（自动化 `WHALE3D_MULTI_INSTANCE=1` 默认不读写，可用 `WHALE3D_DND_FILE` 指向临时文件测试），重启后自动恢复。日志：`LowDisturb: dnd on/off`、`LowDisturb: dnd saved=0/1 path=...`、`LowDisturb: dnd restored=1 path=...`。
+- **免打扰开关（托盘，手动优先级最高）**：托盘菜单可勾选「免打扰（静默主动行为）」（命令 ID `1022`，实际语义为静默主动行为而不隐藏窗口）。开启后：环境微动作、自动漫步、光标注视全部暂停，启动问好在 4 秒触发点若处于免打扰则取消本次且不补发（v3.5.25）；**桌宠窗口保持可见、可点击**，用户主动摸头、托盘「打个招呼 / 照顾她」、UDP 显式情绪仍生效。托盘提示追加 `· 免打扰`。状态持久化到 `%APPDATA%\WhaleGirlQBan\dnd_state.txt`（自动化 `WHALE3D_MULTI_INSTANCE=1` 默认不读写，可用 `WHALE3D_DND_FILE` 指向临时文件测试），重启后自动恢复。日志：`LowDisturb: dnd on/off`、`LowDisturb: dnd saved=0/1 path=...`、`LowDisturb: dnd restored=1 path=...`。
 - **全屏应用自动让位**：壳每 0.35 秒检测前台窗口（排除自身进程与 `Progman` / `WorkerW` / 任务栏等桌面壳类）；窗口矩形覆盖所属显示器全屏时 `ShellUi::setAutoHidden(true)` 隐藏桌宠，离开全屏后自动恢复，不抢焦点、不重载模型。日志：`LowDisturb: fullscreen=1 class=<类名> pid=<pid>` / `fullscreen=0`。
 - **输入状态避让**：对前台线程调用 `GetGUIThreadInfo`，检测到文本光标（caret 矩形非空）时进入 `typing`：暂停环境微动作、自动漫步与光标注视，启动问好若在 4 秒触发点遇到输入状态则取消本次、不延后补发（v3.5.25 前为挂起顺延，会在输入结束/解除免打扰/退出全屏后突然补发问好）；输入结束后下一次环境动作顺延 6 秒。用户显式托盘命令与点击不受影响。日志：`LowDisturb: typing=1 class=... pid=...` / `typing=0`。
 - **自动化兼容**：`WHALE3D_MULTI_INSTANCE=1` 默认关闭自动检测，保证回归帧稳定；`WHALE3D_LOWDISTURB=1` 可强制开启（托盘免打扰开关不受此限制）。
@@ -115,7 +115,7 @@
 | 全屏应用前台 | `fs_hidden=True`、`fs_pet_visible=False` | `fs_keeps_focus=True`；`proc_alive=True`；`mem_mb_fs=86.9`；`model_load_count=1`；`fps_lines_delta=3` | 自动隐藏，退出后 `fs_restored=True` |
 | 免打扰持久化 | 重启后 `ambient_after_restart_dnd=0`（3.3s） | `restart_visible=True`、`restored_log=True`；关闭后 `restart_ambient_resumed=True` | 重启保留，文件 `dnd=0` 收口 |
 
-- 真实托盘鼠标路径（`build/qban_v1/_test_tray_dnd_realmouse.py` → `actions/tray_dnd_realmouse.log`）：真实右键菜单第 2 项「免打扰（隐藏桌宠）」初始未勾选（截图 `actions/tray_menu_dnd.png`），真实左键点击后 `keeps_visible=True`、`file=dnd=1`、`dnd_on_log=True`；再次右键菜单显示 `checked_after=True`（截图 `actions/tray_menu_dnd_checked.png`），再次点击后 `dnd_off_log=True`、`file_after_off=dnd=0`。
+- 真实托盘鼠标路径（`build/qban_v1/_test_tray_dnd_realmouse.py` → `actions/tray_dnd_realmouse.log`）：以下为 v3.5.25 历史实测（当时菜单文案为旧名「免打扰（隐藏桌宠）」，现菜单文案已改为「免打扰（静默主动行为）」）：真实右键菜单第 2 项（当时文案「免打扰（隐藏桌宠）」）初始未勾选（截图 `actions/tray_menu_dnd.png`），真实左键点击后 `keeps_visible=True`、`file=dnd=1`、`dnd_on_log=True`；再次右键菜单显示 `checked_after=True`（截图 `actions/tray_menu_dnd_checked.png`），再次点击后 `dnd_off_log=True`、`file_after_off=dnd=0`。
 - 回归：`action_e2e.py` 8 场景 `exit=0`（`run_actions_e2e_lowdisturb_v2.txt`）；`_test_care_realmouse.py` 照顾子菜单 9 项与真实喂食 `exit=0`（`actions/care_realmouse_after_lowdisturb_v2.txt`）。
 - 本次实测壳哈希：`3d\whale3d.exe` SHA256 = `155026FF790F24E27A0D06D013CCE16D3BA839640897A9694DC7C85F4B1F1CA2`。
 
@@ -1055,6 +1055,66 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 发布包快捷方式写死开发机绝对路径，解压到别处无法启动（v3.5.94-qban）
+
+`WhaleGirlQBan_v1.zip` 根目录原有的 `启动鲸鱼娘.lnk` 是从发布目录生成的 Windows 快捷方式，内部保存的是开发机绝对路径 `F:\WhaleGirlPet\release\WhaleGirlQBan\3d\whale3d.exe`，工作目录同为绝对路径，图标还指向旧 `WhaleGirlLoli` 目录。用户把 zip 解压到别的目录或别的电脑后双击该快捷方式，要么找不到目标，要么在本机仍启动旧目录里的那一份，不是解压目录里的新副本。v3.5.94 用便携批处理 `启动鲸鱼娘.bat` 替换 `.lnk`：`cd /d "%~dp03d"` 设定工作目录，再用 `%~dp0` 启动同目录 `3d\whale3d.exe`，不写任何绝对路径；**未改壳/引擎/模型**。
+
+- **缺陷（实测，v3.5.93 下载包解压到 `build/qban_v1/_release_dl_v3593_ex`）**：`_probe_shortcut_portable_v3594.py` 读取包内快捷方式，`actions/bug_launcher_portable_baseline_v3593.summary.txt` 记录 `LNK_TARGET F:\WhaleGirlPet\release\WhaleGirlQBan\3d\whale3d.exe`、`LNK_WD F:\WhaleGirlPet\release\WhaleGirlQBan\3d`、`LNK_ICON F:\WhaleGirlPet\release\WhaleGirlLoli\3d\whale3d.exe,0`、`LNK_INSIDE_PACKAGE False`、`LNK_LEGACY_ICON True`、`BAT_EXISTS False`、`PASS=False`。
+- **修复**：发布目录新增 60 字节 UTF-8 无 BOM 的 `启动鲸鱼娘.bat`（`cd /d "%~dp03d"` + `start "" "%~dp03d\whale3d.exe"`），旧 `.lnk` 移出发布包并备份到 `build/qban_v1/backup_launcher_v3594/`；`_rebuild_release_zip.py` 改为打包 `.bat`，`Q版说明.md` 启动方式与内容清单同步改为 `.bat`。
+- **正反实测**：
+  - 修复前：`actions/bug_launcher_portable_baseline_v3593.summary.txt` 为 `bat_ok=False lnk_absent=False inside=False legacy_icon=True PASS=False`。
+  - 修复后（发布目录与 zip 解压目录）：`actions/bug_launcher_portable_fixed_v3594.summary.txt`、`actions/v3594_zip_launcher_package.summary.txt` 均为 `BAT_EXISTS True`、`BAT_CD_OK True`、`BAT_START_OK True`、`LNK_EXISTS False`、`GOOD_LAUNCHER True PASS=True`。
+  - 便携启动实测：把 zip 解压到含空格与中文的独立目录、从无关工作目录用 `cmd /c` 运行 `启动鲸鱼娘.bat`，`actions/v3594_zip_launcher_launch.summary.txt` 验证启动的 `whale3d.exe` 路径位于该解压目录、日志出现 `Model loaded: ...` 与 `Hit mask ready`、窗口可见；关闭测试实例后无残留。
+- **边界**：只替换包根启动器并同步说明，不改壳/引擎/模型与程序行为；便携实测覆盖 Windows 10/11 桌面、同一台机器不同目录（含空格/中文路径）与无关当前工作目录，未在第二台未装开发环境的电脑或其它系统代码页实机验证；未动 `surprised` 表现与代码签名。
+
+## 已发布 v3.5.92 的 Q版说明仍写旧免打扰文案，与包内实际菜单不一致（v3.5.93-qban）
+
+v3.5.92 只修正了壳 `showTrayMenu()` 的菜单文案（`免打扰（隐藏桌宠）` → `免打扰（静默主动行为）`），但打包进 `WhaleGirlQBan_v1.zip` 的 `Q版说明.md` 里，低打扰功能说明仍写旧菜单名并称“文案保留旧名以免用户找不到”；历史托盘真鼠标测试记录也只写旧菜单名，导致 v3.5.92 发布包的说明与实际菜单不一致。v3.5.93 只更新说明与历史记录表述，**未改壳/引擎/模型**。
+
+- **缺陷（实测，v3.5.92 下载包内 `Q版说明.md`）**：`_probe_doc_dnd_label_v3593.py` 读取下载包解压出的说明，`actions/bug_doc_dnd_baseline_v3592.summary.txt` 记录 `feature_ok=False mouse_ok=False PASS=False`；功能段仍写「免打扰（隐藏桌宠）」+「文案保留旧名」，历史真鼠标记录仍只写旧菜单名。
+- **修复**：功能段改为「托盘菜单可勾选『免打扰（静默主动行为）』」；历史真鼠标记录加注“以下为 v3.5.25 历史实测（当时文案为旧名，现菜单文案已改为『免打扰（静默主动行为）』）”；两者同步到发布目录 `release/WhaleGirlQBan/Q版说明.md`。未改 `shell_ui.cpp`、`main.cpp`、`wg3d.dll`、`whale_girl_qban.wgm`。
+- **正反实测**：修复后 `_probe_doc_dnd_label_v3593.py` 对打包后的 `Q版说明.md` 运行，`actions/bug_doc_dnd_fixed_v3593.summary.txt` 记录 `feature_ok=True mouse_ok=True PASS=True`；菜单文字仍由 `actions/bug_dnd_menu_fixed_v3592.summary.txt` 证明为 `免打扰（静默主动行为）`。
+- **边界**：本轮是文档与发布包一致性修复，不改变 DND 行为；未重跑真实鼠标右键托盘（历史实测仍标为 v3.5.25 证据），未改 `surprised` 表现与代码签名。
+
+## 托盘“免打扰”菜单文案承诺隐藏桌宠，实际只静默主动行为（v3.5.92-qban）
+
+托盘菜单的免打扰项一直写作“免打扰（隐藏桌宠）”，但低打扰规则与 `applyVisibility()` 的实际语义是**只静默主动气泡/主动动作/非用户触发音频，不隐藏窗口**（隐藏由“隐藏窗口”或全屏自动让位负责）。用户点下后桌宠仍在原地可见，文案与行为矛盾，容易被误判为开关失效。修复只改壳 `hosts/win-shell/shell_ui.cpp` 的 `showTrayMenu()` 文案为“免打扰（静默主动行为）”，DND 状态、持久化与行为未改。
+
+- **缺陷（实测，v3.5.91 壳 `0F4C6972...`）**：`_probe_dnd_menu_label_v3592.py` 向主窗口投递托盘回调 `kTrayMessage`+`WM_RBUTTONUP`，用 `FindWindow("#32768")`+`MN_GETHMENU` 读取真实弹出菜单项；`actions/bug_dnd_menu_baseline_v3591.summary.txt` 记录 `DND_TEXT 免打扰（隐藏桌宠）`、`VISIBLE_AFTER_DND True`、`DND_LOG LowDisturb: dnd saved=1`、`PASS=False`。
+- **修复**：`showTrayMenu()` 的 `ID_TRAY_DND` 菜单文案改为 `L"免打扰（静默主动行为）"`，并补注释说明隐藏只属于 `ID_TRAY_SHOW`/全屏自动让位。备份 `main.cpp.bak_v3592`、`shell_ui.cpp.bak_v3592`、`shell_ui.h.bak_v3592`；引擎仓库 commit `9239d59`（+4/-1 行，仅 `shell_ui.cpp`）。
+- **新二进制**：`build/win-shell-0168/whale3d.exe` = 3,803,782 B / SHA-256 `DAF8CED7051ECE049255617BADC4202F7021A0F0F30FCB10400C97C678616A61`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；`wg3d.dll` 仍 `7AC4BC8B...`，模型仍 `B8D0FB5E...`。
+- **正反实测**：
+  - 修复前：`actions/bug_dnd_menu_baseline_v3591.summary.txt` `DND_TEXT 免打扰（隐藏桌宠）`、`VISIBLE_AFTER_DND True`、`good_label=False PASS=False`。
+  - 修复后：`actions/bug_dnd_menu_fixed_v3592.summary.txt` `DND_TEXT 免打扰（静默主动行为）`、`VISIBLE_AFTER_DND True`、`good_label=True PASS=True`，且 DND 打开后窗口仍 `IsWindowVisible=True`、日志 `LowDisturb: dnd saved=1`。
+  - 回归：`actions/reg_v3592_keyboard.summary.txt`、`reg_v3592_status_tray.summary.txt`、`reg_v3592_stale_tray.summary.txt`、`reg_v3592_apply_emotion.summary.txt`、`reg_v3592_controls.summary.txt`、`reg_v3592_exit.summary.txt` 全部 `RESULT PASS`；另 `_probe_settings_keyboard_combo_v3592.py` 验证设置窗 Tab 到 Clip 下拉后方向键 Down 将 `CB_GETCURSEL` 从 `0` 改到 `1`、Enter 应用日志 `clip=walk ... ok=1 PASS=True`。
+- **边界**：探针用 `PostMessage` 触发托盘回调并读取真实菜单 `HMENU`，未做真实鼠标右键托盘图标与勾选像素截图；DND 静默主动行为本身未改，沿用既有低打扰回归；只验 450×660、QBan 模型、初始 `open`、`WHALE3D_CARE=0`、自定义 `WHALE3D_DND_FILE`，未测 150×220、多显示器/其它 DPI；未动 `surprised` 表现与代码签名。
+
+## 设置窗无法用键盘操作：Tab 不切焦点、Esc 不关闭、Enter 不应用（v3.5.91-qban）
+
+设置窗是壳层自建 Win32 模态窗口，但 `showSettings()` 的模态循环只做 `TranslateMessage`/`DispatchMessageW`，没有 `IsDialogMessageW`；且四个下拉框与“应用/关闭”按钮创建时都没带 `WS_TABSTOP`（只有“过渡”输入框带）。结果打开设置窗后初始焦点为 0，按 Tab 焦点原地不动，按 Esc 关不掉窗口，按 Enter 也不会触发默认“应用”，键盘用户无法操作。修复只改壳 `hosts/win-shell/shell_ui.cpp`：`createCombo()` 与“应用/关闭”按钮补 `WS_TABSTOP`；`showSettings()` 显示后把初始焦点交给模型下拉，并在模态循环里先 `IsDialogMessageW(settings_, &msg)`；`handleSettingsMessage()` 兼容 `IDOK` 作为“应用”。
+
+- **缺陷（实测，v3.5.90 下载包 `whale3d.exe` `0A70BEF3...`）**：`_probe_settings_keyboard_v3591.py` 打开设置窗后用 `GetGUIThreadInfo` 读当前焦点控件 ID，向焦点控件 `PostMessage` 发 Enter/Tab/Esc；`actions/bug_settings_keyboard_baseline_v3590.summary.txt` 记录 `initial=0 enter_applied=False seq=[0,0,0,0,0,0,0,0] esc_closed=False PASS=False`。
+- **修复**：`shell_ui.cpp` 的 `createCombo()` 样式加 `WS_TABSTOP`；“应用”“关闭”按钮样式加 `WS_TABSTOP`；`showSettings()` 在 `ShowWindow` 后 `SetFocus(IDC_SET_MODEL)`，模态循环里 `if (IsDialogMessageW(settings_, &msg)) continue;`；`handleSettingsMessage()` 把 `IDOK` 与 `IDC_SET_APPLY` 同样走 `applySettings(hwnd)`。备份 `main.cpp.bak_v3591`、`shell_ui.cpp.bak_v3591`、`shell_ui.h.bak_v3591`；引擎仓库 commit `ccc145b`（+11/-4 行）。
+- **新二进制**：`build/win-shell-0168/whale3d.exe` = 3,803,782 B / SHA-256 `0F4C69720D20B027F6F1BECDE5CDA30576312355514663FA87004227956D359A`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；`wg3d.dll` 仍 `7AC4BC8B...`，模型仍 `B8D0FB5E...`。
+- **正反实测**：
+  - 修复前：`actions/bug_settings_keyboard_baseline_v3590.summary.txt` `initial=0 enter_applied=False seq=[0,...] esc_closed=False PASS=False`。
+  - 修复后：`actions/bug_settings_keyboard_fixed_v3591.summary.txt` `initial=2007 enter_applied=True seq=[2001,2002,2003,2008,2004,2005,2007,2001] moved=True esc_closed=True PASS=True`，即初始焦点在模型下拉，Tab 依次经过 Clip/Face/采样器/过渡/应用/关闭并循环，Enter 触发应用，Esc 关闭。
+  - 回归：`actions/reg_v3591_status_tray.summary.txt`、`reg_v3591_status_nap.summary.txt`、`reg_v3591_stale_tray.summary.txt`、`reg_v3591_face_nap_change.summary.txt`、`reg_v3591_nap_clip.summary.txt`、`reg_v3591_apply_emotion.summary.txt`、`reg_v3591_settings_controls.summary.txt` 全部 `RESULT PASS`。
+- **边界**：探针用 `PostMessage` 向当前焦点控件发送 Enter/Tab/Esc，未用真实键盘硬件输入；未验证 Shift+Tab 反向循环、下拉框展开后用方向键选项、Tab 到“过渡”输入框输入数值、`WM_GETDLGCODE` 自定义控件或多显示器/其它 DPI。
+
+## 设置窗打开期间从托盘改选 Clip/Face，窗内下拉变了但顶部状态行不刷新（v3.5.90-qban）
+
+v3.5.88 已让模态设置窗打开时托盘改选 Clip/Face 会同步刷新窗内下拉，但 `syncSettingsControls()` 只更新两个下拉，不更新顶部 `IDC_SET_STATUS` 状态行。用户在设置窗打开时从托盘切 Walk/Smile，会看到下拉已经变成 Walk/Smile，顶部“当前”却仍是旧的 idle / open；并且因为模态期间主循环暂停，托盘 Face 选择还停在 `faceCmd` 待应用，单读 live 模型同样无法与下拉一致。修复只改壳 `hosts/win-shell/shell_ui.cpp/.h`：抽出 `updateSettingsStatusLine()`，状态行与下拉统一按保存偏好 `clipPref_` / `facePref_` 生成（偏好为空才回退 live 模型），`buildSettingsControls()` 与 `syncSettingsControls()` 共用。
+
+- **缺陷（实测，v3.5.89 下载包 `whale3d.exe` `68C9CDF9...`）**：`_probe_settings_status_tray_v3590.py` 在 450×660、`open`、`WHALE3D_CARE=0` 下打开设置窗（初始 idle/open），再发托盘 `WM_COMMAND 1101`（Clip Walk）与 `1013`（Face Smile），读取下拉与状态行；`actions/bug_settings_status_tray_baseline_v3589.summary.txt` 记录 `combo0=0/1 shown0=('idle','open')`、改选后 `combo1=1/3 shown1=('idle','open')`、`PASS=False`。
+- **修复**：`shell_ui.cpp` 新增 `ShellUi::updateSettingsStatusLine()`，用保存偏好生成“当前：… · clip / face / animator”文本并 `SetWindowTextW(IDC_SET_STATUS)`；`buildSettingsControls()` 建好静态控件后调用，`syncSettingsControls()` 刷新下拉后调用。偏好为空时回退 live `clipName()/faceName()`。备份 `main.cpp.bak_v3590`、`shell_ui.cpp.bak_v3590`、`shell_ui.h.bak_v3590`；引擎仓库 commit `5a8fb48`（+33/-20 行）。
+- **新二进制**：`build/win-shell-0168/whale3d.exe` = 3,802,891 B / SHA-256 `0A70BEF376B1FB28B747DD6CA721A14522344D88A2EF0225EAA99CDDB8F22882`，同步 `3d/whale3d.exe`、`3d/whale3d_qban_patched.exe`、`release/WhaleGirlQBan/3d/whale3d.exe`；`wg3d.dll` 仍 `7AC4BC8B...`，模型仍 `B8D0FB5E...`。
+- **正反实测**：
+  - 修复前：`actions/bug_settings_status_tray_baseline_v3589.summary.txt` `combo1=1/3 shown1=('idle','open') PASS=False`。
+  - 修复后：`actions/bug_settings_status_tray_fixed_v3590.summary.txt` `combo0=0/1 shown0=('idle','open')`、`combo1=1/3 shown1=('walk','smile')`，状态行 `当前：鲸鱼娘 v1 · walk / smile / self　35488 三角形 / 28 关节`、`PASS=True`。
+  - 回归：`actions/reg_v3590_status_nap_exe.summary.txt`、`reg_v3590_stale_tray.summary.txt`、`reg_v3590_face_nap_change.summary.txt`、`reg_v3590_nap_clip.summary.txt`、`reg_v3590_apply_emotion.summary.txt`、`reg_v3590_settings_controls.summary.txt`、`reg_v3590_nap_clip_retoggle.summary.txt`、`reg_v3590_status_tray_exe.summary.txt` 全部 `RESULT PASS`。
+- **边界**：只验证 450×660、QBan 模型、初始 `open` 偏好、`WHALE3D_CARE=0`、设置窗打开期间经 `WM_COMMAND` 模拟托盘切 Walk/Smile 并读取下拉与状态行；未验证真实鼠标托盘右键菜单/勾选像素、模态期间改选模型/采样器/过渡值、躺睡状态行、150×220、多显示器/其它 DPI。v3.5.89 遗留的“模态期间托盘点选后状态行即时刷新”由本轮覆盖。
+
 ## 打盹中打开设置窗：下拉显示保存的 Walk/Open，但顶部状态行仍显示临时 idle / blink（v3.5.89-qban）
 
 v3.5.87/v3.5.88 已让打盹中设置窗的 Clip/Face 下拉显示保存偏好（Walk/Open），但 `showSettings()` 初始状态行仍读 `model_->clipName()` / `model_->faceName()`；睡眠期间模型被临时压在 held idle + blink，于是同一窗口出现“下拉是 Walk/Open、当前状态行是 idle / blink”的自相矛盾。修复只改壳 `hosts/win-shell/shell_ui.cpp`，只影响睡眠期间打开设置窗时的初始状态行。
@@ -1482,6 +1542,11 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.87 打盹设置窗 Clip 偏好同步：主循环每帧把有效偏好（有暂存 walk 则 walk，否则当前 clip）同步给 `ShellUi::clipPref_`，托盘勾选/设置窗下拉显示 Walk，设置窗原样点“应用”不再清掉暂存 Walk；验证原样应用、显式改选 Idle/Walk 与 5 条旧回归，全部 `PASS=True`，只验 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、托盘坐姿打盹，托盘勾选未单独像素断言，未测 150×220、躺睡设置窗、非 walk 资产 clip、其它唤醒原因与多显示器
 - v3.5.88 设置窗下拉同步：设置窗模态打开期间托盘点 Clip/Face 会立即用 `CB_SETCURSEL` 刷新窗内下拉，原样点“应用”不再回滚新选择；验证 idle/open→托盘 Walk/Smile→原样应用日志为 `clip=walk face=smile`，7 条回归全部 `PASS=True`，只验 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、`WM_COMMAND` 模拟托盘选择，未验真实鼠标托盘菜单与菜单勾选像素，未测设置窗打开期间改模型/采样器/过渡、打盹中托盘改选后再应用、150×220 与多显示器
 - v3.5.89 打盹设置窗状态行同步：睡眠期间初始状态行改显示保存偏好 `clipPref_`/`facePref_`，与下拉 Walk/Open 一致，不再显示临时 held idle/blink；验证 450×660、QBan 模型、`open` 偏好、`WHALE3D_CARE=0`、按 W 切 walk 后打盹，`shown=('walk','open') PASS=True`，5 条设置回归 PASS，未单独验躺睡状态行、150×220、模态打开期间状态行即时刷新、清醒 UDP 情绪/临时表情状态行与多显示器
+- v3.5.90 设置窗状态行随托盘同步：模态设置窗打开时经 `WM_COMMAND` 改选 Clip Walk/Face Smile，下拉 `1/3` 与状态行统一显示 `walk / smile`（`shown=('walk','smile') PASS=True`），修复前 v3.5.89 状态行停在 `idle / open`；验证 450×660、QBan 模型、初始 `open`、`WHALE3D_CARE=0`，8 条回归 PASS；未验证真实鼠标托盘右键菜单/勾选像素、模态期间改模型/采样器/过渡值、躺睡状态行、150×220 与多显示器/其它 DPI
+- v3.5.91 设置窗键盘导航：自建模态窗改用 `IsDialogMessageW`，下拉框和按钮补 `WS_TABSTOP`，初始焦点给模型下拉；实测初始焦点 `2007`、Enter 触发 `Settings applied`、Tab 序列 `2001,2002,2003,2008,2004,2005,2007,2001`、Esc 关闭窗口，7 条设置/打盹回归 PASS；探针用 `PostMessage` 而非真实键盘，未测 Shift+Tab、方向键选下拉项、输入过渡数值与多显示器/其它 DPI
+- v3.5.92 托盘免打扰文案纠偏：菜单项从“免打扰（隐藏桌宠）”改为“免打扰（静默主动行为）”，与“只静默主动行为、不隐藏窗口”的实际语义一致；实测菜单文本切换、DND 开启后窗口仍可见、6 条设置/退出回归 PASS，并顺带验证设置窗下拉方向键选值与 Enter 应用；探针用 `PostMessage`+`MN_GETHMENU` 而非真实鼠标右键/勾选像素，只验 450×660、QBan、初始 `open`、`WHALE3D_CARE=0`
+- v3.5.93 说明文案与包内菜单对齐：修正低打扰功能段仍写旧菜单名及“文案保留旧名”的过时描述，历史托盘真鼠标记录加注现菜单文案；说明探针修复前 `feature_ok=False mouse_ok=False PASS=False`、修复后 `PASS=True`，壳/引擎/模型未改；只验说明文本，未重跑真实鼠标托盘
+- v3.5.94 发布包启动器便携化：包根 `启动鲸鱼娘.lnk` 写死开发机绝对路径且图标指向旧 `WhaleGirlLoli` 目录，改用 `%~dp0` 的 `启动鲸鱼娘.bat` 并从 zip 移除旧 `.lnk`，同步 Q版说明；探针修复前 `PASS=False`、修复后发布目录/zip 解压目录 `PASS=True`，并从空格+中文独立目录经批处理实测启动到解压目录内的 exe；壳/引擎/模型未改，未在第二台电脑实机验证
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
