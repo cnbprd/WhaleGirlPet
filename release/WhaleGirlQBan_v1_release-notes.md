@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.100-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.101-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复睡眠醒来 0.28 s 姿态缓出窗口内连续两个照顾动作时，单槽 `wakeCarePending` 被后一个命令覆盖、第一个动作视觉（如喂食爱心）被静默丢掉的问题；v3.5.100 改为按受理顺序保存的 `std::vector<int>`，缓出结束后逐个恢复视觉，睡眠/拖拽繁忙取消语义不变。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,896 B / E354726F...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复醒来 0.28 s 姿态缓出窗口内连续两次身体点击时，单布尔 `wakeBodyPending` 把两次点击合并成一次 Circle 粒子反馈的问题；v3.5.101 改为计数并按次数恢复粒子，拖拽取消与清醒即时点击语义不变。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,384 B / BAD2209D...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,383,995 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`4a196ec575c7b6975ba9f6917dc5807e7c4730c0d9eb1971d0412f309d0c1733`
+- 文件：`WhaleGirlQBan_v1.zip`（9,383,966 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`b56a31d3161c152e4de0ac72166c09d7c56cb4218e6306601b13cb540de62f75`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 4A196EC575C7B6975BA9F6917DC5807E7C4730C0D9EB1971D0412F309D0C1733
+# 输出应为 B56A31D3161C152E4DE0AC72166C09D7C56CB4218E6306601B13CB540DE62F75
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.100-qban` 的变化
+
+- **醒来缓出窗口内连续两次身体点击，第二次粒子反馈被合并丢失（只改壳 `main.cpp`）**：
+  - **缺陷**：打盹/躺睡时身体点击先唤醒并把 Circle 粒子延后到 0.28 s 姿态缓出；`wakeBodyPending` 是单个 `bool`。真实鼠标在 `y=520` 身体坐标连点两次，两次都 `pick: joint=spine kind=body`、两次 `Tap: deferred (waking)`，但缓出结束只出现一次 `Tap: visuals resumed` 与一次 5 颗 Circle 粒子。基线 `actions/bug_wake_body_double_baseline_v3601b.summary.txt`：`deferred=2 resumed=1 bursts2=0 PASS=False`。
+  - **修复**：`wakeBodyPending` 改为 `int` 计数，延后点击 `+= 1`；缓出结束取 `bursts` 清零，非繁忙时循环 `spawnBurst(0.0f, 1.18f, -0.06f, FxSystem::Circle, 5)` `bursts` 次并日志 `Tap: visuals resumed (bursts=N)`；睡眠/繁忙取消清零并保持原日志。未改引擎/模型。
+  - **修复后**：`actions/bug_wake_body_double_final_v3601.summary.txt`：`Tap: visuals resumed (bursts=2)`、`deferred=2 resumed=1 bursts2=1 PASS=True`；`actions/reg_v3601_nap_body_drag.summary.txt`（拖拽取消 `Tap: cancelled (busy)`、`resumed=False ok=True`）、`actions/reg_v3601_body_awake.summary.txt`（清醒即时点击 `deferred=False ok=True`）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,383,966 B / b56a31d3...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `441,881 B / 1D2C7D3C...`；`whale3d.exe` `3,807,384 B / BAD2209DAC2DA66FB3C6BAE209D4610E351ADFCD2060DBDE366146B3B9929456`；`wg3d.dll`、模型与 v3.5.100 完全相同。
+  - **边界**：只保证缓出窗口内多次身体点击各自恢复 5 颗 Circle 粒子，不改变头部摸头逻辑、不新增数值/冷却；计数只在单次缓出窗口内累计；只验 450×660、QBan 模型、`open` 偏好、单显示器与真实鼠标两次点击坐标（`y=520`）；未测三连及以上连点、多显示器/其它 DPI 或代码签名。
 
 ## 相对 `v3.5.99-qban` 的变化
 
