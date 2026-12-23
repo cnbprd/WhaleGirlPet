@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.129-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.130-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_SWITCH=relaunch` 换模型路径的一个环境变量继承问题：清空设置窗“过渡”编辑框（表示不覆盖新模型默认过渡）后再切换模型时，旧代码只在有效值/恢复默认时写 `WHALE3D_CLIP_FADE`，没有删除进程环境里上一次 Apply 留下的旧值，导致先前把过渡设为 `0.50` 秒再清空并切到第二模型时，新宠继承 `0.50` 而不是新模型默认 `0.18`；全新进程同样操作则为 `0.18`，两条路径不一致。现在 `fadeRequest==kFadeNone` 会在重启前显式删除 `WHALE3D_CLIP_FADE` 并记 `Relaunch fade: inherited override cleared (empty edit)`。基线 `stale` 场景 `new_fade=0.50`、子进程日志 `Clip fade: 0.500s (asset default 0.180s)`，修复后 `new_fade=0.18`（与 fresh 对照一致），fresh/stale 两场景八项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,812,883 B / BD7B007B...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复中文/非 ASCII 文件名的 `.wgm` 在设置窗可见但无法加载的问题：模型下拉框能列出中文文件，但引擎 cooked 读取用窄路径 `std::fopen` 在中文 Windows 下把 UTF-8 路径按 ANSI 解析，且壳 `main()` 直接使用 CRT 的 `char** argv` 会把 relaunch 子进程路径窄化成 `???????.wgm`。现在引擎 Windows cooked 读写统一经 `MultiByteToWideChar(CP_UTF8)+ _wfopen`，壳用 `CommandLineToArgvW(GetCommandLineW())` 重建 UTF-8 `argv`。基线中文模型 in-place `ok=0 ms=0`、ASCII 对照 `ok=1`；修复后 in-place `ok=1`、relaunch 子进程加载 `测试模型.wgm`、`--clips` 直读中文路径。同时更新 `whale3d.exe`（`3,819,433 B / 7637F0CA...`）与 `wg3d.dll`（`4,072,644 B / EF7102CF...`，用 `v168-clean` 目录增量重编）；QBan 模型仍 `B8D0FB5E...`。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,419,207 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`525b4e62103823abd4d02f94a1d8a932a1e4d80510607fa1db6e507bae025461`
+- 文件：`WhaleGirlQBan_v1.zip`（9,425,124 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`f34502ce65c9bdc645a331a3c21742d624b17f3d8c6e3d5bd90ec5d6543b3239`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 525B4E62103823ABD4D02F94A1D8A932A1E4D80510607FA1DB6E507BAE025461
+# 输出应为 F34502CE65C9BDC645A331A3C21742D624B17F3D8C6E3D5BD90EC5D6543B3239
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.129-qban` 的变化
+
+- **中文/非 ASCII 文件名的 `.wgm` 模型在设置窗可见但无法加载（改引擎 `src/model.cpp` + 壳 `main.cpp`，重编 `wg3d.dll` 与 `whale3d.exe`）**：
+  - **缺陷**：模型列表由 `FindFirstFileW` 枚举并转 UTF-8，所以 `测试模型.wgm` 能出现在下拉框；但引擎 `src/model.cpp` 的 cooked 读取/纹理 sidecar 仍用 `std::fopen(path.c_str(), "rb")`，中文 Windows（CP936）把 UTF-8 路径字节按 ANSI 解析导致 `cannot open`。新增 `_probe_unicode_model_v3630.py` 和临时副本 `_probe_unicode_model_env`（含 `测试模型.wgm` 与 ASCII 对照 `zz_ascii_copy.wgm`）：基线 in-place 选中文文件 Apply 得 `In-place model load: 测试模型.wgm ok=0 ms=0`，状态 `未应用：所选模型/采样器不支持该组合，已保留 鲸鱼娘 Q版`，下拉退回 QBan；同内容 ASCII 文件 `ok=1 ms=43` 且 `已应用`。基线 relaunch 预检 `Relaunch model precheck: 测试模型.wgm ok=0 ms=0` 并保留旧宠；只修引擎后 relaunch 预检 `ok=1` 但子进程因壳 argv 窄化报 `Cooked load failed (...\???????.wgm)`。
+  - **修复**：① `src/model.cpp` 新增 `openCookedFile(path, write)`，Windows 下 `MultiByteToWideChar(CP_UTF8, ...)` 转 UTF-16 后 `_wfopen`，替换 cooked 读/写与 sidecar 的 6 处窄 `std::fopen`；当前活跃源码与 `build/v168-clean` 同步修改，利用 `build/v168-clean/build/cmake-win` 原 Ninja 构建目录增量重编 `wg3d.dll`（未改其它源码/编译配置）。② `hosts/win-shell/main.cpp` 在参数解析前用 `CommandLineToArgvW(GetCommandLineW(), ...)` 重新取宽命令行并转 UTF-8 `argv`，覆盖直接 CLI 与 `--relaunch` 辅助进程。备份 `main.cpp.bak_v3630`（`353501DF...`）与 `build/v168-clean/build/wg3d.dll.bak_v3630`（旧 `7AC4BC8B...`）。
+  - **修复后**：`actions/bug_unicode_model_final_v3630.summary.txt`：`In-place model load: 测试模型.wgm ok=1 ms=39`、`Settings applied: model=测试模型.wgm model_ok=1 ... ok=1`、状态 `已应用：鲸鱼娘 v1 · idle / open / self`、下拉保留 `鲸鱼娘 v1 · 测试模型.wgm`，五项断言全 `True`、`PASS=True`；`actions/ctrl_ascii_model_final_v3630.summary.txt` `PASS=True`；`actions/bug_unicode_relaunch_final_v3630.summary.txt`：`Relaunch model precheck: 测试模型.wgm ok=1 ms=41`，新窗口出现、`child_model_selected=鲸鱼娘 v1 · 测试模型.wgm`、子进程 `Model loaded: ...\测试模型.wgm (...)`，五项断言全 `True`、`PASS=True`；`actions/cli_unicode_model_final_v3630.summary.txt`：`--clips assets/models/测试模型.wgm` 输出 `Model loaded: ...\测试模型.wgm` 与 `Clips (2): idle walk`。回归 `actions/reg_settings_fade_hex_v3630.summary.txt`（v3.5.128）、`reg_settings_fade_trailing_v3630.summary.txt`（v3.5.124）、`reg_settings_fade_precision_v3630.summary.txt`（v3.5.123）、`reg_settings_fade_reject_v3630.summary.txt`（v3.5.122）、`reg_settings_model_load_fail_v3630.summary.txt`（v3.5.125）、`reg_settings_model_rollback_v3630.summary.txt`（v3.5.126）、`reg_settings_relaunch_broken_v3630.summary.txt` / `reg_settings_relaunch_valid_v3630.summary.txt`（v3.5.127）、`reg_relaunch_fade_fresh_v3630.summary.txt` / `reg_relaunch_fade_stale_v3630.summary.txt`（v3.5.129）、`reg_settings_apply_sleep_v3630.summary.txt`（v3.5.119）、`reg_settings_combo_sync_v3630.summary.txt`（v3.5.120）、`reg_model_label_v3630.out.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,425,124 B / f34502ce...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `565,024 B / 368CD552...`；`whale3d.exe` `3,819,433 B / 7637F0CA04882FB05F7568BDCC3BEE6F23BA007EA66A2BF25CEF4DDD40FD3C72`；`wg3d.dll` `4,072,644 B / EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`；QBan 模型仍 `B8D0FB5E...`，正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+  - **边界**：中文名加载只在发布包临时副本验证（额外复制 `测试模型.wgm` 与 `zz_ascii_copy.wgm`），正式包未加入额外模型；验证了 in-place、relaunch 与 `--clips`，未测带中文名纹理 sidecar 的独立模型；未改渲染/动画/表情逻辑、未改非 Windows 分支；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.128-qban` 的变化
 
