@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.143-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.144-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修外部模型与包内模型同名时设置窗误选包内 QBan：旧逻辑按文件名回退先命中第 0 行，导致原样“应用”仍切回包内模型且两行标签相同；现先按全路径全表匹配，并给外部行加 `（外部）` 后缀。只改壳 `whale3d.exe`（`3,841,752 B / 5F373DC5...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间自动漫步不暂停：v3.5.98 改为非模态后主循环继续运行，但 `wander.step(...)` 暂停条件未包含设置窗打开，宠物会继续走开；现设置窗存在时暂停自动漫步，关闭后恢复。只改壳 `whale3d.exe`（`3,842,264 B / C5CF3B7A...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,455,165 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`2ba60d7df26f363acec09e8be9e6ddc33bfcec3b4e31beb10f222074c2bfbf6d`
+- 文件：`WhaleGirlQBan_v1.zip`（9,456,344 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`f18e98cd6656312c5affc60c10d9093ba5de50b25a45be2e002edc3cf3513fdb`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 2BA60D7DF26F363ACEC09E8BE9E6DDC33BFCEC3B4E31BEB10F222074C2BFBF6D
+# 输出应为 F18E98CD6656312C5AFFC60C10D9093BA5DE50B25A45BE2E002EDC3CF3513FDB
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.142-qban` 的变化
+## 相对 `v3.5.143-qban` 的变化
 
-- **外部同名模型仍被静默切回包内 QBan（改 `shell_ui.cpp`）**：把 `whale_girl_qban.wgm` 复制到包外并用位置参数启动时，旧壳设置窗显示两行完全相同的 `鲸鱼娘 Q版 · whale_girl_qban.wgm`，默认选中第 0 行包内模型，原样点“应用”仍触发 `In-place model switch requested: ...\assets/models/whale_girl_qban.wgm`（基线 `PASS=False`）。修复：`refreshModelChoices()` 先按 `modelChoicePaths_` 全路径全表匹配选中项，未命中才回退文件名；非 `assets/models/<文件名>` 的行追加 `（外部）` 后缀。新壳 `5F373DC5...` 下拉为包内行 + `（外部）` 行，默认选中外部行；原样应用无 `In-place` 且保持外部项，显式选包内行仍正常切换，`PASS=True`（`_probe_external_model_label_v3643.py`）。备份 `shell_ui.cpp.bak_v3643`（`7FD9391C...`）；回归：v3.5.142 外部唯一文件、v3.5.141 重扫/真实鼠标下拉、键盘/托盘/打盹/退出（`250 ms`）/空投/Unicode/动作 E2E 全通过。新资产：zip `9,455,165 B / 2ba60d7d...`、sidecar 87 B、两份说明 `609,886 B / 6E889B24...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **设置窗打开期间宠物仍自动漫步（改 `shell_ui.h`、`main.cpp`）**：v3.5.98 设置窗非模态化后主循环继续，但 `wander.step(...)` 暂停条件未包含设置窗打开；设置窗打开时主宠物窗口已 `EnableWindow(FALSE)`，宠物仍沿自动漫步走开。基线探针 `_probe_settings_wander_pause_v3644.py` 在旧壳 `5F373DC5...` 上实测：正常位移 `dx_norm=53`，打开设置窗后 1.2 秒仍走 `dx_settings=111`、无暂停日志，关闭后恢复 `dx_resume=72`，`PASS=False`。修复：`ShellUi::settingsOpen()` 返回设置窗对象是否存在，`main.cpp` 的 `wander.step(...)` 暂停条件追加 `|| ui.settingsOpen()`。新壳 `C5CF3B7A...` 同探针 `dx_settings=0`，日志出现 `wander: paused=1 enabled=1`，关闭后 `wander: paused=0 enabled=1` 且恢复走 `72 px`，`PASS=True`。备份 `shell_ui.h.bak_v3644`（`94F05F8C...`）；回归：v3.5.143 同名外部模型标签、v3.5.142 外部模型保留路径、v3.5.141 下拉重扫、v3.5.140 托盘退出（`233 ms`）全 `PASS=True`，`action_e2e.py` 退出 0。新资产：zip `9,456,344 B / f18e98cd...`、sidecar 87 B、两份说明 `612,602 B / 0DD95E5A...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只暂停自动漫步，不冻结主循环、不改变设置窗内操作；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
