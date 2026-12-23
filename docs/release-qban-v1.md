@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.126-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.127-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗“合法切换模型成功、但同一次 Apply 的后续步骤失败”后的半生效：新模型已经原地加载并重置默认状态，状态行却报 `未应用…已保留`，旧 Face/过渡丢失；现在加载新模型前先记住旧模型的 clip/face/animator/fade，后续 animator/clip/face 任一步失败时把旧模型重新加载并恢复旧状态，再如实显示 `未应用…已保留 鲸鱼娘 Q版 · idle / smile`。基线切到第二模型后因 Animator=`ozz` 失败仍停在新模型、旧 `Smile`/`0.132` 丢成 `auto`/`0.18` 可复现；修复后回滚到 QBan 并保留旧状态，后续改设置与再次合法切换模型都正常。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,812,883 B / 51CC9502...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版加固 `WHALE3D_SWITCH=relaunch` 模型切换路径：此前选中损坏/不兼容 `.wgm` 会先关掉旧宠再启动新进程，新进程加载失败后桌面没有任何宠物窗口；现在重启前先 `loadCookedAsset()` 预检，失败则保留旧宠/旧模型/设置窗并显示 `未应用…已保留`，只有预检成功才重启；同时 `WHALE3D_CLIP_FADE` 改用 `formatFadeSeconds()` 传值，合法切换第二模型时 `0.1234` 秒不再被 `%.3f` 截成 `0.123`。坏模型基线 `old_exited=True` 且无宠物窗口、九项断言全 False；修复后 `old_exited=False`、设置窗仍开并显示 `未应用…已保留 鲸鱼娘 Q版 · idle / open`；合法切换基线 `new_fade=0.123`，修复后 `new_fade=0.1234`。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,812,371 B / 84CC481A...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,415,138 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`023aaa9794d85dbd0e2f03fc7f42edf3a662c4d2a80d12f7e7cc0a4766c08f29`
+- 文件：`WhaleGirlQBan_v1.zip`（9,416,705 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`8085eab912e0d4c5eaa5b7e36adf86fc5906eb8ce5bf1d788d6e96d2b435dfb1`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 023AAA9794D85DBD0E2F03FC7F42EDF3A662C4D2A80D12F7E7CC0A4766C08F29
+# 输出应为 8085EAB912E0D4C5EAA5B7E36ADF86FC5906EB8CE5BF1D788D6E96D2B435DFB1
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.126-qban` 的变化
+
+- **`WHALE3D_SWITCH=relaunch` 下选中损坏模型会先关掉旧宠、新进程加载失败后无宠物可用，且合法切换的过渡小数被截断（只改 `shell_ui.cpp`）**：
+  - **缺陷**：`WHALE3D_SWITCH=relaunch` 路径在 Apply 时设置 `WHALE3D_CLIP` / `WHALE3D_FACE` / `WHALE3D_ANIMATOR` / `WHALE3D_CLIP_FADE`，由辅助进程等旧宠退出后用新模型启动新宠。此前不校验新模型就直接重启：选中损坏/不兼容 `.wgm` 时旧宠被关闭、新进程加载失败退出，桌面无宠物窗口也无“未应用”提示；`WHALE3D_CLIP_FADE` 用 `%.3f` 传值，`0.1234` 秒被截成 `0.123` 秒。基线（v3.5.126 壳 `51CC9502...`，临时副本 `_probe_relaunch_env` + 6 字节 `zz_broken_test.wgm` + 复制自 QBan 的 `zz_copy_test.wgm`）`actions/bug_relaunch_broken_baseline_v3627.summary.txt`：`old_exited=True after_s=0.28`，日志 `Restart helper requested for model: ...zz_broken_test.wgm`、子进程 `Cooked load failed (...zz_broken_test.wgm): load failed`，九项断言全 `False`、`PASS=False`；`actions/explore_relaunch_valid_baseline_v3627.summary.txt`：新窗口出现、新模型 `zz_copy_test.wgm`、Face=`Smile`，但 `new_fade=0.123`。
+  - **修复**：只改 `shell_ui.cpp` 的 `applySettings()`。`useRelaunch` 分支在 `restartWithModel()` 前先 `loadCookedAsset(newModelPath)` 预检并记 `Relaunch model precheck: <file> ok=<0|1> ms=<ms>`；失败则置 `requestedModelFailed=true`，回退旧模型、不启动辅助进程、不关闭设置窗，整次 Apply 走“未应用…已保留”并同步下拉；成功才设置环境变量并重启（辅助进程启动失败则原地继续应用新模型）。`WHALE3D_CLIP_FADE` 改用 `formatFadeSeconds()` 传值，Apply 成功后写回环境变量也改用同函数。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3627`（`9AA5499F...`）。
+  - **修复后**：`actions/bug_relaunch_broken_final_v3627.summary.txt`：`old_exited=False after_s=3.31`、`kept_open=True`、`kept_model=鲸鱼娘 Q版 · whale_girl_qban.wgm`、`kept_fade=0.18`、`kept_status=未应用：所选模型/采样器不支持该组合，已保留 鲸鱼娘 Q版 · idle / open`、`new_window=None`；日志 `Relaunch model precheck: zz_broken_test.wgm ok=0 ms=1`、`Model '...zz_broken_test.wgm' failed: ...; restoring assets\models\whale_girl_qban.wgm`、`Settings applied: model=whale_girl_qban.wgm model_ok=1 clip=idle face=open animator=self ok=0`，无 `Restart helper requested`；九项断言全 `True`、`PASS=True`。`actions/bug_relaunch_valid_final_v3627.summary.txt`：`old_exited=True after_s=0.38`、新窗口出现、`new_model=鲸鱼娘 v1 · zz_copy_test.wgm`、`new_face_sel=3`、`new_fade=0.1234`、`new_status=当前：鲸鱼娘 v1 · idle / smile / self　35488 三角形 / 28 关节`；日志 `Relaunch model precheck: zz_copy_test.wgm ok=1 ms=31`、`Restart helper requested for model: ...zz_copy_test.wgm`、子进程 `Model loaded: ...zz_copy_test.wgm (...)`；九项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_model_rollback_v3627.summary.txt`（v3.5.126）、`actions/reg_settings_model_load_fail_v3627.summary.txt`（v3.5.125）、`actions/reg_settings_fade_trailing_v3627.summary.txt`（v3.5.124）、`actions/reg_settings_fade_precision_v3627.summary.txt`（v3.5.123）、`actions/reg_settings_fade_reject_v3627.summary.txt`（v3.5.122）、`actions/reg_settings_failed_animator_v3627.summary.txt`（v3.5.121）、`actions/reg_settings_combo_sync_v3627.summary.txt`（v3.5.120）、`actions/reg_settings_apply_sleep_v3627.summary.txt`（v3.5.119）、`actions/reg_settings_status_sleep_v3627.summary.txt`（v3.5.117）、`actions/reg_taskbar_created_tooltip_v3627.summary.txt`（v3.5.118）均 `PASS=True`，`actions/reg_model_label_apply_v3627.out.txt`（v3.5.111）`PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,416,705 B / 8085eab9...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `550,260 B / B680A3B1...`；`whale3d.exe` `3,812,371 B / 84CC481AF36955647169C4394B6A007363DB66930F234107FFCD6FFE575E2B2D`；`wg3d.dll`、模型与 v3.5.126 完全相同，正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+  - **边界**：双模型/坏模型只在发布包临时副本中验证（额外 6 字节 `zz_broken_test.wgm` 与复制自 QBan 的 `zz_copy_test.wgm`），正式包未加入额外模型；用 `CB_SETCURSEL` 模拟下拉、`WM_SETTEXT` 写过渡、`BM_CLICK` 触发“应用”，未用真实鼠标/键盘输入；只验 450×660；未测辅助进程启动成功而子进程在预检与启动之间遇到文件被删/被替换的竞态、模型加载中崩溃/超时、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.125-qban` 的变化
 
