@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.130-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.131-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复中文/非 ASCII 文件名的 `.wgm` 在设置窗可见但无法加载的问题：模型下拉框能列出中文文件，但引擎 cooked 读取用窄路径 `std::fopen` 在中文 Windows 下把 UTF-8 路径按 ANSI 解析，且壳 `main()` 直接使用 CRT 的 `char** argv` 会把 relaunch 子进程路径窄化成 `???????.wgm`。现在引擎 Windows cooked 读写统一经 `MultiByteToWideChar(CP_UTF8)+ _wfopen`，壳用 `CommandLineToArgvW(GetCommandLineW())` 重建 UTF-8 `argv`。基线中文模型 in-place `ok=0 ms=0`、ASCII 对照 `ok=1`；修复后 in-place `ok=1`、relaunch 子进程加载 `测试模型.wgm`、`--clips` 直读中文路径。同时更新 `whale3d.exe`（`3,819,433 B / 7637F0CA...`）与 `wg3d.dll`（`4,072,644 B / EF7102CF...`，用 `v168-clean` 目录增量重编）；QBan 模型仍 `B8D0FB5E...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复中文安装目录下的两处窄路径问题：① `fileExists()` 用窄 `std::ifstream` 检查 UTF-8 基目录路径会失败，导致从非 `3d` 工作目录启动（如快捷方式起始位置不对）时 QBan 模型退回相对路径并报 `Cooked load failed`；② `initLog()` 对 UTF-8 模块日志路径调用窄 `std::fopen`，中文目录下 `whale3d.log` 不生成，`WHALE3D_LOG` 指向中文路径时内容乱码。现在 `fileExists()` 改用 `SDL_IOFromFile`，`initLog()` 在 Windows 下使用 `moduleLogPathWide()` + `_wgetenv(L"WHALE3D_LOG")` + `_wfopen`。中文目录四模式（其他 cwd、本目录 cwd、ASCII 对照、中文日志覆盖）均 `PASS=True`；只改 `whale3d.exe`（`3,817,029 B / 46F451E7...`），`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,425,124 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`f34502ce65c9bdc645a331a3c21742d624b17f3d8c6e3d5bd90ec5d6543b3239`
+- 文件：`WhaleGirlQBan_v1.zip`（9,424,428 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`9e94fa167f883c10b1c09f74f4396436baef1067bdad258ac3e032103f261b11`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 F34502CE65C9BDC645A331A3C21742D624B17F3D8C6E3D5BD90EC5D6543B3239
+# 输出应为 9E94FA167F883C10B1C09F74F4396436BAEF1067BDAD258AC3E032103F261B11
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.130-qban` 的变化
+
+- **中文安装目录下 `whale3d.log` 不生成、从非 `3d` 工作目录启动时 QBan 模型加载失败（只改壳 `main.cpp`）**：
+  - **缺陷**：完整 QBan 包解压到中文目录（如 `鲸鱼娘测试`）后，若 cwd 不是 `3d`（快捷方式“起始位置”为空时会用别处 cwd），`resolveAssetPath()` 里 `fileExists(base + assets/models/whale_girl_qban.wgm)` 走 `std::ifstream` 按 ANSI 拼 UTF-8 路径失败，路径退回相对 `assets\models\whale_girl_qban.wgm`，引擎报 `Cooked load failed`；`initLog()` 同样用窄 `std::fopen` 打开 UTF-8 日志路径，中文目录下 `whale3d.log` 不生成，日志只进 GUI 看不到的 stderr；`WHALE3D_LOG` 指向中文路径时日志路径行乱码。新增 `_probe_cn_package_dir_v3631.py`：基线 `cn_othercwd`（中文目录、cwd=仓库根）`log_created=False`、`model_loaded=False`、stderr `Cooked load failed (assets\models\whale_girl_qban.wgm)`、`PASS=False`；ASCII 对照 `ascii_othercwd` `log_created=True`、`Model loaded: ...whalegirl_test\3d\assets\models\whale_girl_qban.wgm`、`PASS=True`；`cn_localcwd`（中文目录、cwd=`3d`）模型能加载但 `log_created=False`、`PASS=False`；`cn_envlog`（`WHALE3D_LOG=...\中文日志\运行.log`）`log_path_utf8_ok=False`、`PASS=False`。
+  - **修复**：`fileExists()` 改用 `SDL_IOFromFile(p.c_str(), "rb")`（SDL 内部按 UTF-8 转 wide 路径）；`initLog()` Windows 分支新增 `moduleLogPathWide()`、`utf8FromWide()`，`WHALE3D_LOG` 用 `_wgetenv(L"WHALE3D_LOG")` 读取，日志用 `_wfopen(..., L"a"/L"w")` 打开；非 Windows 保留原 `std::fopen`。未改 `resolveAssetPath()` 逻辑、`wg3d.dll`、模型、设置或 relaunch 逻辑。备份 `main.cpp.bak_v3631`（`7B17135F...`）。
+  - **修复后**：`actions/bug_cn_package_cn_othercwd_final_v3631.summary.txt`：`log_created=True`、`log_has_session_header=True`、`model_loaded=True`、`no_cooked_load_failed=True`、`PASS=True`；`bug_cn_package_ascii_othercwd_final_v3631.summary.txt`、`bug_cn_package_cn_localcwd_final_v3631.summary.txt`、`bug_cn_package_cn_envlog_final_v3631.summary.txt` 均 `PASS=True`（中文 env 日志 `log_path_utf8_ok=True`）。回归 `actions/reg_unicode_model_inplace_v3631.summary.txt` / `reg_unicode_model_relaunch_v3631.summary.txt`（v3.5.130）、`reg_settings_fade_hex_v3631.summary.txt`（v3.5.128）、`reg_settings_fade_trailing_v3631.summary.txt`（v3.5.124）、`reg_settings_fade_precision_v3631.summary.txt`（v3.5.123）、`reg_settings_fade_reject_v3631.summary.txt`（v3.5.122）、`reg_settings_model_load_fail_v3631.summary.txt`（v3.5.125）、`reg_settings_model_rollback_v3631.summary.txt`（v3.5.126）、`reg_settings_relaunch_broken_v3631.summary.txt` / `reg_settings_relaunch_valid_v3631.summary.txt`（v3.5.127）、`reg_relaunch_fade_fresh_v3631.summary.txt` / `reg_relaunch_fade_stale_v3631.summary.txt`（v3.5.129）、`reg_settings_apply_sleep_v3631.summary.txt`（v3.5.119）、`reg_settings_combo_sync_v3631.summary.txt`（v3.5.120）、`reg_model_label_v3631.out.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,424,428 B / 9e94fa16...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `569,608 B / 9CACF380...`；`whale3d.exe` `3,817,029 B / 46F451E714443F351769D9614F11EFF8C53C5D360E1E18D6E93261946375AF49`；`wg3d.dll` 仍 `4,072,644 B / EF7102CF...`；QBan 模型仍 `B8D0FB5E...`，正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+  - **边界**：中文目录测试只在发布包临时副本验证；只验模型加载与日志文件生成，未逐个测试 `content.json` 内容清单或 `--shot` 等测试输出在中文路径下的行为（正式 QBan 包无 `content.json`）；未改引擎/模型/设置/relaunch；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.129-qban` 的变化
 

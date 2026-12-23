@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.130 壳（UTF-8 argv）3,819,433 B / SHA-256 `7637F0CA04882FB05F7568BDCC3BEE6F23BA007EA66A2BF25CEF4DDD40FD3C72`；wg3d.dll `4,072,644 B / EF7102CF...`（cooked 宽路径打开）
-| 壳 SHA256 | `7637F0CA04882FB05F7568BDCC3BEE6F23BA007EA66A2BF25CEF4DDD40FD3C72`（`3,819,433 B`，v3.5.130） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`） | v3.5.131 壳（中文目录日志+资源存在性）3,817,029 B / SHA-256 `46F451E714443F351769D9614F11EFF8C53C5D360E1E18D6E93261946375AF49`；wg3d.dll 仍 `4,072,644 B / EF7102CF...`
+| 壳 SHA256 | `46F451E714443F351769D9614F11EFF8C53C5D360E1E18D6E93261946375AF49`（`3,817,029 B`，v3.5.131） |
 | 引擎 DLL | `3d/wg3d.dll` 4,071,668 B / SHA-256 `7AC4BC8B26CB2CC7F7B63AD6BD355A1DDABB89BFB8958EB6E276DC5C4A269E2D`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1055,6 +1055,16 @@ v3.5.36 起空投坠落途中已拒绝照顾请求（`Care: ignored (busy)`）�
   - 回归：v3.5.66 睡眠情绪守卫 `_probe_nap_emotion.py` / `actions/nap_emotion_reg_v3567.summary.txt` 仍 `ignored_sleeping=2`、`awake_ok=True`、`PASS=True`；`_release_e2e.py` 8 场景（idle/wave/wander/gazeR/drag/dropin/happy/surprised）全部 `done`（`actions/release_e2e_v3567.txt`），清醒 happy 仍 `face=smile`、清醒 surprised 仍 `Emotion startle` 与 `face=open`。
 - **边界**：本轮只修“临时覆盖结束后的基础表情恢复来源”，不改 `Model::applyEmotion()` 清醒时清 `forcedFace` 后情绪期间的表情优先级，也不新增清醒时情绪结束后自动重套基础表情的逻辑（仍沿用原情绪优先语义）；只直接验证 `Smile`/`Blink` 两种基础偏好的打盹/唤醒与 `Smile` + 喂食临时表情，环境 `perk` 共用同一 `careRestoreFace` 快照路径但未单独触发抓帧；未验证托盘/设置菜单勾选显示（仍读 `facePref_`）、`Open` 的眨眼时序、躺睡（`trayLie` 共用同一快照）与 `150×220` / 多显示器 / 其它 DPI。
 
+## 中文安装目录下 `whale3d.log` 不生成、从非 `3d` 工作目录启动时 QBan 模型加载失败（v3.5.131-qban）
+
+把完整 QBan 发布包解压到中文目录（如 `鲸鱼娘测试`）本身可以显示模型，但如果通过快捷方式/启动器以“其他工作目录”启动（Windows 快捷方式默认“起始位置”为空时就会用别处 cwd），`resolveAssetPath()` 的 `fileExists()` 用 `std::ifstream` 按 ANSI 检查 UTF-8 基目录路径会失败，路径退回相对路径 `assets\models\whale_girl_qban.wgm`，随后引擎报 `Cooked load failed`，桌宠无法出现；同时 `initLog()` 对 UTF-8 的模块日志路径调用窄 `std::fopen`，中文目录下 `whale3d.log` 根本不会创建，日志只落在 GUI 启动看不到的 stderr。`WHALE3D_LOG` 指向中文路径时也会把路径按 ANSI 写成乱码。
+
+- **缺陷（实测，v3.5.130 壳 `7637F0CA...`）**：新增 `_probe_cn_package_dir_v3631.py`，把发布包原样复制到中文目录 `_probe_cn_dir_env\鲸鱼娘测试` 与 ASCII 对照 `_probe_ascii_dir_env\whalegirl_test`。基线 `cn_othercwd`（中文目录包、cwd=仓库根，模拟快捷方式起始位置不对）：`log_created=False`、stderr 出现 `Cooked load failed (assets\models\whale_girl_qban.wgm)`、`model_loaded=False`、`PASS=False`；ASCII 对照 `ascii_othercwd` 同 cwd：`log_created=True`、`Model loaded: ...whalegirl_test\3d\assets\models\whale_girl_qban.wgm`、`PASS=True`。`cn_localcwd`（中文目录、cwd=`3d`）：模型能加载但 `log_created=False`（日志只在 stderr）、`PASS=False`。`cn_envlog`（ASCII 包、`WHALE3D_LOG=...\中文日志\运行.log`）：日志文件虽生成但路径行乱码、没有完整模型加载日志，`log_path_utf8_ok=False`、`PASS=False`。
+- **修复（只改壳 `hosts/win-shell/main.cpp`）**：① `fileExists()` 改用 `SDL_IOFromFile(p.c_str(), "rb")`（内部按 UTF-8 转 wide Win32 路径），使中文目录的 `base + assets/models/...` 存在性判断可用，不依赖进程 cwd；`resolveAssetPath()` 逻辑不变。② `initLog()` 在 Windows 下直接使用宽路径：新增 `moduleLogPathWide()` 返回 `wchar_t` 日志路径，`WHALE3D_LOG` 用 `_wgetenv(L"WHALE3D_LOG")` 读取，`_wfopen` 以 `L"a"`/`L"w"` 打开，再用 `utf8FromWide()` 生成日志里显示的 UTF-8 路径；非 Windows 保留原 `std::fopen` 分支。未改引擎 `wg3d.dll`（仍 `EF7102CF...`）、模型、设置逻辑或 relaunch 逻辑。备份 `main.cpp.bak_v3631`（`7B17135FF571E7209120D8DE2FD67266EB0F60ED561F8EFB02F80B4D322D8776`）。
+- **正反实测**：修复后 `actions/bug_cn_package_cn_othercwd_final_v3631.summary.txt`：中文目录 + cwd 仓库根，`log_created=True`、`log_has_session_header=True`、`model_loaded=True`、`no_cooked_load_failed=True`、`PASS=True`；`actions/bug_cn_package_ascii_othercwd_final_v3631.summary.txt`、`bug_cn_package_cn_localcwd_final_v3631.summary.txt`（中文目录 cwd=`3d` 也写日志）、`bug_cn_package_cn_envlog_final_v3631.summary.txt`（中文 `WHALE3D_LOG` 写入完整日志且路径显示 `中文日志\运行.log`）均 `PASS=True`。回归 v3.5.130 中文模型名 in-place/relaunch、v3.5.128 十六进制拒绝、v3.5.124 尾随字符拒绝、v3.5.123 过渡精度、v3.5.122 过渡拒绝、v3.5.125 损坏模型失败路径、v3.5.126 合法切换后续失败回滚、v3.5.127 relaunch 坏/好模型、v3.5.129 relaunch 空过渡 fresh/stale、v3.5.119 打盹 Apply、v3.5.120 combo 同步、v3.5.111 模型标签共十五项 `PASS=True`。
+- **新资产**：壳 `whale3d.exe` `3,817,029 B / 46F451E714443F351769D9614F11EFF8C53C5D360E1E18D6E93261946375AF49`；`wg3d.dll` 仍 `4,072,644 B / EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+- **边界**：中文目录测试只在发布包临时副本验证，未改引擎/模型/设置/relaunch；只验了模型加载与日志文件生成，未逐个测试 `content.json` 内容清单或 `--shot` 等测试输出在中文路径下的行为（正式 QBan 包无 `content.json`）；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
+
 ## 中文/非 ASCII 文件名的 `.wgm` 模型在设置窗可见但无法加载（v3.5.130-qban）
 
 模型下拉框用 `FindFirstFileW` 枚举 `assets/models/*.wgm` 并把文件名转成 UTF-8，因此用户把中文名的 `.wgm` 放进模型目录后，设置窗能正常列出并选中它；但按下“应用”后加载失败，状态栏提示组合不支持并退回原模型。原因分两层：引擎 cooked 读取仍用窄路径 `std::fopen(path.c_str(), "rb")`，在中文 Windows（CP936）下把 UTF-8 路径字节当 ANSI 解析，文件打不开；另外壳 `main()` 直接使用 CRT 的 `char** argv`，宽命令行里的中文在进入 `main` 前就被 ANSI 窄化，导致 `WHALE3D_SWITCH=relaunch` 辅助进程转发给新宠的路径变成 `???????.wgm`。
@@ -1942,6 +1952,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.128 修复设置窗过渡输入接受 C99 十六进制浮点：`applySettings()` 在 `wcstod()` 前用 `hasHexFloatPrefix()` 拒绝可选空白/正负号后的 `0x`/`0X` 前缀，`0x1p0` 不再应用为 `1.00` 秒、`0x1.8p0` 不再为 `1.50`、`-0x1p-1` 不再触发恢复默认，` 0X1P0 ` 同样拒绝；`0.25`、`1e-1`、` 0.5 ` 仍正常应用，`1,5` 仍拒绝；基线四项十六进制断言全 False `PASS=False`，修复后十项断言全 True `PASS=True`，九项旧回归均 PASS；只改 `shell_ui.cpp`
 - v3.5.129 修复 `WHALE3D_SWITCH=relaunch` 清空过渡后切换模型时新宠继承旧 `WHALE3D_CLIP_FADE` 的问题：`applySettings()` 在 `fadeRequest==kFadeNone` 时删除该环境变量并记 `Relaunch fade: inherited override cleared (empty edit)`；基线先 Apply `0.5` 再清空过渡切到第二模型，新宠 `new_fade=0.50` 且子进程日志 `Clip fade: 0.500s (asset default 0.180s)`，修复后 `new_fade=0.18`（与 fresh 对照一致）；`fresh`/`stale` 两场景八项断言全 True `PASS=True`，十项旧回归均 PASS；只改 `shell_ui.cpp`
 - v3.5.130 修复中文/非 ASCII 文件名的 `.wgm` 在设置窗可见但无法加载的问题：引擎 `src/model.cpp` 新增 `openCookedFile()` 在 Windows 下转 UTF-16 后 `_wfopen`（替换 cooked 读取/sidecar 6 处窄路径 `fopen`，用 `v168-clean` 增量重编 `wg3d.dll`），壳 `main.cpp` 用 `CommandLineToArgvW(GetCommandLineW())` 重建 UTF-8 `argv` 以保住 relaunch 子进程路径；基线 in-place `ok=0 ms=0` / ASCII 对照 `ok=1`，修复后 in-place `ok=1`、relaunch 子进程加载 `测试模型.wgm`、`--clips` 直读中文路径，十三项旧回归 PASS
+- v3.5.131 修复中文安装目录下的两处窄路径问题：`fileExists()` 改用 `SDL_IOFromFile` 支持 UTF-8 基目录，避免非 `3d` 工作目录启动时报 `Cooked load failed`；`initLog()` 改用 `moduleLogPathWide()` + `_wgetenv(L"WHALE3D_LOG")` + `_wfopen`，中文目录下 `whale3d.log` 正常生成；中文目录/ASCII 对照四模式 `PASS=True`，十五项旧回归 PASS；只改 `main.cpp`
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
