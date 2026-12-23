@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.121-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.122-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复“设置窗选到 QBan 不支持的采样器 `ozz` 点‘应用’失败后，采样器下拉框仍停在 ozz，随后连有效的表情修改也被一直拒绝”的问题：`syncSettingsCombos()` 补同步 Animator 下拉框到实际 `model_->animatorName()`，`applySettings()` 写完状态文本后对成功/失败都收口三个下拉框；基线选 ozz 失败后四次 Apply 全 `ok=0`，修复后失败回退 self、改 Face=Smile 成功，十一项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,522 B / 1B9BF86D...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗“过渡”编辑框的两个谎报：超范围/非数字/负数输入点“应用”后仍显示 `5`/`abc`/`-1`（真实仍是 0.18），以及选 `0.5`+不支持的采样器 `ozz` 点“应用”被拒（状态写“未应用…已保留”）却把真实过渡从 0.18 改成 0.50；现在过渡先解析、在模型加载和采样器切换成功后才写入，`applySettings()` 末尾把编辑框写回实际生效值。基线超范围/非法/负数输入与失败 Apply 重开 0.50 均可复现，修复后四步均显示 0.18、失败后重开 0.18、正常 0.5 应用成功 0.50，十项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,809,522 B / 9E680FAF...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,406,758 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`8f140a40f77a14d4e8a0b84fb587c1930b350e509f788b79b38b335b37ae8539`
+- 文件：`WhaleGirlQBan_v1.zip`（9,408,436 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`dda274224fc8bb4ce9c45add61747bef82a67bf18d10cf6adb46530d0f3c3e50`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 8F140A40F77A14D4E8A0B84FB587C1930B350E509F788B79B38B335B37AE8539
+# 输出应为 DDA274224FC8BB4CE9C45ADD61747BEF82A67BF18D10CF6ADB46530D0F3C3E50
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.121-qban` 的变化
+
+- **设置窗过渡输入被拒或 Apply 失败后仍显示/生效（只改 `shell_ui.cpp`）**：
+  - **缺陷**：设置窗“过渡”编辑框输入超范围（`5`）/非数字（`abc`）/负数（`-1`）点 Apply，真实过渡仍是 `0.18`，编辑框却继续显示 `5`/`abc`/`-1`，状态行还写 `已应用`；更严重的是 `applySettings()` 在模型加载与采样器切换检查**之前**就执行过渡段，选 `0.5`+QBan 不支持的 `ozz` 点 Apply 时状态写 `未应用：…已保留 鲸鱼娘 Q版 · idle / open`，真实过渡却已从 `0.18` 改成 `0.50`（关闭重开显示 `0.50`，日志含 `Clip fade: 0.500s (was 0.180s)`）。基线（v3.5.121 壳 `1B9BF86D...`）`actions/bug_settings_fade_reject_baseline_v3622.summary.txt`：`a_fade=0.18`；`b_fade=5`、`c_fade=abc`、`d_fade=-1`，三次状态均 `已应用`；E `e_status=未应用…已保留 idle / open` 但 `e_fade=0.5`、`e_fade_logs` 含 `Clip fade: 0.500s (was 0.180s)`；重开 `reopen_fade=0.50`；`out_of_range_edit_normalized_018/invalid_edit_normalized_018/negative_restore_edit_normalized_018/rejected_apply_keeps_fade_edit_018/reopen_after_reject_shows_018/valid_apply_succeeds` 等 `False`、`PASS=False`。
+  - **修复**：只改 `shell_ui.cpp`。把过渡从“边解析边写入”改为先解析为请求 `FadeRequest`（`kFadeNone`/`kFadeSet`/`kFadeRestoreDefault`，非法/超范围只记日志）；`--relaunch` 换模型路径在重启前把请求写入 `WHALE3D_CLIP_FADE`（有效值写数值，负数写 `-1.000`）；在模型加载和 `setAnimator` 都成功（`ok`）后才真正 `setClipFadeSeconds`、记录 `Clip fade:` 日志并导出环境变量；`applySettings()` 末尾在 `syncSettingsCombos()` 之后把 `IDC_SET_FADE` 写回实际生效值 `%.2f`。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3622`（`5542A62C...`）。
+  - **修复后**：`actions/bug_settings_fade_reject_final_v3622.summary.txt`：`a_fade=0.18`；B/C/D 后 `b_fade=c_fade=d_fade=0.18`；E `e_status=未应用：…已保留 鲸鱼娘 Q版 · idle / open`、`e_fade=0.18`、`e_fade_logs` 无 `0.500s`；重开 `reopen_fade=0.18`、`reopen_anim=1`；F `f_status=已应用：鲸鱼娘 Q版 · idle / open / self`、`f_fade=0.50`、日志出现一次 `Clip fade: 0.500s (was 0.180s)`；十项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_failed_animator_v3622.summary.txt`（v3.5.121）、`actions/reg_settings_combo_sync_v3622.summary.txt`（v3.5.120）、`actions/reg_settings_apply_sleep_v3622.summary.txt`（v3.5.119）、`actions/reg_settings_status_sleep_v3622.summary.txt`（v3.5.117）、`actions/reg_taskbar_created_tooltip_v3622.summary.txt`（v3.5.118）、`actions/reg_model_label_apply_v3622.summary.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,408,436 B / dda27422...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `523,101 B / 79E6D706...`；`whale3d.exe` `3,809,522 B / 9E680FAF7802386115565F022D9AC20495D9C11A302DE81A03820F5846151D14`；`wg3d.dll`、模型与 v3.5.121 完全相同。
+  - **边界**：用 `CB_SETCURSEL` 模拟下拉选择、`WM_SETTEXT` 写过渡编辑框、`BM_CLICK` 触发“应用”，未用真实鼠标/键盘输入；只验 450×660、QBan 单模型（包内仅一个模型）；未测改模型与改过渡同时提交（`WHALE3D_SWITCH=relaunch` 分支只做了代码保留，未实跑）、非法过渡叠加模型加载失败、真实时间轴观察 0.5s 过渡手感、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.120-qban` 的变化
 
