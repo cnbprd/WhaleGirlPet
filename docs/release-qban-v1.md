@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.131-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.132-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复中文安装目录下的两处窄路径问题：① `fileExists()` 用窄 `std::ifstream` 检查 UTF-8 基目录路径会失败，导致从非 `3d` 工作目录启动（如快捷方式起始位置不对）时 QBan 模型退回相对路径并报 `Cooked load failed`；② `initLog()` 对 UTF-8 模块日志路径调用窄 `std::fopen`，中文目录下 `whale3d.log` 不生成，`WHALE3D_LOG` 指向中文路径时内容乱码。现在 `fileExists()` 改用 `SDL_IOFromFile`，`initLog()` 在 Windows 下使用 `moduleLogPathWide()` + `_wgetenv(L"WHALE3D_LOG")` + `_wfopen`。中文目录四模式（其他 cwd、本目录 cwd、ASCII 对照、中文日志覆盖）均 `PASS=True`；只改 `whale3d.exe`（`3,817,029 B / 46F451E7...`），`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复非 CP936 Unicode 路径下照顾状态 `care_state.txt` 与日记 `diary.txt` 不落盘：`main.cpp` 改用 `_wgetenv` + `utf8FromWide` 读取 `WHALE3D_CARE_FILE` / `WHALE3D_DIARY_FILE` / `APPDATA`，并用 `CreateDirectoryW` 建 `WhaleGirlQBan` 目录；`pet_care.h` 的 4 处文件流改用 `std::filesystem::u8path`。显式 `🐟存档` 路径与 `🐟用户\AppData\Roaming` 默认目录读写/重启加载均 `PASS=True`，十九项旧回归 PASS；只改壳 `whale3d.exe`（`3,822,291 B / EAF6750B...`），`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,424,428 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`9e94fa167f883c10b1c09f74f4396436baef1067bdad258ac3e032103f261b11`
+- 文件：`WhaleGirlQBan_v1.zip`（9,428,599 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`bf6152cce87d5e384fee4198d91c7ce4a3a761723ce64891331056e44aa5be11`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 9E94FA167F883C10B1C09F74F4396436BAEF1067BDAD258AC3E032103F261B11
+# 输出应为 BF6152CCE87D5E384FEE4198D91C7CE4A3A761723CE64891331056E44AA5BE11
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.131-qban` 的变化
+
+- **非 CP936 Unicode 存档/日记路径下照顾状态与日记不落盘**：
+  - **缺陷**：v3.5.131 已修日志/资源中文路径，但照顾状态与日记仍走 `std::getenv` + `std::ifstream/ofstream` 窄路径；CRT `getenv` 将环境块转为 ANSI 代码页（本机 CP936），`🐟` 等码页外字符变成 `?`，窄流打开变形路径静默失败。`WHALE3D_CARE_FILE` / `WHALE3D_DIARY_FILE` 含这类字符，或 `%APPDATA%` 所在用户目录含这类字符时，喂食等照顾操作照常打印 `Care: feed ok` / `Care: diary ->`，实际文件不创建。新增 `_probe_unicode_care_v3632.py`：基线 `explicit_cn` 对照 `PASS=True`；`explicit_unicode`（`🐟存档`）`care_exists=False`、`diary_exists=False`、日志路径显示 `??存档`、`PASS=False`；`appdata_unicode`（`🐟用户\AppData\Roaming`）同样 `PASS=False`。
+  - **修复**：`hosts/win-shell/main.cpp` 新增 `envPathUtf8`（Windows `_wgetenv` + `utf8FromWide`）读取三个环境变量，`APPDATA` 用 `CreateDirectoryW` 建目录，`carePath`/`diaryPath` 全程 UTF-8；`hosts/win-shell/pet_care.h` 新增 `petCarePath(path)=std::filesystem::u8path(path)`，`writeDiary()` / `load()` / `save()` 4 处流改用该路径。未改 `wg3d.dll`、模型、设置窗、DND/低打扰、relaunch 或照顾数值；备份 `main.cpp.bak_v3632`（`BFA60454...`）、`pet_care.h.bak_v3632`（`F7F33C5F...`）。
+  - **修复后**：`bug_unicode_care_explicit_cn_final_v3632`、`bug_unicode_care_explicit_unicode_final_v3632`、`bug_unicode_care_appdata_unicode_final_v3632` 均 `PASS=True`（`care_size=268`、`diary_size=188`，日志显示真实 `🐟存档`/`🐟用户` 路径）；两个 Unicode 场景二次启动 `--keep --expect-loaded` 均 `Care: state ... (loaded)`、`state_loaded=True`、`PASS=True`，证明读回也走通。19 项旧回归全 `PASS=True`：`reg_settings_fade_hex_v3632`（v3.5.128）、`reg_settings_fade_trailing_v3632`（v3.5.124）、`reg_settings_fade_precision_v3632`（v3.5.123）、`reg_settings_fade_reject_v3632`（v3.5.122）、`reg_settings_apply_sleep_v3632`（v3.5.119）、`reg_settings_combo_sync_v3632`（v3.5.120）、`reg_settings_model_load_fail_v3632`（v3.5.125）、`reg_settings_model_rollback_v3632`（v3.5.126）、`reg_settings_relaunch_broken_v3632` / `reg_settings_relaunch_valid_v3632`（v3.5.127）、`reg_relaunch_fade_fresh_v3632` / `reg_relaunch_fade_stale_v3632`（v3.5.129）、`reg_model_label_v3632`（v3.5.111）、`reg_unicode_model_inplace_v3632` / `reg_unicode_model_relaunch_v3632`（v3.5.130）、`reg_cn_package_{cn_othercwd,ascii_othercwd,cn_localcwd,cn_envlog}_v3632`（v3.5.131 四模式）。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,428,599 B / bf6152cc...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `574,427 B / 17EBB06F...`；`whale3d.exe` `3,822,291 B / EAF6750B07EB85CB109948872FF507C0BC4537DA979993E8982FEBE06F7E9F8D`；`wg3d.dll` 仍 `4,072,644 B / EF7102CF...`；QBan 模型仍 `B8D0FB5E...`，正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+  - **边界**：只验照顾状态/日记的显式路径与 `APPDATA` 默认目录；未重测 DND 状态文件（代码已用 `GetEnvironmentVariableW` + `filesystem::path`，本轮未改）、未改 `--shot` 等测试输出路径；Unicode 存档场景只在临时副本验证；未改引擎/模型/设置窗/relaunch；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.130-qban` 的变化
 
