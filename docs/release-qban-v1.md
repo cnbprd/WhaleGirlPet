@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.144-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.145-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间自动漫步不暂停：v3.5.98 改为非模态后主循环继续运行，但 `wander.step(...)` 暂停条件未包含设置窗打开，宠物会继续走开；现设置窗存在时暂停自动漫步，关闭后恢复。只改壳 `whale3d.exe`（`3,842,264 B / C5CF3B7A...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间宠物仍触发环境微动作：v3.5.144 只暂停了自动漫步，环境状态机（张望/小开心/晃动）仍会在设置窗背后触发；现设置窗打开期间暂停主动环境微动作并取消进行中的环境张望/微笑，关闭后恢复。只改壳 `whale3d.exe`（`3,842,264 B / 1602FDA8...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,456,344 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`f18e98cd6656312c5affc60c10d9093ba5de50b25a45be2e002edc3cf3513fdb`
+- 文件：`WhaleGirlQBan_v1.zip`（9,457,247 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`182b8e9274349fecf8e05fe4135a6fd913112d146440a1dd942b80ab0c8e46c4`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 F18E98CD6656312C5AFFC60C10D9093BA5DE50B25A45BE2E002EDC3CF3513FDB
+# 输出应为 182B8E9274349FECF8E05FE4135A6FD913112D146440A1DD942B80AB0C8E46C4
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.143-qban` 的变化
+## 相对 `v3.5.144-qban` 的变化
 
-- **设置窗打开期间宠物仍自动漫步（改 `shell_ui.h`、`main.cpp`）**：v3.5.98 设置窗非模态化后主循环继续，但 `wander.step(...)` 暂停条件未包含设置窗打开；设置窗打开时主宠物窗口已 `EnableWindow(FALSE)`，宠物仍沿自动漫步走开。基线探针 `_probe_settings_wander_pause_v3644.py` 在旧壳 `5F373DC5...` 上实测：正常位移 `dx_norm=53`，打开设置窗后 1.2 秒仍走 `dx_settings=111`、无暂停日志，关闭后恢复 `dx_resume=72`，`PASS=False`。修复：`ShellUi::settingsOpen()` 返回设置窗对象是否存在，`main.cpp` 的 `wander.step(...)` 暂停条件追加 `|| ui.settingsOpen()`。新壳 `C5CF3B7A...` 同探针 `dx_settings=0`，日志出现 `wander: paused=1 enabled=1`，关闭后 `wander: paused=0 enabled=1` 且恢复走 `72 px`，`PASS=True`。备份 `shell_ui.h.bak_v3644`（`94F05F8C...`）；回归：v3.5.143 同名外部模型标签、v3.5.142 外部模型保留路径、v3.5.141 下拉重扫、v3.5.140 托盘退出（`233 ms`）全 `PASS=True`，`action_e2e.py` 退出 0。新资产：zip `9,456,344 B / f18e98cd...`、sidecar 87 B、两份说明 `612,602 B / 0DD95E5A...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只暂停自动漫步，不冻结主循环、不改变设置窗内操作；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **设置窗打开期间宠物仍做环境微动作（改 `main.cpp`）**：v3.5.144 已暂停自动漫步，但环境状态机的 `busy` 条件与 `quietNow` 未包含设置窗打开；基线探针 `_probe_settings_ambient_pause_v3645.py` 在旧壳 `C5CF3B7A...` 上实测：打开设置窗前已有 2 条 `Ambient:`，打开后 2.5 秒内仍触发 3 条（`glance`、`perk`、`glance`），关闭后恢复 1 条，`PASS=False`。修复：`main.cpp` 新增 `settingsHold = ui.settingsOpen()`，环境状态机 `busy` 追加 `|| settingsHold`，`ambientLookUntil` 失效与 `careFaceAmbient` 取消同步纳入，取消日志按来源区分 `(low-disturb)` / `(settings)`。新壳 `1602FDA8...` 同探针 `ambient_before=2`、`ambient_during_settings=0`、`ambient_after_close=2`，`PASS=True`。备份 `main.cpp.bak_v3645`（`F280F924...`）；回归：v3.5.144 设置窗漫步暂停（`dx_settings=0`、暂停/恢复日志齐全）、v3.5.143 同名外部模型标签、v3.5.142 外部模型保留路径、v3.5.141 下拉重扫、v3.5.140 设置窗托盘退出全 `PASS=True`，`action_e2e.py` 退出 0。新资产：zip `9,457,247 B / 182b8e92...`、sidecar 87 B、两份说明 `615,427 B / 76D30833...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只暂停主动环境微动作并取消环境张望/微笑，不冻结主循环、不改变设置窗操作与低打扰规则；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 

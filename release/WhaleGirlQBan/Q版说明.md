@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan；v3.5.143 壳：外部同名模型优先按全路径选中并标注“（外部）”；v3.5.144 壳：设置窗打开期间自动漫步暂停，关闭后恢复） |
-| 壳 SHA256 | `C5CF3B7A4FE19034BF0111AD41DCBECCEA9AE5B214301A5BE76D8173900864D5`（`3,842,264 B`，v3.5.144） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan；v3.5.143 壳：外部同名模型优先按全路径选中并标注“（外部）”；v3.5.144 壳：设置窗打开期间自动漫步暂停，关闭后恢复；v3.5.145 壳：设置窗打开期间环境微动作（张望/小开心/晃动）暂停，关闭后恢复） |
+| 壳 SHA256 | `1602FDA83C380B9F66635408095CB009BD6BCB93E6A65BD80907800076BE39A4`（`3,842,264 B`，v3.5.145） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1065,6 +1065,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 设置窗打开期间宠物仍在做环境微动作（v3.5.145-qban）
+
+v3.5.144 已让设置窗打开期间自动漫步暂停，但环境状态机（`Ambient:` 张望/小开心/晃动）的 `busy` 条件未包含设置窗打开，`quietNow` 也只覆盖免打扰/输入/全屏。设置窗打开时主宠物窗口已被禁用，宠物仍会在背后继续触发 `Ambient:` 主动小动作，与旧模态循环“设置期间主循环冻结”的语义不一致。
+
+- **缺陷（实测，v3.5.144 壳 `C5CF3B7A...`）**：新增 `_probe_settings_ambient_pause_v3645.py`，以 `WHALE3D_AMBIENT=1`、`WHALE3D_AMBIENT_FIRST=0.2`、`WHALE3D_AMBIENT_GAP=0.35` 启动并等到至少 2 条 `Ambient:` 日志；打开设置窗后 2.5 秒内仍出现 3 条 `Ambient:`（`glance`、`perk`、`glance`），`ambient_while_settings_zero=False`，关闭设置窗后恢复 1 条，`PASS=False`。基线摘要 `actions\probe_ambient_settings_base_v3645.summary.txt`。
+- **修复**：`main.cpp` 在主循环内新增 `const bool settingsHold = ui.settingsOpen();`；环境状态机 `busy` 条件追加 `|| settingsHold`；`ambientLookUntil` 失效条件与 `careFaceAmbient` 取消条件同步包含 `settingsHold`，取消日志按来源区分 `(low-disturb)` 与 `(settings)`。备份 `main.cpp.bak_v3645`（`F280F924...`）；本版只改 `main.cpp`。
+- **正反实测（新壳 `1602FDA8...`）**：同一探针 `ambient_before=2`、`ambient_during_settings=0`（`ambient_while_settings_zero=True`）、`ambient_after_close=2`（`Ambient: glance` / `Ambient: perk`），`PASS=True`（`actions\probe_ambient_settings_fixed_v3645.summary.txt`）。回归：v3.5.144 设置窗漫步暂停 `PASS=True`（`dx_settings=0`，暂停/恢复日志齐全）；v3.5.143 同名外部模型标签、v3.5.142 外部模型保留路径、v3.5.141 下拉重扫、v3.5.140 设置窗打开时托盘退出全部 `PASS=True`；`action_e2e.py` 退出 0（`actions\action_e2e_v3645.txt`）。
+- **边界**：只暂停主动环境微动作并取消进行中的环境张望/环境微笑，不冻结主循环、不改变设置窗内模型切换/托盘/键盘操作，也不改变免打扰、输入、全屏低打扰规则；显式点击/托盘命令仍可用；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+
 ## 设置窗打开期间宠物仍在自动漫步（v3.5.144-qban）
 
 v3.5.98 把设置窗从模态循环改为非模态后，主循环继续运行，但 `main.cpp` 的 `wander.step(...)` 暂停条件没有包含“设置窗打开”。设置窗打开时主宠物窗口已被 `EnableWindow(hwnd_, FALSE)` 禁用，语义上应停住，实际宠物仍沿着自动漫步继续走开，甚至走出设置窗附近。
@@ -2088,6 +2097,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.142 设置窗保留外部启动模型：`shell_ui.cpp` 增加 `modelChoicePaths_` 与 `normalizedFsPath()/sameFsPath()`，`refreshModelChoices()` 收录当前外部模型真实路径，`applySettings()` 按路径映射而不是拼 `assets/models/<文件名>`；基线外部启动 `custom_ext.wgm` 后下拉只显示 QBan、原样应用日志切回 QBan `PASS=False`，修复后外部模型显示并选中、原样应用不切换，显式选 QBan 仍可切换，`PASS=True`；新模型重扫/真实鼠标下拉/设置键盘/打盹/退出/空投/Unicode/动作回归全 PASS
 - v3.5.143 外部同名模型不再误选包内行：`refreshModelChoices()` 先按全路径全表匹配、再回退文件名，并给非 `assets/models` 行加 `（外部）` 后缀；基线外部同名 `whale_girl_qban.wgm` 启动时两行标签相同、默认选中包内第 0 行、原样应用触发 `In-place` 切回包内 QBan `PASS=False`；修复后外部行选中并标注、原样应用不切换，显式选包内行仍正常切换，`PASS=True`
 - v3.5.144 设置窗打开期间暂停自动漫步：`shell_ui.h` 增加 `settingsOpen()`，`main.cpp` 的 `wander.step(...)` 暂停条件加入 `ui.settingsOpen()`；基线设置窗打开后 1.2 秒仍走 `111 px`、无暂停日志 `PASS=False`；修复后同场景位移 `0 px`，日志 `wander: paused=1 enabled=1`，关闭后 `paused=0` 且恢复行走 `72 px`，外部模型/下拉重扫/托盘退出回归全 PASS
+- v3.5.145 设置窗打开期间暂停环境微动作：`main.cpp` 增加 `settingsHold = ui.settingsOpen()`，环境状态机 `busy`、环境张望失效与环境微笑取消均纳入；基线设置窗打开后 2.5 秒仍触发 3 条 `Ambient:`（张望/小开心/张望）`PASS=False`；修复后同场景 0 条，关闭后恢复 2 条，设置窗漫步暂停与外部模型/重扫/托盘退出回归全 PASS
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
