@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.101-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.102-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复醒来 0.28 s 姿态缓出窗口内连续两次身体点击时，单布尔 `wakeBodyPending` 把两次点击合并成一次 Circle 粒子反馈的问题；v3.5.101 改为计数并按次数恢复粒子，拖拽取消与清醒即时点击语义不变。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,384 B / BAD2209D...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复醒来 0.28 s 姿态缓出窗口内点击头部时，第二下被 `Pat: ignored (waking)` 早退直接丢弃的问题；v3.5.102 将 `wakePatPending` 改为计数，缓出内每下真实点头都延后恢复 Heart 与挥手。只改壳 `hosts/win-shell/main.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,807,384 B / ADEC0604...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,383,966 字节，约 9.37 MB，12 个文件 + 目录条目）
-- SHA-256：`b56a31d3161c152e4de0ac72166c09d7c56cb4218e6306601b13cb540de62f75`
+- 文件：`WhaleGirlQBan_v1.zip`（9,384,725 字节，约 9.37 MB，12 个文件 + 目录条目）
+- SHA-256：`c9f5f0a9bc80545ad7c5c7076e2fa79728ce9c8274d70d203efa2cd72eae3477`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 B56A31D3161C152E4DE0AC72166C09D7C56CB4218E6306601B13CB540DE62F75
+# 输出应为 C9F5F0A9BC80545AD7C5C7076E2FA79728CE9C8274D70D203EFA2CD72EAE3477
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.101-qban` 的变化
+
+- **醒来缓出窗口内点击头部，第二下被直接丢弃（只改壳 `main.cpp`）**：
+  - **缺陷**：打盹/躺睡中点头部会先唤醒并把 9 颗 Heart 与挥手延后到 0.28 s 姿态缓出。v3.5.39 的 `head && !napping && napPoseBlend > 0` 早退分支会打印 `Pat: ignored (waking)` 并整次丢弃缓出内第二次点头，不补 Heart 也不结算摸头照顾；同一窗口的身体点击却会延后恢复。基线 `actions/bug_wake_head_double_baseline_v3602.summary.txt`：第一下 `Pat: deferred (waking)`，第二下 `Pat: ignored (waking)`，`deferred=1 resumed=0 bursts2=0 PASS=False`。
+  - **修复**：`wakePatPending` 由 `bool` 改为 `int` 计数；移除 waking 忽略分支，`head && (napping || napPoseBlend > 0)` 一律 `+= 1` 并 `Pat: deferred (waking)`；缓出结束且非繁忙取 `bursts` 清零，循环 `spawnBurst(..., FxSystem::Heart, 9)` `bursts` 次，`waveOn` 时触发一次挥手并日志 `Pat: visuals resumed (bursts=N)`；`waveOn=0` 保持既有 `Pat: visuals resumed (wave=off)` 且不触发挥手。未改引擎/模型。
+  - **修复后**：`actions/bug_wake_head_double_final_v3602.summary.txt`：两次 `pick: joint=Head kind=head`、两次 `Pat: deferred (waking)`、`Pat: visuals resumed (bursts=2)`、`deferred=2 resumed=1 bursts2=1 PASS=True`；回归 `actions/reg_v3602_waveoff_pat.summary.txt`（wave off 无挥手 `PASS`）、`actions/reg_v3602_waveoff_body.summary.txt`、`actions/reg_v3602_wake_body_double_v3601.summary.txt`、`actions/reg_v3602_wake_care_overlap_v3600.summary.txt`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,384,725 B / c9f5f0a9...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `445,129 B / E88E0ABA...`；`whale3d.exe` `3,807,384 B / ADEC0604DD28BF36BB33BA030CF8216E7519DFA69611DCB222B127135CB016DA`；`wg3d.dll`、模型与 v3.5.101 完全相同。
+  - **边界**：只影响醒来缓出窗口内头部点击的延后反馈；不改变摸头冷却/统计规则（每下点击仍即时尝试结算照顾），不改变身体点击与照顾命令队列；只验 450×660、QBan 模型、`open` 偏好、单显示器与真实鼠标两次点击坐标（`y=430`）；未测三连及以上连点、多显示器/其它 DPI 或代码签名。
 
 ## 相对 `v3.5.100-qban` 的变化
 
