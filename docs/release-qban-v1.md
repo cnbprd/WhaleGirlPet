@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.136-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.137-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗模型列表顺序：`shell_ui.cpp` 的 `listCookedModels()` 原来优先旧 `whale_girl.wgm`，开发目录里 `whale_girl_qban.wgm` 会被排到后面；现在排序、空列表兜底和 `applySettings()` 默认模型都改为 QBan 优先。只改壳 `whale3d.exe`（`3,827,321 B / 665BD25D...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修照顾状态/日记写入失败的假成功：`PetCare::save()` / `writeDiary()` 失败时返回 false，但 `main.cpp` 的退出、动作、60 秒定时保存都不检查；退出仍打印 `Care: diary -> <路径>`。现在失败打印 `Care: diary FAIL ->` 与 `Care: state save FAIL (where) ->`。只改壳 `whale3d.exe`（`3,827,936 B / E7A3DBDB...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,436,395 字节，约 9.44 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`f3881ce70da679dffea3d653abf1db4f1e380c5ca009fd23db7fe4742dca713a`
+- 文件：`WhaleGirlQBan_v1.zip`（9,438,200 字节，约 9.44 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`0bdf29db7df13c37a01401e82c88afabf7a5ebf223c39212ca4f079aae5fd51d`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 F3881CE70DA679DFFEA3D653ABF1DB4F1E380C5CA009FD23DB7FE4742DCA713A
+# 输出应为 0BDF29DB7DF13C37A01401E82C88AFABF7A5EBF223C39212CA4F079AAE5FD51D
 ```
 
 ## ⚠️ 未签名说明
@@ -34,14 +34,14 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.135-qban` 的变化
+## 相对 `v3.5.136-qban` 的变化
 
-- **设置窗模型列表把旧模型排在 QBan 之前（只改壳 `shell_ui.cpp`）**：
-  - **缺陷**：正式包只有 `whale_girl_qban.wgm` 不受影响，但开发目录有 `whale_girl.wgm` 等旧模型时，`listCookedModels()` 的排序优先 `whale_girl.wgm`，与注释“product model first”不符。`_probe_model_order_v3636.py` 在临时包放入 `whale_girl.wgm` 与 `aa_custom.wgm`，旧壳 `C9648D23...` 输出 `items=['鲸鱼娘 v1 · whale_girl.wgm', '鲸鱼娘 v1 · aa_custom.wgm', '鲸鱼娘 Q版 · whale_girl_qban.wgm']`、`selected=2`、`first_qban=False`、`PASS=False`。
-  - **修复**：`listCookedModels()` 排序改为 `whale_girl_qban.wgm` 优先，其余按文件名排序；空列表兜底改为 `whale_girl_qban.wgm`；`applySettings()` 默认 `modelFile` 改为 `whale_girl_qban.wgm`；备份 `shell_ui.cpp.bak_v3636`（`2555E781...`）。
-  - **修复后**：同探针输出 QBan 第一，`items=['鲸鱼娘 Q版 · whale_girl_qban.wgm', '鲸鱼娘 v1 · aa_custom.wgm', '鲸鱼娘 v1 · whale_girl.wgm']`、`selected=0`、`first_qban=True`、`rest_sorted=True`、`PASS=True`；正式发布目录与根 `3d` 的标签探针均 `PASS=True`（“已应用：鲸鱼娘 Q版 · idle / open / self”）；`missing_fields` / `missing_model` / `bad_cards` / `wrong_types` / `bad_json` / `missing_file` 6 模式、包根清单 5 模式、旧清单 3 模式全 `PASS=True`；`action_e2e.py` 8 场景退出 0。
-  - **新资产**：`WhaleGirlQBan_v1.zip` `9,436,395 B / f3881ce7...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `588,464 B / E6C0E6CC...`；`whale3d.exe` `3,827,321 B / 665BD25D...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
-  - **边界**：只改排序/兜底/默认模型，未改未知 `.wgm` 的显示名回退，未删旧模型；单模型正式包可见行为不变；未接入代码签名；旧 v66/0.97 仅归档。
+- **照顾状态/日记写入失败时日志仍报成功（只改壳 `main.cpp`）**：
+  - **缺陷**：`PetCare::save()` 与 `PetCare::writeDiary()` 失败返回 false，但退出/动作/定时保存四处调用点忽略返回值；退出无条件 `Care: diary -> <路径>`。`_probe_care_save_fail_v3637.py` 的 `blocked` 模式把 `WHALE3D_CARE_FILE` / `WHALE3D_DIARY_FILE` 指向已存在目录，喂食后退出：基线日志仍 `Care: diary -> <目录>`、无 `FAIL` 行、`care_exists=False`、`diary_exists=False`、`PASS=False`。
+  - **修复**：`main.cpp` 新增 `saveCareChecked(where)`，保存失败打印 `Care: state save FAIL (<where>) -> <路径>`；动作/定时/退出统一调用；退出按 `writeDiary()` 返回值打印 `Care: diary ->` 或 `Care: diary FAIL ->`；备份 `main.cpp.bak_v3637`（`AF079EA0...`）。
+  - **修复后**：`blocked` 输出 `Care: diary FAIL ->`、`Care: state save FAIL (action) ->`、`Care: state save FAIL (exit) ->`，无虚假成功行、`PASS=True`；`ok` 正常临时文件仍 `Care: diary ->`、无 FAIL 行、文件有效、`PASS=True`。旧回归：Unicode 照顾三模式、模型顺序/标签、包根清单、畸形清单全 `PASS=True`；`action_e2e.py` 退出 0。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,438,200 B / 0bdf29db...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `591,160 B / D54F7358...`；`whale3d.exe` `3,827,936 B / E7A3DBDB...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+  - **边界**：只改失败日志与返回值检查，不改存档格式、写入时机或成功日志文本；未测磁盘满/权限拒绝的系统错误码细节；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
