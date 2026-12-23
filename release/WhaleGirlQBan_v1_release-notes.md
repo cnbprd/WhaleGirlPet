@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.124-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.125-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗“过渡”输入只解析数字前缀的问题：`0.5abc` / `0.5s` 会被静默当成 `0.5` 应用，`1,5` 会被当成 `1.0` 应用，状态行还显示“已应用”；现在 `wcstod` 后要求尾部只剩空白且值为有限数，非法整段按“not a number”拒绝并保留原值，前后空白的 ` 0.5 ` 与 `0.25` 仍正常应用。基线实测 `0.5abc→0.50`、`1,5→1.00` 可复现，修复后均保持 `0.18` 并记拒绝日志，八项断言全 True。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,810,799 B / 354B9ACE...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复设置窗选中损坏/不兼容 `.wgm` 模型后的假成功：旧模型回退成功后 `modelOk` 又被置回 `true`，同一次 Apply 继续改表情/过渡并显示 `已应用：…`，模型下拉还卡在坏文件上、之后每次 Apply 反复重试坏文件；现在请求模型加载失败会标记 `requestedModelFailed`，整次 Apply 走“未应用…已保留”并保持过渡/动画/表情原值，模型下拉同步回真正在用的模型。基线 `已应用 idle / smile / self`、过渡变 `0.50`、模型下拉仍坏文件可复现；修复后显示 `未应用…已保留 鲸鱼娘 Q版 · idle / open`、过渡保持 `0.18`，再改表情/过渡可正常应用。只改 `shell_ui.cpp`，未改引擎 DLL、模型（`wg3d.dll` 仍 `7AC4BC8B...`、模型仍 `B8D0FB5E...`；壳 `whale3d.exe` 新 `3,810,799 B / B56B487E...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,411,268 字节，约 9.40 MB，12 个文件 + 目录条目）
-- SHA-256：`c1f95abd507bc4dfd055731c1bce213747063e57357e3f7ac3523bb641a0c285`
+- 文件：`WhaleGirlQBan_v1.zip`（9,412,826 字节，约 9.40 MB，12 个文件 + 目录条目）
+- SHA-256：`cbde699688784982da5d9806972a853eff29ae4e9ce9d9efb4e0b84fe1dbc489`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 C1F95ABD507BC4DFD055731C1BCE213747063E57357E3F7AC3523BB641A0C285
+# 输出应为 CBDE699688784982DA5D9806972A853EFF29AE4E9CE9D9EFB4E0B84FE1DBC489
 ```
 
 ## ⚠️ 未签名说明
@@ -32,6 +32,15 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `assets/2d_bridge/atlas.png`、`manifest.json`
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
+
+## 相对 `v3.5.124-qban` 的变化
+
+- **设置窗选中损坏模型加载失败仍报“已应用”，且模型下拉卡在坏文件反复重试（只改 `shell_ui.cpp`）**：
+  - **缺陷**：模型下拉枚举 `3d/assets/models/*.wgm`。选中损坏/不兼容文件时，`applySettings()` 按设计回退重载旧模型，但回退成功后 `modelOk` 又变回 `true`，同一次 Apply 继续应用 Face/过渡等设置并显示 `已应用：鲸鱼娘 Q版 · idle / smile / self`，模型下拉仍停在坏文件；下一次 Apply 再次尝试加载坏文件、再次失败、再次“已应用”。基线（v3.5.124 壳 `354B9ACE...`，发布包临时副本 + 21 字节 `zz_broken_test.wgm`）`actions/bug_settings_model_load_fail_baseline_v3625.summary.txt`：初始 `a_model=鲸鱼娘 Q版 · whale_girl_qban.wgm`、`a_face=1`、`a_fade=0.18`；B `b_status=已应用：鲸鱼娘 Q版 · idle / smile / self`、`b_model=鲸鱼娘 v1 · zz_broken_test.wgm`、`b_face=3`、`b_fade=0.50`、`b_fade_changes=['Clip fade: 0.500s (was 0.180s)']`，日志 `In-place model load: zz_broken_test.wgm ok=0`、`Model '...zz_broken_test.wgm' failed: ...; restoring ...whale_girl_qban.wgm`、`Settings applied: model=whale_girl_qban.wgm model_ok=1 clip=idle face=smile animator=self ok=1`；C 再次 `In-place model load: zz_broken_test.wgm ok=0` 与 `Clip fade: 0.500s (was 0.500s)`，`c_model` 仍坏文件；七项断言全 `False`、`PASS=False`。
+  - **修复**：只改 `shell_ui.cpp`。新增 `requestedModelFailed` 标记请求模型加载失败（旧模型回退成功也不清除），`ok` 改为 `modelOk && !requestedModelFailed`，让整次 Apply 走失败路径、不再改过渡/动画/表情；`syncSettingsCombos()` 末尾把 `IDC_SET_MODEL` 同步到当前 `model_->sourcePath()` 对应行（`fileNameOf` 在 `modelChoices_` 查），坏文件选择失败后下拉自动弹回真正在用的模型。未改 `shell_ui.h`、`wg3d.dll`、模型、`pet_care.h` 或偏好/睡眠逻辑。备份 `shell_ui.cpp.bak_v3625`（`000E723D...`）。
+  - **修复后**：`actions/bug_settings_model_load_fail_final_v3625.summary.txt`：B `b_status=未应用：所选模型/采样器不支持该组合，已保留 鲸鱼娘 Q版 · idle / open`、`b_model=鲸鱼娘 Q版 · whale_girl_qban.wgm`、`b_face=1`、`b_fade=0.18`、`b_fade_changes=[]`，日志 `Settings applied: model=whale_girl_qban.wgm model_ok=1 clip=idle face=open animator=self ok=0`；C 在模型下拉已弹回 QBan 后只改 Face=`Smile`、过渡 `0.5` 点 Apply，`c_status=已应用：鲸鱼娘 Q版 · idle / smile / self`、`c_model=鲸鱼娘 Q版 · whale_girl_qban.wgm`、`c_face=3`、`c_fade=0.50`，全程只有一次 `In-place model load: zz_broken_test.wgm`（不再重复重试）与一次 `Clip fade: 0.500s (was 0.180s)`；七项断言全 `True`、`PASS=True`。回归 `actions/reg_settings_fade_trailing_v3625.summary.txt`（v3.5.124）、`actions/reg_settings_fade_precision_v3625.summary.txt`（v3.5.123）、`actions/reg_settings_fade_reject_v3625.summary.txt`（v3.5.122）、`actions/reg_settings_failed_animator_v3625.summary.txt`（v3.5.121）、`actions/reg_settings_combo_sync_v3625.summary.txt`（v3.5.120）、`actions/reg_settings_apply_sleep_v3625.summary.txt`（v3.5.119）、`actions/reg_settings_status_sleep_v3625.summary.txt`（v3.5.117）、`actions/reg_taskbar_created_tooltip_v3625.summary.txt`（v3.5.118）、`actions/reg_model_label_apply_v3625.summary.txt`（v3.5.111）均 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,412,826 B / cbde6996...`；sidecar `87 B` 自动生成；两份 `Q版说明.md` 同步为 `537,455 B / 5FB90128...`；`whale3d.exe` `3,810,799 B / B56B487EE6EC57010654BCCA205F37D2C7421BB320A51E6ECB5B035414CF4803`；`wg3d.dll`、模型与 v3.5.124 完全相同，正式包仍只有 `whale_girl_qban.wgm` 一个模型。
+  - **边界**：损坏模型只在发布包临时副本中验证（额外 21 字节 `zz_broken_test.wgm`），正式包未加入坏文件；用 `CB_SETCURSEL` 模拟下拉、`WM_SETTEXT` 写过渡、`BM_CLICK` 触发“应用”，未用真实鼠标/键盘输入；只验 450×660；未测合法双模型切换（`--relaunch` 路径）、模型加载中崩溃/超时、多显示器/其它 DPI、代码签名；旧 v66/0.97 成人线仅归档。
 
 ## 相对 `v3.5.123-qban` 的变化
 
