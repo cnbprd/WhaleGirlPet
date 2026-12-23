@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.138-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.139-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修无头诊断输出在非 ANSI 路径下的静默失败：`--shot=`、`--summary=`、`WHALE3D_TRACE=` 仍用窄 `std::fopen` / `std::getenv`，目录含 `🐟` 等码页外字符时 `--shot` 报 `shot: cannot open`，`--summary` 与 `WHALE3D_TRACE` 静默不落盘。Windows 下改用 `_wgetenv`/`_wfopen` 与 UTF-8→UTF-16 转换打开。只改壳 `whale3d.exe`（`3,829,068 B / 8F7D8A55...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修 `--node2=<scene.json>` 在非 ANSI 路径下无法读取：`scene_json.h` 的 `loadSceneJson()` 仍用窄路径 `std::ifstream`，目录含 `🐟` 等码页外字符时报 `Scene: scene: cannot open` 并静默退回单节点。Windows 下改用 `MultiByteToWideChar` + `_wfopen` 读入文本后解析。只改壳 `whale3d.exe`（`3,831,955 B / 780F4F4E...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,439,466 字节，约 9.44 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`7415f8941a74a14d1673299f9b1c4561780879293a913682874b37c7c9fc107e`
+- 文件：`WhaleGirlQBan_v1.zip`（9,445,529 字节，约 9.45 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`77c2489e1782d71340b36396a086d943735a9b4dcfaeab2aa58b08a26f84167f`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 7415F8941A74A14D1673299F9B1C4561780879293A913682874B37C7C9FC107E
+# 输出应为 77C2489E1782D71340B36396A086D943735A9B4DCFAEAB2AA58B08A26F84167F
 ```
 
 ## ⚠️ 未签名说明
@@ -34,14 +34,14 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.137-qban` 的变化
+## 相对 `v3.5.138-qban` 的变化
 
-- **无头诊断输出在非 ANSI 路径下静默失败（改 `perf_stats.h` + `main.cpp`）**：
-  - **缺陷**：`_probe_unicode_diag_paths_v3638.py` 用 `--headless --frames=3` + `--summary=`/`--shot=`/`WHALE3D_TRACE=` 输出到 `🐟诊断` 目录；旧壳 `E7A3DBDB...` 下 ASCII 目录三文件齐全，Unicode 目录 `summary_exists=False`、`trace_exists=False`、`shot_exists=False`、日志 `shot: cannot open ...🐟诊断\frame.ppm`、`PASS=False`。
-  - **修复**：`perf_stats.h` 新增 `openUtf8()`（Windows 转 UTF-16 后 `_wfopen`）供 `writeSummary()` 使用，`WHALE3D_TRACE` 改 `_wgetenv`+`_wfopen`；`main.cpp` 的 `--shot` 改 `wideFromUtf8(shotPath)`+`_wfopen`；非 Windows 保持 `std::fopen`；备份 `perf_stats.h.bak_v3638`（`E43912F9...`）、`main.cpp.bak_v3638`（`91BBF630...`）。
-  - **修复后**：Unicode 目录三文件均生成，`summary_ok=True`、`trace_ok=True`、`trace_frames=3`、`shot_size=99015`、`shot_ok=True`、无 `shot: cannot open`、`PASS=True`；ASCII 对照 `PASS=True`。旧回归：照顾存档失败 `blocked`/`ok`、Unicode 照顾三模式、设置窗模型顺序、包根清单全 `PASS=True`；`action_e2e.py` 退出 0。
-  - **新资产**：`WhaleGirlQBan_v1.zip` `9,439,466 B / 7415f894...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `593,853 B / E2E4899F...`；`whale3d.exe` `3,829,068 B / 8F7D8A55...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
-  - **边界**：只修无头/诊断文件落盘路径，不改正常可见运行时；未测超过 MAX_PATH 的超长路径或网络盘；未接入代码签名；旧 v66/0.97 仅归档。
+- **场景 JSON 在非 ANSI 路径下被当作不存在（改 `scene_json.h`）**：
+  - **缺陷**：`_probe_unicode_scene_json_v3639.py` 用 `--headless --frames=2 --node2=<目录>\scene.json`；旧壳 `8F7D8A55...` 下 ASCII 目录正常 `Scene: main (main)`，Unicode 目录 `🐟场景` 报 `Scene: scene: cannot open ...`、`Scene: 1 nodes`、`PASS=False`。
+  - **修复**：`scene_json.h` 新增 `readSceneTextUtf8()`（Windows 下 `MultiByteToWideChar(CP_UTF8, ...)` 转 UTF-16 后 `_wfopen(..., L"rb")` 分块读入，非 Windows 保持 `std::fopen`），`loadSceneJson()` 改用 `nlohmann::json::parse(text)`；备份 `scene_json.h.bak_v3639`（`35EE4D72...`）。
+  - **修复后**：Unicode 目录正常解析，`scene_opened=True`、`scene_cannot_open=False`、`PASS=True`；ASCII 对照 `PASS=True`。旧回归：无头诊断 `ascii`/`unicode` 三文件、照顾存档失败 `blocked`/`ok`、Unicode 照顾三模式、设置窗模型顺序、包根清单 `root_cn` 全 `PASS=True`；`action_e2e.py` 退出 0。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,445,529 B / 77c2489e...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `596,392 B / 06A04270...`；`whale3d.exe` `3,831,955 B / 780F4F4E...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+  - **边界**：只修 `--node2=<scene.json>` 的读取路径，不改场景对象变换/加载逻辑与正常可见运行时；未测超过 MAX_PATH 的超长路径或网络盘；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 

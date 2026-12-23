@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径） |
-| 壳 SHA256 | `8F7D8A552760E2D3D4A4A309CCCA29DC0E53EB3A1E83FDC87968747D6C36E9FB`（`3,829,068 B`，v3.5.138） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径） |
+| 壳 SHA256 | `780F4F4ECF639D83CD3E831C77639B14B4ADB13F073C3444AB3F407AF513858B`（`3,831,955 B`，v3.5.139） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1065,6 +1065,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 场景 JSON 在非 ANSI 路径下被当作不存在（v3.5.139-qban）
+
+`--node2=<scene.json>` 走 `scene_json.h` 的 `loadSceneJson()`，仍用窄路径 `std::ifstream(path)`。Windows CRT 按 ANSI 代码页解释 UTF-8 路径，场景文件目录里含 `🐟` 等码页外字符时打开失败：日志打印 `Scene: scene: cannot open <路径>`，仍退回单节点并打印 `Scene: 1 nodes`，进程退出 0，场景描述被静默忽略。
+
+- **缺陷（实测，v3.5.138 壳 `8F7D8A55...`）**：新增 `_probe_unicode_scene_json_v3639.py`，用最小单对象 `scene.json` 与 `--headless --frames=2 --fixed-dt=0.016667 --node2=<目录>\scene.json`。`ascii` 模式日志 `Scene: main (main) t=(0.00,0.00,0.00) yaw=0.0`、`PASS=True`；`unicode` 模式目录 `🐟场景` 下 `scene_lines=['Scene: scene: cannot open ...\🐟场景\scene.json', 'Scene: 1 nodes']`、`scene_opened=False`、`scene_cannot_open=True`、`PASS=False`。
+- **修复**：`hosts/win-shell/scene_json.h` 新增 `readSceneTextUtf8()`：Windows 下把 UTF-8 路径经 `MultiByteToWideChar(CP_UTF8, ...)` 转 UTF-16 后用 `_wfopen(..., L"rb")` 分块读入 `std::string`（非 Windows 仍 `std::fopen`），`loadSceneJson()` 改为 `nlohmann::json::parse(text)`。备份 `scene_json.h.bak_v3639`（`35EE4D72FF3A2D076C8022822DF6A05910E39615F89CC70F732E0BEF5CD1D782`）。
+- **正反实测（新壳 `780F4F4E...`）**：`unicode` 模式 `🐟场景\scene.json` 正常解析，`scene_lines=['Scene: main (main) t=(0.00,0.00,0.00) yaw=0.0', 'Scene: 1 nodes']`、`scene_opened=True`、`scene_cannot_open=False`、`PASS=True`；`ascii` 对照 `PASS=True`。旧回归：无头诊断 `ascii`/`unicode` 三文件、照顾存档失败 `blocked`/`ok`、Unicode 照顾三模式、设置窗模型顺序、包根清单 `root_cn` 全 `PASS=True`；`action_e2e.py` 退出 0。
+- **边界**：只修 `--node2=<scene.json>` 的读取路径，不改场景对象变换/加载逻辑与正常可见运行时；未测超过 MAX_PATH 的超长路径或网络盘；未接入代码签名；旧 v66/0.97 仅归档。
+
 ## 无头诊断输出在非 ANSI 路径下静默失败（v3.5.138-qban）
 
 无头模式的三路诊断输出 `--shot=<路径>`、`--summary=<路径>`、`WHALE3D_TRACE=<路径>` 仍走 `std::fopen` / `std::getenv` 窄路径。Windows CRT 按 ANSI 代码页解释这些 UTF-8 路径，目录里含 `🐟` 等码页外字符时打开失败：`--shot` 会打印 `shot: cannot open <路径>`，`--summary` 与 `WHALE3D_TRACE` 则静默不落盘，进程仍以 0 退出并打印 `headless done`，排查时像是没有采集到数据。
@@ -2028,6 +2037,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.136 设置窗模型列表 QBan 优先：`shell_ui.cpp` 的 `listCookedModels()` 排序由优先 `whale_girl.wgm` 改为优先 `whale_girl_qban.wgm`，空列表兜底与 `applySettings()` 默认模型同步改为 QBan；基线探针三项多模型顺序为旧模型在前、`selected=2`、`PASS=False`，修复后 QBan 第一、`selected=0`、`PASS=True`；正式包/根目录标签探针与清单、动作回归全 PASS
 - v3.5.137 照顾状态/日记写入失败不再假报成功：`main.cpp` 增加 `saveCareChecked(where)`，动作/定时/退出保存失败打印 `Care: state save FAIL`，退出日记按 `writeDiary()` 返回值打印成功或 `Care: diary FAIL`；基线阻塞路径仍打印 `Care: diary ->` 且 `PASS=False`，修复后失败路径三项 FAIL 日志齐全 `PASS=True`，正常路径与 Unicode 照顾、模型、清单、动作回归全 PASS
 - v3.5.138 无头诊断输出支持非 ANSI 路径：`perf_stats.h` 的 `WHALE3D_TRACE` 改 `_wgetenv`+`_wfopen`、`--summary` 经 `openUtf8()` 转 UTF-16 打开，`main.cpp` 的 `--shot` 改 `wideFromUtf8`+`_wfopen`；基线 `🐟诊断` 目录 `summary/trace` 缺失、`shot: cannot open`、`PASS=False`，修复后三文件齐全且 `PASS=True`，ASCII 对照与照顾/模型/清单/动作回归全 PASS
+- v3.5.139 场景 JSON 支持非 ANSI 路径：`scene_json.h` 的 `loadSceneJson()` 在 Windows 下经 `MultiByteToWideChar` 转 UTF-16 后用 `_wfopen` 读入文本再 `nlohmann::json::parse`；基线 `🐟场景\scene.json` 报 `Scene: scene: cannot open`、`PASS=False`，修复后正常解析 `Scene: main (main)`、`PASS=True`，ASCII 对照与无头诊断/照顾/模型/清单/动作回归全 PASS
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
