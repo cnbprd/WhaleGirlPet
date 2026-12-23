@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.139-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.140-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修 `--node2=<scene.json>` 在非 ANSI 路径下无法读取：`scene_json.h` 的 `loadSceneJson()` 仍用窄路径 `std::ifstream`，目录含 `🐟` 等码页外字符时报 `Scene: scene: cannot open` 并静默退回单节点。Windows 下改用 `MultiByteToWideChar` + `_wfopen` 读入文本后解析。只改壳 `whale3d.exe`（`3,831,955 B / 780F4F4E...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修顶部无坠落空间时“空投下来”仍触发落地冲量与粒子：窗口顶部高于常规起落点时 `fallHeight=0`，旧代码仍跑一帧重力并调用 `onLand()`，把约 87 px/s 的假落速经最小钳制抬成 `squash impulse=0.35` 并冒 10 颗 Circle 粒子。现在 `targetY <= launchY` 时原地落位、不触发冲击。只改壳 `whale3d.exe`（`3,831,955 B / 07D2D1D8...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,445,529 字节，约 9.45 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`77c2489e1782d71340b36396a086d943735a9b4dcfaeab2aa58b08a26f84167f`
+- 文件：`WhaleGirlQBan_v1.zip`（9,446,433 字节，约 9.45 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`6149a42e48209a0ecca849dd9c73a70e3fa58625f29eb86f88dad9b4d46805c8`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 77C2489E1782D71340B36396A086D943735A9B4DCFAEAB2AA58B08A26F84167F
+# 输出应为 6149A42E48209A0ECCA849DD9C73A70E3FA58625F29EB86F88DAD9B4D46805C8
 ```
 
 ## ⚠️ 未签名说明
@@ -34,14 +34,14 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 - `Q版说明.md`
 - `演示/总览海报.png`、`启动问好.gif`、`动作演示.gif`、`尺寸对照.png`
 
-## 相对 `v3.5.138-qban` 的变化
+## 相对 `v3.5.139-qban` 的变化
 
-- **场景 JSON 在非 ANSI 路径下被当作不存在（改 `scene_json.h`）**：
-  - **缺陷**：`_probe_unicode_scene_json_v3639.py` 用 `--headless --frames=2 --node2=<目录>\scene.json`；旧壳 `8F7D8A55...` 下 ASCII 目录正常 `Scene: main (main)`，Unicode 目录 `🐟场景` 报 `Scene: scene: cannot open ...`、`Scene: 1 nodes`、`PASS=False`。
-  - **修复**：`scene_json.h` 新增 `readSceneTextUtf8()`（Windows 下 `MultiByteToWideChar(CP_UTF8, ...)` 转 UTF-16 后 `_wfopen(..., L"rb")` 分块读入，非 Windows 保持 `std::fopen`），`loadSceneJson()` 改用 `nlohmann::json::parse(text)`；备份 `scene_json.h.bak_v3639`（`35EE4D72...`）。
-  - **修复后**：Unicode 目录正常解析，`scene_opened=True`、`scene_cannot_open=False`、`PASS=True`；ASCII 对照 `PASS=True`。旧回归：无头诊断 `ascii`/`unicode` 三文件、照顾存档失败 `blocked`/`ok`、Unicode 照顾三模式、设置窗模型顺序、包根清单 `root_cn` 全 `PASS=True`；`action_e2e.py` 退出 0。
-  - **新资产**：`WhaleGirlQBan_v1.zip` `9,445,529 B / 77c2489e...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `596,392 B / 06A04270...`；`whale3d.exe` `3,831,955 B / 780F4F4E...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
-  - **边界**：只修 `--node2=<scene.json>` 的读取路径，不改场景对象变换/加载逻辑与正常可见运行时；未测超过 MAX_PATH 的超长路径或网络盘；未接入代码签名；旧 v66/0.97 仅归档。
+- **顶部无坠落空间时“空投下来”仍触发落地冲量与粒子（改 `main.cpp`）**：
+  - **缺陷**：`_probe_drop_top_edge_v3640.py` 把窗口移到 `y=-900` 后投递托盘命令 1015；旧壳 `780F4F4E...` 日志 `drop: from y=-900 to y=-900 (0 px)` → `drop: landed at y=-900 impact=87 px/s` → `drop: squash impulse=0.35 fx=on`，`PASS=False`。
+  - **修复**：`DropInState::step()` 在 `targetY <= launchY`（`launchY = usable.y - wh - 8`）时直接原地落位：`yv=targetY`、`vy=0`、`fallHeight=0`、`active=false`，打印 `drop: landed in place at y=<targetY> (no fall room)` 并返回，不调用 `onLand()`、不产生 squash/粒子；备份 `main.cpp.bak_v3640`（`24383BD5...`）。
+  - **修复后**：顶部模式仅 `drop: landed in place at y=-900 (no fall room)`，`fake_impact_or_squash=False`、`PASS=True`；正常空投对照仍 `drop: from y=-620 to y=390 (1010 px)` → `drop: landed at y=390 impact=2253 px/s` → `drop: squash impulse=1.00 fx=on`、`PASS=True`。回归：`action_e2e.py` 退出 0；设置窗打开时托盘退出 `238 ms` 立即退出 `PASS=True`；Unicode 场景 JSON、无头诊断三路径、照顾存档失败、模型顺序全 `PASS=True`。
+  - **新资产**：`WhaleGirlQBan_v1.zip` `9,446,433 B / 6149a42e...`（17 条目）；sidecar 87 B；两份 `Q版说明.md` `599,106 B / 309CB326...`；`whale3d.exe` `3,831,955 B / 07D2D1D8...`；`content.json` 仍 `1,477 B / 82AFFA8E...`；`wg3d.dll` 仍 `EF7102CF...`、模型仍 `B8D0FB5E...`。
+  - **边界**：只改零坠落分支，不改正常重力、落点、squash 强度曲线与粒子；设置窗打开时托盘退出已实测 238 ms 通过，旧“未测/未修”边界关闭；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 

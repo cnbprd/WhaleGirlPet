@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径） |
-| 壳 SHA256 | `780F4F4ECF639D83CD3E831C77639B14B4ADB13F073C3444AB3F407AF513858B`（`3,831,955 B`，v3.5.139） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量） |
+| 壳 SHA256 | `07D2D1D809710DF2E1225F1064FF863145461655A3D207C0D609AE845B1AF1E3`（`3,831,955 B`，v3.5.140） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1065,6 +1065,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
 
+## 顶部无坠落空间时“空投下来”仍触发落地冲量与粒子（v3.5.140-qban）
+
+窗口被拖到屏幕上方、当前顶部高于常规起落点时，“空投下来”的 `fallHeight` 为 0，但旧 `DropInState::step()` 仍把状态置为 `active` 并让下一帧执行一次重力积分，随后走 `onLand()`：`impact≈gravity×dt`（实测 87 px/s）被 `clamp(impact/1600, 0.35, 1.0)` 抬到最小 **0.35**，打印 `drop: squash impulse=0.35 fx=on` 并冒 10 颗 Circle 粒子。用户看到的是“原地没掉下来却抖一下、冒一圈粒子”。
+
+- **缺陷（实测，v3.5.139 壳 `780F4F4E...`）**：新增 `_probe_drop_top_edge_v3640.py`，把窗口移到 `y=-900`（450×660）后投递托盘命令 1015。日志 `drop: from y=-900 to y=-900 (0 px)` → `drop: landed at y=-900 impact=87 px/s` → `drop: squash impulse=0.35 fx=on`，`PASS=False`。
+- **修复**：`hosts/win-shell/main.cpp` 的 `DropInState::step()` 在计算 `launchY = usable.y - wh - 8` 后判断 `targetY <= launchY`，直接原地落位：`yv=targetY`、`vy=0`、`fallHeight=0`、`active=false`，打印 `drop: landed in place at y=<targetY> (no fall room)` 并返回，不调用 `onLand()`、不产生 squash/粒子。备份 `main.cpp.bak_v3640`（`24383BD5...`）。
+- **正反实测（新壳 `07D2D1D8...`）**：顶部边缘模式仅输出 `drop: landed in place at y=-900 (no fall room)`，`zero_fall=True`、`fake_impact_or_squash=False`、`PASS=True`；正常空投对照（`_probe_drop_normal_v3640.py`）仍 `drop: from y=-620 to y=390 (1010 px)` → `drop: landed at y=390 impact=2253 px/s` → `drop: squash impulse=1.00 fx=on`、`PASS=True`。回归：`action_e2e.py` 退出 0；设置窗打开时托盘退出 `238 ms` 立即退出 `PASS=True`（同时实证关闭旧边界“设置模态打开时托盘退出立即性未测/未修”）；Unicode 场景 JSON、无头诊断三路径、照顾存档失败、模型顺序回归全 `PASS=True`。
+- **边界**：只改 `DropInState` 的零坠落分支，不改正常重力、落点、squash 强度曲线与粒子；未测多显示器/混合 DPI 下 `SDL_GetDisplayUsableBounds` 与窗口坐标换算；未接入代码签名；旧 v66/0.97 仅归档。
+
 ## 场景 JSON 在非 ANSI 路径下被当作不存在（v3.5.139-qban）
 
 `--node2=<scene.json>` 走 `scene_json.h` 的 `loadSceneJson()`，仍用窄路径 `std::ifstream(path)`。Windows CRT 按 ANSI 代码页解释 UTF-8 路径，场景文件目录里含 `🐟` 等码页外字符时打开失败：日志打印 `Scene: scene: cannot open <路径>`，仍退回单节点并打印 `Scene: 1 nodes`，进程退出 0，场景描述被静默忽略。
@@ -2038,6 +2047,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.137 照顾状态/日记写入失败不再假报成功：`main.cpp` 增加 `saveCareChecked(where)`，动作/定时/退出保存失败打印 `Care: state save FAIL`，退出日记按 `writeDiary()` 返回值打印成功或 `Care: diary FAIL`；基线阻塞路径仍打印 `Care: diary ->` 且 `PASS=False`，修复后失败路径三项 FAIL 日志齐全 `PASS=True`，正常路径与 Unicode 照顾、模型、清单、动作回归全 PASS
 - v3.5.138 无头诊断输出支持非 ANSI 路径：`perf_stats.h` 的 `WHALE3D_TRACE` 改 `_wgetenv`+`_wfopen`、`--summary` 经 `openUtf8()` 转 UTF-16 打开，`main.cpp` 的 `--shot` 改 `wideFromUtf8`+`_wfopen`；基线 `🐟诊断` 目录 `summary/trace` 缺失、`shot: cannot open`、`PASS=False`，修复后三文件齐全且 `PASS=True`，ASCII 对照与照顾/模型/清单/动作回归全 PASS
 - v3.5.139 场景 JSON 支持非 ANSI 路径：`scene_json.h` 的 `loadSceneJson()` 在 Windows 下经 `MultiByteToWideChar` 转 UTF-16 后用 `_wfopen` 读入文本再 `nlohmann::json::parse`；基线 `🐟场景\scene.json` 报 `Scene: scene: cannot open`、`PASS=False`，修复后正常解析 `Scene: main (main)`、`PASS=True`，ASCII 对照与无头诊断/照顾/模型/清单/动作回归全 PASS
+- v3.5.140 顶部边缘空投不再假落地：`DropInState::step()` 在 `targetY <= launchY` 时原地落位并打印 `drop: landed in place ... (no fall room)`，不调用 `onLand()`；基线 0 px 坠落仍 `impact=87 px/s`、`squash impulse=0.35`、`PASS=False`，修复后无冲量/粒子且 `PASS=True`，正常空投仍 `impact=2253 px/s`、`squash impulse=1.00`，设置窗打开时托盘退出 238 ms 实测通过
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率
