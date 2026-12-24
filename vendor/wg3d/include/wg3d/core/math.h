@@ -144,6 +144,10 @@ inline Quat quatNormalize(Quat q) {
 }
 
 inline Quat quatSlerp(Quat a, Quat b, float t) {
+    // 0.192: non-finite interpolation factors used to turn every component
+    // into NaN (or normalize the NaN blend to identity on the parallel
+    // branch). Treat an invalid phase as the start of the segment.
+    if (!std::isfinite(t)) t = 0.0f;
     a = quatNormalize(a);
     b = quatNormalize(b);
     float dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
@@ -202,6 +206,16 @@ inline Mat4 matOrthographic(float halfHeight, float aspect, float nearZ, float f
 }
 
 inline Mat4 matPerspective(float fovy, float aspect, float nearZ, float farZ) {
+    // 0.192: matOrthographic already validates its scale terms, but direct
+    // matPerspective callers could pass NaN/0 aspect or fovy and get a
+    // collapsed (m0 = m5 = 0) or FLT_MAX-saturated matrix. Non-finite clip
+    // planes also zeroed the depth row. Fall back to the camera defaults.
+    if (!(fovy > 0.0f && fovy < 3.14159265f) || !std::isfinite(fovy)) {
+        fovy = 35.0f * 3.14159265f / 180.0f;
+    }
+    if (!(aspect > 0.0f) || !std::isfinite(aspect)) aspect = 1.0f;
+    if (!std::isfinite(nearZ)) nearZ = 0.1f;
+    if (!std::isfinite(farZ)) farZ = 100.0f;
     Mat4 r{};
     const double f = 1.0 / std::tan(static_cast<double>(fovy) * 0.5);
     const double span = static_cast<double>(nearZ) - static_cast<double>(farZ);

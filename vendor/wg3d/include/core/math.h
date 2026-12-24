@@ -144,6 +144,10 @@ inline Quat quatNormalize(Quat q) {
 }
 
 inline Quat quatSlerp(Quat a, Quat b, float t) {
+    // 0.192: non-finite interpolation factors used to turn every component
+    // into NaN (or normalize the NaN blend to identity on the parallel
+    // branch). Treat an invalid phase as the start of the segment.
+    if (!std::isfinite(t)) t = 0.0f;
     a = quatNormalize(a);
     b = quatNormalize(b);
     float dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
@@ -168,43 +172,97 @@ inline Quat quatSlerp(Quat a, Quat b, float t) {
                 a.z * s0 + b.z * s1, a.w * s0 + b.w * s1};
 }
 
+// v0.189: projection terms are derived in double and saturated to finite
+// float. Valid clip planes near 1 / 3.4e38 or with a tiny relative gap used to
+// overflow float intermediates (2*far, far+near) into an Inf projection matrix.
+static inline float finiteProjectionTerm(double value) {
+    if (!std::isfinite(value)) return 0.0f;
+    const double maxFloat = static_cast<double>(3.4028234663852886e+38f);
+    if (value > maxFloat) return 3.4028234663852886e+38f;
+    if (value < -maxFloat) return -3.4028234663852886e+38f;
+    return static_cast<float>(value);
+}
+
 // Column-major orthographic projection, same clip convention as matPerspective
 // (z in [-1,1]). Used by Camera in Orthographic mode.
 inline Mat4 matOrthographic(float halfHeight, float aspect, float nearZ, float farZ) {
-    if (halfHeight <= 0.0f) halfHeight = 1.0f;
-    if (aspect <= 0.0f) aspect = 1.0f;
-    const float halfWidth = halfHeight * aspect;
+    if (!(halfHeight > 0.0f) || !std::isfinite(halfHeight)) halfHeight = 1.0f;
+    if (!(aspect > 0.0f) || !std::isfinite(aspect)) aspect = 1.0f;
+    const double halfWidth = static_cast<double>(halfHeight) *
+                             static_cast<double>(aspect);
+    const double span = static_cast<double>(farZ) - static_cast<double>(nearZ);
     Mat4 m = matIdentity();
-    m.m[0] = 1.0f / halfWidth;
-    m.m[5] = 1.0f / halfHeight;
-    m.m[10] = -2.0f / (farZ - nearZ);
+    m.m[0] = finiteProjectionTerm(1.0 / halfWidth);
+    m.m[5] = finiteProjectionTerm(1.0 / static_cast<double>(halfHeight));
+    m.m[10] = span != 0.0 ? finiteProjectionTerm(-2.0 / span) : 0.0f;
     m.m[12] = 0.0f;
     m.m[13] = 0.0f;
-    m.m[14] = -(farZ + nearZ) / (farZ - nearZ);
+    m.m[14] = span != 0.0
+                  ? finiteProjectionTerm(
+                        -(static_cast<double>(farZ) + static_cast<double>(nearZ)) / span)
+                  : 0.0f;
     m.m[15] = 1.0f;
     return m;
 }
 
 inline Mat4 matPerspective(float fovy, float aspect, float nearZ, float farZ) {
+    // 0.192: matOrthographic already validates its scale terms, but direct
+    // matPerspective callers could pass NaN/0 aspect or fovy and get a
+    // collapsed (m0 = m5 = 0) or FLT_MAX-saturated matrix. Non-finite clip
+    // planes also zeroed the depth row. Fall back to the camera defaults.
+    if (!(fovy > 0.0f && fovy < 3.14159265f) || !std::isfinite(fovy)) {
+        fovy = 35.0f * 3.14159265f / 180.0f;
+    }
+    if (!(aspect > 0.0f) || !std::isfinite(aspect)) aspect = 1.0f;
+    if (!std::isfinite(nearZ)) nearZ = 0.1f;
+    if (!std::isfinite(farZ)) farZ = 100.0f;
     Mat4 r{};
-    const float f = 1.0f / std::tan(fovy * 0.5f);
-    r.m[0] = f / aspect;
-    r.m[5] = f;
-    r.m[10] = (farZ + nearZ) / (nearZ - farZ);
+    const double f = 1.0 / std::tan(static_cast<double>(fovy) * 0.5);
+    const double span = static_cast<double>(nearZ) - static_cast<double>(farZ);
+    r.m[0] = finiteProjectionTerm(f / static_cast<double>(aspect));
+    r.m[5] = finiteProjectionTerm(f);
+    r.m[10] = span != 0.0
+                  ? finiteProjectionTerm(
+                        (static_cast<double>(farZ) + static_cast<double>(nearZ)) / span)
+                  : 0.0f;
     r.m[11] = -1.0f;
-    r.m[14] = (2.0f * farZ * nearZ) / (nearZ - farZ);
+    r.m[14] = span != 0.0
+                  ? finiteProjectionTerm(
+                        (2.0 * static_cast<double>(farZ) *
+                         static_cast<double>(nearZ)) / span)
+                  : 0.0f;
     return r;
 }
 
 // Right-handed look-at, same semantics as the camera code this replaces.
 inline Mat4 matLookAt(const float eye[3], const float center[3], const float up[3]) {
+    // 0.191: non-finite inputs, eye == center (fl == 0) and up collinear with
+    // the view direction (sl == 0) used to divide by zero and return an all-NaN
+    // view matrix. Return identity for an undefined view and pick a stable
+    // fallback up axis for the collinear case.
+    for (int i = 0; i < 3; ++i) {
+        if (!std::isfinite(eye[i]) || !std::isfinite(center[i]) ||
+            !std::isfinite(up[i])) {
+            return matIdentity();
+        }
+    }
     float fx = center[0] - eye[0], fy = center[1] - eye[1], fz = center[2] - eye[2];
     const float fl = std::sqrt(fx * fx + fy * fy + fz * fz);
+    if (!(fl > 0.0f) || !std::isfinite(fl)) return matIdentity();
     fx /= fl; fy /= fl; fz /= fl;
     float sx = fy * up[2] - fz * up[1];
     float sy = fz * up[0] - fx * up[2];
     float sz = fx * up[1] - fy * up[0];
-    const float sl = std::sqrt(sx * sx + sy * sy + sz * sz);
+    float sl = std::sqrt(sx * sx + sy * sy + sz * sz);
+    if (!(sl > 0.0f) || !std::isfinite(sl)) {
+        const float ax = (std::fabs(fy) < 0.9f) ? 0.0f : 1.0f;
+        const float ay = (std::fabs(fy) < 0.9f) ? 1.0f : 0.0f;
+        sx = fy * 0.0f - fz * ay;
+        sy = fz * ax - fx * 0.0f;
+        sz = fx * ay - fy * ax;
+        sl = std::sqrt(sx * sx + sy * sy + sz * sz);
+        if (!(sl > 0.0f) || !std::isfinite(sl)) return matIdentity();
+    }
     sx /= sl; sy /= sl; sz /= sl;
     const float ux = sy * fz - sz * fy;
     const float uy = sz * fx - sx * fz;
