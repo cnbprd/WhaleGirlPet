@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.168-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.169-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版新增窗口位置记忆：以前每次启动都只放到屏幕右下角，用户把桌宠拖到顺手的位置后重启又得重新拖。现在退出时把当前坐标原子保存到 `%APPDATA%\WhaleGirlQBan\window_pos.txt`（`WHALE3D_WINDOW_POS_FILE` 可覆盖；自动化 `WHALE3D_MULTI_INSTANCE=1` 默认仍临时），下次启动严格解析并夹回最近显示器工作区（每轴至少 40%、最低 96 px 可见），最小化退出跳过保存，不把旧位置覆盖成 `-32000`。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,038,716 B / D9317FD5...`；`pet_care.h`、模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_TOON_OUTLINE_PX` 的解析：旧实现用 `std::atof`，空值、`abc`、`nan` 等非数字值会静默返回 0，被当成合法的“关闭描边”，Q版默认 1 px 描边随之消失且日志无警告。现在用 `std::strtod` 全串严格解析，非法值记录 `Release toon: ignored invalid WHALE3D_TOON_OUTLINE_PX=<值> (fallback 1.00)` 并保留默认 `1.00`；`0` 仍关闭描边，`1..4` 仍选宽度，`1e30` 仍夹到 `4.00`。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,039,228 B / A8AD6B0B...`；`pet_care.h`、模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,543,195 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`d26ab44ba94562288fc921c143fca54e71f005bc0ff100da178ecf2f0d154336`
+- 文件：`WhaleGirlQBan_v1.zip`（9,544,999 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`e2b43979dc904ead04acaf442d83683c632163bc2a0d75e13148bbfdc9268689`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 D26AB44BA94562288FC921C143FCA54E71F005BC0FF100DA178ECF2F0D154336
+# 输出应为 E2B43979DC904EAD04ACAF442D83683C632163BC2A0D75E13148BBFDC9268689
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.167-qban` 的变化
+## 相对 `v3.5.168-qban` 的变化
 
-- **重启后窗口位置丢失、总回屏幕右下角（改 `main.cpp`）**：新增 `_probe_window_pos_v3668.py`。基线 v3.5.167 壳 `223AC39C...`：`persist` 把 450×450 窗口移到 `(320,180)` 后退出、重启回到 `(1390,600)`，无位置文件、无保存/恢复日志，`restarted_at_target=False`、`PASS=False`；`clamp`/`invalid`/`minimized` 也 `PASS=False`。修复：退出时用已有 `petCareWriteAtomic()` 临时文件写完再原子替换写入一行 `x y`；启动严格解析两个整数（拒绝多余字段、`±100000` 越界、损坏文本），按窗口中心 `SDL_GetDisplayForPoint` 找最近显示器，再套用拖拽松手的“每轴至少保留 40%、最低 96 px 可见”规则夹回工作区；最小化退出（`SDL_WINDOW_MINIMIZED` 或 `-32000` 图标哨兵）跳过保存。日志：`Window position: saved x=.. y=.. -> ...`、`skip save (minimized=1 ...)`、`ignored invalid data '...'`、`restored x=.. y=.. (saved ..,..; clamped) from ...`、`no saved position`、`ephemeral session position`。新壳 `D9317FD52FCF7CEE532D4666CD95647E40DB5528B5B29372B45CFEC1F547B2A2`（`4,038,716 B`）：`persist` 文件内容 `320 180`、重启恢复到 `(320,180)`；`clamp` 预置 `-5000 180` 恢复为 `(-270,180)`、保留 180 px 可见宽度；`invalid` 预置 `garbage` 忽略并回退默认 `(1390,600)`；`minimized` 日志 `skip save (minimized=1 x=-32000 y=-32000)`、文件保持 `300 200`；四项 `PASS=True`（`actions\fixed_window_pos_v3668.summary.txt`）。备份 `main.cpp.bak_v3668`（`5570C7735BAB1373DD358BC69B3BB2E6D4AB7AFCD21F4C49607AFF1EC92922CA`，`244,531 B`）。构建仍从 `hosts/win-shell` 副本并把 `pet_care.h` 还原为 `HEAD`，未带入并行工作区未提交的金币改动。回归：`reg_future_day_v3668`、`reg_cooldown_pat_v3668`、`reg_dnd_atomic_v3668`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3668`、`reg_savedat_v3668`、`reg_drag_capture_v3668`、`fixed_reg_env_v3668`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0（`actions\regress_v3668.txt`）。新资产：zip `9,543,195 B / D26AB44B...`、sidecar 87 B、两份说明 `703,417 B / 14F7413C...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只在正常退出保存（崩溃/断电来不及保存）；本机只验单主屏 1920×1080，未验多显示器重启恢复、混合 DPI；未改 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **无效描边宽度环境变量静默关掉 1 px 描边（改 `main.cpp`）**：新增 `_probe_toon_outline_nan_v3669.py`（150×220、`#232a38` 背景，默认/`nan`/`abc`/`1e30` 四例）。基线 v3.5.168 壳 `D9317FD5...`：默认 `outlinePx=1.00`，`nan` 与 `abc` 都输出 `outlinePx=0.00` 且无 invalid 日志，与默认帧差异 `mean_abs_luma 2.893`/`2.956`（`5.312%`/`5.488%` 像素），`PASS=False`；本机 MinGW 的 `atof("nan")` 返回 0，实测是描边被静默关闭，不是整个 Toon 预设被引擎拒绝。修复：新增 `parseFiniteFloatStrict()`，用 `std::strtod` 全串解析（允许首尾空白，拒绝空串、多余字符、`nan`/`inf`、非有限值与转 `float` 溢出）；失败记 `ignored invalid ... (fallback 1.00)` 并保留默认 1.00，成功仍夹紧 `0..4`。新壳 `A8AD6B0B3EBB97E9CE1009354AB77A326CF907233BEFBCEBC83035CA0E6C873D`（`4,039,228 B`）：`nan`/`abc` 均回退 `outlinePx=1.00` 并记 invalid 行，与默认帧差异降到 `0.723`/`0.338`（`1.791%`/`0.806%`，截帧时刻 idle 姿态差异）；`1e30` 仍 `4.00`；四项 `PASS=True`（`actions\fixed_toon_outline_nan_v3669.summary.txt`）。既有 `_test_toon_default_verify.py` 退出 0（深/浅/中默认 `1.00`、`OUTLINE_PX=0` 为 `0.00`、`TOON=0` 无 Toon 行、450×660 默认 `1.00`）。备份 `main.cpp.bak_v3669`（`4367601BDEC3E4098F6168BC0D0E79A89FF1026C480AB0F2F645D9FBB76891F4`，`249,273 B`）。构建仍从 `hosts/win-shell` 副本并把 `pet_care.h` 还原为 `HEAD`，未带入并行工作区未提交的金币改动。回归：`reg_future_day_v3669`、`reg_cooldown_pat_v3669`、`reg_dnd_atomic_v3669`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3669`、`reg_savedat_v3669`、`reg_drag_capture_v3669`、`fixed_reg_env_v3669`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0（`actions\regress_v3669.txt`）。新资产：zip `9,544,999 B / E2B43979...`、sidecar 87 B、两份说明 `707,603 B`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只修 `WHALE3D_TOON_OUTLINE_PX` 的解析，其它环境变量逻辑未动；未改 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
