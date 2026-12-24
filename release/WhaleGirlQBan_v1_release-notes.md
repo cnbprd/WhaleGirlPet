@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.170-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.171-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `PetCare::load()` 对“只剩元数据字段”的照顾状态文件的误判：旧逻辑只在 `hunger/clean/mood/energy/intimacy/level/exp/coins` 分支置 `any=true`，只含 `personality`/`savedAt`/`day*` 等字段的文件会先改成员再返回 false，日志记 `(new)`，跳过 `ensureDay()`、范围清洗和按 `savedAt` 的离线衰减。现在这些已知键同样置 `any=true`；未知键（`foo=bar`）仍按 `(new)`。只改 `hosts/win-shell/pet_care.h`，壳 `whale3d.exe` 变为 `4,039,228 B / A5218698...`；`main.cpp`、模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版补上 `WHALE3D_WANDER_SPEED` 与 `WHALE3D_DROPIN_GRAVITY` 的过低正值下限：v3.5.167 只堵住非有限和超大值，`0.000001`/`10` 这类极小正数仍能通过 `parsed > 0`，漫步在约 30 Hz 下每帧步长舍入为 0（原地踏步），空投重力 `0.000001` 让 1010 px 下坠约需 1.4 亿秒（窗口停在屏外 `y=-410`）。现在漫步仅接受 30–2000 px/s、空投重力仅接受 40–100000 px/s²，越界记 `ignored invalid` 并回退默认 88/2600。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,039,228 B / 9C80F3AE...`。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,546,592 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`1703d40c3bc18741eb1e8722f2f58d0e64e5a1b2d85022ffcb0cc92343e933d4`
+- 文件：`WhaleGirlQBan_v1.zip`（9,547,776 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`e8ce40ae56c29365a72d50419495a1a3345e980dd53901714ac9566b6dcdf8f6`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 1703D40C3BC18741EB1E8722F2F58D0E64E5A1B2D85022FFCB0CC92343E933D4
+# 输出应为 E8CE40AE56C29365A72D50419495A1A3345E980DD53901714AC9566B6DCDF8F6
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.169-qban` 的变化
+## 相对 `v3.5.170-qban` 的变化
 
-- **只剩元数据字段的照顾状态被误判为全新、跳过离线衰减（改 `pet_care.h`）**：新增 `_probe_care_meta_only_v3670.py`（显式 `WHALE3D_CARE_FILE`，优雅退出后读回状态文件）。基线 v3.5.169 壳 `A8AD6B0B...`：`meta_only`（`version=2 personality=2 savedAt=now-3600 day=today`）日志 `(new)`、`loaded=False`，退出后 `hunger=79.998 clean=84.999 mood=79.999 energy=84.999`，没有 12 分钟离线衰减；`meta_future_day` 同样 `loaded=False`；对照 `unknown_only` 正确 `(new)`、`full_state` 正常加载并衰减，总 `PASS=False`。修复：`load()` 的 `personality`、`lastPlay`、`lastWork`、`lastPat`、`savedAt`、`day`、`dayFeed`、`dayClean`、`dayPlay`、`dayWork`、`dayPat` 分支同样置 `any=true`。新壳 `A5218698AE904CACBC214F50E1BB3B4E8E4A6964CAB53B65E8C24906AC9A1BFA`（`4,039,228 B`）：`meta_only` `loaded=True` 且衰减到 `76.996/83.558/78.798/82.837`、`personality=2`；`meta_future_day` 的 `day=2099-01-01` 清洗为 `2026-12-25`、五项每日计数为 0；`unknown_only` 仍 `(new)` 且保持默认；`full_state` 正常；四项 `PASS=True`（`actions\fixed_care_meta_v3670.summary.txt`）。备份 `pet_care.h.bak_v3670`（`0B083B6057780B304AFDF4106A1BDB9CEB773E5A003BEB62DD3EA1168FD2391B`，`27,439 B`，含并行改动）。构建从副本把 `pet_care.h` 换成基于 `HEAD` 的修复版，未带入并行工作区未提交的 `kWork` 金币夹紧改动。回归：`reg_future_day_v3670`、`reg_cooldown_pat_v3670`、`reg_dnd_atomic_v3670`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3670`、`reg_savedat_v3670`、`reg_drag_capture_v3670`、`fixed_reg_env_v3670`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0（`actions\regress_v3670.txt`）。新资产：zip `9,546,592 B / 1703D40C...`、sidecar 87 B、两份说明 `711,881 B / 2EBFD1A9...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只影响仅含元数据字段的状态文件，完整状态不变；未知键仍按新状态；只改 `pet_care.h`，未改 `main.cpp`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 金币夹紧未带入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **极小的正数环境调参值绕过 `>0` 下限校验（改 `main.cpp`）**：新增 `_probe_env_small_v3671.py`，六例覆盖过小值与正向对照。基线 v3.5.170 壳 `A5218698...`：`wander_tiny`（0.000001）与 `wander_below`（10）`dx_2s=0` 且无 `ignored invalid` 日志；`drop_tiny`（0.000001）与 `drop_below`（5）2.5 s 内 `landed=False`，窗口分别停在 `[1390,-410,1840,40]` 与 `[1390,-389,1840,61]`；正向对照 `wander_norm`（120）`dx_2s=240`、`drop_slow_ok`（40）`landed=True impact=284`，总 `PASS=False`。修复：两处 `readEnv()` 把下限从 `>0` 收紧为漫步 `>=30` 且 `<=2000` px/s、空投重力 `>=40` 且 `<=100000` px/s²，越界保留原 `ignored invalid ... (fallback 88.0/2600)` 日志。新壳 `9C80F3AE83FF0A333F14C57862E8AF3DD1895752506A832B845D92789F2EB645`（`4,039,228 B`，`ws_build_v3671`/`v3671b` 同哈希，基于 `HEAD` 的干净副本）；备份 `main.cpp.bak_v3671`（`0670E98A...`，`249,986 B`）。修复后：`wander_tiny` `dx_2s=180`、`wander_below` `dx_2s=-146` 均回退 88，`wander_norm` `dx_2s=240` 无非法日志；`drop_tiny`/`drop_below` 均回退 2600 并约 0.9 s 落地 `impact=2297`，`drop_slow_ok` 保持 `impact=285`；六例全 `PASS=True`（`actions\fixed_env_small_v3671.summary.txt`）。回归 11 项全 `PASS`/退出 0（`actions\regress_v3671.txt`）：`reg_future_day_v3671`、`reg_cooldown_pat_v3671`、`reg_dnd_atomic_v3671`、`_probe_diary_order_cap_v3654`、`reg_diary_rollover_v3671`、`reg_savedat_v3671`、`reg_drag_capture_v3671`、`reg_env_v3671`、`reg_care_meta_v3671`、`_test_care_behavior.py`、`_test_care_round2.py`。新资产：zip `9,547,776 B / E8CE40AE...`、sidecar 87 B、两份说明 `715,830 B / 8553CE9F...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只补 `main.cpp` 两个环境调参值下限，不改默认值，不影响 40/88/120 等合法值；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 金币夹紧未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
