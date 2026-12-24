@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "410928584a1ce2b22174c12093242373607b73ac",
-  "source_commit_subject": "v0.194.0: deep bug-audit hardening (glTF root/collections, sparse base, indexed count, animation interpolation)",
-  "source_tag": "v0.194.0",
+  "source_commit": "fc6d7aac6f740a116068c7cefcb4e23cd0d14d40",
+  "source_commit_subject": "v0.195.0: deep bug-audit hardening (.wgm cooked loader references, finite values, sidecar path safety)",
+  "source_tag": "v0.195.0",
   "source_branch": "main",
-  "api_version": "0.194.0",
-  "api_version_int": 19400,
+  "api_version": "0.195.0",
+  "api_version_int": 19500,
   "c_abi_version": 1,
-  "built_at": "2026-12-24T14:24:05+08:00",
+  "built_at": "2026-12-24T16:52:07+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4152888,
-    "sha256": "CE6B29F430CF4694258542BBFC87F1F91EA6312D8CE852F367B5A786B91DB8B1"
+    "bytes": 4164516,
+    "sha256": "95CE2FA2E1AE5E4843C418673711BB7DB1CFC29534DCBA4B84BC658354B4A5C0"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 636608,
-    "sha256": "950767DB6A47DAAD521C545FC1E6FDAB456BD9ED497E3AB241B6161239AC86F7"
+    "sha256": "24FE577DD1EF4CD7249F9BE672C20A5E4979FFDEE57942D76B758E4E84C05BCB"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
