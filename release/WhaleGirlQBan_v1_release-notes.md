@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.157-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.158-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复全屏自动隐藏被任务栏/托盘短暂前台误取消的问题：全屏应用在前台、桌宠已隐藏时，点任务栏/托盘区域会短暂把 Explorer 的 `Shell_TrayWnd` 顶成前台，旧逻辑当作普通非全屏窗口立即显示桌宠，桌宠被弹到仍在前台的全屏应用上方。现在任务栏/托盘短暂前台且此前记录的全屏窗口仍存活/可见/未最小化时继续保留全屏自动隐藏。只改壳 `whale3d.exe`（`3,862,101 B / 5FAEB9E4...`）的 `main.cpp`，模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版把日记与照顾状态改为「先写临时文件再原子替换」：旧实现 `writeDiary()` / `save()` 直接 `trunc` 原文件，退出写日记过程中旧日记会短暂变成 0 字节/半截，写到一半崩溃或失败就会毁掉旧记录。现在完整写入同目录 `<target>.tmp.<pid>`，`flush`/`close` 后 Windows 用 `MoveFileExW(REPLACE_EXISTING|WRITE_THROUGH)` 一次替换，失败清理临时文件并保留旧文件。只改壳 `pet_care.h`，壳 `whale3d.exe` 变为 `4,024,982 B / CACA042D...`；模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,479,039 字节，约 9.48 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`214594db518106b54edce4017a41f4e943eb105415f874aeadbf108a813e165a`
+- 文件：`WhaleGirlQBan_v1.zip`（9,526,003 字节，约 9.53 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`cbaee1872caf9b5f7c7b29cf7ebc4962be64847ebd28b299825d1fd8f4988f09`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 214594DB518106B54EDCE4017A41F4E943EB105415F874AEADBF108A813E165A
+# 输出应为 CBAEE1872CAF9B5F7C7B29CF7EBC4962BE64847EBD28B299825D1FD8F4988F09
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.156-qban` 的变化
+## 相对 `v3.5.157-qban` 的变化
 
-- **全屏应用前台时点任务栏/托盘，桌宠被弹出压在全屏应用上（改 `main.cpp`）**：新增 `_probe_fullscreen_tray_keep_v3657.py`，用真实顶层全屏 Tk backdrop 点击成为前台，等桌宠 `LowDisturb: fullscreen=1` 且主窗隐藏后，把 `Shell_TrayWnd` 设为前台跨过一次 0.35 秒轮询，再切普通窗口验证恢复。基线 v3.5.156 壳 `A8A02428...`：`fs_on=True`、`hidden_before=True`、`tray_fg=True` 但日志 `LowDisturb: fullscreen=0 class=Shell_TrayWnd`，`visible_with_tray=True`、`backdrop_alive=True`、`PASS=False`。修复：`main.cpp` 低打扰轮询 `trayClass` 分支在保留 `typing` 的同时，若 `lowDisturbFullscreen` 为真且 `lowDisturbFullscreenHwnd` 仍 `IsWindow`/`IsWindowVisible`/非 `IsIconic` 则保持 `fs=true`；原全屏窗口关闭或最小化则正常退出全屏隐藏并恢复显示，`Progman/WorkerW` 不改。新壳 `5FAEB9E4...`（`3,862,101 B`）同探针：`fs0_from_tray=False`、`tray_log=[]`、`visible_with_tray=False`、`backdrop_alive=True`、`fs0_on_leave=True`、`visible_after_leave=True`，10 项断言全 True `PASS=True`。备份 `main.cpp.bak_v3657`（`CB1DD4E0...`，`240,845 B`）。回归：v3.5.156 任务栏输入避让、v3.5.145 设置窗环境暂停/恢复、v3.5.149 设置窗保留输入、v3.5.151 隐藏安静、v3.5.152 隐藏渲染跳过、v3.5.154 跨天日记保留与排序/去重/30 天上限全 `PASS=True`；v3.5.153 最小化恢复首跑 `visible_fps_normal=False`（`fps_last=19.8` 边缘）复跑全项 True；`action_e2e.py` 退出 0。新资产：zip `9,479,039 B / 214594DB...`、sidecar 87 B、两份说明 `664,710 B / A9089903...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：用 `SetForegroundWindow(Shell_TrayWnd)` 模拟点任务栏/托盘，未做真实物理鼠标点击；只保护任务栏/托盘两类 shell 窗口，桌面 `Progman/WorkerW` 仍按原规则退出全屏隐藏；旧 v3.5.114 聚焦恢复探针本轮点击落在全屏 backdrop 上 `fg_target_before=False` 未作为判据；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **退出写日记时旧日记短暂变空/半截，写入中途失败会丢旧记录（改 `pet_care.h`）**：新增 `_probe_atomic_diary_v3658.py`，用 30 行 × 4 MB 的既有日记拉宽采样窗口，退出时紧循环 `stat` 日记大小。基线 v3.5.157 壳 `5FAEB9E4...`：`initial_size=125830090`、`monitor_samples=79853`、`monitor_min_size=0`、`monitor_small_samples=10482`、`monitor_zero_samples=4`、`no_transient_partial=False`、`PASS=False`（最终内容正确，但写入中途旧日记确实被清零再回填）。修复：`pet_care.h` 新增 `petCareWriteAtomic`，临时文件 `<target>.tmp.<pid>` 写完 `flush/close` 后 `MoveFileExW(..., MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)` 原子替换，失败清理临时文件并返回 false；`writeDiary()` 与 `save()` 都先拼完整内容再原子替换。新壳 `CACA042D...`（`4,024,982 B`）同探针：`monitor_samples=98256`、`monitor_min_size=121635960`、`monitor_small_samples=0`、`monitor_zero_samples=0`，6 项断言全 True `PASS=True`。备份 `pet_care.h.bak_v3658`（`936ECF8F...`，`20,592 B`）。回归：v3.5.154 跨天日记、v3.5.154 排序/去重/30 天上限、v3.5.155 日记失败退避约 60 秒恢复、v3.5.137 照顾状态保存 blocked/ok、v3.5.132 中文/Unicode 照顾路径、v3.5.157 全屏/托盘保持、v3.5.156 托盘输入避让全 `PASS=True`；`action_e2e.py` 退出 0；成功/失败路径均无 `.tmp.` 临时文件残留。新资产：zip `9,526,003 B / CBAEE187...`、sidecar 87 B、两份说明 `669,048 B / 4A178CD2...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：探针用大日记放大时间窗口来稳定采样，真实日记很小但原实现截断风险相同；原子替换只保证单文件完整，不提供日记+状态多文件事务；`WHALE3D_DND_FILE` 未纳入；未做真实断电/磁盘写满故障注入（用 blocked 目录验证写失败时旧文件保留与 FAIL 日志）；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
