@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.188-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.189-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧托管/性能统计开关：`WHALE3D_HOSTED` 只把精确 `0` 当假，`false`/`off`/`00`/` false `/`0abc` 会误进托管模式并吞掉托盘；`WHALE3D_STAT` 只判断是否存在，`0`/`false`/`off`/空串/`0abc` 仍每秒刷 `stat fps=` 日志；空串 `WHALE3D_TRACE=` 也启用统计；`WHALE3D_TRACE_HITCH_MS` 用 `atoi`，`20abc` 当 20 且无告警。现在 `HOSTED`/`STAT` 改严格布尔，空串 `TRACE` 不再启用统计，`HITCH_MS` 改整串整数解析（`0..3600000`）并告警，启动打印 `Perf: enabled=.. stat=.. trace=.. hitch_ms=..`。改 `main.cpp`/`shell_ui.cpp`/`perf_stats.h`，壳 `4,041,280 B / 5A6AB2B7...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧剩余 6 个动作/渲染诊断开关：`WHALE3D_SPIN_TRACE`/`JUMP_TRACE`/`INERTIA_TRACE`/`WAVE_TRACE`/`FX_TRACE`/`SPRITE_TRACE` 原先只判断环境变量是否存在，写 `0`/`false`/`off`/空串仍刷 `Spin: trace`/`Jump: trace`/`Inertia:`/`trace: wave_left=`/`fx trace: particles=`/`Sprite rect:` 且无告警，`0abc`/`abc` 也静默开启。现在启动各解析一次 `readEnvBool`，`0`/`false`/`off`/空串不再刷日志，空串静默，`0abc`/`abc` 记 `Trace: ignored invalid ... (fallback 0)`，循环内不再 `getenv`。只改 `main.cpp`，壳 `4,042,852 B / BD0659AD...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,572,111 字节；SHA-256 `e9334754bd06f13d072e0a01752c9f9dece7875a2403111e9998da4d260cf8d9`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,573,577 字节；SHA-256 `e26d42db9dd216e3252bb33ae04f0c51bb7bf1cc69273791670c97b5a52ad4de`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.187-qban` 的变化
+## 相对 `v3.5.188-qban` 的变化
 
-- **托管/性能统计环境开关改为严格解析（改 `main.cpp`/`shell_ui.cpp`/`perf_stats.h`）**：新增 `_probe_perf_hosted_env_v3688.py` 三十五例（`HOSTED` 13、`STAT` 10、`HITCH_MS` 10、`TRACE` 2），可见 450×660 启动后读 `ShellUi: hosted mode, tray suppressed`、`stat fps=`、`Perf: enabled=.. stat=.. trace=.. hitch_ms=..` 与 `ShellUi:`/`Perf: ignored invalid ...`。基线 v3.5.187 壳 `1031A263...`：7 PASS / 28 FAIL、`PASS=False`——`HOSTED=false/off/00/ false /0abc/abc` 均进入托管模式，`STAT=0/false/off/空串/0abc/abc` 仍输出 `stat fps=`，`TRACE=""` 仍输出 `stat fps=`，`HITCH_MS` 的 `20abc`/`abc`/`-5`/`3600001` 无告警且无 `Perf:` 生效值行。修复：`hostedMode()` 改整串布尔 token（`1/true/yes/on` vs `0/false/no/off`，忽略大小写/首尾空白，空串静默关，非法非空值记 `ShellUi:` 告警）；`main.cpp` 改 `PerfStats perf(headless, readEnvBool("Perf", "WHALE3D_STAT", false))`；`perf_stats.h` 构造函数改为 `PerfStats(bool forceEnable, bool envStat)`，非空 `WHALE3D_TRACE` 仍启用并打开 trace、空串不再启用；新增 `perfParseIntTokenStrict` 解析 `WHALE3D_TRACE_HITCH_MS`（`0..3600000`，0 静默关闭，非法/越界告警回退 0）；启动打印 `Perf: enabled=%d stat=%d trace=%d hitch_ms=%d`。新壳 `5A6AB2B7DD5760FAA0296B5D16959D94C4784834FEFCDB064F674083A1A94DA0`（`4,041,280 B`，`ws_build_v3688`/`v3688b` 两次独立构建同哈希，干净 `HEAD` 副本、`pet_care.h` 保持 `C0C8E3B9...`）；`main.cpp` `AFB6DD85...`（`258,701 B`）→ `C661B2AD...`（`258,899 B`），`shell_ui.cpp` `85C1310F...`（`86,963 B`）→ `9CF272CE...`（`87,970 B`），`perf_stats.h` `F4CA8257...`（`14,868 B`）→ `5BF42251...`（`16,706 B`），备份 `*.bak_v3688`。修复后 35/35 PASS：`HOSTED` 合法开值进入托管、`0/false/off/空串/00/0abc/abc` 不进托管且 `00`/`0abc`/`abc` 告警；`STAT` 合法开值输出 `stat fps=` 且 `enabled=1 stat=1`，其余 `enabled=0 stat=0` 无 stat 行并告警非法值；`HITCH_MS` `20`/` 20 `/`3600000` 保留 `hitch_ms=20/3600000`，`0`/空串静默 0，其余告警回退 0；`TRACE=""` `enabled=0 trace=0`，`TRACE=<路径>` `enabled=1 trace=1`、有 `stat` 行且 JSONL 含 `"t_ms"`。复跑 v3.5.187 trace 探针 30/30 PASS。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3688.txt`）。新资产：zip `9,572,111 B / e9334754...`、sidecar 87 B、两份说明 `794,060 B / 69F2DB9A...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 `HOSTED`/`STAT`/`TRACE_HITCH_MS` 解析与空串 `TRACE` 判定；`WHALE3D_MULTI_INSTANCE`、`WHALE3D_SWITCH`、其余动作 `*_TRACE` 开关不在本版范围；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **剩余动作/渲染 trace 开关改为严格布尔（只改 `main.cpp`）**：新增 `_probe_action_trace_env_v3689.py` 六十例（6 变量 × 10 值）。可见 450×660 启动，等 `Hit mask ready:` 后用 `PostMessageW(hwnd, WM_COMMAND, 1023|1024, 0)` 触发托盘“转一圈”/“蹦一下”，`WHALE3D_CARD=action/wave` 显示卡片。基线 v3.5.188 壳 `5A6AB2B7...`：24 PASS / 36 FAIL、`PASS=False`——6 个开关的 `0`/`false`/`off`/空串/`0abc`/`abc` 均仍打印对应 trace，`0abc`/`abc` 无告警。修复：6 个开关在 `Camera:` 后各用 `readEnvBool("Trace","WHALE3D_<NAME>_TRACE",false)` 解析一次，替换循环内 `getenv`。新壳 `BD0659ADF8F9E7F44C6E87EE3B2BEECD644282E4F81248B85B25341BE1AA2810`（`4,042,852 B`，`ws_build_v3689`/`v3689b` 同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `C661B2AD...`（`258,899 B`）→ `9131FC01...`（`259,393 B`），备份 `main.cpp.bak_v3689`。修复后 60/60 PASS：`1`/`true`/`on` 输出对应 trace，缺省/`0`/`false`/`off`/空串不输出且无告警，`0abc`/`abc` 回退关闭并告警；动作类均观察到 `Spin: start`/`Jump: start`。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3689.txt`）。zip `9,573,577 B / e26d42db...`、sidecar 87 B、两份说明 `798,115 B / FF8CFB60...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 6 个动作/渲染 `*_TRACE` 解析与判定；`WHALE3D_TRACE` 路径语义、`WHALE3D_MULTI_INSTANCE`、`WHALE3D_SWITCH` 不在本版；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
