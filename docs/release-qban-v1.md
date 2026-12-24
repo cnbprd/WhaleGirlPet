@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.155-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.156-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复跨天日记写入失败时逐帧重试刷日志的问题：v3.5.154 在 `writeDiary()` 失败时保留待写队列，但主循环每帧检查待写队列并立即重试，日记路径持续不可写时约 30 次/秒输出 `Care: diary day rollover FAIL` 并反复尝试写文件。现在失败后进入 60 秒退避，只在计时器归零时重试一次；正常跨天仍当帧立即写入。只改壳 `whale3d.exe`（`3,861,589 B / 7456F22F...`）的 `main.cpp`，模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复低打扰输入避让在任务栏/托盘短暂前台时被误清的问题：从任务栏/托盘打开设置窗再切回文本编辑器，0.35 秒轮询空窗内会漏出环境微动作。现在 `Shell_TrayWnd`/`Shell_SecondaryTrayWnd` 短暂前台时保留已检测到的打字状态，关窗返回编辑器不再漏出 `Ambient:`。只改壳 `whale3d.exe`（`3,861,077 B / A8A02428...`）的 `main.cpp`，模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,476,679 字节，约 9.48 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`a5429ef5a0cc567220aedd299c9c18af4ee4bf6aa4c345cf74783a854f9d9023`
+- 文件：`WhaleGirlQBan_v1.zip`（9,477,693 字节，约 9.48 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`03e290848c5f91b74f967eaff13f662620a92c75471cc2f03456eccb05552e06`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 A5429EF5A0CC567220AEDD299C9C18AF4EE4BF6AA4C345CF74783A854F9D9023
+# 输出应为 03E290848C5F91B74F967EAFF13F662620A92C75471CC2F03456ECC05552E06
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.154-qban` 的变化
+## 相对 `v3.5.155-qban` 的变化
 
-- **跨天日记写入失败后逐帧重试刷日志（改 `main.cpp`）**：新增 `_probe_diary_fail_flood_v3655.py`，预写 `day=前一天`、计数 `喂食3次、洗澡2次、玩球1次、打工1次、摸头4次` 的 care 存档，把 `WHALE3D_DIARY_FILE` 指向已存在目录令 `writeDiary()` 失败，4 秒窗口统计 `Care: diary day rollover FAIL`。基线 v3.5.154 壳 `2B037FA7...`：4 秒 **116 条** FAIL、`fails_total=116`，`rollover_fail_not_flooded=False`、`exactly_one_fail_before_path_repair=False`、`PASS=False`。修复：`main.cpp` 新增 `diaryRetryTimer = 0.0f`，`care.tick(dt)` 后仅当 `hasPendingFinishedDays()` 为真时才处理：计时器 >0 按 `dt` 递减，归零才调用 `writeDiary()`；失败置 `60.0f` 秒，成功由 `writeDiary()` 清空队列；退出路径仍尝试写一次并明确记录 `Care: diary FAIL`。新壳 `7456F22F...`（`3,861,589 B`）同探针：4 秒窗口 `fails_in_4s_window=1`、`fails_total=1`；把目录换成普通文件后约 60 秒退避到期写出 `Care: diary day rollover ok`（`recover_elapsed_s=57.1`），日记含昨天完整计数行与今天行，5 项断言全 True `PASS=True`。备份 `main.cpp.bak_v3655`（`51D88BC8...`，`239,857 B`）。回归：v3.5.154 跨天日记保留与排序/去重/30 天上限探针 `PASS=True`；v3.5.132 Unicode care、v3.5.137 care/日记失败上报 blocked+ok、v3.5.153 最小化恢复、v3.5.152 隐藏渲染跳过/卡面 overlay、v3.5.151 隐藏安静全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,476,679 B / A5429EF5...`、sidecar 87 B、两份说明 `656,542 B / 99FC33B2...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：失败场景用目录占位后替换普通文件模拟；未覆盖真实磁盘满/权限拒绝；若路径持续不可写时退出，前一天行仍会丢失且退出日志明确 `Care: diary FAIL`；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **任务栏/托盘短暂前台后关设置窗回编辑器，0.35 秒内漏出环境微动作（改 `main.cpp`）**：新增 `_probe_tray_typing_settings_v3656.py`，先让文本输入目标保持前台（`LowDisturb: typing=1`、环境动作安静），再把 `Shell_TrayWnd` 切为前台跨过一次 0.35 秒轮询，随后打开设置窗保持 7 秒并关闭、立即把焦点还给编辑器。基线 v3.5.155 壳 `7456F22F...`：日志 `LowDisturb: typing=0 class=Shell_TrayWnd`，关窗后约 0.9 秒内漏出 4 条 `Ambient:`，`typing_cleared_by_tray=True`、`ambient_after_close=4`、`PASS=False`。修复：`main.cpp` 低打扰轮询新增 `trayClass`（`Shell_TrayWnd`/`Shell_SecondaryTrayWnd`），该分支沿用 `typing = lowDisturbTyping`（与 v3.5.149 本进程设置窗分支一致），不改全屏/桌面判定、`ambientNextAt` 6 秒顺延或其他低打扰逻辑。新壳 `A8A02428...`（`3,861,077 B`）同探针：`typing_cleared_by_tray=False`、`ambient_during_settings=0`、`ambient_after_close=0`，9 项断言全 True `PASS=True`。备份 `main.cpp.bak_v3656`（`999C7062...`，`240,391 B`）。回归：v3.5.149 设置窗保留输入、v3.5.145 设置窗环境暂停/关闭恢复、v3.5.151 隐藏安静、v3.5.152 隐藏渲染跳过、v3.5.154 跨天日记保留与排序/去重/30 天上限、v3.5.153 最小化恢复（首跑 fps 18.4 边缘，复跑全项 True）全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,477,693 B / 03E29084...`、sidecar 87 B、两份说明 `660,615 B / 59D6C3AA...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：仅覆盖任务栏/托盘两类 shell 窗口短暂前台，桌面 `Progman/WorkerW` 仍按原规则清输入避让；探针用 `SetForegroundWindow` 模拟，未用真实物理鼠标点击托盘；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
