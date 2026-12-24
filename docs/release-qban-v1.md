@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.186-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.187-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 3 个 QA 相机环境变量：`WHALE3D_CAM_HEAD` 原先只判断是否存在，写 `0`/`false`/`off` 甚至空串仍开启头部取景；`WHALE3D_CAM_YAW`/`WHALE3D_CAM_RADIUS` 用 `atof` 前缀解析且无范围校验，`30abc` 被当成 30°、`5abc` 当成 5、`abc`/`nan`/`inf` 静默回退、`1e30` 半径也被接受且无告警。现在改为 `readEnvBool` + 整串有限范围解析（yaw `-360..360`、radius `0.11..50`），启动打印 `Camera: head=0|1 yaw=.. radius=..`，非法值记 `Camera: ignored invalid ...` 并回退默认。只改 `hosts/win-shell/main.cpp`，壳 `4,043,372 B / D94F3AC5...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 3 个可见循环周期诊断开关：`WHALE3D_GAZE_TRACE`/`WHALE3D_LOOKAT_TRACE`/`WHALE3D_DYNAMICS_TRACE` 原先只判断环境变量是否存在，写 `0`/`false`/`off` 甚至空串仍周期性刷 `gaze:`/`look:`/`Dynamics frame=` 日志且无告警，`0abc`/`abc` 也静默开启。现在改为 `readEnvBool`（默认关，启动各解析一次），`0`/`false`/`off`/空串不再刷日志，`0abc`/`abc` 记 `Trace: ignored invalid ... (fallback 0)`。只改 `hosts/win-shell/main.cpp`，壳 `4,043,523 B / 1031A263...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,569,978 字节；SHA-256 `d4646d0599c87a38459706dfe1588281b8c48adfcf3af0778362e16568787e76`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,571,114 字节；SHA-256 `1e4522fff205bcbdb15f2644b2e88386c61e0988008d45d1a46b803734dcb92b`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.185-qban` 的变化
+## 相对 `v3.5.186-qban` 的变化
 
-- **QA 相机环境变量改为严格布尔 + 整串有限范围解析（改 `main.cpp`）**：新增 `_probe_camera_env_v3686.py` 三十六例（`CAM_HEAD` 10、`CAM_YAW` 12、`CAM_RADIUS` 14），无头启动读 `Camera: head=0|1 yaw=.. radius=..` 与 `Camera: ignored invalid ...`。基线 v3.5.185 壳 `696BEA92...`：0 PASS / 36 FAIL、`PASS=False`——旧壳无 `Camera:` 有效参数行，非法值也没有任何 `Camera:` 告警；源码仍为 `getenv` 存在性与 `atof` 前缀解析。修复：`DropIn` 日志后、`if (headless)` 前统一解析 `camHead = readEnvBool("Camera", "WHALE3D_CAM_HEAD", false)`；`camYawDeg` 走 `readFiniteEnvFloat(..., -360, 360)`；`camRadius` 默认 `camHead ? 1.45 : 3.35`，走 `readFiniteEnvFloat(..., 0.11, 50)`；打印 `Camera: head=%d yaw=%.2f radius=%.3f`，无头 `camHead && !camGiven` 与可见相机共用结果、删除旧 `atof` 块。新壳 `D94F3AC55F8B84814FA517B55014F2D013E55E71DCD31890147A75DF17B34061`（`4,043,372 B`，`ws_build_v3686`/`v3686b` 两次独立构建同哈希，干净 `HEAD` 副本、`pet_care.h` 保持 `C0C8E3B9...`）；`main.cpp` `2F4D568D...`（`258,045 B`）→ `F83F939C...`（`258,376 B`），备份 `main.cpp.bak_v3686`。修复后 36/36 全 PASS：`CAM_HEAD` 缺省/`1`/`true`/`on`→`head=1, radius=1.450`，`0`/`false`/`off`/空串→`head=0, radius=3.350` 不告警，`0abc`/`abc`→`head=0` 并记 `Camera:` 告警；`CAM_YAW` 合法 `30`/`-45.5`/`±360` 保留，`30abc`/`abc`/`nan`/`inf`/`±400`/空串回退 `0.00` 并告警；`CAM_RADIUS` 合法 `0.11`/`2.5`/`50` 保留，`5abc`/`abc`/`nan`/`inf`/`1e30`/`0.1`/`-1`/空串回退 `3.350` 并告警，`CAM_HEAD=1` 时默认与非法回退均为 `1.450`。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3686.txt`）。新资产：zip `9,569,978 B / d4646d05...`、sidecar 87 B、两份说明 `784,481 B / 24723367...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 3 个 QA 相机变量及启动日志，合法值与默认取景不变，`--cam` 仍覆盖无头取景；前版严格解析与其余 `*_TRACE`/`perf_stats.h`/`shell_ui.cpp` 开关不在本版范围；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **可见循环周期诊断开关改为严格布尔解析（改 `main.cpp`）**：新增 `_probe_trace_env_v3687.py` 三十例（`GAZE_TRACE`/`LOOKAT_TRACE`/`DYNAMICS_TRACE` 各 10 个取值），可见 450×660 启动后等 `Hit mask:` 再 0.9 秒，按 `gaze: mouse=`、`look: active=`、`Dynamics frame=` 与 `Trace: ignored invalid ...` 判定。基线 v3.5.186 壳 `D94F3AC5...`：12 PASS / 18 FAIL、`PASS=False`——仅缺省/`1`/`true`/`on` 符合预期，`0`/`false`/`off`/空串/`0abc`/`abc` 仍输出跟踪行且无告警。修复：在 `Camera:` 日志后、`if (headless)` 前解析一次 `gazeTrace`/`lookatTrace`/`dynamicsTrace`（`readEnvBool("Trace", ..., false)`），三处循环条件改用缓存布尔值，循环内不再调用 `getenv`，非法值仅启动告警一次。新壳 `1031A2638419F7F88D75D1F1D177DB76ED9DA82B5642602B6E4F8425B4D4DACB`（`4,043,523 B`，`ws_build_v3687`/`v3687b` 两次独立构建同哈希，干净 `HEAD` 副本、`pet_care.h` 保持 `C0C8E3B9...`）；`main.cpp` `F83F939C...`（`258,376 B`）→ `AFB6DD85...`（`258,701 B`），备份 `main.cpp.bak_v3687`。修复后 30/30 PASS：每个变量缺省/`1`/`true`/`on` 输出对应跟踪行；`0`/`false`/`off`/空串 0 行且无告警；`0abc`/`abc` 0 行并记 `Trace:` 告警。复跑 v3.5.185 无头注入探针与 v3.5.186 相机探针均 PASS。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3687.txt`）。新资产：zip `9,571,114 B / 1e4522ff...`、sidecar 87 B、两份说明 `788,556 B / 5F6F51FA...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 3 个周期诊断开关，合法开启行为不变；其余 `*_TRACE`/`perf_stats.h`/`shell_ui.cpp` 开关不在本版范围；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
