@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.147-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.148-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间打盹倒计时照常到点自动醒：设置窗打开期间冻结打盹/躺睡自动醒计时，关闭后按剩余时间继续，不再在设置窗背后醒来。只改壳 `whale3d.exe`（`3,842,264 B / 83202735...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间宠物仍跟随设置窗里的鼠标转头：鼠标注视/环境侧看的 `gazeSuppressed` 加入设置窗状态，设置窗打开时权重衰减到 0 并清除 look-at，关闭设置窗后恢复。只改壳 `whale3d.exe`（`3,842,264 B / 45732AF9...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,459,249 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`86e34b3af797c8aa7bc76f94eb94aba9454d610912d95e5eb8bca224769d76c5`
+- 文件：`WhaleGirlQBan_v1.zip`（9,459,880 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`47c2db1a425c9753d8f8b975dddf40ce34f94dd0e19f455d9b59eaf7bcddd35e`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 86E34B3AF797C8AA7BC76F94EB94ABA9454D610912D95E5EB8BCA224769D76C5
+# 输出应为 47C2DB1A425C9753D8F8B975DDDF40CE34F94DD0E19F455D9B59EAF7BCDDD35E
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.146-qban` 的变化
+## 相对 `v3.5.147-qban` 的变化
 
-- **设置窗打开期间打盹倒计时照常到点自动醒（改 `main.cpp`）**：打盹/躺睡的 `Nap: off reason=timer` 计时未检查设置窗是否打开。基线探针 `_probe_settings_nap_timer_v3647.py` 在旧壳 `4BFA53E3...` 上以 `WHALE3D_NAP_SECONDS=3` 开始坐姿打盹，0.4 秒后打开设置窗并保持 4.2 秒，期间仍记录 `Nap: off reason=timer elapsed=3.0s poseOut=blend`，关闭后不再有计时唤醒，`PASS=False`。修复：`main.cpp` 新增 `napSettingsHold`，坐姿打盹/躺睡开始分支清零；每帧在 `napping && ui.settingsOpen()` 时累加 `dt`，计时条件改为 `(t - napStart - napSettingsHold) >= napDuration`。新壳 `83202735...` 同探针设置窗打开期间无 `Nap: off`，关闭后按剩余时间触发 `Nap: off reason=timer elapsed=7.3s poseOut=blend`，`PASS=True`。备份 `main.cpp.bak_v3647`（`8397F041...`）；回归：v3.5.87 打盹裁剪与设置窗应用（`Nap: off reason=tray` 手动唤醒仍工作）、v3.5.146 设置窗跳过启动问好、v3.5.145 设置窗环境动作暂停、v3.5.144 设置窗自动漫步暂停、v3.5.143 同名外部模型、v3.5.140 设置窗托盘退出全 `PASS=True`，`action_e2e.py` 退出 0。新资产：zip `9,459,249 B / 86e34b3a...`、sidecar 87 B、两份说明 `622,045 B / DC87AA17...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只暂停自动醒计时，不改呼吸/晃动/Zzz 描画与手动唤醒；探针只实测坐姿打盹，躺睡共用同一路径但未单独测；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **设置窗打开期间宠物仍跟随设置窗里的鼠标转头（改 `main.cpp`）**：设置窗居中覆盖宠物窗口，光标操作设置窗控件时几何上仍在宠物矩形内（`inside=true`），但 `gazeSuppressed` 只含打盹与唤醒缓出。基线探针 `_probe_settings_gaze_hold_v3648.py` 在旧壳 `83202735...` 上实测：设置窗前 `look: active=1 weight=0.55`；打开设置窗并把光标移到设置窗中心 2.4 秒后最后一条仍为 `active=1 weight=0.55`，关闭后仍 `active=1 weight=0.55`，`PASS=False`。修复：`gazeSuppressed` 追加 `|| ui.settingsOpen()`，设置窗打开时 `targetWeight=0` 且环境侧看分支被 `!gazeSuppressed` 阻断，权重按原指数衰减到 `<=0.02` 后 `clearLookAt()`。新壳 `45732AF9...` 同探针：设置窗期间 `active=0 weight=0.00`，关闭并移回光标后恢复 `active=1 weight=0.55`，`PASS=True`。备份 `main.cpp.bak_v3648`（`85EF7414...`）；回归：v3.5.147 打盹计时设置窗暂停（关闭后 `elapsed=7.3s`）、v3.5.146 设置窗跳过启动问好、v3.5.145 设置窗环境动作暂停、v3.5.144 设置窗自动漫步暂停（`dx_settings=0`）、v3.5.143 同名外部模型、v3.5.140 设置窗托盘退出全 `PASS=True`，`action_e2e.py` 退出 0。新资产：zip `9,459,880 B / 47c2db1a...`、sidecar 87 B、两份说明 `625,034 B / 73C999C8...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只持有鼠标/环境注视与头部 look-at，不冻结主循环、不改显式 UDP 情绪 gaze 与摸头/挥手 IK；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
