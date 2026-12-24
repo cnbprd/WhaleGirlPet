@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.150-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.151-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版增强 Q版 `surprised` 持续表情观感：在原有一次性 startle 冲量和面部 morph 之外，壳层在惊讶持有期间叠加轻微“绷直”拉伸姿态（竖 +5.0%、横/纵 -2.4%，10/s 进入、7/s 释放），`neutral@0` 或切换其他情绪后回正。只改壳 `whale3d.exe`（`3,844,386 B / 88518801...`），模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复托盘「隐藏窗口」后桌宠仍在后台自动漫步、触发环境微动作和启动问好：现在手动隐藏会并入安静条件，隐藏期间暂停自动漫步/环境动作/注视，跳过并消费 4 秒问好，重新显示后恢复且不补发。只改壳 `whale3d.exe`（`3,844,386 B / 31EF8E30...`）与 `shell_ui.h`，模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,463,838 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`86de7b79c339f716c2d89d6cf15f1a07f52d869f29f9b64d1ae2a738c1a119b9`
+- 文件：`WhaleGirlQBan_v1.zip`（9,465,425 字节，约 9.47 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`68594b1170300a81337e24f470966e78b09f6624d1db2b43aa32f53a303ef8b8`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 86DE7B79C339F716C2D89D6CF15F1A07F52D869F29F9B64D1AE2A738C1A119B9
+# 输出应为 68594B1170300A81337E24F470966E78B09F6624D1DB2B43AA32F53A303EF8B8
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.149-qban` 的变化
+## 相对 `v3.5.150-qban` 的变化
 
-- **Q版 `surprised` 持续表情观感偏弱（改 `main.cpp`）**：此前 v3.5.11 的 `Emotion startle` 只是一次性 squash/回弹冲量，衰减后稳态只剩面部局部变化。新增 `_probe_surprised_strength_v3650.py` 在 `WHALE3D_DYNAMICS=0`、`WHALE3D_FACE=open`、450x660 下截 neutral → `surprised@0.90` 稳态 → happy/sad 对照 → `neutral@0` 释放：基线 v3.5.149 壳 `ACDE9C85...` 得 `surprised_vs_neutral_mean=2.753`、`pixels=8928`、轮廓高度 397→398 px（`height_gain=1`），happy `3.965`、sad `5.554`，`PASS=False`。修复：`main.cpp` 新增 `surprisePose` 平滑包络，在 `emotionFaceActive() && lastEmotionCommandIntensity > 0.001` 且 `emotionName()` 为 surprised/surprise/shock/shocked 时，对 `whaleNode` 基础变换叠加 `scaleY=1+0.050*pose`、`scaleX/Z=1-0.024*pose`，`neutral@0` 或切换情绪后释放回正；增加 `Surprise posture: on/off` 日志。新壳 `88518801...` 同探针得 `mean=12.533`、`pixels=34298`、轮廓 397→418 px（`height_gain=21`）、释放后 399 px（`delta=2`），happy `3.856`、sad `5.560` 未变，`PASS=True`。备份 `main.cpp.bak_v3650`（`58A182B4...`）。回归：`shock` 别名 startle、v3.5.113 设置窗惊讶表情/关怀窗口、v3.5.149 设置窗关闭后输入避让、v3.5.148 注视暂停、v3.5.147 打盹计时（关闭后 `elapsed=7.2s`）、v3.5.146 问好跳过、v3.5.145 环境暂停、v3.5.144 漫步暂停（`dx_settings=0`）、v3.5.143 外部模型、v3.5.140 托盘退出全 `PASS=True`；7.5 s typing 探针 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,463,838 B / 86DE7B79...`、sidecar 87 B、两份说明 `633,400 B / 404965D8...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只做壳层缩放映像，不改骨骼/碰撞/命中掩码（命中掩码随渲染同步）、模型权重或引擎；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **托盘隐藏桌宠后仍在后台自动漫步/环境动作/启动问好（改 `shell_ui.h` + `main.cpp`）**：新增 `_probe_hidden_quiet_v3651.py`，在发布包副本上以 `WANDER=1` + `WANDER_TRACE=1` + `AMBIENT=1`（FIRST=0.2/GAP=0.5）+ `GREET=1` + `LOWDISTURB=0` + `MULTI_INSTANCE=0`、450x660 启动，确认可见时正常行走后发托盘 `ID_TRAY_SHOW`（`WM_COMMAND 1001`）隐藏并保持 5.5 秒（跨过 4 秒问好与 4.5 秒环境门禁），再显示。基线 v3.5.150 壳 `88518801...`：`dx_norm=54`、隐藏窗口 `IsWindowVisible=0`、隐藏期间 `dx_hidden=464`、`wander_logs_hidden=156`、`ambient_hidden=2`、`greet_hidden=True`、无 `Wave: greeting skipped`；重新显示后 `dx_resume=66`、`ambient_after=2`，`PASS=False`。修复：`ShellUi` 新增 `petShown() const { return visible_; }`（只读托盘手动可见性，不含全屏自动隐藏 `autoHidden_`）；`main.cpp` 定义 `hiddenNow = !ui.petShown()` 并把 `hiddenNow` 并入 `quietNow`，复用既有漫步暂停、注视/环境侧看屏蔽、环境动作 busy 门禁与环境临时脸取消；自动问好取消分支新增 `Wave: cancelled (hidden)`，环境脸取消标签在隐藏时为 `hidden`，启动问好分支写 `Wave: greeting skipped (hidden)` 并消费 `greetPending`，重新显示不补发；用户主动点击、托盘显式动作与 UDP 情绪不受影响。新壳 `31EF8E30...` 同探针：`dx_norm=51`、`dx_hidden=0`、`wander_logs_hidden=0`、`ambient_hidden=0`、`greet_hidden=False`、`greet_skipped_hidden=True`、显示后 `dx_resume=68`、`wander_logs_after=55`、`ambient_after=2`、`greet_after=False`，十一项断言全 `True`、`PASS=True`。备份 `main.cpp.bak_v3651`（`DCEAD404...`，`237,010 B`）与 `shell_ui.h.bak_v3651`（`2CF8A67C...`，`9,880 B`）。回归：v3.5.149 设置窗打开保留输入避让、v3.5.148 注视暂停、v3.5.147 打盹计时（关闭后到点）、v3.5.146 问好跳过、v3.5.145 环境暂停、v3.5.144 漫步暂停、v3.5.140 设置窗托盘退出、v3.5.113 DND 取消自动问好、v3.5.150 `surprised` 绷直姿态全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,465,425 B / 68594B11...`、sidecar 87 B、两份说明 `638,335 B / 2E18C865...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只处理托盘手动隐藏，隐藏期间仍跑渲染帧（未做隐藏降帧/省电）；全屏自动隐藏仍走原 `lowDisturbFullscreen`；隐藏不暂停打盹计时、用户显式托盘动作或对话；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
