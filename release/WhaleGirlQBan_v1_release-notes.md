@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.177-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.178-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复打盹/躺姿每帧读取的 10 个 `WHALE3D_NAP_*` 姿态调试旋钮：`applyNapPose` 原先用 `atof` 直写且只在首字符取轴，`abc`/`nan` 变 0、`1e308` 变 inf、非法轴或大写轴产生零向量四元数，均无告警；基线实测 `FOREARM_ANGLE=1e308` 使 `arms=2/4`、`axis=Z` 未归一。现在轴只接受 x/y/z（大小写归一），7 个数值项首次使用时整串解析并限幅（角度 ±2π、倍率 ±10），非法值记一次 `Nap: ignored invalid ...` 并回退默认，之后缓存复用。只改 `hosts/win-shell/main.cpp`，壳 `4,038,280 B / 7F38ED0B...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 7 个布尔功能环境开关（`WHALE3D_CARE`/`CURSOR_GAZE`/`LOOKAT`/`WAVE`/`GREET`/`AMBIENT`/`LOWDISTURB`）：原先 `atoi(v) != 0` 只看数字前缀，`true`/`on`/`yes`/`false` 全被静默当成 0 关闭功能，`1abc` 被静默当成开启，且无任何告警（基线实测 `AMBIENT=true` 下 6 秒 0 次环境微动作、`LOWDISTURB=true` 真全屏无 `LowDisturb: fullscreen=1`、`CARE=on` 不加载状态）。现在整串解析 `1`/`true`/`yes`/`on` 与 `0`/`false`/`no`/`off`（不区分大小写），其余记一次 `<Tag>: ignored invalid <NAME>=<raw> (fallback 0|1)` 并回退场景默认。只改 `hosts/win-shell/main.cpp`，壳 `4,040,934 B / 35C4D705...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,555,890 字节；SHA-256 `4c8ce3b7f540f1d9a76dcc2b02719bab77c72148bbca418730b3fe9683e83ee1`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,558,234 字节；SHA-256 `4106cd734a6df6e93990d9b620c0164b358f18373a75784a9c8d4e82f48d0602`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.176-qban` 的变化
+## 相对 `v3.5.177-qban` 的变化
 
-- **打盹坐姿 10 个 `WHALE3D_NAP_*` 旋钮（改 `main.cpp` `applyNapPose`）**：新增 `_probe_nap_pose_env_v3677.py` 八例（`valid_default`、10 项合法覆盖含大写 `Z`、`ANGLE=abc`/`nan`、`AXIS=q`、`LOWER=abc`、`ARM_ANGLE=nan`、`FOREARM_ANGLE=1e308`），发 1025 打盹后读 `NapPose: self joint ...` 与告警。基线 v3.5.176 壳 `E52CB1F5...`：`valid_custom` 记 `axis=Z`，`ABC/NAN` 落成 `angle=0.00`，`LOWER=abc`→`0.00`，`ARM_ANGLE=nan`→`arm=x0.00*1`，`FOREARM_ANGLE=1e308`→`fore=xinf*1` 且 `arms=2/4`，全无告警，`PASS=False`。修复：新增 `readEnvAxis`（仅单字符 x/y/z，大小写归一，否则告警回退）；`napPoseKnobsLoaded` 首次进入时用 `readFiniteEnvFloat("Nap", ..., default)` 解析并缓存 7 个数值项，之后每帧不再 `getenv`/`atof`。新壳 `7F38ED0B78E10471B5C9C55232A7910C5AFF4C1B4B9460BAE552A0D892800081`（`4,038,280 B`，`ws_build_v3677`/`v3677b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3677`（`84C4E62D...`，`252,494 B`）。修复后八例全 PASS：默认姿态不变；合法覆盖 `axis=z angle=1.20 lowerMul=0.50 mirror=1.00 arm=y-0.40*-1 fore=z0.20*0`；六个非法例各自回退默认并出现对应 `Nap: ignored invalid ...`（`actions\fixed_nap_pose_env_v3677.summary.txt`）。回归 20 项：核心 12 项与 `reg_fs_tray_keep_v3677`、`reg_ambient_pause_v3677`、`reg_nap_drop_env_v3677`、`reg_maximized_fs_v3677`、`reg_ambient_cadence_v3677`、`reg_nap_pose_env_v3677` 全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3677.txt`）。新资产：zip `9,555,890 B / 4C8CE3B7...`、sidecar 87 B、两份说明 `741,716 B / 4DAC9119...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改解析/缓存与轴白名单，默认值与姿态数学不变；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **布尔功能开关整串解析（改 `main.cpp`，7 处 lambda 改 `readEnvBool`）**：新增 `_probe_bool_env_v3678.py` 九例（`MULTI_INSTANCE=1`）：`ambient_true`（`AMBIENT=true`，6 秒内应至少 1 次 `Ambient:`）、`ambient_zero`、`ambient_junk_abc`、`ambient_1abc`（应 0 次 + 告警）、`lowdisturb_true`（`LOWDISTURB=true` + 无边框 Tk 真全屏应出 `LowDisturb: fullscreen=1`）、`lowdisturb_junk`、`care_false`、`care_on`、`care_junk_abc`（看 `Care: state ... (new)` 与告警）。基线 v3.5.177 壳 `7F38ED0B...`：`ambient_true` 0 次、`ambient_junk_abc` 0 次无告警、`ambient_1abc` 3 次被静默开启、`lowdisturb_true` 无轮询行、`lowdisturb_junk` 无告警、`care_on`/`care_junk_abc` 无 `Care: state`；仅 `ambient_zero`/`care_false` PASS，7/9 FAIL，总 `PASS=False`。修复：新增 `parseBoolTokenStrict` 与 `readEnvBool(tag,name,fallback)`，忽略首尾空白后整串接受 `1/true/yes/on` 与 `0/false/no/off`（不区分大小写），否则记 `Tag: ignored invalid <NAME>=<raw> (fallback 0|1)` 用默认；`Care`/`Gaze`/`LookAt`/`Wave` 默认 true，`Ambient`/`LowDisturb` 默认 `!multiInstance`，`Greet` 保持 `multiInstance` 恒关。新壳 `35C4D705F2A7DAA0340634AE682E428C6843540022596B89AF4D5F3AE47C1279`（`4,040,934 B`，`ws_build_v3678`/`v3678b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3678`（`1BB17470...`，`253,909 B`）。修复后九例全 PASS：`ambient_true` 1 次、`ambient_1abc` 0 次 + `Ambient: ignored invalid WHALE3D_AMBIENT=1abc (fallback 0)`、`lowdisturb_true` 见 `fullscreen=1 class=TkTopLevel`、`care_on` 见 `Care: state ... (new)`、`care_false` 无状态无告警（`actions\fixed_bool_env_v3678.summary.txt`）。回归 21 项：核心 12 项、`reg_fs_tray_keep_v3678`、`reg_ambient_pause_v3678`、`reg_nap_drop_env_v3678`、`reg_maximized_fs_v3678`、`reg_ambient_cadence_v3678`、`reg_nap_pose_env_v3678`、`reg_bool_env_v3678` 与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3678.txt`）。新资产：zip `9,558,234 B / 4106CD73...`、sidecar 87 B、两份说明 `746,387 B / 95606CB6...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改解析与告警，合法 `0/1` 语义与自动化默认不变；空值静默用默认；`WHALE3D_MULTI_INSTANCE` 仍为 `atoi==1` 的测试约定；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
