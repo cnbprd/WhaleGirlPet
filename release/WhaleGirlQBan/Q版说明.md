@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan；v3.5.143 壳：外部同名模型优先按全路径选中并标注“（外部）”；v3.5.144 壳：设置窗打开期间自动漫步暂停，关闭后恢复；v3.5.145 壳：设置窗打开期间环境微动作（张望/小开心/晃动）暂停，关闭后恢复；v3.5.146 壳：设置窗打开期间跳过启动 4 秒自动问好且不补发；v3.5.147 壳：设置窗打开期间打盹自动醒计时暂停，关闭后按剩余时间继续；v3.5.148 壳：设置窗打开期间鼠标注视/环境侧看暂停，关闭后恢复） |
-| 壳 SHA256 | `45732AF99C0A9F001791A995B68852BB6CFE2D0D2B12E3A379B03876F6EDF750`（`3,842,264 B`，v3.5.148） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan；v3.5.143 壳：外部同名模型优先按全路径选中并标注“（外部）”；v3.5.144 壳：设置窗打开期间自动漫步暂停，关闭后恢复；v3.5.145 壳：设置窗打开期间环境微动作（张望/小开心/晃动）暂停，关闭后恢复；v3.5.146 壳：设置窗打开期间跳过启动 4 秒自动问好且不补发；v3.5.147 壳：设置窗打开期间打盹自动醒计时暂停，关闭后按剩余时间继续；v3.5.148 壳：设置窗打开期间鼠标注视/环境侧看暂停，关闭后恢复；v3.5.149 壳：设置窗打开期间保留已检测到的输入避让状态，关闭回到输入窗口不再漏出环境微动作） |
+| 壳 SHA256 | `ACDE9C854DCA49CC01ADCDD8EECF72372DEC89AA162B400FF552E7220491E664`（`3,842,264 B`，v3.5.149） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1064,6 +1064,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **正反实测**：修复后（新壳 `8240388A...`）`valid_ascii`、`valid_cn` 均打印 `Content manifest: verified package hashes`、窗口出现、`PASS=True`；`corrupt_cn` 打印 `Content manifest: FAIL (content.json model sha mismatch)`，不创建窗口、退出码 1、`PASS=True`，fail-open 关闭。关键旧回归 11 项 `PASS=True`：`reg_care_explicit_cn_v3633`、`reg_care_explicit_unicode_v3633`、`reg_care_explicit_unicode_reload_v3633`、`reg_care_appdata_unicode_v3633`（v3.5.132）、`reg_cn_package_cn_othercwd_v3633`（v3.5.131，`PROBE_WAIT=8`）、`reg_unicode_model_inplace_v3633` / `reg_unicode_model_relaunch_v3633`（v3.5.130）、`reg_settings_model_load_fail_v3633`（v3.5.125）、`reg_settings_model_rollback_v3633`（v3.5.126）、`reg_settings_relaunch_broken_v3633` / `reg_settings_relaunch_valid_v3633`（v3.5.127）。
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
+
+## 设置窗打开期间误清输入避让，关闭回到输入窗口后漏出环境微动作（v3.5.149-qban）
+
+低打扰的 `typing` 状态来自每 0.35 秒一次的前台窗口轮询：检测到前台线程有文本 caret 时记 `LowDisturb: typing=1`，暂停环境微动作/漫步/注视。但设置窗是本进程窗口，轮询进入 `fgPid == GetCurrentProcessId()` 分支时只保留全屏状态，`typing` 却保持局部默认值 false；于是用户从文本编辑器打开设置窗后，最多 0.35 秒就被误记 `LowDisturb: typing=0`。若设置窗打开超过 6 秒（`typing` 变 0 时把 `ambientNextAt` 顺延 6 秒，随后到点），关闭设置窗回到编辑器时，在下一次前台轮询之前 `subtle` 的 `quietNow` 仍为 false，环境状态机会在输入窗口前补发 `Ambient:` 张望/小开心。
+
+- **缺陷（实测，v3.5.148 壳 `45732AF9...`）**：新增 `_probe_settings_close_typing_v3649.py`，以 `WHALE3D_LOWDISTURB=1`、`WHALE3D_AMBIENT=1`、`WHALE3D_AMBIENT_FIRST=0.2`、`WHALE3D_AMBIENT_GAP=0.08` 启动，聚焦带 EDIT 光标的 `WG3DTypingTarget` 直到日志 `LowDisturb: typing=1`；打开设置窗 0.9 秒后出现 `LowDisturb: typing=0`（`typing_cleared_on_open=True`），保持设置窗 7 秒后再关闭并把前台与焦点交还 EDIT；关闭后 0.9 秒内仍出现 `Ambient: perk personality=小太阳`（`ambient_after_close=1`），随后才 `LowDisturb: typing=1`，`typing_state_after_close=0`、`PASS=False`。基线摘要 `actions\probe_settings_close_typing_base_v3649.summary.txt`。
+- **修复**：`main.cpp` 的低打扰轮询在本进程窗口为前台的分支（设置窗打开/重新聚焦）里令 `typing = lowDisturbTyping`，保留此前检测到的输入避让状态，不再把 `typing` 清成 0；关闭设置窗回编辑器后下一次轮询直接读到真实状态，不会经历“typing 已清 0 但尚未重新检测”的 0.35 秒盲区。备份 `main.cpp.bak_v3649`（`20F5F3F8...`）；本版只改 `main.cpp`。
+- **正反实测（新壳 `ACDE9C85...`）**：同一探针设置窗期间不再出现 `LowDisturb: typing=0`（`typing_cleared_on_open=False`），设置窗 7 秒内无 `Ambient:`（`ambient_during_settings=0`）；关闭后前台/焦点回到 EDIT 并保持 `LowDisturb: typing=1`（`typing_state_after_close=1`），关闭后 0.9 秒内无 `Ambient:`（`ambient_after_close=0`），`PASS=True`（`actions\probe_settings_close_typing_fixed_v3649.summary.txt`）。回归：v3.5.148 设置窗鼠标注视暂停、v3.5.147 打盹计时暂停（关闭后 `elapsed=7.2s`）、v3.5.146 设置窗跳过启动问好、v3.5.145 设置窗环境动作暂停、v3.5.144 设置窗自动漫步暂停（`dx_settings=0`）、v3.5.143 同名外部模型、v3.5.140 设置窗托盘退出全 `PASS=True`；`action_e2e.py` 退出 0（`actions\action_e2e_v3649.txt`）。旧 `_probe_typing_v3634.py` 等待 3.2 秒短于低打扰规则规定的输入结束后 6 秒顺延，在 v3.5.148 与 v3.5.149 上同样 `ambient_after_plain=0 PASS=False`（不是本轮回归）；按同一探针仅把等待改为 7.5 秒的 `_probe_typing_defer_v3649.py` 输出 `ambient_during_typing=0`、`ambient_after_plain=1`、`PASS=True`。
+- **边界**：只保留设置窗/本进程窗口为前台时的 `typing` 判定，不改 0.35 秒轮询周期、6 秒顺延、全屏自动隐藏、DND、环境状态机或设置窗界面；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 ## 设置窗打开期间宠物仍跟随设置窗里的鼠标转头（v3.5.148-qban）
 
@@ -2128,6 +2137,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.146 设置窗打开期间跳过启动自动问好：`main.cpp` 启动问好分支新增 `ui.settingsOpen()` 跳过并记 `Wave: greeting skipped (settings)`，已播放的启动挥手则记 `Wave: cancelled (settings)`；基线设置窗保持打开时仍 `Wave: triggered by greeting` `PASS=False`；修复后只记跳过、关闭后不补发，正常启动问候与 DND 取消问好回归均 PASS
 - v3.5.147 设置窗打开期间暂停打盹自动醒计时：`main.cpp` 新增 `napSettingsHold`，每帧把设置窗打开时长累加并从打盹计时条件扣除；基线 `WHALE3D_NAP_SECONDS=3` 设置窗打开 4.2 秒内仍 `Nap: off reason=timer elapsed=3.0s` `PASS=False`；修复后设置窗期间无自动醒，关闭后 `elapsed=7.3s` 按剩余时间醒，打盹裁剪/问候/环境/漫步/外部模型/托盘退出回归全 PASS
 - v3.5.148 设置窗打开期间暂停鼠标注视/环境侧看：`main.cpp` 的 `gazeSuppressed` 加入 `ui.settingsOpen()`；基线光标停在设置窗中心时 `look: active=1 weight=0.55` `PASS=False`；修复后设置窗期间 `active=0 weight=0.00`，关闭设置窗光标回宠物后恢复 `active=1 weight=0.55`，打盹计时/问候/环境/漫步/外部模型/托盘退出回归全 PASS
+- v3.5.149 设置窗打开期间保留输入避让状态：低打扰轮询在本进程窗口（设置窗）为前台时令 `typing = lowDisturbTyping`；基线从 EDIT 打开设置窗后误清 `LowDisturb: typing=0`，保持 7 秒再关闭回 EDIT 时 0.9 秒内漏出 `Ambient: perk` `PASS=False`；修复后设置窗期间与关闭后均无 `typing=0`/`Ambient:`，`typing_state_after_close=1` `PASS=True`，旧设置窗/注视/打盹计时/问好/环境/漫步/托盘退出回归全 PASS
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率

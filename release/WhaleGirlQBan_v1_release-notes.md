@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.148-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.149-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间宠物仍跟随设置窗里的鼠标转头：鼠标注视/环境侧看的 `gazeSuppressed` 加入设置窗状态，设置窗打开时权重衰减到 0 并清除 look-at，关闭设置窗后恢复。只改壳 `whale3d.exe`（`3,842,264 B / 45732AF9...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间会把已检测到的输入避让状态误清为 0：关闭设置窗回到文本编辑器后，在下一次 0.35 秒前台轮询之前漏出环境微动作。现在本进程窗口（设置窗）为前台时保留原 `typing` 状态。只改壳 `whale3d.exe`（`3,842,264 B / ACDE9C85...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,459,880 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`47c2db1a425c9753d8f8b975dddf40ce34f94dd0e19f455d9b59eaf7bcddd35e`
+- 文件：`WhaleGirlQBan_v1.zip`（9,461,182 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`de6433df03a1190e9de2784aa44e04181e6b15c080efed13c2f767e627bb740a`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 47C2DB1A425C9753D8F8B975DDDF40CE34F94DD0E19F455D9B59EAF7BCDDD35E
+# 输出应为 DE6433DF03A1190E9DE2784AA44E04181E6B15C080EFED13C2F767E627BB740A
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.147-qban` 的变化
+## 相对 `v3.5.148-qban` 的变化
 
-- **设置窗打开期间宠物仍跟随设置窗里的鼠标转头（改 `main.cpp`）**：设置窗居中覆盖宠物窗口，光标操作设置窗控件时几何上仍在宠物矩形内（`inside=true`），但 `gazeSuppressed` 只含打盹与唤醒缓出。基线探针 `_probe_settings_gaze_hold_v3648.py` 在旧壳 `83202735...` 上实测：设置窗前 `look: active=1 weight=0.55`；打开设置窗并把光标移到设置窗中心 2.4 秒后最后一条仍为 `active=1 weight=0.55`，关闭后仍 `active=1 weight=0.55`，`PASS=False`。修复：`gazeSuppressed` 追加 `|| ui.settingsOpen()`，设置窗打开时 `targetWeight=0` 且环境侧看分支被 `!gazeSuppressed` 阻断，权重按原指数衰减到 `<=0.02` 后 `clearLookAt()`。新壳 `45732AF9...` 同探针：设置窗期间 `active=0 weight=0.00`，关闭并移回光标后恢复 `active=1 weight=0.55`，`PASS=True`。备份 `main.cpp.bak_v3648`（`85EF7414...`）；回归：v3.5.147 打盹计时设置窗暂停（关闭后 `elapsed=7.3s`）、v3.5.146 设置窗跳过启动问好、v3.5.145 设置窗环境动作暂停、v3.5.144 设置窗自动漫步暂停（`dx_settings=0`）、v3.5.143 同名外部模型、v3.5.140 设置窗托盘退出全 `PASS=True`，`action_e2e.py` 退出 0。新资产：zip `9,459,880 B / 47c2db1a...`、sidecar 87 B、两份说明 `625,034 B / 73C999C8...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只持有鼠标/环境注视与头部 look-at，不冻结主循环、不改显式 UDP 情绪 gaze 与摸头/挥手 IK；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **设置窗打开期间误清输入避让，关闭回到输入窗口后漏出环境微动作（改 `main.cpp`）**：低打扰每 0.35 秒轮询前台窗口；设置窗是本进程窗口，轮询进入 `fgPid == GetCurrentProcessId()` 分支时 `typing` 保持局部默认 false，用户从 EDIT 打开设置窗后约 0.35 秒被误记 `LowDisturb: typing=0`。设置窗打开超过 6 秒后，关闭并回到 EDIT 时，下次轮询前约 0.35 秒内 `quietNow` 仍为 false，环境状态机仍在输入窗口前触发 `Ambient:`。基线探针 `_probe_settings_close_typing_v3649.py` 在 v3.5.148 壳 `45732AF9...` 上：`typing_cleared_on_open=True`，设置窗保持 7 秒后关闭并交还 EDIT，0.9 秒内出现 `Ambient: perk personality=小太阳`，`ambient_after_close=1`、`typing_state_after_close=0`、`PASS=False`。修复：本进程窗口为前台分支令 `typing = lowDisturbTyping`，保留此前检测到的输入避让状态；新壳 `ACDE9C85...` 同探针 `typing_cleared_on_open=False`、`ambient_during_settings=0`、`typing_state_after_close=1`、`ambient_after_close=0`、`PASS=True`。备份 `main.cpp.bak_v3649`（`20F5F3F8...`）。回归：v3.5.148 设置窗注视暂停、v3.5.147 打盹计时暂停（关闭后 `elapsed=7.2s`）、v3.5.146 设置窗跳过启动问好、v3.5.145 设置窗环境动作暂停、v3.5.144 设置窗自动漫步暂停（`dx_settings=0`）、v3.5.143 同名外部模型、v3.5.140 设置窗托盘退出全 `PASS=True`，`action_e2e.py` 退出 0。旧 `_probe_typing_v3634.py` 3.2 秒等待短于规则中“输入结束顺延 6 秒”，在 v3.5.148 与 v3.5.149 同样 `ambient_after_plain=0 PASS=False`（非本轮回归）；改用 7.5 秒等待的 `_probe_typing_defer_v3649.py` 得 `ambient_during_typing=0`、`ambient_after_plain=1`、`PASS=True`。新资产：zip `9,461,182 B / de6433df...`、sidecar 87 B、两份说明 `629,147 B / 7DA35688...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只保留设置窗/本进程窗口为前台时的 `typing` 判定，不改轮询周期、6 秒顺延、全屏/DND/环境状态机；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
