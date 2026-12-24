@@ -21,8 +21,8 @@
 | 模型文件 | `3d/assets/models/whale_girl_qban.wgm` |
 | 面数 / 关节 / 表情键 | 35,488 tris / 28 joints / 408 morph targets（24 项 ARKit 表情） |
 | 模型 SHA256 | `B8D0FB5E148B837D21B648310ACE080C9EBF6EF420C857BA059C9136D51FED5D` |
-| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan；v3.5.143 壳：外部同名模型优先按全路径选中并标注“（外部）”；v3.5.144 壳：设置窗打开期间自动漫步暂停，关闭后恢复；v3.5.145 壳：设置窗打开期间环境微动作（张望/小开心/晃动）暂停，关闭后恢复；v3.5.146 壳：设置窗打开期间跳过启动 4 秒自动问好且不补发） |
-| 壳 SHA256 | `4BFA53E38BDC32F651A9E62903DFF3C79EE9E042BA9A49D6D15BDE84050DA0A9`（`3,841,240 B`，v3.5.146） |
+| 壳 | `3d/whale3d.exe`（备份 `3d/whale3d_qban_patched.exe`，v3.5.138 壳：无头诊断输出支持 Unicode 路径；v3.5.139 壳：`--node2=` 场景 JSON 支持 Unicode 路径；v3.5.140 壳：顶部无坠落空间空投不再触发落地冲量；v3.5.141 壳：设置窗模型下拉展开时重扫 `assets/models`；v3.5.142 壳：外部启动模型保留真实路径，设置窗原样应用不再切回 QBan；v3.5.143 壳：外部同名模型优先按全路径选中并标注“（外部）”；v3.5.144 壳：设置窗打开期间自动漫步暂停，关闭后恢复；v3.5.145 壳：设置窗打开期间环境微动作（张望/小开心/晃动）暂停，关闭后恢复；v3.5.146 壳：设置窗打开期间跳过启动 4 秒自动问好且不补发；v3.5.147 壳：设置窗打开期间打盹自动醒计时暂停，关闭后按剩余时间继续） |
+| 壳 SHA256 | `83202735D453CA0069FD1351147F0AA71F81C94B9FFE624A3418DDD2BA13F9D4`（`3,842,264 B`，v3.5.147） |
 | 引擎 DLL | `3d/wg3d.dll` 4,072,644 B / SHA-256 `EF7102CF074D07801939D9172E2F4B4A18BAA9F5E217952B3362507B35D54692`（0.168.0，selfSkel 关节旋转 override + v3.5.15 `surprised` 权重 + v3.5.16 尾巴分链惯性增益 `motionGain` + v3.5.80 情绪切换释放 smile + v3.5.81 B 键 blink 清除情绪） |
 | 默认窗口 | 150×220（`WHALE3D_WIN_W/H` 可调，96–1200 / 96–1600） |
 | 默认动画 | 引擎内置 idle / walk，默认 `WHALE3D_IDLE_POSE=0`（手臂自然下垂） |
@@ -1064,6 +1064,15 @@ v3.5.132 修了照顾状态/日记的 Unicode 路径，但启动阶段的包完�
 - **正反实测**：修复后（新壳 `8240388A...`）`valid_ascii`、`valid_cn` 均打印 `Content manifest: verified package hashes`、窗口出现、`PASS=True`；`corrupt_cn` 打印 `Content manifest: FAIL (content.json model sha mismatch)`，不创建窗口、退出码 1、`PASS=True`，fail-open 关闭。关键旧回归 11 项 `PASS=True`：`reg_care_explicit_cn_v3633`、`reg_care_explicit_unicode_v3633`、`reg_care_explicit_unicode_reload_v3633`、`reg_care_appdata_unicode_v3633`（v3.5.132）、`reg_cn_package_cn_othercwd_v3633`（v3.5.131，`PROBE_WAIT=8`）、`reg_unicode_model_inplace_v3633` / `reg_unicode_model_relaunch_v3633`（v3.5.130）、`reg_settings_model_load_fail_v3633`（v3.5.125）、`reg_settings_model_rollback_v3633`（v3.5.126）、`reg_settings_relaunch_broken_v3633` / `reg_settings_relaunch_valid_v3633`（v3.5.127）。
 - **新资产**：壳 `whale3d.exe` `3,826,091 B / 8240388A7A03B745926B6F324B6781F554F5FD23BD800836B2EADBA3CB9798B4`；`wg3d.dll` 仍 `EF7102CF...`；QBan 模型仍 `B8D0FB5E...`；正式包仍不含 `content.json`，仍只有 `whale_girl_qban.wgm` 一个模型。
 - **边界**：正式 QBan 发布包没有 `content.json`，中文目录清单校验只在临时副本验证；临时副本额外把 `assets/2d_bridge` 复制到 `3d/assets/2d_bridge` 供清单引用，未改正式包结构；未重测设置窗淡入淡出数值/组合框等其余旧回归（本轮只改启动清单读取，不涉及这些逻辑）；未改 `--shot` 等测试输出路径；代码签名仍为未签名；旧 v66/0.97 成人线仅归档。
+
+## 设置窗打开期间打盹倒计时照常到点自动醒（v3.5.147-qban）
+
+设置窗非模态化后主循环继续运行，打盹/躺睡的 `Nap: off reason=timer` 计时没有检查设置窗是否打开。用户打盹后打开设置窗编辑设置，倒计时到点仍会在设置窗背后自动醒来并播放 0.28 秒坐姿缓出，关闭设置窗后宠物已经醒了；旧模态循环时代主循环冻结，计时不会在设置期间流逝。
+
+- **缺陷（实测，v3.5.146 壳 `4BFA53E3...`）**：新增 `_probe_settings_nap_timer_v3647.py`，以 `WHALE3D_NAP_SECONDS=3` 启动并通过 `WM_COMMAND 1025` 开始坐姿打盹；`Nap: on duration=3.0s` 后约 0.4 秒打开设置窗并保持 4.2 秒。基线在设置窗仍打开时记录 `Nap: off reason=timer elapsed=3.0s poseOut=blend`，关闭设置窗后不再有计时唤醒；`nap_does_not_timeout_while_settings_open=False`、`nap_resumes_and_times_out_after_close=False`、`PASS=False`。基线摘要 `actions\probe_nap_timer_settings_base_v3647.summary.txt`。
+- **修复**：`main.cpp` 新增 `float napSettingsHold = 0.0f;`，在坐姿打盹与躺睡两个开始分支清零；每帧 `if (napping && ui.settingsOpen()) napSettingsHold += dt;`，计时条件改为 `(t - napStart - napSettingsHold) >= napDuration`。这样设置窗打开期间倒计时冻结，关闭后按剩余时间继续。备份 `main.cpp.bak_v3647`（`8397F041...`）；本版只改 `main.cpp`。
+- **正反实测（新壳 `83202735...`）**：同一探针设置窗保持打开 4.2 秒期间没有 `Nap: off`，关闭设置窗后按剩余时间触发 `Nap: off reason=timer elapsed=7.3s poseOut=blend`（`elapsed` 为含 4.2 秒暂停的墙钟时间），`nap_started=True`、`settings_still_open_during_hold=True`、`nap_does_not_timeout_while_settings_open=True`、`nap_resumes_and_times_out_after_close=True`、`PASS=True`（`actions\probe_nap_timer_settings_fixed_v3647.summary.txt`）。回归：v3.5.87 打盹裁剪与设置窗应用（`PASS=True`，`Nap: off reason=tray` 手动唤醒仍工作）、v3.5.146 设置窗跳过启动问好、v3.5.145 设置窗环境动作暂停、v3.5.144 设置窗自动漫步暂停、v3.5.143 同名外部模型、v3.5.140 设置窗托盘退出全 `PASS=True`；`action_e2e.py` 退出 0（`actions\action_e2e_v3647.txt`）。
+- **边界**：只暂停打盹/躺睡的自动醒计时，不冻结主循环、不改变呼吸/轻微晃动/Zzz 描画，也不改变手动唤醒（点击/托盘/照顾/拖动/主动作）；探针只实测坐姿打盹（`Nap:`），躺睡与坐姿共用同一 `napping`/`napStart` 路径但未单独测量；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 ## 设置窗打开期间仍触发启动 4 秒自动问好（v3.5.146-qban）
 
@@ -2108,6 +2117,7 @@ Copy-Item build\qban_v1\whale_girl_qban.wgm 3d\assets\models\whale_girl_qban.wgm
 - v3.5.144 设置窗打开期间暂停自动漫步：`shell_ui.h` 增加 `settingsOpen()`，`main.cpp` 的 `wander.step(...)` 暂停条件加入 `ui.settingsOpen()`；基线设置窗打开后 1.2 秒仍走 `111 px`、无暂停日志 `PASS=False`；修复后同场景位移 `0 px`，日志 `wander: paused=1 enabled=1`，关闭后 `paused=0` 且恢复行走 `72 px`，外部模型/下拉重扫/托盘退出回归全 PASS
 - v3.5.145 设置窗打开期间暂停环境微动作：`main.cpp` 增加 `settingsHold = ui.settingsOpen()`，环境状态机 `busy`、环境张望失效与环境微笑取消均纳入；基线设置窗打开后 2.5 秒仍触发 3 条 `Ambient:`（张望/小开心/张望）`PASS=False`；修复后同场景 0 条，关闭后恢复 2 条，设置窗漫步暂停与外部模型/重扫/托盘退出回归全 PASS
 - v3.5.146 设置窗打开期间跳过启动自动问好：`main.cpp` 启动问好分支新增 `ui.settingsOpen()` 跳过并记 `Wave: greeting skipped (settings)`，已播放的启动挥手则记 `Wave: cancelled (settings)`；基线设置窗保持打开时仍 `Wave: triggered by greeting` `PASS=False`；修复后只记跳过、关闭后不补发，正常启动问候与 DND 取消问好回归均 PASS
+- v3.5.147 设置窗打开期间暂停打盹自动醒计时：`main.cpp` 新增 `napSettingsHold`，每帧把设置窗打开时长累加并从打盹计时条件扣除；基线 `WHALE3D_NAP_SECONDS=3` 设置窗打开 4.2 秒内仍 `Nap: off reason=timer elapsed=3.0s` `PASS=False`；修复后设置窗期间无自动醒，关闭后 `elapsed=7.3s` 按剩余时间醒，打盹裁剪/问候/环境/漫步/外部模型/托盘退出回归全 PASS
 - v3.5.29 睡眠注视边界修复：坐姿打盹与躺睡期间鼠标移入窗口或残留环境注视不再让头部跟随转动，唤醒后恢复
 - v3.5.28 转圈/跳跃×漫步边界修复：自动漫步开启时点「转个圈」或「蹦一下」，主动作整段暂停自动漫步并淡出步态，窗口保持原地，结束后恢复行走
 - 性能与系统负载：修复前 CPU 占用 100% 时单实例 15 秒采样 fps 仅 12.6–25.9（均 19.9）；壳加入 `ABOVE_NORMAL` 优先级后同一负载下 15 秒采样为 24.8–30.0（均 29.5）；整机负载 37%→80% 时 33 秒复测 30 个采样均值 29.54（仅 1 次瞬时 18.6）；空闲时可达 28.3–30.9。常驻占用约单核 13%、稳态内存约 78–79 MB（启动问好粒子首次出现时瞬时约 86–90 MB，之后会回落到 78.6 MB，非持续泄漏）；多开实例仍会分摊帧率

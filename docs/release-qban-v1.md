@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.146-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.147-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间仍触发启动 4 秒自动问好：启动问好分支新增设置窗检查，设置窗打开时跳过本次并消费一次性标志（关闭后不补发）；已在播放的启动挥手则取消。只改壳 `whale3d.exe`（`3,841,240 B / 4BFA53E3...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间打盹倒计时照常到点自动醒：设置窗打开期间冻结打盹/躺睡自动醒计时，关闭后按剩余时间继续，不再在设置窗背后醒来。只改壳 `whale3d.exe`（`3,842,264 B / 83202735...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,458,021 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`51a0615de0b9f60ed6dd2c474491ea07c604744950dba6d91235ad55d18233db`
+- 文件：`WhaleGirlQBan_v1.zip`（9,459,249 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`86e34b3af797c8aa7bc76f94eb94aba9454d610912d95e5eb8bca224769d76c5`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 51A0615DE0B9F60ED6DD2C474491EA07C604744950DBA6D91235AD55D18233DB
+# 输出应为 86E34B3AF797C8AA7BC76F94EB94ABA9454D610912D95E5EB8BCA224769D76C5
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.145-qban` 的变化
+## 相对 `v3.5.146-qban` 的变化
 
-- **设置窗打开期间仍触发启动 4 秒自动问好（改 `main.cpp`）**：一次性启动问好分支只检查打盹、空投、转圈/跳跃、唤醒缓出、拖拽、低打扰和挥手，未检查设置窗；设置窗会持有并禁用主宠物窗口。基线探针 `_probe_settings_greeting_skip_v3646.py` 按真实单实例启动，在约 `3.14 s` 打开设置窗并保持到问好点之后，旧壳 `1602FDA8...` 于约 `7.24 s` 记录 `Wave: triggered by greeting`、无跳过日志，`PASS=False`。修复：问好分支新增 `else if (ui.settingsOpen())` 记 `Wave: greeting skipped (settings)` 并消费 `greetPending`；已播放的启动挥手（`waveAutoGreeting`）遇设置窗记 `Wave: cancelled (settings)`。新壳 `4BFA53E3...` 同探针只出现 `Wave: greeting skipped (settings)`，无 `triggered`，关闭设置窗等待 1.6 秒仍不补发，`PASS=True`。正向对照 `_probe_reg_v3606_greet_on.py` 不打开设置窗时正常 `Wave: triggered by greeting` 且后续 `Ambient:` 2 条 `PASS=True`；DND 取消已播放问好回归 `PASS=True`。设置窗回归：v3.5.145 环境微动作暂停、v3.5.144 自动漫步暂停（`dx_settings=0`）、v3.5.143 同名外部模型标签、v3.5.142 外部模型保留路径、v3.5.141 下拉重扫、v3.5.140 托盘退出全 `PASS=True`；`action_e2e.py` 退出 0。备份 `main.cpp.bak_v3646`（`8559EE5B...`）；新资产：zip `9,458,021 B / 51a0615d...`、sidecar 87 B、两份说明 `618,799 B / 7849707F...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：`Wave: cancelled (settings)` 分支未单独用探针命中；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **设置窗打开期间打盹倒计时照常到点自动醒（改 `main.cpp`）**：打盹/躺睡的 `Nap: off reason=timer` 计时未检查设置窗是否打开。基线探针 `_probe_settings_nap_timer_v3647.py` 在旧壳 `4BFA53E3...` 上以 `WHALE3D_NAP_SECONDS=3` 开始坐姿打盹，0.4 秒后打开设置窗并保持 4.2 秒，期间仍记录 `Nap: off reason=timer elapsed=3.0s poseOut=blend`，关闭后不再有计时唤醒，`PASS=False`。修复：`main.cpp` 新增 `napSettingsHold`，坐姿打盹/躺睡开始分支清零；每帧在 `napping && ui.settingsOpen()` 时累加 `dt`，计时条件改为 `(t - napStart - napSettingsHold) >= napDuration`。新壳 `83202735...` 同探针设置窗打开期间无 `Nap: off`，关闭后按剩余时间触发 `Nap: off reason=timer elapsed=7.3s poseOut=blend`，`PASS=True`。备份 `main.cpp.bak_v3647`（`8397F041...`）；回归：v3.5.87 打盹裁剪与设置窗应用（`Nap: off reason=tray` 手动唤醒仍工作）、v3.5.146 设置窗跳过启动问好、v3.5.145 设置窗环境动作暂停、v3.5.144 设置窗自动漫步暂停、v3.5.143 同名外部模型、v3.5.140 设置窗托盘退出全 `PASS=True`，`action_e2e.py` 退出 0。新资产：zip `9,459,249 B / 86e34b3a...`、sidecar 87 B、两份说明 `622,045 B / DC87AA17...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只暂停自动醒计时，不改呼吸/晃动/Zzz 描画与手动唤醒；探针只实测坐姿打盹，躺睡共用同一路径但未单独测；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
