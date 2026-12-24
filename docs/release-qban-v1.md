@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.179-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.180-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_CLIP_FADE` 的 `atof` 直写：基线实测 `abc`/`nan` 静默变成 0 秒硬切、`1abc` 变 1 秒、`1e308` 被钳成 2 秒，均无告警。现在整串有限解析，合法值保持 `[0,2]` 钳制、`0` 硬切、负数恢复默认；非法/非有限值记 `Clip fade: ignored invalid WHALE3D_CLIP_FADE=<raw> (fallback 0.180)` 并保留资产默认 0.18 秒。只改 `hosts/win-shell/main.cpp`，壳 `4,041,534 B / 7FAE3E74...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧剩余 3 个布尔开关：`WHALE3D_DYNAMICS` 原先只有精确 `0` 才关闭（`false`/`off` 仍开启、`0abc`/`abc` 静默开启），`WHALE3D_TOON` 只看首字符（`0abc` 静默关卡通、`false`/`off` 仍开启），`WHALE3D_KEEP_AWAKE` 只要存在就阻止休眠。现在三者都走 `readEnvBool` 整串解析，非法值记 `ignored invalid ... (fallback 1|0)` 并回退默认。只改 `hosts/win-shell/main.cpp`，壳 `4,042,831 B / F11F9DF8...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,559,480 字节；SHA-256 `81071bb7ddbad0db9596c2e0c91e05642ea3ef2ae98bd238c83eda8376292bb9`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,561,509 字节；SHA-256 `9ade862e5a92c1f28a00b2791f1797d6713eaf08422161e664d7ffa8685c2986`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.178-qban` 的变化
+## 相对 `v3.5.179-qban` 的变化
 
-- **`WHALE3D_CLIP_FADE` 整串解析（改 `main.cpp` 模型加载后环境块）**：新增 `_probe_clip_fade_env_v3679.py` 九例：`default`（不设）、`valid_05`、`valid_zero`（硬切）、`valid_negative`（`-1` 恢复默认）、`valid_clamp_1e30`（有限大值钳 2 秒）、`junk_abc`、`junk_1abc`、`nan`、`inf_1e308`，按 `Clip fade:` 日志判定。基线 v3.5.178 壳 `35C4D705...`：五个合法例 PASS；`junk_abc` 静默 `Clip fade: 0.000s (asset default 0.180s)`、`junk_1abc` 静默 `1.000s`、`nan` 静默 `0.000s`、`inf_1e308` 静默 `2.000s`，四例均无告警 FAIL，总 `PASS=False`。修复：`parseFiniteFloatStrict(rawFade, seconds)` 通过才调 `model.setClipFadeSeconds(seconds)` 并保留原日志格式，否则记 `Clip fade: ignored invalid WHALE3D_CLIP_FADE=<raw> (fallback <当前值>)` 并保留资产默认。新壳 `7FAE3E741D92D02335F0FBB51024E433952299C74A61DD53B4942CB0CEB11C20`（`4,041,534 B`，`ws_build_v3679`/`v3679b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3679`（`8DD4DB2E...`，`255,135 B`）。修复后九例全 PASS：`0.5`→0.500s、`0`→0.000s、`-1`→0.180s、`1e30`→2.000s、四例非法均有 `ignored invalid ... (fallback 0.180)` 且无生效行（`actions\fixed_clip_fade_env_v3679.summary.txt`）。回归 22 项：核心 12 项、`reg_fs_tray_keep_v3679`、`reg_ambient_pause_v3679`、`reg_nap_drop_env_v3679`、`reg_maximized_fs_v3679`、`reg_ambient_cadence_v3679`、`reg_nap_pose_env_v3679`、`reg_bool_env_v3679`、`reg_clip_fade_env_v3679` 与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3679.txt`）。新资产：zip `9,559,480 B / 81071BB7...`、sidecar 87 B、两份说明 `750,487 B / FEF36875...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改环境变量解析与告警，`[0,2]` 钳制、`0` 硬切、负数恢复默认、有限大值钳到 2 秒均不变；设置窗过渡输入校验（v3.5.121–v3.5.129）不动；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **剩余布尔开关统一走 `readEnvBool`（改 `main.cpp` 三处）**：新增 `_probe_bool_env2_v3680.py` 十六例（`Dynamics:` 行、`Release toon:` 行、`ignored invalid` 告警）。基线 v3.5.179 壳 `7FAE3E74...`：8 PASS / 8 FAIL、总 `PASS=False`——`dyn_false`/`dyn_off` 仍打印 `Dynamics: on`，`dyn_junk_abc`/`dyn_0abc` 保持开启且无告警，`toon_false`/`toon_off` 仍打印 `Release toon:`，`toon_0abc` 无 `Release toon:` 行且无告警（静默关卡通），`toon_junk_abc` 无告警，`awake_junk_abc` 无告警。修复：`Dynamics`（默认 `true`）、`Toon`（默认 `true`，函数内 `static const bool` 只解析一次并缓存）、`KeepAwake`（默认 `false`）改用已有 `readEnvBool(tag, name, fallback)`；`false`/`off`/`no` 等价关闭，`0abc`/`abc` 记 `<Tag>: ignored invalid <NAME>=<raw> (fallback 1|0)` 并回退默认。新壳 `F11F9DF8D4899FBD889EE7B562569855A3F4EDFCAD70129E5DE68CE8B7281250`（`4,042,831 B`，`ws_build_v3680`/`v3680b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3680`（`416EC877...`，`255,682 B`）。修复后十六例全 PASS（`actions\fixed_bool_env2_v3680.summary.txt`）：`dyn_true`/`dyn_one`/`dyn_junk_abc`/`dyn_0abc` → `Dynamics: on`，`dyn_zero`/`dyn_false`/`dyn_off` → `Dynamics: off`，`toon_zero`/`toon_false`/`toon_off` → 无 `Release toon:`，`toon_0abc`/`toon_junk_abc` → 有该行并各有告警，`awake_junk_abc` → `KeepAwake: ignored invalid WHALE3D_KEEP_AWAKE=abc (fallback 0)`；`awake_zero` 的外部日志无可观测差异（`platform.keepAwake` 不写日志），由代码路径确认从存在即启用改为严格布尔、默认关。回归 22 项：核心 12 项、`reg_fs_tray_keep_v3680`、`reg_ambient_pause_v3680`、`reg_nap_drop_env_v3680`、`reg_maximized_fs_v3680`、`reg_ambient_cadence_v3680`、`reg_nap_pose_env_v3680`、`reg_bool_env_v3680`、`reg_clip_fade_env_v3680` 与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3680.txt`）。新资产：zip `9,561,509 B / 9ADE862E...`、sidecar 87 B、两份说明 `755,284 B / DB9B7A8D...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改环境开关解析与告警，`DYNAMICS=0`/`TOON=0`/`KEEP_AWAKE=1` 行为不变；`WHALE3D_MULTI_INSTANCE` 保留 `atoi==1` 测试约定；`WHALE3D_TEST_DYNAMICS`/`TEST_BOUNDS`/`TEST_DRAG` 等测试/追踪开关仍为存在即启用；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
