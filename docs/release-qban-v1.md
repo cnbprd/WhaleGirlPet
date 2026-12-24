@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.183-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.184-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 4 个运行时/QA 布尔环境变量：`WHALE3D_NO_PRIORITY`/`WHALE3D_IK_PROBE`/`WHALE3D_SYNC_READBACK`/`WHALE3D_NO_SPRITE` 原先只要存在就生效，写 `0`/`false`/`off` 仍会静默跳过优先级提升、开启 IK 探针与同步回读、关闭精灵层。现在改为 `readEnvBool`（默认关），非法值记 `Priority:`/`IK:`/`Readback:`/`Sprite: ignored invalid ... (fallback 0)`。只改 `hosts/win-shell/main.cpp`，壳 `4,043,372 B / 2274E2DB...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 3 个 QA 浮点环境变量：`WHALE3D_CARD_TTL`/`WHALE3D_TEST_SPEAKING`/`WHALE3D_TEST_EMOTION` 原先用 `atof` 前缀解析并静默回退，`500abc` 被当成 500ms、`0.5abc` 被当成 0.5、`abc`/`nan`/`inf` 与越界值无告警，说话日志还会打印 `0.00` 却实际按 1.0 注入。现在改为整串有限浮点解析并校验范围（TTL 200–10000ms、口型 0.01–1.0、情绪 0–1），非法值记 `Card:`/`Test: ignored invalid ... (fallback 5000.000|1.000)`。只改 `hosts/win-shell/main.cpp`，壳 `4,042,860 B / 6EE05AFA...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,565,917 字节；SHA-256 `bab88ce1d93f060672c24679655e796a0b995d4f15420d367a19bef24a2e8c12`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,567,537 字节；SHA-256 `432f24d7af833c5af59bc6376e44cb0d0b3e15d5dd53f970d292bd3e43bf2929`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.182-qban` 的变化
+## 相对 `v3.5.183-qban` 的变化
 
-- **运行时/QA 布尔开关走 `readEnvBool`（改 `main.cpp` 四处）**：新增 `_probe_runtime_flags_v3683.py` 二十六例（读 `Process priority:`、`IK probe ` 行数、`Hit mask: async/sync`、`Sprite layer: ready` 与告警）。基线 v3.5.182 壳 `E62E646C...`：12 PASS / 14 FAIL、`PASS=False`——`prio_zero`/`false`/`off` 无优先级行、`prio_0abc`/`abc` 同样且无告警；`ik_zero`/`false` 仍 14 行 `IK probe`、`ik_abc` 仍 14 行且无告警；`rb_zero`/`false` 仍 `sync`、`rb_abc` 仍 `sync` 且无告警；`sprite_zero`/`false` 无 `Sprite layer: ready`、`sprite_abc` 同样缺失且无告警。修复：`NO_PRIORITY`/`NO_SPRITE`/`SYNC_READBACK` 取反、`IK_PROBE` 直用 `readEnvBool(..., false)`，helper 定义在四处调用之前无需前置声明。新壳 `2274E2DB...`（`4,043,372 B`，两次独立构建同哈希，干净 `HEAD` 副本）；备份 `main.cpp.bak_v3683`（`8A5FA3D2...`，`257,155 B`）。修复后 26/26 全 PASS：`false`/`off`/`0` 恢复优先级行与精灵层、关闭 IK 探针与同步回读，`0abc`/`abc` 带对应 `ignored invalid ... (fallback 0)`，`=1`/`true` 行为不变。回归 22 项核心 12 项与 8 项环境/全屏/计时探针、两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3683.txt`）。新资产：zip `9,565,917 B / bab88ce1...`、sidecar 87 B、两份说明 `769,977 B / E76521EE...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改这 4 个变量；`TEST_DYNAMICS`/`TEST_BOUNDS`/`TEST_DRAG`/`CAM_HEAD` 与其他 `*_TRACE`、`perf_stats.h` 的 `STAT`/`TRACE`/`TRACE_HITCH_MS`、`shell_ui.cpp` 的 `HOSTED`/`SWITCH` 仍存在即启用，不在本版范围；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **QA 浮点环境变量改为整串有限解析与范围校验（改 `main.cpp` 三处）**：新增 `_probe_qa_float_env_v3684.py` 三十一例（`WHALE3D_CARD=expression/happy` 读 `Sprite forced: expression/happy ttl=Nms`；说话读 `Test speaking: level X`；情绪读 `Test emotion: happy @ X`）。基线 v3.5.183 壳 `2274E2DB...`：11 PASS / 20 FAIL、`PASS=False`——`ttl_prefix_500abc` 静默变 500ms，`100`/`12000`/`abc`/`nan`/`inf` 静默回退 5000 无告警；`speak_prefix_05abc` 变 0.50，`abc`/`0`/`nan`/`inf` 日志 0.00、`-1` 日志 -1.00、`2` 日志 2.00，无告警；`emo_prefix_05abc` 变 0.50，`abc`/空后缀/`nan`/`inf` 变 0.00，`-0.5`/`1.5` 分别变 -0.50/1.50，均无告警。修复：`WHALE3D_CARD_TTL` 走既有 `readFiniteEnvFloat("Card", ..., 200, 10000)`；`WHALE3D_TEST_SPEAKING` 走 `readFiniteEnvFloat("Test", ..., 0.01, 1.0)` 并打印有效 level；`WHALE3D_TEST_EMOTION` 的 `:` 后缀用 `parseFiniteFloatStrict` 校验 `[0,1]`，非法时记 `Test: ignored invalid WHALE3D_TEST_EMOTION intensity=<raw> (fallback 1.000)` 并回退 1.0，情绪名照常应用。新壳 `6EE05AFADF30CFA10A91974C22B4835D91F36CFA000982A0C2DCFA1163C6B794`（`4,042,860 B`，两次独立构建同哈希，干净 `HEAD` 副本）；备份 `main.cpp.bak_v3684`（`B52355EB...`，`257,278 B`）。修复后 31/31 全 PASS：`ttl_default`/`4000`/`200`/`10000` 保持 5000/4000/200/10000，其余 TTL 非法值回退 5000 并带 `Card:` 告警；`speak_valid_05`/`1` 保持 0.50/1.00，其余回退 `level 1.00` 并带 `Test:` 告警；`emo_valid_05`/`1`/`0` 保持 0.50/1.00/0.00，其余回退 `@ 1.00` 并带 `Test: ... intensity=` 告警。回归 22 项核心 12 项与 8 项环境/全屏/计时探针、两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3684.txt`）。新资产：zip `9,567,537 B / 432f24d7...`、sidecar 87 B、两份说明 `775,167 B / B3C0BCD3...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改这 3 个变量，合法值及 `happy:0` 语义不变；`TEST_DYNAMICS`/`TEST_BOUNDS`/`TEST_DRAG`/`CAM_HEAD`/`CAM_YAW`/`CAM_RADIUS`、其余 `*_TRACE`、`perf_stats.h` 的 `STAT`/`TRACE`/`TRACE_HITCH_MS`、`shell_ui.cpp` 的 `HOSTED`/`SWITCH` 不在本版范围；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
