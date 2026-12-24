@@ -32,7 +32,19 @@ struct OrbitCamera {
         if (!std::isfinite(dt) || !std::isfinite(wheel)) return;
         const float yawStep = in.axis(keyYawNeg, keyYawPos) * rotateSpeed * dt;
         const float pitchStep = in.axis(keyPitchNeg, keyPitchPos) * rotateSpeed * dt;
-        if (std::isfinite(yawStep)) yaw += yawStep;
+        if (std::isfinite(yawStep)) {
+            // v0.200: a finite yawStep (e.g. 1.8e38 with a huge frame delta)
+            // could still overflow `yaw += yawStep` to Inf, making sin/cos in
+            // eye() NaN. Accumulate in double and wrap to (-pi, pi].
+            const double twoPi = 6.283185307179586476925286766559;
+            const double pi = 3.1415926535897932384626433832795;
+            const double stepMod =
+                std::fmod(static_cast<double>(yawStep), twoPi);
+            double next = std::fmod(static_cast<double>(yaw) + stepMod, twoPi);
+            if (next > pi) next -= twoPi;
+            else if (next <= -pi) next += twoPi;
+            yaw = static_cast<float>(next);
+        }
         if (std::isfinite(pitchStep)) pitch += pitchStep;
         const float pitchLo = std::min(minPitch, maxPitch);
         const float pitchHi = std::max(minPitch, maxPitch);

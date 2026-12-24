@@ -188,6 +188,11 @@ static inline float finiteProjectionTerm(double value) {
 inline Mat4 matOrthographic(float halfHeight, float aspect, float nearZ, float farZ) {
     if (!(halfHeight > 0.0f) || !std::isfinite(halfHeight)) halfHeight = 1.0f;
     if (!(aspect > 0.0f) || !std::isfinite(aspect)) aspect = 1.0f;
+    // v0.200: non-finite clip planes used to make span NaN, bypass the
+    // span != 0 guard and emit a collapsed depth row (m10 = m14 = 0). Use
+    // the same defaults as matPerspective.
+    if (!std::isfinite(nearZ)) nearZ = 0.1f;
+    if (!std::isfinite(farZ)) farZ = 100.0f;
     const double halfWidth = static_cast<double>(halfHeight) *
                              static_cast<double>(aspect);
     const double span = static_cast<double>(farZ) - static_cast<double>(nearZ);
@@ -274,6 +279,13 @@ inline Mat4 matLookAt(const float eye[3], const float center[3], const float up[
     r.m[12] = -(sx * eye[0] + sy * eye[1] + sz * eye[2]);
     r.m[13] = -(ux * eye[0] + uy * eye[1] + uz * eye[2]);
     r.m[14] = (fx * eye[0] + fy * eye[1] + fz * eye[2]);
+    // v0.200: finite but huge eye/center values can pass the basis/finite
+    // checks while the float translation dot overflows to +/-Inf. Return
+    // identity rather than an Inf translation column.
+    if (!std::isfinite(r.m[12]) || !std::isfinite(r.m[13]) ||
+        !std::isfinite(r.m[14])) {
+        return matIdentity();
+    }
     return r;
 }
 
