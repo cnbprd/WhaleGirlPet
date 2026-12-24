@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "0714cdc1980950eaba5f5f8cedfbf77139ad96ae",
-  "source_commit_subject": "v0.198.0: deep bug-audit hardening (glTF matrix/TRS exclusivity, animation matrix target rejection, localBounds overflow, pickJoint NaN hit, negative draw counts)",
-  "source_tag": "v0.198.0",
+  "source_commit": "8a3d6525dff65582b338433990beca42de42777f",
+  "source_commit_subject": "v0.199.0: deep bug-audit hardening (two-bone IK short chain clamp precondition, PingPong tiny-duration phase/event flood, readback in-flight PBO and byte bounds, dynamics schema type, clip layer NONE case)",
+  "source_tag": "v0.199.0",
   "source_branch": "main",
-  "api_version": "0.198.0",
-  "api_version_int": 19800,
+  "api_version": "0.199.0",
+  "api_version_int": 19900,
   "c_abi_version": 1,
-  "built_at": "2026-12-24T23:59:29+08:00",
+  "built_at": "2026-12-25T02:03:45+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4182737,
-    "sha256": "59192195876481B0FB0AC9E81449022076AA84AFD064A7804309C4F6B11668E6"
+    "bytes": 4184273,
+    "sha256": "FCC36DFC92883B23098A75F5232A5020D94BE4FCCCC0773096B3C8A575A56FEB"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 636200,
-    "sha256": "28D4D25F045EE215CA11FA875A750B6CAB21A74C35884D98711924EADDD52332"
+    "sha256": "D42D7ADE6DF009C647F65EA65715FBF388257F4DF592911987A4B4E7F2368526"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
