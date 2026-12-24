@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <utility>
 
 class Runtime {
 public:
@@ -21,6 +22,53 @@ public:
         Runtime rt(60.0);
         rt.clock_ = FixedStep::fromSeconds(step);
         return rt;
+    }
+
+    // ServiceLocator stores raw pointers. The default copy/move operations
+    // copied the map verbatim, leaving InputState pointing at the source
+    // Runtime (or at a dead temporary after withStep without NRVO). Re-register
+    // the destination's own InputState after every copy/move; other services
+    // are still carried along as pointers supplied by the app.
+    Runtime(const Runtime& other)
+        : clock_(other.clock_),
+          input_(other.input_),
+          services_(other.services_),
+          elapsed_(other.elapsed_),
+          ticks_(other.ticks_) {
+        services_.Register<InputState>(&input_);
+    }
+
+    Runtime(Runtime&& other) noexcept
+        : clock_(other.clock_),
+          input_(other.input_),
+          services_(std::move(other.services_)),
+          elapsed_(other.elapsed_),
+          ticks_(other.ticks_) {
+        services_.Register<InputState>(&input_);
+    }
+
+    Runtime& operator=(const Runtime& other) {
+        if (this != &other) {
+            clock_ = other.clock_;
+            input_ = other.input_;
+            services_ = other.services_;
+            elapsed_ = other.elapsed_;
+            ticks_ = other.ticks_;
+            services_.Register<InputState>(&input_);
+        }
+        return *this;
+    }
+
+    Runtime& operator=(Runtime&& other) noexcept {
+        if (this != &other) {
+            clock_ = other.clock_;
+            input_ = other.input_;
+            services_ = std::move(other.services_);
+            elapsed_ = other.elapsed_;
+            ticks_ = other.ticks_;
+            services_.Register<InputState>(&input_);
+        }
+        return *this;
     }
 
     // Modules resolve dependencies here instead of holding a Runtime pointer.

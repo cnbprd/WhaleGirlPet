@@ -25,11 +25,27 @@ struct OrbitCamera {
     // keys: 0/1 = yaw -,/+ ; 2/3 = pitch -,/+ ; wheel = scroll delta
     void update(const InputState& in, float dt, int keyYawNeg, int keyYawPos,
                 int keyPitchNeg, int keyPitchPos, float wheel) {
-        yaw += in.axis(keyYawNeg, keyYawPos) * rotateSpeed * dt;
-        pitch += in.axis(keyPitchNeg, keyPitchPos) * rotateSpeed * dt;
-        pitch = std::clamp(pitch, minPitch, maxPitch);
-        distance -= wheel * zoomSpeed;
-        distance = std::clamp(distance, minDistance, maxDistance);
+        // 0.191: non-finite frame delta or wheel used to poison yaw/pitch/
+        // distance with NaN; inverted or non-finite bounds made std::clamp
+        // violate its precondition. Ignore non-finite input, skip non-finite
+        // steps and clamp to a normalised finite range.
+        if (!std::isfinite(dt) || !std::isfinite(wheel)) return;
+        const float yawStep = in.axis(keyYawNeg, keyYawPos) * rotateSpeed * dt;
+        const float pitchStep = in.axis(keyPitchNeg, keyPitchPos) * rotateSpeed * dt;
+        if (std::isfinite(yawStep)) yaw += yawStep;
+        if (std::isfinite(pitchStep)) pitch += pitchStep;
+        const float pitchLo = std::min(minPitch, maxPitch);
+        const float pitchHi = std::max(minPitch, maxPitch);
+        if (std::isfinite(pitchLo) && std::isfinite(pitchHi)) {
+            pitch = std::clamp(pitch, pitchLo, pitchHi);
+        }
+        const float zoomStep = wheel * zoomSpeed;
+        if (std::isfinite(zoomStep)) distance -= zoomStep;
+        const float distLo = std::min(minDistance, maxDistance);
+        const float distHi = std::max(minDistance, maxDistance);
+        if (std::isfinite(distLo) && std::isfinite(distHi)) {
+            distance = std::clamp(distance, distLo, distHi);
+        }
     }
 
     wg::Vec3 eye() const {

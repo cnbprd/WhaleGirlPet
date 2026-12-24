@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "dcf2198d38344c7c6093721a097dd1fd47a1be58",
-  "source_commit_subject": "v0.192.0: deep bug-audit hardening (quatSlerp/matPerspective/glTF graph/accessor)",
-  "source_tag": "v0.192.0",
+  "source_commit": "ae6dfa8d89759442717c0cb878c523cc4cd7921b",
+  "source_commit_subject": "v0.193.0: deep bug-audit hardening (glTF vertex attribute + morph target accessors)",
+  "source_tag": "v0.193.0",
   "source_branch": "main",
-  "api_version": "0.192.0",
-  "api_version_int": 19200,
+  "api_version": "0.193.0",
+  "api_version_int": 19300,
   "c_abi_version": 1,
-  "built_at": "2026-12-24T10:21:36+08:00",
+  "built_at": "2026-12-24T12:39:53+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4143936,
-    "sha256": "B70CB35D438ABC32056AA8C9CDF2C4C7E1833C45FA9A8D9F79E35E408CCDD6AD"
+    "bytes": 4145472,
+    "sha256": "A40366BF6EB39A67AB06DD1E97F8259D17DD0BB917C2F856F2010FF0A8801E22"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 620364,
-    "sha256": "332CA3CA44982EE557A21CE6DD947D99F0A84D797CE44FC87CAF94557B7FF1E9"
+    "sha256": "14DF538F2A558478FD66C45A9931CBAC75694CE91DD5F6C8C2A479D7D14121F9"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

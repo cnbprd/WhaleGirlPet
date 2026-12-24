@@ -13,6 +13,7 @@
 // each draw would need to be told which camera to use. The scene owns exactly
 // one camera; callers only supply the aspect ratio.
 
+#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <memory>
@@ -84,15 +85,30 @@ struct WG3D_STABLE Camera {
     }
 
     wg::Mat4 projection(float aspect) const {
-        if (aspect <= 0.0f) aspect = 1.0f;
-        const float scale = framingScale > 0.0f ? framingScale : 1.0f;
+        // 0.191: NaN/+Inf aspect, framingScale, fovY and orthoHeight used to
+        // reach matPerspective/matOrthographic and zero or sign-flip the
+        // projection terms. Reject non-finite and out-of-domain values and
+        // fall back to the authored defaults instead of emitting a singular
+        // matrix.
+        if (!(aspect > 0.0f) || !std::isfinite(aspect)) aspect = 1.0f;
+        const float scale =
+            (framingScale > 0.0f && std::isfinite(framingScale)) ? framingScale : 1.0f;
         if (projectionType == ProjectionType::Orthographic) {
-            return wg::matOrthographic(orthoHeight / scale, aspect, nearZ, farZ);
+            const float height =
+                (orthoHeight > 0.0f && std::isfinite(orthoHeight)) ? orthoHeight : 1.15f;
+            return wg::matOrthographic(height / scale, aspect, nearZ, farZ);
         }
+        const float defaultFovY = 35.0f * 3.14159265f / 180.0f;
+        const float fov =
+            (fovY > 0.0f && fovY < 3.14159265f && std::isfinite(fovY)) ? fovY : defaultFovY;
         // Keep both axes on the same scale. matPerspective computes
         // f = 1 / tan(fovy / 2); dividing tan() by scale multiplies both the
         // horizontal and vertical projection terms by scale.
-        const float scaledFovY = 2.0f * std::atan(std::tan(fovY * 0.5f) / scale);
+        float scaledFovY = 2.0f * std::atan(std::tan(fov * 0.5f) / scale);
+        if (!(scaledFovY > 0.0f && scaledFovY < 3.14159265f) ||
+            !std::isfinite(scaledFovY)) {
+            scaledFovY = defaultFovY;
+        }
         return wg::matPerspective(scaledFovY, aspect, nearZ, farZ);
     }
 
@@ -223,8 +239,14 @@ public:    Scene() = default;
     // Remove a node (and its subtree) by name. The scene never owns the
     // renderer, so the caller must release the Model/resource handle after the
     // node is gone. Draw lists are invalidated; the next updateWorld() rebuilds
-    // them from the remaining nodes.
+    // them from the remaining nodes. A camera following a removed node is
+    // detached first so syncFromNode() cannot dereference freed memory.
     bool removeNode(const std::string& name) {
+        SceneNode* target = findIn(root_, name);
+        if (!target) return false;
+        if (camera_.followNode && subtreeContains(*target, camera_.followNode)) {
+            camera_.followNode = nullptr;
+        }
         if (!removeFrom(root_, name)) return false;
         drawList_.clear();
         groups_.clear();
@@ -272,6 +294,15 @@ public:    Scene() = default;
     }
 
 private:
+    static bool subtreeContains(const SceneNode& node, const SceneNode* target) {
+        if (!target) return false;
+        if (&node == target) return true;
+        for (const auto& child : node.children()) {
+            if (subtreeContains(*child, target)) return true;
+        }
+        return false;
+    }
+
     static bool removeFrom(SceneNode& parent, const std::string& name) {
         auto& children = parent.children_;
         for (auto it = children.begin(); it != children.end(); ++it) {
