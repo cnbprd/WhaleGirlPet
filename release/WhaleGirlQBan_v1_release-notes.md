@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.174-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.175-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复低打扰全屏误判：原先只要前台窗口 `GetWindowRect` 覆盖所在显示器矩形就判定全屏并自动隐藏桌宠，但 Windows 标准最大化窗口会把边框外扩约 8 px（典型 1920×1080 为 `[-8,-8,1928,1088]`），于是浏览器/编辑器等任何带标题栏的普通窗口一最大化，桌宠就被误当成全屏应用前台而消失。现在读取 `GetWindowLongPtrW(fg, GWL_STYLE)`，带 `WS_CAPTION` 标题栏的窗口不计为全屏；无边框的全屏应用/游戏/浏览器 F11 仍照旧隐藏并在退出后恢复。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,038,281 B / E8E672CC...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧打盹/躺姿下沉调试旋钮 `WHALE3D_NAP_DROP`：托盘“打盹”（1025 坐姿）与“躺下”（1026 躺姿）两个入口原先都是 `atof` 直写再判断 `<0 || >0.4`，实测 `nan`/`abc` 会静默落成 `dropBase=0.000`（桌宠零下沉），`1e308` 溢出后被静默回退且无告警。现在两个入口统一先置默认 0.160，再用 `readFiniteEnvFloat("Nap", "WHALE3D_NAP_DROP", napBaseDrop, 0.0f, 0.4f)` 整串解析并限幅；非法值记 `Nap: ignored invalid WHALE3D_NAP_DROP=<raw> (fallback 0.160)` 并回退默认，合法 0.25/0.4 边界保持。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,038,281 B / 8D4FCB66...`。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,551,996 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`ed0e35b242459272937a44746692af274c8c801e57c23a7b55f81cbda627ce65`
+- 文件：`WhaleGirlQBan_v1.zip`（9,553,000 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`95b020da3d96d744254dcb0d834cfe5ed0f41053f93de778af8397af66ddb1fc`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 ED0E35B242459272937A44746692AF274C8C801E57C23A7B55F81CBDA627CE65
+# 输出应为 95B020DA3D96D744254DCB0D834CFE5ED0F41053F93DE778AF8397AF66DDB1FC
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.173-qban` 的变化
+## 相对 `v3.5.174-qban` 的变化
 
-- **普通最大化窗口被误判为全屏（改 `main.cpp`）**：新增 `_probe_maximized_fullscreen_v3674.py`。先真实最大化一个标准带标题栏 Tk 窗口，确认 `IsZoomed=True`、`WS_CAPTION` 为真；本机工作区顶部保留 48 px，实际最大化矩形 `[-8,40,1928,1088]` 未越过上边界，探针在恢复正常窗口后用 `SetWindowPos(-8,-8,1936,1096)` 复现典型机器上的最大化外扩矩形 `[-8,-8,1928,1088]` 并置前台。基线 v3.5.173 壳 `07B05011...`：日志出现 `LowDisturb: fullscreen=1 class=TkTopLevel pid=...`、`IsWindowVisible(pet)=False`、`captioned_window_not_treated_as_fullscreen=False`，总 `PASS=False`。修复：全屏判定前加 `const LONG_PTR style = GetWindowLongPtrW(fg, GWL_STYLE); const bool captioned = (style & WS_CAPTION) == WS_CAPTION; fs = !captioned && rect covers monitor;`。新壳 `E8E672CCD853D18EF1202D127024D5F4DFEBEA68BF6E0ED6A5035B3D43DCEAD3`（`4,038,281 B`，`ws_build_v3674`/`v3674b` 同哈希，基于 `HEAD` 的干净副本）；备份 `main.cpp.bak_v3674`（`D6BA8E42...`，`251,524 B`）。修复后：带标题栏且覆盖显示器的窗口前台停留 1.6 s 无 `fullscreen=1`、桌宠保持可见；随后无边框整屏窗口仍记录 `fullscreen=1`、隐藏桌宠、关闭后 `fullscreen=0` 并恢复，`PASS=True`（`actions\fixed_maximized_fullscreen_v3674.summary.txt`）。回归：核心 12 项（含 `reg_settings_nap_timer_v3674`）全 PASS/退出 0，`reg_fs_tray_keep_v3674` PASS；`_probe_fullscreen_overlay_v3656.py` 的 `fullscreen=1/0` 与桌宠/卡面隐藏恢复 6 项核心信号全 True，仅 `backdrop_foreground_fullscreen=False` 致脚本总 PASS=False，基线同脚本同为 False（venv 启动器 PID 与 Tk 窗口 PID 不同，属探针 harness 口径）；`_probe_fullscreen_restore_focus_v3614.py` 基线与修复版同样因前台被 Chrome 抢走而失败，非本版引入。新资产：zip `9,551,996 B / ED0E35B2...`、sidecar 87 B、两份说明 `729,151 B / F5E01ED8...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只排除带 `WS_CAPTION` 的普通窗口，不改轮询节奏、隐藏恢复与托盘保留逻辑；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 金币夹紧未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`WHALE3D_NAP_DROP` 的 `atof` 直写（改 `main.cpp` 两处入口）**：新增 `_probe_nap_drop_env_v3675.py`，六例：合法 `0.25`（坐姿 1025）、`nan`（坐姿）、`abc`（坐姿）、`1e308`（坐姿）、`nan`（躺姿 1026）、合法上界 `0.4`（躺姿）；启动 `MULTI_INSTANCE=1`、`GREET/AMBIENT/LOWDISTURB/WANDER/DYNAMICS/CARE=0`、`WHALE3D_NAP_SECONDS=30`，`Hit mask ready` 后发 `WM_COMMAND 1025/1026`，读 `NapPose: sit|lie ... dropBase=...` 与 `Nap: ignored invalid WHALE3D_NAP_DROP=...`。基线 v3.5.174 壳 `E8E672CC...`：`valid_sit_025` `dropBase=0.250`、`max_lie_04` `dropBase=0.400` 通过；`nan_sit`、`junk_sit_abc`、`nan_lie` 均静默 `dropBase=0.000` 无告警；`inf_sit_1e308` `dropBase=0.160` 但无告警，总 `PASS=False`。修复：两个入口都改为 `napBaseDrop = 0.16f; readFiniteEnvFloat("Nap", "WHALE3D_NAP_DROP", napBaseDrop, 0.0f, 0.4f);`。新壳 `8D4FCB66F7ACDB32F4A13844786E13362A7CF3958768DDAE5B6880EABBBAD49D`（`4,038,281 B`，`ws_build_v3675`/`v3675b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3675`（`466F6DF6...`，`252,276 B`）。修复后：`valid_sit_025` `0.250`、`max_lie_04` `0.400` 保持且无告警；`nan_sit`/`junk_sit_abc`/`inf_sit_1e308`/`nan_lie` 均回退 `dropBase=0.160` 并各出现 `Nap: ignored invalid WHALE3D_NAP_DROP=<raw> (fallback 0.160)`，六例全 PASS（`actions\fixed_nap_drop_env_v3675.summary.txt`）。回归：核心 12 项（含 `reg_settings_nap_timer_v3675`）与 `reg_fs_tray_keep_v3675` PASS，上一版 `_probe_maximized_fullscreen_v3674.py` 复跑 `PASS=True`；`_probe_fullscreen_overlay_v3656.py` 与 `_probe_fullscreen_restore_focus_v3614.py` 仍为上一轮已用 v3.5.173 基线壳复现的既有环境 flake（`backdrop_foreground_fullscreen=False`、`fg_target_before=False`），非本版引入。新资产：zip `9,553,000 B / 95B020DA...`、sidecar 87 B、两份说明 `732,936 B / B7BC76CC...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 `WHALE3D_NAP_DROP` 的解析与告警，不改变默认 0.16 与合法范围 `[0, 0.4]` 的下沉曲线；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 金币夹紧未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
