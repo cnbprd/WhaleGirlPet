@@ -4,8 +4,8 @@
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,544,999 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`e2b43979dc904ead04acaf442d83683c632163bc2a0d75e13148bbfdc9268689`
+- 文件：`WhaleGirlQBan_v1.zip`（9,545,141 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`33ff3cdce6775976c483f77a83a2dae3fe93d6e8f8caefc3371d0d3d1d042c87`
 - 校验（Windows PowerShell）：
 
 ```powershell
@@ -23,7 +23,7 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 ## 相对 `v3.5.168-qban` 的变化
 
-- **无效描边宽度环境变量静默关掉 1 px 描边（改 `main.cpp`）**：新增 `_probe_toon_outline_nan_v3669.py`（150×220、`#232a38` 背景，默认/`nan`/`abc`/`1e30` 四例）。基线 v3.5.168 壳 `D9317FD5...`：默认 `outlinePx=1.00`，`nan` 与 `abc` 都输出 `outlinePx=0.00` 且无 invalid 日志，与默认帧差异 `mean_abs_luma 2.893`/`2.956`（`5.312%`/`5.488%` 像素），`PASS=False`；本机 MinGW 的 `atof("nan")` 返回 0，实测是描边被静默关闭，不是整个 Toon 预设被引擎拒绝。修复：新增 `parseFiniteFloatStrict()`，用 `std::strtod` 全串解析（允许首尾空白，拒绝空串、多余字符、`nan`/`inf`、非有限值与转 `float` 溢出）；失败记 `ignored invalid ... (fallback 1.00)` 并保留默认 1.00，成功仍夹紧 `0..4`。新壳 `A8AD6B0B3EBB97E9CE1009354AB77A326CF907233BEFBCEBC83035CA0E6C873D`（`4,039,228 B`）：`nan`/`abc` 均回退 `outlinePx=1.00` 并记 invalid 行，与默认帧差异降到 `0.723`/`0.338`（`1.791%`/`0.806%`，截帧时刻 idle 姿态差异）；`1e30` 仍 `4.00`；四项 `PASS=True`（`actions\fixed_toon_outline_nan_v3669.summary.txt`）。既有 `_test_toon_default_verify.py` 退出 0（深/浅/中默认 `1.00`、`OUTLINE_PX=0` 为 `0.00`、`TOON=0` 无 Toon 行、450×660 默认 `1.00`）。备份 `main.cpp.bak_v3669`（`4367601BDEC3E4098F6168BC0D0E79A89FF1026C480AB0F2F645D9FBB76891F4`，`249,273 B`）。构建仍从 `hosts/win-shell` 副本并把 `pet_care.h` 还原为 `HEAD`，未带入并行工作区未提交的金币改动。回归：`reg_future_day_v3669`、`reg_cooldown_pat_v3669`、`reg_dnd_atomic_v3669`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3669`、`reg_savedat_v3669`、`reg_drag_capture_v3669`、`fixed_reg_env_v3669`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0（`actions\regress_v3669.txt`）。新资产：zip `9,544,999 B / E2B43979...`、sidecar 87 B、两份说明 `707,603 B`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只修 `WHALE3D_TOON_OUTLINE_PX` 的解析，其它环境变量逻辑未动；未改 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **无效描边宽度环境变量静默关掉 1 px 描边（改 `main.cpp`）**：新增 `_probe_toon_outline_nan_v3669.py`（150×220、`#232a38` 背景，默认/`nan`/`abc`/`1e30` 四例）。基线 v3.5.168 壳 `D9317FD5...`：默认 `outlinePx=1.00`，`nan` 与 `abc` 都输出 `outlinePx=0.00` 且无 invalid 日志，两轮与默认帧差异 `mean_abs_luma 2.893–3.968`/`2.956–4.852`（`5.312%–7.042%`/`5.488%–8.139%` 像素），`PASS=False`；本机 MinGW 的 `atof("nan")` 返回 0，实测是描边被静默关闭，不是整个 Toon 预设被引擎拒绝。修复：新增 `parseFiniteFloatStrict()`，用 `std::strtod` 全串解析（允许首尾空白，拒绝空串、多余字符、`nan`/`inf`、非有限值与转 `float` 溢出）；失败记 `ignored invalid ... (fallback 1.00)` 并保留默认 1.00，成功仍夹紧 `0..4`。新壳 `A8AD6B0B3EBB97E9CE1009354AB77A326CF907233BEFBCEBC83035CA0E6C873D`（`4,039,228 B`）：`nan`/`abc` 均回退 `outlinePx=1.00` 并记 invalid 行，两轮与默认帧差异降到 `0.723–1.086`/`0.338–1.559`（`1.791%–2.461%`/`0.806%–3.342%`，截帧时刻 idle 姿态差异；探针阈值 `mean<2.2` 且差异像素 `<5.0%`）；`1e30` 仍 `4.00`；四项 `PASS=True`（`actions\fixed_toon_outline_nan_v3669.summary.txt`）。既有 `_test_toon_default_verify.py` 退出 0（深/浅/中默认 `1.00`、`OUTLINE_PX=0` 为 `0.00`、`TOON=0` 无 Toon 行、450×660 默认 `1.00`）。备份 `main.cpp.bak_v3669`（`4367601BDEC3E4098F6168BC0D0E79A89FF1026C480AB0F2F645D9FBB76891F4`，`249,273 B`）。构建仍从 `hosts/win-shell` 副本并把 `pet_care.h` 还原为 `HEAD`，未带入并行工作区未提交的金币改动。回归：`reg_future_day_v3669`、`reg_cooldown_pat_v3669`、`reg_dnd_atomic_v3669`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3669`、`reg_savedat_v3669`、`reg_drag_capture_v3669`、`fixed_reg_env_v3669`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0（`actions\regress_v3669.txt`）。新资产：zip `9,545,141 B / E2B43979...`、sidecar 87 B、两份说明 `707,831 B`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只修 `WHALE3D_TOON_OUTLINE_PX` 的解析，其它环境变量逻辑未动；未改 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 

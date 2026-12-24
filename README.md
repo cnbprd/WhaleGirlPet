@@ -2,7 +2,7 @@
 
 > 住在 Windows 桌面上的 3D 鲸鱼娘。透明、置顶、可点击穿透；会走、会打工、会聊天。
 
-> **项目状态（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.169-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.169-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,544,999 字节，约 9.54 MB，**未签名**，先核对 `.sha256`）；本版修复描边宽度环境变量解析问题：`WHALE3D_TOON_OUTLINE_PX` 为空、`abc`、`nan` 等非数字值时，旧实现用 `atof` 静默解析成 0，导致 Q版默认 1 px 描边消失；现在严格解析，非法值记录 `ignored invalid` 并回退默认 1.00，合法的 0 仍可关闭描边、`1e30` 仍夹到 4.00；正反探针、既有 Toon 对照与旧回归全过。
+> **项目状态（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.169-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.169-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,545,141 字节，约 9.54 MB，**未签名**，先核对 `.sha256`）；本版修复描边宽度环境变量解析问题：`WHALE3D_TOON_OUTLINE_PX` 为空、`abc`、`nan` 等非数字值时，旧实现用 `atof` 静默解析成 0，导致 Q版默认 1 px 描边消失；现在严格解析，非法值记录 `ignored invalid` 并回退默认 1.00，合法的 0 仍可关闭描边、`1e30` 仍夹到 4.00；正反探针、既有 Toon 对照与旧回归全过。
 
 > **分支与许可（2026-12-15）**：`main` 是 **MIT 历史归档分支**（停在 `v3.3.1-toon-dual`，代码按 MIT）；新版本在 `feat/v3.3-observe` 及后续 Release，代码按 PolyForm Noncommercial 1.0.0。旧 MIT 副本无法收回，版本分界与允许/禁止用途见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)，MIT 原文保留在 [`LICENSE-MIT`](LICENSE-MIT)。
 
@@ -51,8 +51,8 @@
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,544,999 字节，13 个文件 + 目录条目（含 content.json）；内含 `3d\whale3d.exe`、`3d\wg3d.dll` 0.168.0、Q版模型、演示素材与 `Q版说明.md`）；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `e2b43979dc904ead04acaf442d83683c632163bc2a0d75e13148bbfdc9268689`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,545,141 字节，13 个文件 + 目录条目（含 content.json）；内含 `3d\whale3d.exe`、`3d\wg3d.dll` 0.168.0、Q版模型、演示素材与 `Q版说明.md`）；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `33ff3cdce6775976c483f77a83a2dae3fe93d6e8f8caefc3371d0d3d1d042c87`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**，SmartScreen 可能提示“未知发布者”；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。完整说明、已知限制与验证证据见 [`Q版说明.md`](Q版说明.md)，发布说明见 [`docs/release-qban-v1.md`](docs/release-qban-v1.md)。旧 `v3.4.3-test`（女仆比例测试线）仅作历史预发布保留。
 
