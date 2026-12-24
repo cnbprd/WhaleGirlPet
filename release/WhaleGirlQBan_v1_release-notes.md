@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.154-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.155-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复宠物日记跨天丢失：桌宠跨午夜继续运行或带着昨天的存档在今天启动时，`ensureDay()` 直接清零当天计数、日记又只在退出时写当天一行，导致前一天完整的喂食/洗澡/玩球/打工/摸头记录消失，当天还被写成“安静地陪着主人，没有打扰”。现在日期变化前先快照前一天并在运行中立即写入；写日记按日期排序、去重并保留最新 30 天。只改壳 `whale3d.exe`（`3,862,101 B / 2B037FA7...`）的 `pet_care.h` 与 `main.cpp`，模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复跨天日记写入失败时逐帧重试刷日志的问题：v3.5.154 在 `writeDiary()` 失败时保留待写队列，但主循环每帧检查待写队列并立即重试，日记路径持续不可写时约 30 次/秒输出 `Care: diary day rollover FAIL` 并反复尝试写文件。现在失败后进入 60 秒退避，只在计时器归零时重试一次；正常跨天仍当帧立即写入。只改壳 `whale3d.exe`（`3,861,589 B / 7456F22F...`）的 `main.cpp`，模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,475,251 字节，约 9.48 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`10865f4cc9e62ea5b590be48273629fa07d5aeae27cd269218788c131fd08a4c`
+- 文件：`WhaleGirlQBan_v1.zip`（9,476,679 字节，约 9.48 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`a5429ef5a0cc567220aedd299c9c18af4ee4bf6aa4c345cf74783a854f9d9023`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 10865F4CC9E62EA5B590BE48273629FA07D5AEAE27CD269218788C131FD08A4C
+# 输出应为 A5429EF5A0CC567220AEDD299C9C18AF4EE4BF6AA4C345CF74783A854F9D9023
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.153-qban` 的变化
+## 相对 `v3.5.154-qban` 的变化
 
-- **跨天运行时前一天宠物日记丢失、旧日记未排序去重（改 `pet_care.h` + `main.cpp`）**：新增 `_probe_diary_rollover_v3654.py`，预写 `day=前一天`、`dayFeed=3/dayClean=2/dayPlay=1/dayWork=1/dayPat=4`、`personality=1`（黏人精）、`level=2` 的 care 存档，以 `MULTI_INSTANCE=0` 正常加载并退出。基线 v3.5.153 壳 `CB291CB9...`：运行中日记为空；退出后只有 `2026-12-24 ...今天安静地陪着主人，没有打扰...` 一行，`2026-12-23` 行完全缺失，`yesterday_diary_preserved=False`、`PASS=False`。修复：`ensureDay()` 在日期变化且旧 `day` 非空时先 `finishedDiaryLines_.push_back(diaryLine())` 快照前一天（含计数、性格、等级与当时数值）再清零并换日；`writeDiary()` 合并已完成日与当天，同日期原位替换、重复日期折叠、按日期前缀 `stable_sort`、保留最新 30 行，写成功后才清空待写队列；`main.cpp` 在 `care.tick(dt)` 后检测 `hasPendingFinishedDays()` 立即落盘并记 `Care: diary day rollover ok/FAIL`，退出仍写当天最终行。新壳 `2B037FA7...`（`3,862,101 B`）同探针：运行中即写出两行，昨天行保留 `喂食3次、洗澡2次、玩球1次、打工1次、摸头4次。性格：黏人精；结束时 Lv.2...`，`yesterday_diary_preserved=True`、`today_diary_present=True`、`rollover_flushed_while_running=True`、`PASS=True`。新增 `_probe_diary_order_cap_v3654.py`（预置 31 条旧日记含过期今天行）修复后恰 30 行、日期严格递增、昨天行带计数、今天行替换无重复、最旧两条被裁，5 项全 True `PASS=True`。备份 `pet_care.h.bak_v3654`（`76786806...`，`19,105 B`）与 `main.cpp.bak_v3654`（`315D7C83...`，`239,453 B`）。回归：v3.5.132 Unicode care、v3.5.137 care/日记失败上报 blocked+ok、v3.5.153 最小化恢复、v3.5.152 隐藏渲染跳过/卡面 overlay、v3.5.151 隐藏安静全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,475,251 B / 10865F4C...`、sidecar 87 B、两份说明 `652,684 B / B57E767B...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：跨天由预置昨天日期存档触发（同一 `ensureDay()` 路径），未改系统时钟实测真实午夜；未测连续跨多天；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **跨天日记写入失败后逐帧重试刷日志（改 `main.cpp`）**：新增 `_probe_diary_fail_flood_v3655.py`，预写 `day=前一天`、计数 `喂食3次、洗澡2次、玩球1次、打工1次、摸头4次` 的 care 存档，把 `WHALE3D_DIARY_FILE` 指向已存在目录令 `writeDiary()` 失败，4 秒窗口统计 `Care: diary day rollover FAIL`。基线 v3.5.154 壳 `2B037FA7...`：4 秒 **116 条** FAIL、`fails_total=116`，`rollover_fail_not_flooded=False`、`exactly_one_fail_before_path_repair=False`、`PASS=False`。修复：`main.cpp` 新增 `diaryRetryTimer = 0.0f`，`care.tick(dt)` 后仅当 `hasPendingFinishedDays()` 为真时才处理：计时器 >0 按 `dt` 递减，归零才调用 `writeDiary()`；失败置 `60.0f` 秒，成功由 `writeDiary()` 清空队列；退出路径仍尝试写一次并明确记录 `Care: diary FAIL`。新壳 `7456F22F...`（`3,861,589 B`）同探针：4 秒窗口 `fails_in_4s_window=1`、`fails_total=1`；把目录换成普通文件后约 60 秒退避到期写出 `Care: diary day rollover ok`（`recover_elapsed_s=57.1`），日记含昨天完整计数行与今天行，5 项断言全 True `PASS=True`。备份 `main.cpp.bak_v3655`（`51D88BC8...`，`239,857 B`）。回归：v3.5.154 跨天日记保留与排序/去重/30 天上限探针 `PASS=True`；v3.5.132 Unicode care、v3.5.137 care/日记失败上报 blocked+ok、v3.5.153 最小化恢复、v3.5.152 隐藏渲染跳过/卡面 overlay、v3.5.151 隐藏安静全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,476,679 B / A5429EF5...`、sidecar 87 B、两份说明 `656,542 B / 99FC33B2...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：失败场景用目录占位后替换普通文件模拟；未覆盖真实磁盘满/权限拒绝；若路径持续不可写时退出，前一天行仍会丢失且退出日志明确 `Care: diary FAIL`；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
