@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.163-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.164-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复未来日期污染宠物日记的问题：v3.5.161 起 `care_state.txt` 的 `day=` 只接受真实 YYYY-MM-DD，但 `2099-01-01` 这类格式合法却晚于当天的未来日期仍会通过，被 `ensureDay()` 快照成未来日记行；当日记已有 30 天真实记录时，它还会把最早的真实日期挤出 30 天上限。现在 `PetCare::load()` 额外要求 `day <= 当天`，未来日期直接丢弃。只改 `pet_care.h`，壳 `whale3d.exe` 变为 `4,029,865 B / D33A67B1...`；模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复拖拽边界问题：左键拖拽时窗口按全局鼠标位移移动，没有任何屏幕范围钳制；而 Q版 450×450 窗口左侧约 110 px 是命中掩码透明/点击穿透区。把宠物拖到最右侧显示器外沿再松手，窗口只剩约 111 px 在屏内（几乎全是透明边），鼠标点不到宠物本体，托盘“显示窗口”又只切换可见性不重置位置，用户只能重启。现在左键松手时按窗口所在显示器工作区钳制位置，每轴至少保留 40%（最低 96 px）可见，并输出 `drag: clamped window ...` 日志。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,031,065 B / EDE57753...`；`pet_care.h`、模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,534,566 字节，约 9.53 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`b116bd9b4b0d99090eec159657165f53d64dd1a674c122e612f2ce9242aa7a51`
+- 文件：`WhaleGirlQBan_v1.zip`（9,536,581 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`470ef9700edc2bfedeffb36cade81c9658f1cf50996c7d95188a54c08dec0610`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 B116BD9B4B0D99090EEC159657165F53D64DD1A674C122E612F2CE9242AA7A51
+# 输出应为 470EF9700EDC2BFEDEFFB36CADE81C9658F1CF50996C7D95188A54C08DEC0610
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.162-qban` 的变化
+## 相对 `v3.5.163-qban` 的变化
 
-- **未来日期 `day=` 注入未来日记行并挤掉真实历史（改 `pet_care.h`）**：新增 `_probe_future_day_v3663.py`。`future_empty`：空日记 + `day=2099-01-01` 与五项互动计数；`future_cap`：预置 30 天真实日记（2026-11-25 至 2026-12-24）+ 同样状态。基线 v3.5.162 壳 `FBB418F4...`：`future_empty` 退出写出 `['2026-12-24', '2099-01-01']` 两行；`future_cap` 30 行中 `2026-11-25` 被挤掉、末尾多出 `2099-01-01`，`PASS=False`。修复：`load()` 循环前取 `today = todayStr()`，新增 `validDay = [&today](const std::string& s) { return isValidDayString(s) && s <= today; }`，`day=` 读取改为 `validDay(val) ? val : std::string()`；YYYY-MM-DD 补零后按文本比较，晚于当天即丢弃。新壳 `D33A67B1...`（`4,029,865 B`）：`future_empty` 只剩 `['2026-12-24']`，`future_cap` 30 个真实日期全部保留、无未来行、无重复，两例 `PASS=True`。备份 `pet_care.h.bak_v3663`（`4E950082...`，`26,232 B`）。回归：`reg_corrupt_day_v3663` `PASS=True`、`reg_corrupt_care_v3663` `PASS=True`（`saved_level=1/exp=6`）、`reg_cooldown_stamp_v3663` `PASS=True`（`huge_future`/`clock_rollback` 成功、`recent_valid` 仍拒 `13.1s`/`28.1s`）、`reg_cooldown_pat_v3663` `PASS=True`（真实点头 `mood=54 (+4)`）、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3663`、`reg_dnd_atomic_v3663`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0。新资产：zip `9,534,566 B / B116BD9B...`、sidecar 87 B、两份说明 `688,545 B / 59472874...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：未来日期判定为 `day > 本机当天`（无宽限）；系统时钟回拨后旧的“未来日”会被丢弃并清零当日计数；`savedAt` 仍未做范围校验；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **拖到屏幕外沿后只剩透明边且无法拉回（改 `main.cpp`）**：新增 `_probe_drag_offscreen_v3664.py`（真实鼠标）。窗口先放主屏 `(240,180)`，抓住左缘不透明处 `(+110,+280)` 一直拖到虚拟桌面右缘 `x=3359`（本机跨到右侧副屏）再松手。基线 v3.5.163 壳 `D33A67B1...`：窗口落在副屏工作区 `[1920,48,3360,900]` 内仅 `111 px` 宽（`24.67%`），低于 40% 门槛，`PASS=False`。修复：左键松手时取窗口位置/尺寸与 `SDL_GetDisplayForWindow`（为 0 回退 `SDL_GetPrimaryDisplay`）的 `SDL_GetDisplayUsableBounds` 工作区，每轴按 `keep = min(max(96, size*2/5), usable/2)` 钳制（`minPos = lo - size + keep`，`maxPos = hi - keep`），越界才 `SDL_SetWindowPosition` 并写 `drag: clamped window %d,%d -> %d,%d (keep %d,%d)`。新壳 `EDE57753...`（`4,031,065 B`）：同一拖拽把窗口 `[3249,180,3699,630]` 夹回 `[3180,180,3630,630]`，可见 `180 px`（`40.0%`），日志 `drag: clamped window 3249,180 -> 3180,180 (keep 180,180)`，`PASS=True`。备份 `main.cpp.bak_v3664`（`7DEBF0DB11192D50CFD80E9427CDD7F59BCE80440891A3690CFE6B927BD184C5`，`241,470 B`）。回归：`reg_drag_capture_v3664` 正常拖拽移动 `(36,24)`、拖拽中切前台后松手 `stuck_delta=(0,0)` `PASS=True`；`reg_future_day_v3664`、`reg_cooldown_pat_v3664`（真实点头）、`reg_dnd_atomic_v3664`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3664`、`reg_savedat_v3664`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0。新资产：zip `9,536,581 B / 470EF970...`、sidecar 87 B、两份说明 `692,114 B / 2DB8D194...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只在松手时钳制，拖拽过程仍跟随光标；每轴保留 40%（最低 96 px、且不超过工作区一半），450×450 下为 180 px，约露出 70 px 宠物本体便于抓回；多显示器按窗口所在/最近显示器工作区；`WHALE3D_WANDER_SPEED` 非有限值未处理；未测混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
