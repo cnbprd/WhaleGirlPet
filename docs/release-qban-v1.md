@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.145-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.146-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间宠物仍触发环境微动作：v3.5.144 只暂停了自动漫步，环境状态机（张望/小开心/晃动）仍会在设置窗背后触发；现设置窗打开期间暂停主动环境微动作并取消进行中的环境张望/微笑，关闭后恢复。只改壳 `whale3d.exe`（`3,842,264 B / 1602FDA8...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间仍触发启动 4 秒自动问好：启动问好分支新增设置窗检查，设置窗打开时跳过本次并消费一次性标志（关闭后不补发）；已在播放的启动挥手则取消。只改壳 `whale3d.exe`（`3,841,240 B / 4BFA53E3...`）。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,457,247 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`182b8e9274349fecf8e05fe4135a6fd913112d146440a1dd942b80ab0c8e46c4`
+- 文件：`WhaleGirlQBan_v1.zip`（9,458,021 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`51a0615de0b9f60ed6dd2c474491ea07c604744950dba6d91235ad55d18233db`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 182B8E9274349FECF8E05FE4135A6FD913112D146440A1DD942B80AB0C8E46C4
+# 输出应为 51A0615DE0B9F60ED6DD2C474491EA07C604744950DBA6D91235AD55D18233DB
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.144-qban` 的变化
+## 相对 `v3.5.145-qban` 的变化
 
-- **设置窗打开期间宠物仍做环境微动作（改 `main.cpp`）**：v3.5.144 已暂停自动漫步，但环境状态机的 `busy` 条件与 `quietNow` 未包含设置窗打开；基线探针 `_probe_settings_ambient_pause_v3645.py` 在旧壳 `C5CF3B7A...` 上实测：打开设置窗前已有 2 条 `Ambient:`，打开后 2.5 秒内仍触发 3 条（`glance`、`perk`、`glance`），关闭后恢复 1 条，`PASS=False`。修复：`main.cpp` 新增 `settingsHold = ui.settingsOpen()`，环境状态机 `busy` 追加 `|| settingsHold`，`ambientLookUntil` 失效与 `careFaceAmbient` 取消同步纳入，取消日志按来源区分 `(low-disturb)` / `(settings)`。新壳 `1602FDA8...` 同探针 `ambient_before=2`、`ambient_during_settings=0`、`ambient_after_close=2`，`PASS=True`。备份 `main.cpp.bak_v3645`（`F280F924...`）；回归：v3.5.144 设置窗漫步暂停（`dx_settings=0`、暂停/恢复日志齐全）、v3.5.143 同名外部模型标签、v3.5.142 外部模型保留路径、v3.5.141 下拉重扫、v3.5.140 设置窗托盘退出全 `PASS=True`，`action_e2e.py` 退出 0。新资产：zip `9,457,247 B / 182b8e92...`、sidecar 87 B、两份说明 `615,427 B / 76D30833...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只暂停主动环境微动作并取消环境张望/微笑，不冻结主循环、不改变设置窗操作与低打扰规则；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **设置窗打开期间仍触发启动 4 秒自动问好（改 `main.cpp`）**：一次性启动问好分支只检查打盹、空投、转圈/跳跃、唤醒缓出、拖拽、低打扰和挥手，未检查设置窗；设置窗会持有并禁用主宠物窗口。基线探针 `_probe_settings_greeting_skip_v3646.py` 按真实单实例启动，在约 `3.14 s` 打开设置窗并保持到问好点之后，旧壳 `1602FDA8...` 于约 `7.24 s` 记录 `Wave: triggered by greeting`、无跳过日志，`PASS=False`。修复：问好分支新增 `else if (ui.settingsOpen())` 记 `Wave: greeting skipped (settings)` 并消费 `greetPending`；已播放的启动挥手（`waveAutoGreeting`）遇设置窗记 `Wave: cancelled (settings)`。新壳 `4BFA53E3...` 同探针只出现 `Wave: greeting skipped (settings)`，无 `triggered`，关闭设置窗等待 1.6 秒仍不补发，`PASS=True`。正向对照 `_probe_reg_v3606_greet_on.py` 不打开设置窗时正常 `Wave: triggered by greeting` 且后续 `Ambient:` 2 条 `PASS=True`；DND 取消已播放问好回归 `PASS=True`。设置窗回归：v3.5.145 环境微动作暂停、v3.5.144 自动漫步暂停（`dx_settings=0`）、v3.5.143 同名外部模型标签、v3.5.142 外部模型保留路径、v3.5.141 下拉重扫、v3.5.140 托盘退出全 `PASS=True`；`action_e2e.py` 退出 0。备份 `main.cpp.bak_v3646`（`8559EE5B...`）；新资产：zip `9,458,021 B / 51a0615d...`、sidecar 87 B、两份说明 `618,799 B / 7849707F...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：`Wave: cancelled (settings)` 分支未单独用探针命中；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
