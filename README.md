@@ -6,7 +6,7 @@
 
 > **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
-> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.169-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.169-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,544,999 字节，约 9.54 MB，**未签名**，先核对 `.sha256`）；本版修复描边宽度环境变量解析问题：`WHALE3D_TOON_OUTLINE_PX` 为空、`abc`、`nan` 等非数字值时，旧实现用 `atof` 静默解析成 0，导致 Q版默认 1 px 描边消失；现在严格解析，非法值记录 `ignored invalid` 并回退默认 1.00，合法的 0 仍可关闭描边、`1e30` 仍夹到 4.00；正反探针、既有 Toon 对照与旧回归全过。
+> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.169-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.169-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,545,141 字节，约 9.54 MB，**未签名**，先核对 `.sha256`）；本版修复描边宽度环境变量解析问题：`WHALE3D_TOON_OUTLINE_PX` 为空、`abc`、`nan` 等非数字值时，旧实现用 `atof` 静默解析成 0，导致 Q版默认 1 px 描边消失；现在严格解析，非法值记录 `ignored invalid` 并回退默认 1.00，合法的 0 仍可关闭描边、`1e30` 仍夹到 4.00；正反探针、既有 Toon 对照与旧回归全过。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -53,8 +53,8 @@
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,544,999 字节，约 9.54 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `e2b43979dc904ead04acaf442d83683c632163bc2a0d75e13148bbfdc9268689`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,545,141 字节，约 9.54 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `33ff3cdce6775976c483f77a83a2dae3fe93d6e8f8caefc3371d0d3d1d042c87`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状见 `feat/v3.3-observe` 分支的 `docs/code-signing.md`。
 
