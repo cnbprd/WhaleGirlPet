@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.164-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.165-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复拖拽边界问题：左键拖拽时窗口按全局鼠标位移移动，没有任何屏幕范围钳制；而 Q版 450×450 窗口左侧约 110 px 是命中掩码透明/点击穿透区。把宠物拖到最右侧显示器外沿再松手，窗口只剩约 111 px 在屏内（几乎全是透明边），鼠标点不到宠物本体，托盘“显示窗口”又只切换可见性不重置位置，用户只能重启。现在左键松手时按窗口所在显示器工作区钳制位置，每轴至少保留 40%（最低 96 px）可见，并输出 `drag: clamped window ...` 日志。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,031,065 B / EDE57753...`；`pet_care.h`、模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复照顾升级事件缺失：`CareResult::leveled` 定义了却从未被置位，宠物升级时等级、经验、金币和状态行都正常，但 `Care: level up -> Lv.N coins=N` 日志永远是死代码。现在 `addExp()` 在实际 `++level` 后回写 `leveled`，五个照顾动作（喂食/洗澡/玩球/打工/摸头）都会正确上报升级。只改 `hosts/win-shell/pet_care.h`，壳 `whale3d.exe` 变为 `4,031,577 B / C32C0929...`；`main.cpp`、模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,536,581 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`470ef9700edc2bfedeffb36cade81c9658f1cf50996c7d95188a54c08dec0610`
+- 文件：`WhaleGirlQBan_v1.zip`（9,537,829 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`4cb4b3874e57de5e931103d0bd612b0200cbd1f87d3b8015b2072af5211df638`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 470EF9700EDC2BFEDEFFB36CADE81C9658F1CF50996C7D95188A54C08DEC0610
+# 输出应为 4CB4B3874E57DE5E931103D0BD612B0200CBD1F87D3B8015B2072AF5211DF638
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.163-qban` 的变化
+## 相对 `v3.5.164-qban` 的变化
 
-- **拖到屏幕外沿后只剩透明边且无法拉回（改 `main.cpp`）**：新增 `_probe_drag_offscreen_v3664.py`（真实鼠标）。窗口先放主屏 `(240,180)`，抓住左缘不透明处 `(+110,+280)` 一直拖到虚拟桌面右缘 `x=3359`（本机跨到右侧副屏）再松手。基线 v3.5.163 壳 `D33A67B1...`：窗口落在副屏工作区 `[1920,48,3360,900]` 内仅 `111 px` 宽（`24.67%`），低于 40% 门槛，`PASS=False`。修复：左键松手时取窗口位置/尺寸与 `SDL_GetDisplayForWindow`（为 0 回退 `SDL_GetPrimaryDisplay`）的 `SDL_GetDisplayUsableBounds` 工作区，每轴按 `keep = min(max(96, size*2/5), usable/2)` 钳制（`minPos = lo - size + keep`，`maxPos = hi - keep`），越界才 `SDL_SetWindowPosition` 并写 `drag: clamped window %d,%d -> %d,%d (keep %d,%d)`。新壳 `EDE57753...`（`4,031,065 B`）：同一拖拽把窗口 `[3249,180,3699,630]` 夹回 `[3180,180,3630,630]`，可见 `180 px`（`40.0%`），日志 `drag: clamped window 3249,180 -> 3180,180 (keep 180,180)`，`PASS=True`。备份 `main.cpp.bak_v3664`（`7DEBF0DB11192D50CFD80E9427CDD7F59BCE80440891A3690CFE6B927BD184C5`，`241,470 B`）。回归：`reg_drag_capture_v3664` 正常拖拽移动 `(36,24)`、拖拽中切前台后松手 `stuck_delta=(0,0)` `PASS=True`；`reg_future_day_v3664`、`reg_cooldown_pat_v3664`（真实点头）、`reg_dnd_atomic_v3664`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3664`、`reg_savedat_v3664`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0。新资产：zip `9,536,581 B / 470EF970...`、sidecar 87 B、两份说明 `692,114 B / 2DB8D194...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只在松手时钳制，拖拽过程仍跟随光标；每轴保留 40%（最低 96 px、且不超过工作区一半），450×450 下为 180 px，约露出 70 px 宠物本体便于抓回；多显示器按窗口所在/最近显示器工作区；`WHALE3D_WANDER_SPEED` 非有限值未处理；未测混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **照顾升级事件从未上报（改 `pet_care.h`）**：新增 `_probe_levelup_v3665.py`。状态 `level=1 exp=44 coins=100`，发托盘喂食命令。基线 v3.5.164 壳 `EDE57753...` 确实升到 `level=2 exp=0 coins=109`（`Care: feed ok: ... coins=109 exp=0/100`），但 `Care: level up ->` 缺失，`leveled_to_2=True`、`levelup_logged=False`、`PASS=False`。修复：`addExp(int n, bool* leveled = nullptr)` 在 `while (level < kMaxLevel && exp >= expNeed())` 实际 `++level` 后置 `if (leveled) *leveled = true;`，五个调用点改为 `addExp(6/4/8/10/2, &r.leveled)`。新壳 `C32C0929...`（`4,031,577 B`）：升级例输出 `Care: level up -> Lv.2 coins=109`，`PASS=True`；对照例 `level=1 exp=0` 喂食后 `Lv.1 exp=6 coins=94` 且不误报升级日志，`PASS=True`（`actions\fixed_levelup_v3665.summary.txt`）。备份 `pet_care.h.bak_v3665`（`C4AE19B75DBEAC6BF9FE7CDB71980D192356BAAE5F680D917C91E8DEA5B2551A`，`26,831 B`）。回归：`reg_savedat_v3665`、`reg_future_day_v3665`、`reg_cooldown_stamp_v3665`、`reg_dnd_atomic_v3665`、`reg_diary_rollover_v3665`、`probe_diary_order_cap_v3654`、`reg_drag_capture_v3665`、`reg_drag_offscreen_v3665`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0。新资产：zip `9,537,829 B / 4CB4B387...`、sidecar 87 B、两份说明 `695,641 B / 7E711995...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只修正 `leveled` 标志和日志，不改照顾数值、升级阈值或菜单显示；一次动作连升多级只输出一条最终等级/金币日志；`CareResult::leveled` 唯一消费者是两处 `SDL_Log`；未新增升级弹窗；`WHALE3D_WANDER_SPEED` 非有限值、`kWork` 金币上限漏夹仍未处理；未测混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
