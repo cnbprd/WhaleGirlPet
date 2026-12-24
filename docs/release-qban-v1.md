@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.185-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.186-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 3 个无头 QA 测试注入开关：`WHALE3D_TEST_DYNAMICS`/`WHALE3D_TEST_BOUNDS`/`WHALE3D_TEST_DRAG` 原先只判断环境变量是否存在，写 `0`/`false`/`off` 甚至空串仍会施加末帧冲量、把动力学目标钉到 `(-0.34, 0.26)` 或每帧累加拖拽目标且无告警。现在改为 `readEnvBool("Test", ..., false)`，`0`/`false`/`off` 正常关闭，空串静默回退默认，`0abc`/`abc` 记 `Test: ignored invalid ... (fallback 0)`。只改 `hosts/win-shell/main.cpp` 三行，壳 `4,042,860 B / 696BEA92...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 3 个 QA 相机环境变量：`WHALE3D_CAM_HEAD` 原先只判断是否存在，写 `0`/`false`/`off` 甚至空串仍开启头部取景；`WHALE3D_CAM_YAW`/`WHALE3D_CAM_RADIUS` 用 `atof` 前缀解析且无范围校验，`30abc` 被当成 30°、`5abc` 当成 5、`abc`/`nan`/`inf` 静默回退、`1e30` 半径也被接受且无告警。现在改为 `readEnvBool` + 整串有限范围解析（yaw `-360..360`、radius `0.11..50`），启动打印 `Camera: head=0|1 yaw=.. radius=..`，非法值记 `Camera: ignored invalid ...` 并回退默认。只改 `hosts/win-shell/main.cpp`，壳 `4,043,372 B / D94F3AC5...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,568,572 字节；SHA-256 `c54b2a1612a4cb8463f375bcbc217ad73c828d6ed0a0a19a41a18da358a38e4e`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,569,978 字节；SHA-256 `d4646d0599c87a38459706dfe1588281b8c48adfcf3af0778362e16568787e76`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.184-qban` 的变化
+## 相对 `v3.5.185-qban` 的变化
 
-- **无头 QA 测试注入开关改为严格布尔解析（改 `main.cpp` 三行）**：新增 `_probe_headless_test_flags_v3685.py` 三十例（每变量十种取值：缺省、`1`/`true`/`on`、`0`/`false`/`off`、空串、`0abc`/`abc`），统一跑 `--headless --frames=120 --fixed-dt=0.016667` 并读日志 `Dynamics state: on=1 target=(tx,ty) x=.. y=.. squash=.. scale=(..,..)`；缺省 `squash=1.0000`、`target=(0.0000,0.0000)`，合法开启值分别为 `0.9927`、`(-0.3400,0.2600)`、`(0.2400,0.0000)`。基线 v3.5.184 壳 `6EE05AFA...`：12 PASS / 18 FAIL、`PASS=False`——三变量的 `zero`/`false`/`off`/`empty`/`prefix_0abc`/`junk_abc` 全部仍按开启值生效，`squash=0.9927` 或越界/拖拽目标照旧，且无告警。修复：三变量改 `readEnvBool("Test", "<NAME>", false)`；`0abc`/`abc` 记 `Test: ignored invalid <NAME>=<raw> (fallback 0)`，空串静默回退关。新壳 `696BEA925A8D76E5D05919598E94E9E814AD10E9F63E8500209EF6502923B6AC`（`4,042,860 B`，两次独立构建同哈希，干净 `HEAD` 副本、`pet_care.h` 保持 `C0C8E3B9...`）；`main.cpp` 修改前 `1727F5C3...`（`258,033 B`）→ 改后 `2F4D568D...`（`258,045 B`），备份 `main.cpp.bak_v3685`。修复后 30/30 全 PASS：`absent`/`one`/`true`/`on` 保持原有效果，`zero`/`false`/`off`/`empty` 关闭并回默认且空串不告警，`prefix_0abc`/`junk_abc` 回默认并带 `Test:` 告警。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3685.txt`）。新资产：zip `9,568,572 B / c54b2a16...`、sidecar 87 B、两份说明 `779,536 B / F2E3C2EA...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改这 3 个无头 QA 注入开关，合法值与缺省语义不变；`TEST_SPEAKING`/`TEST_EMOTION`/`CARD_TTL` 沿用 v3.5.184，`CAM_HEAD`/`CAM_YAW`/`CAM_RADIUS`、其余 `*_TRACE`、`perf_stats.h` 的 `STAT`/`TRACE`/`TRACE_HITCH_MS`、`shell_ui.cpp` 的 `HOSTED`/`SWITCH` 不在本版范围；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **QA 相机环境变量改为严格布尔 + 整串有限范围解析（改 `main.cpp`）**：新增 `_probe_camera_env_v3686.py` 三十六例（`CAM_HEAD` 10、`CAM_YAW` 12、`CAM_RADIUS` 14），无头启动读 `Camera: head=0|1 yaw=.. radius=..` 与 `Camera: ignored invalid ...`。基线 v3.5.185 壳 `696BEA92...`：0 PASS / 36 FAIL、`PASS=False`——旧壳无 `Camera:` 有效参数行，非法值也没有任何 `Camera:` 告警；源码仍为 `getenv` 存在性与 `atof` 前缀解析。修复：`DropIn` 日志后、`if (headless)` 前统一解析 `camHead = readEnvBool("Camera", "WHALE3D_CAM_HEAD", false)`；`camYawDeg` 走 `readFiniteEnvFloat(..., -360, 360)`；`camRadius` 默认 `camHead ? 1.45 : 3.35`，走 `readFiniteEnvFloat(..., 0.11, 50)`；打印 `Camera: head=%d yaw=%.2f radius=%.3f`，无头 `camHead && !camGiven` 与可见相机共用结果、删除旧 `atof` 块。新壳 `D94F3AC55F8B84814FA517B55014F2D013E55E71DCD31890147A75DF17B34061`（`4,043,372 B`，`ws_build_v3686`/`v3686b` 两次独立构建同哈希，干净 `HEAD` 副本、`pet_care.h` 保持 `C0C8E3B9...`）；`main.cpp` `2F4D568D...`（`258,045 B`）→ `F83F939C...`（`258,376 B`），备份 `main.cpp.bak_v3686`。修复后 36/36 全 PASS：`CAM_HEAD` 缺省/`1`/`true`/`on`→`head=1, radius=1.450`，`0`/`false`/`off`/空串→`head=0, radius=3.350` 不告警，`0abc`/`abc`→`head=0` 并记 `Camera:` 告警；`CAM_YAW` 合法 `30`/`-45.5`/`±360` 保留，`30abc`/`abc`/`nan`/`inf`/`±400`/空串回退 `0.00` 并告警；`CAM_RADIUS` 合法 `0.11`/`2.5`/`50` 保留，`5abc`/`abc`/`nan`/`inf`/`1e30`/`0.1`/`-1`/空串回退 `3.350` 并告警，`CAM_HEAD=1` 时默认与非法回退均为 `1.450`。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3686.txt`）。新资产：zip `9,569,978 B / d4646d05...`、sidecar 87 B、两份说明 `784,481 B / 24723367...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 3 个 QA 相机变量及启动日志，合法值与默认取景不变，`--cam` 仍覆盖无头取景；前版严格解析与其余 `*_TRACE`/`perf_stats.h`/`shell_ui.cpp` 开关不在本版范围；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
