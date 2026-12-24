@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.153-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.154-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复窗口被最小化（`IsIconic`，Win+D / Win+M / 显示桌面或外部最小化）后的两个问题：最小化期间仍以 30 fps 渲染并继续漫步/环境动作/问好；托盘点一次反而隐藏、点两次仍无法取消最小化。现在最小化并入隐藏安静与渲染跳过，托盘一次点击以 `SW_SHOWNOACTIVATE` 恢复且不抢焦点。只改壳 `whale3d.exe`（`3,843,594 B / CB291CB9...`）的 `main.cpp` 与 `shell_ui.cpp`，模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复宠物日记跨天丢失：桌宠跨午夜继续运行或带着昨天的存档在今天启动时，`ensureDay()` 直接清零当天计数、日记又只在退出时写当天一行，导致前一天完整的喂食/洗澡/玩球/打工/摸头记录消失，当天还被写成“安静地陪着主人，没有打扰”。现在日期变化前先快照前一天并在运行中立即写入；写日记按日期排序、去重并保留最新 30 天。只改壳 `whale3d.exe`（`3,862,101 B / 2B037FA7...`）的 `pet_care.h` 与 `main.cpp`，模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,467,692 字节，约 9.47 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`35bedd851699b4e5b9c47b31e378396b9aa4760cf4b396e101b1111574a829cd`
+- 文件：`WhaleGirlQBan_v1.zip`（9,475,251 字节，约 9.48 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`10865f4cc9e62ea5b590be48273629fa07d5aeae27cd269218788c131fd08a4c`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 35BEDD851699B4E5B9C47B31E378396B9AA4760CF4B396E101B1111574A829CD
+# 输出应为 10865F4CC9E62EA5B590BE48273629FA07D5AEAE27CD269218788C131FD08A4C
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.152-qban` 的变化
+## 相对 `v3.5.153-qban` 的变化
 
-- **最小化窗口未纳入隐藏安静/渲染跳过，且托盘无法恢复（改 `main.cpp` + `shell_ui.cpp`）**：新增 `_probe_minimized_restore_v3653.py`（发布包副本 450x660，`WANDER=1+TRACE`、`AMBIENT=1` 短间隔、`GREET=1`、`MULTI_INSTANCE=0`），确认可见行走后发 `WM_SYSCOMMAND SC_MINIMIZE`，保持 4.8 s，再发一次托盘 `ID_TRAY_SHOW`（`WM_COMMAND 1001`）。基线 v3.5.152 壳 `01016E25...`：`IsIconic=True`，最小化 4.8 s 内 CPU `0.500 s / 10.4%`、`fps=[30.0,30.2,29.8,30.1]`、漫步日志 144 条、环境动作 2 次、启动问好触发；一次托盘点击后 `restored=False`、`fps=[0.0,0.0]`，8 项断言 `False`、`PASS=False`。修复：`main.cpp` 计算 `minimizedNow = (SDL_GetWindowFlags(win) & SDL_WINDOW_MINIMIZED) != 0`，令 `hiddenNow = !ui.petShown() || minimizedNow` 并入 `quietNow`（暂停漫步、注视/环境侧看、环境动作与环境临时脸），启动问好记 `Wave: greeting skipped (minimized)` 并消费；`stageHidden` 同时检查 `SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED`，最小化时跳过 GL 渲染/回读/交换并节流到约 10 Hz。`shell_ui.cpp` 在 `applyVisibility()` 显示路径中若 `IsIconic(hwnd_)` 则 `ShowWindow(hwnd_, SW_SHOWNOACTIVATE)`，最小化时托盘菜单显示「显示窗口」，`ID_TRAY_SHOW` 与托盘单击在最小化时请求 `visible=true` 而非翻转为隐藏。新壳 `CB291CB9...` 同探针：最小化 CPU `0.031 s / 0.6%`、`fps=[5.8,0.0,0.0,0.0,0.0]`、漫步 0 条、环境 0 次、`greet_triggered=False`、`Wave: greeting skipped (minimized)`；一次托盘点击 `restored=True`、`tray_log=True`、`IsIconic=False`、`fg_before=fg_after=74908978`（不抢焦点）、恢复后 CPU `1.484 s / 92.0%`、`fps=[21.0,24.5]`、`wander_after=39`、`ambient_after=2`，13 项断言全 `True`、`PASS=True`。备份 `main.cpp.bak_v3653`（`B5026233...`，`238,772 B`）与 `shell_ui.cpp.bak_v3653`（`E143DEB1...`，`83,952 B`）。回归：v3.5.152 隐藏渲染跳过/卡面 overlay、v3.5.151 隐藏安静、v3.5.149 设置窗输入避让、v3.5.148 注视暂停、v3.5.147 打盹计时、v3.5.146 问好跳过、v3.5.145 环境暂停、v3.5.144 漫步暂停、v3.5.140 托盘退出全 `PASS=True`；v3.5.113 DND 取消自动问好日志仍为 `Wave: cancelled (low-disturb dnd=1 typing=0 fullscreen=0)`，`action_e2e.py` 退出 0。新资产：zip `9,467,692 B / 35BEDD85...`、sidecar 87 B、两份说明 `647,980 B / B7DA7AC6...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：最小化由 `SC_MINIMIZE` 直接验证，未用 Win+D 快捷键自动触发；托盘单击定时器与 `WM_COMMAND 1001` 共用恢复规则但未单独注入鼠标消息；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **跨天运行时前一天宠物日记丢失、旧日记未排序去重（改 `pet_care.h` + `main.cpp`）**：新增 `_probe_diary_rollover_v3654.py`，预写 `day=前一天`、`dayFeed=3/dayClean=2/dayPlay=1/dayWork=1/dayPat=4`、`personality=1`（黏人精）、`level=2` 的 care 存档，以 `MULTI_INSTANCE=0` 正常加载并退出。基线 v3.5.153 壳 `CB291CB9...`：运行中日记为空；退出后只有 `2026-12-24 ...今天安静地陪着主人，没有打扰...` 一行，`2026-12-23` 行完全缺失，`yesterday_diary_preserved=False`、`PASS=False`。修复：`ensureDay()` 在日期变化且旧 `day` 非空时先 `finishedDiaryLines_.push_back(diaryLine())` 快照前一天（含计数、性格、等级与当时数值）再清零并换日；`writeDiary()` 合并已完成日与当天，同日期原位替换、重复日期折叠、按日期前缀 `stable_sort`、保留最新 30 行，写成功后才清空待写队列；`main.cpp` 在 `care.tick(dt)` 后检测 `hasPendingFinishedDays()` 立即落盘并记 `Care: diary day rollover ok/FAIL`，退出仍写当天最终行。新壳 `2B037FA7...`（`3,862,101 B`）同探针：运行中即写出两行，昨天行保留 `喂食3次、洗澡2次、玩球1次、打工1次、摸头4次。性格：黏人精；结束时 Lv.2...`，`yesterday_diary_preserved=True`、`today_diary_present=True`、`rollover_flushed_while_running=True`、`PASS=True`。新增 `_probe_diary_order_cap_v3654.py`（预置 31 条旧日记含过期今天行）修复后恰 30 行、日期严格递增、昨天行带计数、今天行替换无重复、最旧两条被裁，5 项全 True `PASS=True`。备份 `pet_care.h.bak_v3654`（`76786806...`，`19,105 B`）与 `main.cpp.bak_v3654`（`315D7C83...`，`239,453 B`）。回归：v3.5.132 Unicode care、v3.5.137 care/日记失败上报 blocked+ok、v3.5.153 最小化恢复、v3.5.152 隐藏渲染跳过/卡面 overlay、v3.5.151 隐藏安静全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,475,251 B / 10865F4C...`、sidecar 87 B、两份说明 `652,684 B / B57E767B...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：跨天由预置昨天日期存档触发（同一 `ensureDay()` 路径），未改系统时钟实测真实午夜；未测连续跨多天；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
