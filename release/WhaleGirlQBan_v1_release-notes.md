@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.189-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.190-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧剩余 6 个动作/渲染诊断开关：`WHALE3D_SPIN_TRACE`/`JUMP_TRACE`/`INERTIA_TRACE`/`WAVE_TRACE`/`FX_TRACE`/`SPRITE_TRACE` 原先只判断环境变量是否存在，写 `0`/`false`/`off`/空串仍刷 `Spin: trace`/`Jump: trace`/`Inertia:`/`trace: wave_left=`/`fx trace: particles=`/`Sprite rect:` 且无告警，`0abc`/`abc` 也静默开启。现在启动各解析一次 `readEnvBool`，`0`/`false`/`off`/空串不再刷日志，空串静默，`0abc`/`abc` 记 `Trace: ignored invalid ... (fallback 0)`，循环内不再 `getenv`。只改 `main.cpp`，壳 `4,042,852 B / BD0659AD...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧空投重力与漫步速度的浮点解析：`WHALE3D_DROPIN_GRAVITY`、`WHALE3D_WANDER_SPEED` 原先用 `std::atof`，虽有范围检查但只解析前缀，`40abc` 当 40、`120px` 当 120、`1e2junk` 当 100、`80.5ms` 当 80.5，静默覆盖默认且无告警。现在先 `parseFiniteFloatStrict` 整串解析再做原范围检查（重力 `40..100000`、速度 `30..2000`），前缀垃圾/空串/非有限/越界统一回退并记 `DropIn:`/`Wander: ignored invalid ...` 告警。只改 `main.cpp`，壳 `4,044,579 B / BEFFD175...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,573,577 字节；SHA-256 `e26d42db9dd216e3252bb33ae04f0c51bb7bf1cc69273791670c97b5a52ad4de`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,575,195 字节；SHA-256 `c7a5db203a0611b1c5cb8063bcda1df4351e763c46c416c258dc78ad6db1e6f6`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.188-qban` 的变化
+## 相对 `v3.5.189-qban` 的变化
 
-- **剩余动作/渲染 trace 开关改为严格布尔（只改 `main.cpp`）**：新增 `_probe_action_trace_env_v3689.py` 六十例（6 变量 × 10 值）。可见 450×660 启动，等 `Hit mask ready:` 后用 `PostMessageW(hwnd, WM_COMMAND, 1023|1024, 0)` 触发托盘“转一圈”/“蹦一下”，`WHALE3D_CARD=action/wave` 显示卡片。基线 v3.5.188 壳 `5A6AB2B7...`：24 PASS / 36 FAIL、`PASS=False`——6 个开关的 `0`/`false`/`off`/空串/`0abc`/`abc` 均仍打印对应 trace，`0abc`/`abc` 无告警。修复：6 个开关在 `Camera:` 后各用 `readEnvBool("Trace","WHALE3D_<NAME>_TRACE",false)` 解析一次，替换循环内 `getenv`。新壳 `BD0659ADF8F9E7F44C6E87EE3B2BEECD644282E4F81248B85B25341BE1AA2810`（`4,042,852 B`，`ws_build_v3689`/`v3689b` 同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `C661B2AD...`（`258,899 B`）→ `9131FC01...`（`259,393 B`），备份 `main.cpp.bak_v3689`。修复后 60/60 PASS：`1`/`true`/`on` 输出对应 trace，缺省/`0`/`false`/`off`/空串不输出且无告警，`0abc`/`abc` 回退关闭并告警；动作类均观察到 `Spin: start`/`Jump: start`。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3689.txt`）。zip `9,573,577 B / e26d42db...`、sidecar 87 B、两份说明 `798,115 B / FF8CFB60...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 6 个动作/渲染 `*_TRACE` 解析与判定；`WHALE3D_TRACE` 路径语义、`WHALE3D_MULTI_INSTANCE`、`WHALE3D_SWITCH` 不在本版；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **空投重力/漫步速度改为整串浮点解析（只改 `main.cpp`）**：新增 `_probe_gravity_wander_float_v3690.py` 三十四例（两变量各 17 例），可见 450×660 启动后读 `DropIn: initial=0 gravity=%.0f`、`Wander: initial=0 speed=%.1f trace=0` 与 `ignored invalid <NAME>=<raw>`。基线 v3.5.189 壳 `BD0659AD...`：26 PASS / 8 FAIL、`PASS=False`——`40abc`→40.0、`2600px`→2600.0、`1e2junk`→100.0、`80.5ms`→80.0、`120abc`→120.0、`88px`→88.0、`1.2e2px`→120.0、`75.5px`→75.5，全部无告警。修复：`DropInState` 前补 `parseFiniteFloatStrict` 前向声明，两个 `readEnv()` 改用 `parseFiniteFloatStrict` 后再按原范围判定，失败保留原告警与默认值。新壳 `BEFFD175CAECD04ED59831124237554066BD63E175C0BE18C6C585CACE59026A`（`4,044,579 B`，`ws_build_v3690`/`v3690b` 同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `9131FC01...`（`259,393 B`）→ `8E5ED7AB...`（`259,866 B`），备份 `main.cpp.bak_v3690`。修复后 34/34 PASS：合法 `40`/`100000`/`120`/`80`/`1e2` 与 `30`/`2000`/`120`/`90`/`1.2e2` 保持生效且无告警；`0`/越界/`1e30`/`nan`/`inf`/`abc`/空串及 8 个前缀垃圾全部回退 2600 或 88.0 并告警。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3690.txt`）。zip `9,575,195 B / c7a5db20...`、sidecar 87 B、两份说明 `801,833 B / 37B7B66B...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 `WHALE3D_DROPIN_GRAVITY`、`WHALE3D_WANDER_SPEED` 两处整串解析；`WHALE3D_TRACE`、`WHALE3D_MULTI_INSTANCE`、`WHALE3D_SWITCH` 不在本版；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
