@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.162-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.163-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复异常冷却时间戳永久锁死照顾互动的问题：`care_state.txt` 的 `lastPlay/lastWork/lastPat` 以前只检查有限数，`1e308` 或系统时钟曾被超前保存、之后回拨留下的未来时间戳，会让玩耍(20s)/打工(60s)/摸头(15s)一直处于“冷却中”被拒绝，退出时还把巨大值写回。现在 `PetCare::load()` 拒绝负数、非有限数或晚于当前时间的值并清零，正常过去时间戳与合法冷却保持原样。只改 `pet_care.h`，壳 `whale3d.exe` 变为 `4,029,865 B / FBB418F4...`；模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复未来日期污染宠物日记的问题：v3.5.161 起 `care_state.txt` 的 `day=` 只接受真实 YYYY-MM-DD，但 `2099-01-01` 这类格式合法却晚于当天的未来日期仍会通过，被 `ensureDay()` 快照成未来日记行；当日记已有 30 天真实记录时，它还会把最早的真实日期挤出 30 天上限。现在 `PetCare::load()` 额外要求 `day <= 当天`，未来日期直接丢弃。只改 `pet_care.h`，壳 `whale3d.exe` 变为 `4,029,865 B / D33A67B1...`；模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,533,483 字节，约 9.53 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`d3f6fb7393d898bae26f31c94cd43337dbd9b7314a9128e956188e05b002c6b5`
+- 文件：`WhaleGirlQBan_v1.zip`（9,534,566 字节，约 9.53 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`b116bd9b4b0d99090eec159657165f53d64dd1a674c122e612f2ce9242aa7a51`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 D3F6FB7393D898BAE26F31C94CD43337DBD9B7314A9128E956188E05B002C6B5
+# 输出应为 B116BD9B4B0D99090EEC159657165F53D64DD1A674C122E612F2CE9242AA7A51
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.161-qban` 的变化
+## 相对 `v3.5.162-qban` 的变化
 
-- **异常冷却时间戳永久锁死玩耍/打工/摸头（改 `pet_care.h`）**：新增 `_probe_cooldown_stamp_v3662.py`（`huge_future`：三个时间戳 `1e308`；`clock_rollback`：`lastPlay/lastWork=now+86400`、`lastPat=now+120`；`recent_valid`：`lastPlay=now-5`、`lastWork=now-30` 合法冷却正对照）与 `_probe_cooldown_pat_v3662.py`（`lastPat=1e308` 真实鼠标点头部）。基线 v3.5.161 壳 `A998F6E3...`：`huge_future` 玩耍/打工 `Care: play rejected: cooldown=1e308` / `Care: work rejected: cooldown=1e308`；`clock_rollback` 被拒 `86418.7s` / `86458.7s`；真实点头 `Care: pat rejected: cooldown=1e308`；退出写回仍为巨大值，两探针 `PASS=False`。修复：`load()` 循环前计算一次 `now = nowSec()`，新增 `validStamp = [now](double d) { return (std::isfinite(d) && d >= 0.0 && d <= now) ? d : 0.0; }`，`lastPlay/lastWork/lastPat` 读取改为 `validStamp(d)`；离线补算复用同一个 `now`。离线补算仍夹在 7200 秒，未改 `savedAt`。新壳 `FBB418F4...`（`4,029,865 B`）：`huge_future` 玩耍/打工成功、退出 `lastPlay/lastWork≈now`、`lastPat=0`，`PASS=True`；`clock_rollback` 两项成功、三个时间戳合理，`PASS=True`；`recent_valid` 仍被拒且冷却 `13.4s`/`28.4s`、原时间戳保留，`PASS=True`；真实点头 `Care: pat ok: mood=54 (+4) exp=2/50 intimacy=21`，`lastPat≈now`，`PASS=True`。备份 `pet_care.h.bak_v3662`（`F6A0B462...`，`25,697 B`）。回归：`reg_corrupt_day_v3662` `PASS=True`、`reg_corrupt_care_v3662` `PASS=True`（两例 `saved_level=1/exp=6`）、`_test_care_behavior.py`/`_test_care_round2.py`/`_probe_care_full.py` 退出 0、`probe_diary_order_cap_v3654` `PASS=True`、`reg_dnd_unicode_v3662` `PASS=True`、`reg_fullscreen_tray_v3662` `PASS=True`。新资产：zip `9,533,483 B / D3F6FB73...`、sidecar 87 B、两份说明 `685,135 B / 46EB0359...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：未来时间戳判定为 `> 启动时刻 now`，未做真实系统时钟回拨，只构造等价未来时间戳；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **未来日期 `day=` 注入未来日记行并挤掉真实历史（改 `pet_care.h`）**：新增 `_probe_future_day_v3663.py`。`future_empty`：空日记 + `day=2099-01-01` 与五项互动计数；`future_cap`：预置 30 天真实日记（2026-11-25 至 2026-12-24）+ 同样状态。基线 v3.5.162 壳 `FBB418F4...`：`future_empty` 退出写出 `['2026-12-24', '2099-01-01']` 两行；`future_cap` 30 行中 `2026-11-25` 被挤掉、末尾多出 `2099-01-01`，`PASS=False`。修复：`load()` 循环前取 `today = todayStr()`，新增 `validDay = [&today](const std::string& s) { return isValidDayString(s) && s <= today; }`，`day=` 读取改为 `validDay(val) ? val : std::string()`；YYYY-MM-DD 补零后按文本比较，晚于当天即丢弃。新壳 `D33A67B1...`（`4,029,865 B`）：`future_empty` 只剩 `['2026-12-24']`，`future_cap` 30 个真实日期全部保留、无未来行、无重复，两例 `PASS=True`。备份 `pet_care.h.bak_v3663`（`4E950082...`，`26,232 B`）。回归：`reg_corrupt_day_v3663` `PASS=True`、`reg_corrupt_care_v3663` `PASS=True`（`saved_level=1/exp=6`）、`reg_cooldown_stamp_v3663` `PASS=True`（`huge_future`/`clock_rollback` 成功、`recent_valid` 仍拒 `13.1s`/`28.1s`）、`reg_cooldown_pat_v3663` `PASS=True`（真实点头 `mood=54 (+4)`）、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3663`、`reg_dnd_atomic_v3663`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0。新资产：zip `9,534,566 B / B116BD9B...`、sidecar 87 B、两份说明 `688,545 B / 59472874...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：未来日期判定为 `day > 本机当天`（无宽限）；系统时钟回拨后旧的“未来日”会被丢弃并清零当日计数；`savedAt` 仍未做范围校验；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
