@@ -2,7 +2,7 @@
 
 > 住在 Windows 桌面上的 3D 鲸鱼娘。透明、置顶、可点击穿透；会走、会打工、会聊天。
 
-> **项目状态（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.176-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.176-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,554,235 字节，约 9.54 MB，**未签名**，先核对 `.sha256`）；本版收紧环境微动作节拍旋钮：`WHALE3D_AMBIENT_FIRST`/`GAP` 原先 `atof` 直写，`abc` 静默提前触发、`-100`/`1e30`/`1e308` 让环境微动作永不触发且无告警。现在整串有限解析并限幅 0–3600 秒（默认 8/0），非法值记 `Ambient: ignored invalid ... (fallback 8.000|0.000)`；合法节拍与 7 例正反探针全过，旧回归通过。
+> **项目状态（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.177-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.177-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,555,890 字节，约 9.54 MB，**未签名**，先核对 `.sha256`）；本版收紧打盹坐姿 10 个 `WHALE3D_NAP_*` 姿态旋钮：`applyNapPose` 原先每帧 `atof` 直写，`abc`/`nan` 落成 0、`1e308` 变 inf、非法轴/大写轴产生零向量四元数且无告警。现在首次使用严格解析并缓存（轴仅 x/y/z 大小写归一，角度 ±2π、倍率 ±10），非法值记一次 `Nap: ignored invalid ...` 回退默认；合法默认与 10 项自定义覆盖 + 6 个非法探针全过，旧回归通过。
 
 > **分支与许可（2026-12-15）**：`main` 是 **MIT 历史归档分支**（停在 `v3.3.1-toon-dual`，代码按 MIT）；新版本在 `feat/v3.3-observe` 及后续 Release，代码按 PolyForm Noncommercial 1.0.0。旧 MIT 副本无法收回，版本分界与允许/禁止用途见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)，MIT 原文保留在 [`LICENSE-MIT`](LICENSE-MIT)。
 
@@ -47,12 +47,12 @@
 
 ## 下载
 
-**全年龄 Q版 3D 预发布（推荐测试）**：[`v3.5.176-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.176-qban)（2026-12-25，Pre-release）
+**全年龄 Q版 3D 预发布（推荐测试）**：[`v3.5.177-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.177-qban)（2026-12-25，Pre-release）
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,554,235 字节，13 个文件 + 目录条目（含 content.json）；内含 `3d\whale3d.exe`、`3d\wg3d.dll` 0.168.0、Q版模型、演示素材与 `Q版说明.md`）；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `44c1976cf31ed99bff8a7a9af130fe93b97c969e8cedb188d62654c511b924ac`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,555,890 字节，13 个文件 + 目录条目（含 content.json）；内含 `3d\whale3d.exe`、`3d\wg3d.dll` 0.168.0、Q版模型、演示素材与 `Q版说明.md`）；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `4c8ce3b7f540f1d9a76dcc2b02719bab77c72148bbca418730b3fe9683e83ee1`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**，SmartScreen 可能提示“未知发布者”；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。完整说明、已知限制与验证证据见 [`Q版说明.md`](Q版说明.md)，发布说明见 [`docs/release-qban-v1.md`](docs/release-qban-v1.md)。旧 `v3.4.3-test`（女仆比例测试线）仅作历史预发布保留。
 
@@ -81,7 +81,7 @@
 
 3D 引擎叫 **鲸鱼娘**；为兼容已有安装包、快捷方式和脚本，可执行文件仍保留历史文件名 `whale3d.exe`，窗口标题和文档用“鲸鱼娘”。
 
-当前推荐测试版是 [`v3.5.176-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.176-qban)：全年龄 Q版 3D 鲸鱼女仆，模型 35,488 三角 / 28 关节 / 408 morph targets，默认窗口 150×220，默认 Toon + 1px 描边；已落地低打扰规则、轻养成、托盘菜单与尾/裙逐三角碰撞门禁 `GATE: PASS`，并新增托盘「转个圈」（360° 原地旋转，带下蹲/小跳/落地缓冲）、「蹦一下」（独立原地小跳，0.78 秒，峰值 0.15 m）与「打个盹」（v3.5.12 起为引擎 selfSkel 关节 hook 驱动的坐姿打盹，v3.5.13 补 0.36 秒入座 / 0.28 秒计时醒缓动，v3.5.14 起双臂内收 `-0.60 rad` 双手放在膝上：20 秒闭眼慢呼吸 + 轻摆 + 蓝色 Zzz，点击/托盘/主动作可提前唤醒，醒后清除 override 恢复站姿）状态；两个主动作带轻量水环/气泡粒子反馈与头发/尾巴弹簧惯性滞后（v3.5.10 已按动作包络逐三角审计下调增益，发束对裙/躯干新增穿插为 0；v3.5.16 起尾链逐链运动增益 `motionGain=3.0`、发束保持 `1.0`，审计包络已同步重跑 `GATE: PASS`）；DND 下显式托盘动作、真实鼠标与主动作互斥均已实测，演示 GIF 已含旋转/跳跃/打盹段（v3.5.17 新增躺睡段）；v3.5.17 起托盘新增「躺下睡会儿」侧卧打盹（复用打盹计时/缓动/闭眼 Zzz，渲染矩阵加 -85° 倾斜与平移，点击/托盘/计时可唤醒）；v3.5.15 起引擎 `surprised` 瞪眼/张嘴/抬眉权重已加强。
+当前推荐测试版是 [`v3.5.177-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.177-qban)：全年龄 Q版 3D 鲸鱼女仆，模型 35,488 三角 / 28 关节 / 408 morph targets，默认窗口 150×220，默认 Toon + 1px 描边；已落地低打扰规则、轻养成、托盘菜单与尾/裙逐三角碰撞门禁 `GATE: PASS`，并新增托盘「转个圈」（360° 原地旋转，带下蹲/小跳/落地缓冲）、「蹦一下」（独立原地小跳，0.78 秒，峰值 0.15 m）与「打个盹」（v3.5.12 起为引擎 selfSkel 关节 hook 驱动的坐姿打盹，v3.5.13 补 0.36 秒入座 / 0.28 秒计时醒缓动，v3.5.14 起双臂内收 `-0.60 rad` 双手放在膝上：20 秒闭眼慢呼吸 + 轻摆 + 蓝色 Zzz，点击/托盘/主动作可提前唤醒，醒后清除 override 恢复站姿）状态；两个主动作带轻量水环/气泡粒子反馈与头发/尾巴弹簧惯性滞后（v3.5.10 已按动作包络逐三角审计下调增益，发束对裙/躯干新增穿插为 0；v3.5.16 起尾链逐链运动增益 `motionGain=3.0`、发束保持 `1.0`，审计包络已同步重跑 `GATE: PASS`）；DND 下显式托盘动作、真实鼠标与主动作互斥均已实测，演示 GIF 已含旋转/跳跃/打盹段（v3.5.17 新增躺睡段）；v3.5.17 起托盘新增「躺下睡会儿」侧卧打盹（复用打盹计时/缓动/闭眼 Zzz，渲染矩阵加 -85° 倾斜与平移，点击/托盘/计时可唤醒）；v3.5.15 起引擎 `surprised` 瞪眼/张嘴/抬眉权重已加强。
 
 | 项 | 状态 |
 |---|---|
@@ -121,7 +121,7 @@
 
 ### 方式一：3D 核心包（当前主线 · 全年龄 Q版）
 
-当前推荐测试版是 [`v3.5.176-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.176-qban)（2026-12-25，Pre-release）；`v3.2.0-sprite` 仍是 GitHub Latest，`v3.4.3-test` 是历史女仆比例测试线；历史资产都在 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases)。
+当前推荐测试版是 [`v3.5.177-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.177-qban)（2026-12-25，Pre-release）；`v3.2.0-sprite` 仍是 GitHub Latest，`v3.4.3-test` 是历史女仆比例测试线；历史资产都在 [Releases](https://github.com/cnbprd/WhaleGirlPet/releases)。
 
 | 文件 | 说明 |
 |---|---|
@@ -262,7 +262,7 @@ WhaleGirlPet/
 
 ## 更新日志
 
-见 [`CHANGELOG.md`](CHANGELOG.md)。GitHub Latest 当前是 **v3.2.0-sprite**；当前推荐测试预发布是 **v3.5.176-qban**（全年龄 Q版 3D，Pre-release，未签名）；`v3.4.3-test` 为历史女仆比例线预发布，更早还有 v3.2.0-dev / v3.1.2。
+见 [`CHANGELOG.md`](CHANGELOG.md)。GitHub Latest 当前是 **v3.2.0-sprite**；当前推荐测试预发布是 **v3.5.177-qban**（全年龄 Q版 3D，Pre-release，未签名）；`v3.4.3-test` 为历史女仆比例线预发布，更早还有 v3.2.0-dev / v3.1.2。
 
 ---
 

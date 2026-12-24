@@ -1,29 +1,22 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.176-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.177-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧环境微动作节拍旋钮 `WHALE3D_AMBIENT_FIRST`/`WHALE3D_AMBIENT_GAP`：原先是 `atof` 直写（默认 8.0 / 0.0，GAP=0 表示随机 8–16 秒），实测 `FIRST=abc` 被当作 0 提前触发，`FIRST=-100`/`1e30`/`1e308` 让环境微动作永不触发，`GAP=1e30` 停在首轮之前，均无告警。现在两者都先置默认再用 `readFiniteEnvFloat("Ambient", ..., 0.0f, 3600.0f)` 整串解析并限幅；非法值记 `Ambient: ignored invalid WHALE3D_AMBIENT_<KNOB>=<raw> (fallback 8.000|0.000)` 并回退默认。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,037,768 B / E52CB1F5...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复打盹/躺姿每帧读取的 10 个 `WHALE3D_NAP_*` 姿态调试旋钮：`applyNapPose` 原先用 `atof` 直写且只在首字符取轴，`abc`/`nan` 变 0、`1e308` 变 inf、非法轴或大写轴产生零向量四元数，均无告警；基线实测 `FOREARM_ANGLE=1e308` 使 `arms=2/4`、`axis=Z` 未归一。现在轴只接受 x/y/z（大小写归一），7 个数值项首次使用时整串解析并限幅（角度 ±2π、倍率 ±10），非法值记一次 `Nap: ignored invalid ...` 并回退默认，之后缓存复用。只改 `hosts/win-shell/main.cpp`，壳 `4,038,280 B / 7F38ED0B...`。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,554,235 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`44c1976cf31ed99bff8a7a9af130fe93b97c969e8cedb188d62654c511b924ac`
-- 校验（Windows PowerShell）：
-
-```powershell
-Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 44C1976CF31ED99BFF8A7A9AF130FE93B97C969E8CEDB188D62654C511B924AC
-```
+- `WhaleGirlQBan_v1.zip`：9,555,890 字节；SHA-256 `4c8ce3b7f540f1d9a76dcc2b02719bab77c72148bbca418730b3fe9683e83ee1`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
-本发布包与 `3d\whale3d.exe` 均为**未签名（NotSigned）**。项目暂无代码签名证书；SignPath Foundation 申请已于 2026-11-27 因公开可见度不足被拒，且当前 Q版含私有 `wg3d.dll` 与 PolyForm Noncommercial 应用层代码，不符合免费签名条款。SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”：先核对 SHA-256，再点“更多信息 → 仍要运行”。不要把本包当作已签名正式发行版；自签名证书也不能解决公开用户信任问题。
+本包与 `3d\whale3d.exe` 均为**未签名（NotSigned）**。项目暂无代码签名证书；SignPath Foundation 申请已于 2026-11-27 因公开可见度不足被拒，当前 Q版含私有 `wg3d.dll` 与 PolyForm Noncommercial 代码。SmartScreen 可能提示“未知发布者”：核对 SHA-256 后点“更多信息 → 仍要运行”。自签名证书不能解决公开用户信任问题。
 
 ## 内容
 
-`启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
+17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.175-qban` 的变化
+## 相对 `v3.5.176-qban` 的变化
 
-- **`WHALE3D_AMBIENT_FIRST`/`GAP` 的 `atof` 直写（改 `main.cpp`）**：新增 `_probe_ambient_cadence_env_v3676.py` 七例（`AMBIENT=1`、`GREET/LOWDISTURB/WANDER/DYNAMICS/CARE=0`；合法 `valid_first_03`、`valid_gap_04`，非法 `junk_first_abc`、`huge_first_1e30`、`neg_first_m100`、`gap_huge_1e30`、`gap_junk_abc`）。基线 v3.5.175 壳 `8D4FCB66...`：`junk_first_abc` 6 秒内 2 次早触发无告警，`huge_first_1e30`/`neg_first_m100` 12 秒内 0 次，`gap_huge_1e30` 18.5 秒内 0 次，`gap_junk_abc` 1 次但无告警，总 `PASS=False`。修复：两个 lambda 改为 `float ambientFirst = 8.0f; readFiniteEnvFloat("Ambient", "WHALE3D_AMBIENT_FIRST", ambientFirst, 0.0f, 3600.0f);` 与 `float ambientGap = 0.0f; readFiniteEnvFloat("Ambient", "WHALE3D_AMBIENT_GAP", ambientGap, 0.0f, 3600.0f);`。新壳 `E52CB1F504156198CFFD7D6D29A237537E9A08B9D09539B3D8E7EDFC65080EEF`（`4,037,768 B`，`ws_build_v3676`/`v3676b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3676`（`FF801AB4...`，`252,385 B`）。修复后七例全 PASS：`junk_first_abc` 0 次 + `FIRST=abc (fallback 8.000)`，`huge_first_1e30` 5 次 + 告警，`neg_first_m100` 3 次 + 告警，`gap_huge_1e30` 1 次 + `GAP=1e30 (fallback 0.000)`，`gap_junk_abc` 1 次 + 告警，合法 `valid_first_03` 4 次、`valid_gap_04` 6 次（`actions\fixed_ambient_cadence_env_v3676.summary.txt`）。回归：核心 12 项、`reg_fs_tray_keep_v3676`、`reg_ambient_pause_v3676`、`reg_nap_drop_env_v3676`、`reg_maximized_fs_v3676`、`reg_ambient_cadence_v3676` 均 PASS；`overlay` 与 `restore_focus` 仍为既有环境 flake，非本版引入（`actions\regress_v3676.txt`）。新资产：zip `9,554,235 B / 44C1976C...`、sidecar 87 B、两份说明 `737,318 B / BAFE9120...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改解析/范围/告警，默认 8.0/0.0、0=随机 8–16 秒、`t<4.5f` 与 `careFace` busy 门控不变；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **打盹坐姿 10 个 `WHALE3D_NAP_*` 旋钮（改 `main.cpp` `applyNapPose`）**：新增 `_probe_nap_pose_env_v3677.py` 八例（`valid_default`、10 项合法覆盖含大写 `Z`、`ANGLE=abc`/`nan`、`AXIS=q`、`LOWER=abc`、`ARM_ANGLE=nan`、`FOREARM_ANGLE=1e308`），发 1025 打盹后读 `NapPose: self joint ...` 与告警。基线 v3.5.176 壳 `E52CB1F5...`：`valid_custom` 记 `axis=Z`，`ABC/NAN` 落成 `angle=0.00`，`LOWER=abc`→`0.00`，`ARM_ANGLE=nan`→`arm=x0.00*1`，`FOREARM_ANGLE=1e308`→`fore=xinf*1` 且 `arms=2/4`，全无告警，`PASS=False`。修复：新增 `readEnvAxis`（仅单字符 x/y/z，大小写归一，否则告警回退）；`napPoseKnobsLoaded` 首次进入时用 `readFiniteEnvFloat("Nap", ..., default)` 解析并缓存 7 个数值项，之后每帧不再 `getenv`/`atof`。新壳 `7F38ED0B78E10471B5C9C55232A7910C5AFF4C1B4B9460BAE552A0D892800081`（`4,038,280 B`，`ws_build_v3677`/`v3677b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3677`（`84C4E62D...`，`252,494 B`）。修复后八例全 PASS：默认姿态不变；合法覆盖 `axis=z angle=1.20 lowerMul=0.50 mirror=1.00 arm=y-0.40*-1 fore=z0.20*0`；六个非法例各自回退默认并出现对应 `Nap: ignored invalid ...`（`actions\fixed_nap_pose_env_v3677.summary.txt`）。回归 20 项：核心 12 项与 `reg_fs_tray_keep_v3677`、`reg_ambient_pause_v3677`、`reg_nap_drop_env_v3677`、`reg_maximized_fs_v3677`、`reg_ambient_cadence_v3677`、`reg_nap_pose_env_v3677` 全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3677.txt`）。新资产：zip `9,555,890 B / 4C8CE3B7...`、sidecar 87 B、两份说明 `741,716 B / 4DAC9119...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改解析/缓存与轴白名单，默认值与姿态数学不变；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
