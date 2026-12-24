@@ -6,7 +6,7 @@
 
 > **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
-> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.179-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.179-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,559,480 字节，约 9.54 MB，**未签名**，先核对 `.sha256`）；本版收紧 `WHALE3D_CLIP_FADE`：`main.cpp` 原先用 `atof` 直写，`abc`/`nan` 静默变成 0 秒硬切、`1abc` 变 1 秒、`1e308` 被钳成 2 秒且无告警。现在改为 `parseFiniteFloatStrict` 整串有限解析：合法值保持 `[0,2]` 钳制、`0` 硬切、负数恢复默认，非法/非有限值记一次 `Clip fade: ignored invalid ... (fallback 0.180)` 并保留资产默认 0.18 秒；九例正反探针全过，旧回归通过。
+> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.180-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.180-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,561,509 字节，约 9.56 MB，**未签名**，先核对 `.sha256`）；本版收紧剩余 3 个布尔开关：`WHALE3D_DYNAMICS` 原先只有精确 `0` 才关闭、`false`/`off` 仍开启；`WHALE3D_TOON` 只看首字符，`0abc` 静默关卡通、`false`/`off` 反而不关；`WHALE3D_KEEP_AWAKE` 只要存在就阻止休眠。现在三者都走 `readEnvBool` 整串解析（`1`/`true`/`yes`/`on` 与 `0`/`false`/`no`/`off`），非法值记 `ignored invalid ... (fallback 1|0)` 并回退默认；十六例正反探针全过，旧回归通过。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -19,14 +19,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.179-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.180-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.179-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.180-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
   ·
   <a href="https://cnbprd.github.io/WhaleGirlPet/">在线预览</a>
   ·
@@ -49,12 +49,12 @@
 
 ## 下载
 
-**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.179-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.179-qban)（2026-12-25）
+**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.180-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.180-qban)（2026-12-25）
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,559,480 字节，约 9.54 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `81071bb7ddbad0db9596c2e0c91e05642ea3ef2ae98bd238c83eda8376292bb9`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,561,509 字节，约 9.56 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `9ade862e5a92c1f28a00b2791f1797d6713eaf08422161e664d7ffa8685c2986`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状见 `feat/v3.3-observe` 分支的 `docs/code-signing.md`。
 
@@ -140,7 +140,7 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 
 ### 方式二：3D 运行（预编译）
 
-3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.179-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.179-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
+3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.180-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.180-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
 
 ```powershell
 # 解压便携包后
