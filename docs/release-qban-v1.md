@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.173-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.174-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复打盹时长环境变量 `WHALE3D_NAP_SECONDS`：`napDuration` 原来用 `atof` 读取后只判断 `s > 0.5f`，挡不住极大的有限正数——`1e30` 会原样成为 40 位秒数（`duration=1000000015047466219876688855040.0s`），`1e308` 转 `float` 溢出为 `+inf`（`duration=infs`），自动醒条件永远达不到，宠物会一直睡到手动唤醒；`abc`/`0`/负数则静默回退 20 秒且无告警。现在改为 `readFiniteEnvFloat("Nap", "WHALE3D_NAP_SECONDS", s, 0.5f, 3600.0f)`：整串有限浮点且落在 0.5–3600 秒才生效，非法/超大/非有限值记 `Nap: ignored invalid WHALE3D_NAP_SECONDS=<raw> (fallback 20.000)` 并回退默认 20 秒。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,038,281 B / 07B05011...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复低打扰全屏误判：原先只要前台窗口 `GetWindowRect` 覆盖所在显示器矩形就判定全屏并自动隐藏桌宠，但 Windows 标准最大化窗口会把边框外扩约 8 px（典型 1920×1080 为 `[-8,-8,1928,1088]`），于是浏览器/编辑器等任何带标题栏的普通窗口一最大化，桌宠就被误当成全屏应用前台而消失。现在读取 `GetWindowLongPtrW(fg, GWL_STYLE)`，带 `WS_CAPTION` 标题栏的窗口不计为全屏；无边框的全屏应用/游戏/浏览器 F11 仍照旧隐藏并在退出后恢复。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,038,281 B / E8E672CC...`。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,550,342 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`45803c9605dc1d22c7ed29215583593b732c08b26fd00960a4044f9d644f40bd`
+- 文件：`WhaleGirlQBan_v1.zip`（9,551,996 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`ed0e35b242459272937a44746692af274c8c801e57c23a7b55f81cbda627ce65`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 45803C9605DC1D22C7ED29215583593B732C08B26FD00960A4044F9D644F40BD
+# 输出应为 ED0E35B242459272937A44746692AF274C8C801E57C23A7B55F81CBDA627CE65
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.172-qban` 的变化
+## 相对 `v3.5.173-qban` 的变化
 
-- **`WHALE3D_NAP_SECONDS` 超大/非有限值让自动醒永不触发（改 `main.cpp`）**：新增 `_probe_nap_seconds_env_v3673.py`，四例：`normal_2s`（`2`，正向对照）、`huge_1e30`、`inf_1e308`、`junk_abc`；`WHALE3D_MULTI_INSTANCE=1`、`GREET=0`、`AMBIENT=0`、`WANDER=0`、`DYNAMICS=0`、`CARE=0`，`Hit mask ready` 后 0.3 s 发托盘命令 `WM_COMMAND 1025` 开始打盹，读 `Nap: on duration=...`、`Nap: ignored invalid ...`、`Nap: off reason=timer elapsed=...`。基线 v3.5.172 壳 `3C10374E...`：`normal_2s` `duration=2.0s`、2.0 s 自动醒 PASS；`huge_1e30` 记成 40 位秒数、无告警、不自动醒；`inf_1e308` `duration=infs`、无告警、不自动醒；`junk_abc` 无告警；三项均 PASS=False。修复：`napDuration` 改为 `float s = 20.0f; readFiniteEnvFloat("Nap", "WHALE3D_NAP_SECONDS", s, 0.5f, 3600.0f); return s;`，复用 v3.5.172 的严格解析 helper。新壳 `07B05011CFE0C84434CF63DCEC57F87B96C32DB7DCD80A91FE0B8B2A64A88B79`（`4,038,281 B`，`ws_build_v3673`/`v3673b` 同哈希，基于 `HEAD` 的干净副本）；备份 `main.cpp.bak_v3673`（`B3342CBF...`，`251,254 B`）。修复后：`normal_2s` 仍 2.0 s 自动醒且无告警；`huge_1e30` 记 `Nap: ignored invalid WHALE3D_NAP_SECONDS=1e30 (fallback 20.000)`、`duration=20.0s`、`elapsed=20.0s`；`inf_1e308` 记 `ignored invalid WHALE3D_NAP_SECONDS=1e308 (fallback 20.000)`、`duration=20.0s`、`elapsed=20.0s`；`junk_abc` 记 `ignored invalid WHALE3D_NAP_SECONDS=abc (fallback 20.000)`、`duration=20.0s`；四例全 `PASS=True`（`actions\fixed_nap_seconds_env_v3673.summary.txt`）。回归 12 项（含 `reg_settings_nap_timer_v3673`）全 `PASS`/退出 0（`actions\regress_v3673.txt`）。新资产：zip `9,550,342 B / 45803C96...`、sidecar 87 B、两份说明 `724,571 B / 109ADCAD...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只收紧 `WHALE3D_NAP_SECONDS` 的解析与合法范围，不改默认 20 秒和 2/3/20/30/60 等现有用例；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 金币夹紧未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **普通最大化窗口被误判为全屏（改 `main.cpp`）**：新增 `_probe_maximized_fullscreen_v3674.py`。先真实最大化一个标准带标题栏 Tk 窗口，确认 `IsZoomed=True`、`WS_CAPTION` 为真；本机工作区顶部保留 48 px，实际最大化矩形 `[-8,40,1928,1088]` 未越过上边界，探针在恢复正常窗口后用 `SetWindowPos(-8,-8,1936,1096)` 复现典型机器上的最大化外扩矩形 `[-8,-8,1928,1088]` 并置前台。基线 v3.5.173 壳 `07B05011...`：日志出现 `LowDisturb: fullscreen=1 class=TkTopLevel pid=...`、`IsWindowVisible(pet)=False`、`captioned_window_not_treated_as_fullscreen=False`，总 `PASS=False`。修复：全屏判定前加 `const LONG_PTR style = GetWindowLongPtrW(fg, GWL_STYLE); const bool captioned = (style & WS_CAPTION) == WS_CAPTION; fs = !captioned && rect covers monitor;`。新壳 `E8E672CCD853D18EF1202D127024D5F4DFEBEA68BF6E0ED6A5035B3D43DCEAD3`（`4,038,281 B`，`ws_build_v3674`/`v3674b` 同哈希，基于 `HEAD` 的干净副本）；备份 `main.cpp.bak_v3674`（`D6BA8E42...`，`251,524 B`）。修复后：带标题栏且覆盖显示器的窗口前台停留 1.6 s 无 `fullscreen=1`、桌宠保持可见；随后无边框整屏窗口仍记录 `fullscreen=1`、隐藏桌宠、关闭后 `fullscreen=0` 并恢复，`PASS=True`（`actions\fixed_maximized_fullscreen_v3674.summary.txt`）。回归：核心 12 项（含 `reg_settings_nap_timer_v3674`）全 PASS/退出 0，`reg_fs_tray_keep_v3674` PASS；`_probe_fullscreen_overlay_v3656.py` 的 `fullscreen=1/0` 与桌宠/卡面隐藏恢复 6 项核心信号全 True，仅 `backdrop_foreground_fullscreen=False` 致脚本总 PASS=False，基线同脚本同为 False（venv 启动器 PID 与 Tk 窗口 PID 不同，属探针 harness 口径）；`_probe_fullscreen_restore_focus_v3614.py` 基线与修复版同样因前台被 Chrome 抢走而失败，非本版引入。新资产：zip `9,551,996 B / ED0E35B2...`、sidecar 87 B、两份说明 `729,151 B / F5E01ED8...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只排除带 `WS_CAPTION` 的普通窗口，不改轮询节奏、隐藏恢复与托盘保留逻辑；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 金币夹紧未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
