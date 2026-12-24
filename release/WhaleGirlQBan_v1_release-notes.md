@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.167-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.168-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复环境调节量超大值导致的运动异常：`WanderState::readEnv()` 与 `DropIn::readEnv()` 解析 `WHALE3D_WANDER_SPEED` / `WHALE3D_DROPIN_GRAVITY` 时只判断 `> 0` 就接受，`1e30` 这类有限超大值会让漫步每帧位移 `std::lround(speed*dt)` 整数溢出、窗口卡在 `x=0`，或让空投落地冲量冲到约 `1.67e28`。现在两处都要求有限且在合理上限内（漫步 `<= 2000` px/s、重力 `<= 100000`），非法值保持默认并记录 `ignored invalid ... (fallback ...)` 日志。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,031,097 B / 223AC39C...`；`pet_care.h`、模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版新增窗口位置记忆：以前每次启动都只放到屏幕右下角，用户把桌宠拖到顺手的位置后重启又得重新拖。现在退出时把当前坐标原子保存到 `%APPDATA%\WhaleGirlQBan\window_pos.txt`（`WHALE3D_WINDOW_POS_FILE` 可覆盖；自动化 `WHALE3D_MULTI_INSTANCE=1` 默认仍临时），下次启动严格解析并夹回最近显示器工作区（每轴至少 40%、最低 96 px 可见），最小化退出跳过保存，不把旧位置覆盖成 `-32000`。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,038,716 B / D9317FD5...`；`pet_care.h`、模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,539,338 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`9ac571fd3bdfaa97b91a04181063392691510bb82c54bc9774f5e497b519493b`
+- 文件：`WhaleGirlQBan_v1.zip`（9,543,195 字节，约 9.54 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`d26ab44ba94562288fc921c143fca54e71f005bc0ff100da178ecf2f0d154336`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 9AC571FD3BDFAA97B91A04181063392691510BB82C54BC9774F5E497B519493B
+# 输出应为 D26AB44BA94562288FC921C143FCA54E71F005BC0FF100DA178ECF2F0D154336
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.165-qban` 的变化
+## 相对 `v3.5.167-qban` 的变化
 
-- **环境调节量超大值让漫步冻结、空投落地冲量溢出（改 `main.cpp`）**：新增 `_probe_env_nonfinite_v3667.py`。基线 v3.5.165 壳 `C32C0929...`：`WHALE3D_WANDER_SPEED=1e30` 时窗口从 `(300,300)` 出发被卡回 `[0,300,450,750]`，2 秒位移 `dx_2s=0`，`walks_normally=False`、`PASS=False`；`WHALE3D_DROPIN_GRAVITY=1e30` 时日志 `drop: landed ... impact=16666668098049391048689451008`，`impact_sane_500_5000=False`、`PASS=False`（MinGW `atof("inf")` 返回 0，旧逻辑已自然忽略，可复现输入是有限超大值 `1e30`）。修复：两处 `readEnv()` 改为 `std::isfinite(parsed) && parsed > 0.0f && parsed <= cap`，漫步上限 `2000` px/s、重力上限 `100000`，非法时回退默认并写 `Wander: ignored invalid WHALE3D_WANDER_SPEED=%s (fallback %.1f)` / `DropIn: ignored invalid WHALE3D_DROPIN_GRAVITY=%s (fallback %.0f)`。新壳 `223AC39C7255284C2326D029223997085F4221A28DC2A54EE720D36FF1B93E0E`（`4,031,097 B`）：`wander_huge` 回退 88 px/s，窗口 `[346,300,796,750]` → `[523,300,973,750]`、`dx_2s=177`，`PASS=True`；`drop_huge` 回退重力 2600、`impact=2253`，`PASS=True`。备份 `main.cpp.bak_v3667`（`5BCD528CF7EF8204407698B6DBB3634C2E2E8AD57AAEDD311BCBC3EAD97D77F4`，`243,578 B`）。构建使用 `hosts/win-shell` 副本并把 `pet_care.h` 还原为 `HEAD` 版本，未带入工作区其他未提交改动。回归：`reg_future_day_v3667`、`reg_cooldown_pat_v3667`（真实点头）、`reg_dnd_atomic_v3667`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3667`、`reg_savedat_v3667`、`reg_drag_capture_v3667`（正常拖拽与失焦释放 `stuck_delta=(0,0)`）、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0（`actions\regress_v3667.txt`）。新资产：zip `9,539,338 B / 9AC571FD...`、sidecar 87 B、两份说明 `699,383 B / ABF6FA2A...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只防环境变量手改或脚本传错值，正常速度/重力路径不变；`1e30` 虽为有限数仍会被上限拒绝；未改 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；未测混合 DPI；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **重启后窗口位置丢失、总回屏幕右下角（改 `main.cpp`）**：新增 `_probe_window_pos_v3668.py`。基线 v3.5.167 壳 `223AC39C...`：`persist` 把 450×450 窗口移到 `(320,180)` 后退出、重启回到 `(1390,600)`，无位置文件、无保存/恢复日志，`restarted_at_target=False`、`PASS=False`；`clamp`/`invalid`/`minimized` 也 `PASS=False`。修复：退出时用已有 `petCareWriteAtomic()` 临时文件写完再原子替换写入一行 `x y`；启动严格解析两个整数（拒绝多余字段、`±100000` 越界、损坏文本），按窗口中心 `SDL_GetDisplayForPoint` 找最近显示器，再套用拖拽松手的“每轴至少保留 40%、最低 96 px 可见”规则夹回工作区；最小化退出（`SDL_WINDOW_MINIMIZED` 或 `-32000` 图标哨兵）跳过保存。日志：`Window position: saved x=.. y=.. -> ...`、`skip save (minimized=1 ...)`、`ignored invalid data '...'`、`restored x=.. y=.. (saved ..,..; clamped) from ...`、`no saved position`、`ephemeral session position`。新壳 `D9317FD52FCF7CEE532D4666CD95647E40DB5528B5B29372B45CFEC1F547B2A2`（`4,038,716 B`）：`persist` 文件内容 `320 180`、重启恢复到 `(320,180)`；`clamp` 预置 `-5000 180` 恢复为 `(-270,180)`、保留 180 px 可见宽度；`invalid` 预置 `garbage` 忽略并回退默认 `(1390,600)`；`minimized` 日志 `skip save (minimized=1 x=-32000 y=-32000)`、文件保持 `300 200`；四项 `PASS=True`（`actions\fixed_window_pos_v3668.summary.txt`）。备份 `main.cpp.bak_v3668`（`5570C7735BAB1373DD358BC69B3BB2E6D4AB7AFCD21F4C49607AFF1EC92922CA`，`244,531 B`）。构建仍从 `hosts/win-shell` 副本并把 `pet_care.h` 还原为 `HEAD`，未带入并行工作区未提交的金币改动。回归：`reg_future_day_v3668`、`reg_cooldown_pat_v3668`、`reg_dnd_atomic_v3668`、`probe_diary_order_cap_v3654`、`reg_diary_rollover_v3668`、`reg_savedat_v3668`、`reg_drag_capture_v3668`、`fixed_reg_env_v3668`、`_test_care_behavior.py`、`_test_care_round2.py` 全 `PASS`/退出 0（`actions\regress_v3668.txt`）。新资产：zip `9,543,195 B / D26AB44B...`、sidecar 87 B、两份说明 `703,417 B / 14F7413C...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只在正常退出保存（崩溃/断电来不及保存）；本机只验单主屏 1920×1080，未验多显示器重启恢复、混合 DPI；未改 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
