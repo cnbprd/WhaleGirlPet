@@ -1,37 +1,29 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.152-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.153-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版让托盘隐藏的桌宠真正省电：隐藏期间跳过 GL 绘制/命中掩码回读/区域重建/交换、卡面 overlay 同步隐藏，主循环节流到约 10 Hz；重新显示后恢复 30 fps 渲染。只改壳 `whale3d.exe`（`3,843,082 B / 01016E25...`）的 `main.cpp`，模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复窗口被最小化（`IsIconic`，Win+D / Win+M / 显示桌面或外部最小化）后的两个问题：最小化期间仍以 30 fps 渲染并继续漫步/环境动作/问好；托盘点一次反而隐藏、点两次仍无法取消最小化。现在最小化并入隐藏安静与渲染跳过，托盘一次点击以 `SW_SHOWNOACTIVATE` 恢复且不抢焦点。只改壳 `whale3d.exe`（`3,843,594 B / CB291CB9...`）的 `main.cpp` 与 `shell_ui.cpp`，模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,465,737 字节，约 9.47 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`6ff8dca92fa968b68e364d60c9a2fd96d725cd9deeb5e9d364d78bfb414b5fa6`
+- 文件：`WhaleGirlQBan_v1.zip`（9,467,692 字节，约 9.47 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`35bedd851699b4e5b9c47b31e378396b9aa4760cf4b396e101b1111574a829cd`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 6FF8DCA92FA968B68E364D60C9A2FD96D725CD9DEEB5E9D364D78BFB414B5FA6
+# 输出应为 35BEDD851699B4E5B9C47B31E378396B9AA4760CF4B396E101B1111574A829CD
 ```
 
 ## ⚠️ 未签名说明
 
-本发布包与其中的 `3d\whale3d.exe` 均为**未签名（NotSigned）**。项目当前没有可用的代码签名证书；SignPath Foundation 申请已于 2026-11-27 因公开可见度不足被拒，且当前 Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层代码，不符合 Foundation 免费签名条款。
-
-因此 Windows SmartScreen 可能弹出“Windows 已保护你的电脑 / 未知发布者”：
-
-1. 先按上面步骤核对 SHA-256；
-2. 点击“更多信息”；
-3. 点击“仍要运行”。
-
-不要把本包当作已签名正式发行版；自签名证书也不能解决公开用户的信任问题。
+本发布包与其中的 `3d\whale3d.exe` 均为**未签名（NotSigned）**。项目当前没有可用的代码签名证书；SignPath Foundation 申请已于 2026-11-27 因公开可见度不足被拒，且当前 Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层代码，不符合 Foundation 免费签名条款。Windows SmartScreen 可能提示“未知发布者 / Windows 已保护你的电脑”：先核对 SHA-256，再点“更多信息 → 仍要运行”。不要把本包当作已签名正式发行版；自签名证书也不能解决公开用户的信任问题。
 
 ## 内容
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.151-qban` 的变化
+## 相对 `v3.5.152-qban` 的变化
 
-- **托盘隐藏后仍以 30 fps 渲染不可见帧（改 `main.cpp`）**：新增 `_probe_hidden_render_skip_v3652.py`，可见 3 s → 托盘 `ID_TRAY_SHOW`（`WM_COMMAND 1001`）隐藏 3 s → 显示 2 s，测 `psutil` CPU 与 `fps=` 日志。基线 v3.5.151 壳 `31EF8E30...`：隐藏 CPU `0.328 s / 10.9%`、`fps=[30.0,30.0,30.0]`、隐藏日志仍 `fps=30.0`（探索性测量 `7.3%`），`PASS=False`。修复：`main.cpp` 在渲染前计算 `stageHidden = !ui.petShown() || SDL_WINDOW_HIDDEN`，隐藏时跳过 GL viewport/clear/模型绘制/命中掩码回读/区域重建/主窗交换/overlay 绘制，若卡面 overlay 可见则 `SDL_HideWindow` 并清 `overlayShown`；隐藏帧不 `++frames` 使 `fps=` 日志为 `0.0`；帧尾间隔从 33 ms 改为 100 ms（约 10 Hz）；逻辑更新、隐藏安静规则、启动问好消费、打盹计时与事件轮询保留。新壳 `01016E25...` 同探针：隐藏 CPU `0.000 s / 0.0%`、`fps=[0.0,0.0,0.0]`；显示后 CPU `2.172 s / 108.6%`、`fps=[11.5,23.8]`，六项断言全 `True`、`PASS=True`。新增 `_probe_hidden_overlay_v3652.py`（`WHALE3D_CARD=expression/happy`，TTL 12 s）验证卡面 `overlay_visible_before=True`、隐藏后 `overlay_hides_with_stage=True`、显示后 `overlay_restored_after_show=True`、`PASS=True`。备份 `main.cpp.bak_v3652`（`EE24E829...`，`237,755 B`）。回归：v3.5.151 隐藏安静、v3.5.149 设置窗输入避让、v3.5.148 注视暂停、v3.5.147 打盹计时、v3.5.146 问好跳过、v3.5.145 环境暂停、v3.5.144 漫步暂停、v3.5.140 托盘退出、v3.5.113 DND 取消问好、v3.5.150 `surprised` 绷直姿态全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,465,737 B / 6FF8DCA9...`、sidecar 87 B、两份说明 `642,820 B / 3C28CF00...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：隐藏时逻辑仍以约 10 Hz 运行，不是完全休眠；只验手动隐藏与卡面 overlay 显隐，未单测全屏自动隐藏卡面探针、多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **最小化窗口未纳入隐藏安静/渲染跳过，且托盘无法恢复（改 `main.cpp` + `shell_ui.cpp`）**：新增 `_probe_minimized_restore_v3653.py`（发布包副本 450x660，`WANDER=1+TRACE`、`AMBIENT=1` 短间隔、`GREET=1`、`MULTI_INSTANCE=0`），确认可见行走后发 `WM_SYSCOMMAND SC_MINIMIZE`，保持 4.8 s，再发一次托盘 `ID_TRAY_SHOW`（`WM_COMMAND 1001`）。基线 v3.5.152 壳 `01016E25...`：`IsIconic=True`，最小化 4.8 s 内 CPU `0.500 s / 10.4%`、`fps=[30.0,30.2,29.8,30.1]`、漫步日志 144 条、环境动作 2 次、启动问好触发；一次托盘点击后 `restored=False`、`fps=[0.0,0.0]`，8 项断言 `False`、`PASS=False`。修复：`main.cpp` 计算 `minimizedNow = (SDL_GetWindowFlags(win) & SDL_WINDOW_MINIMIZED) != 0`，令 `hiddenNow = !ui.petShown() || minimizedNow` 并入 `quietNow`（暂停漫步、注视/环境侧看、环境动作与环境临时脸），启动问好记 `Wave: greeting skipped (minimized)` 并消费；`stageHidden` 同时检查 `SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED`，最小化时跳过 GL 渲染/回读/交换并节流到约 10 Hz。`shell_ui.cpp` 在 `applyVisibility()` 显示路径中若 `IsIconic(hwnd_)` 则 `ShowWindow(hwnd_, SW_SHOWNOACTIVATE)`，最小化时托盘菜单显示「显示窗口」，`ID_TRAY_SHOW` 与托盘单击在最小化时请求 `visible=true` 而非翻转为隐藏。新壳 `CB291CB9...` 同探针：最小化 CPU `0.031 s / 0.6%`、`fps=[5.8,0.0,0.0,0.0,0.0]`、漫步 0 条、环境 0 次、`greet_triggered=False`、`Wave: greeting skipped (minimized)`；一次托盘点击 `restored=True`、`tray_log=True`、`IsIconic=False`、`fg_before=fg_after=74908978`（不抢焦点）、恢复后 CPU `1.484 s / 92.0%`、`fps=[21.0,24.5]`、`wander_after=39`、`ambient_after=2`，13 项断言全 `True`、`PASS=True`。备份 `main.cpp.bak_v3653`（`B5026233...`，`238,772 B`）与 `shell_ui.cpp.bak_v3653`（`E143DEB1...`，`83,952 B`）。回归：v3.5.152 隐藏渲染跳过/卡面 overlay、v3.5.151 隐藏安静、v3.5.149 设置窗输入避让、v3.5.148 注视暂停、v3.5.147 打盹计时、v3.5.146 问好跳过、v3.5.145 环境暂停、v3.5.144 漫步暂停、v3.5.140 托盘退出全 `PASS=True`；v3.5.113 DND 取消自动问好日志仍为 `Wave: cancelled (low-disturb dnd=1 typing=0 fullscreen=0)`，`action_e2e.py` 退出 0。新资产：zip `9,467,692 B / 35BEDD85...`、sidecar 87 B、两份说明 `647,980 B / B7DA7AC6...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：最小化由 `SC_MINIMIZE` 直接验证，未用 Win+D 快捷键自动触发；托盘单击定时器与 `WM_COMMAND 1001` 共用恢复规则但未单独注入鼠标消息；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
