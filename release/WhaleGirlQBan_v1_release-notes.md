@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.156-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.157-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复低打扰输入避让在任务栏/托盘短暂前台时被误清的问题：从任务栏/托盘打开设置窗再切回文本编辑器，0.35 秒轮询空窗内会漏出环境微动作。现在 `Shell_TrayWnd`/`Shell_SecondaryTrayWnd` 短暂前台时保留已检测到的打字状态，关窗返回编辑器不再漏出 `Ambient:`。只改壳 `whale3d.exe`（`3,861,077 B / A8A02428...`）的 `main.cpp`，模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复全屏自动隐藏被任务栏/托盘短暂前台误取消的问题：全屏应用在前台、桌宠已隐藏时，点任务栏/托盘区域会短暂把 Explorer 的 `Shell_TrayWnd` 顶成前台，旧逻辑当作普通非全屏窗口立即显示桌宠，桌宠被弹到仍在前台的全屏应用上方。现在任务栏/托盘短暂前台且此前记录的全屏窗口仍存活/可见/未最小化时继续保留全屏自动隐藏。只改壳 `whale3d.exe`（`3,862,101 B / 5FAEB9E4...`）的 `main.cpp`，模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,477,693 字节，约 9.48 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`03e290848c5f91b74f967eaff13f662620a92c75471cc2f03456eccb05552e06`
+- 文件：`WhaleGirlQBan_v1.zip`（9,479,039 字节，约 9.48 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`214594db518106b54edce4017a41f4e943eb105415f874aeadbf108a813e165a`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 03E290848C5F91B74F967EAFF13F662620A92C75471CC2F03456ECC05552E06
+# 输出应为 214594DB518106B54EDCE4017A41F4E943EB105415F874AEADBF108A813E165A
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.155-qban` 的变化
+## 相对 `v3.5.156-qban` 的变化
 
-- **任务栏/托盘短暂前台后关设置窗回编辑器，0.35 秒内漏出环境微动作（改 `main.cpp`）**：新增 `_probe_tray_typing_settings_v3656.py`，先让文本输入目标保持前台（`LowDisturb: typing=1`、环境动作安静），再把 `Shell_TrayWnd` 切为前台跨过一次 0.35 秒轮询，随后打开设置窗保持 7 秒并关闭、立即把焦点还给编辑器。基线 v3.5.155 壳 `7456F22F...`：日志 `LowDisturb: typing=0 class=Shell_TrayWnd`，关窗后约 0.9 秒内漏出 4 条 `Ambient:`，`typing_cleared_by_tray=True`、`ambient_after_close=4`、`PASS=False`。修复：`main.cpp` 低打扰轮询新增 `trayClass`（`Shell_TrayWnd`/`Shell_SecondaryTrayWnd`），该分支沿用 `typing = lowDisturbTyping`（与 v3.5.149 本进程设置窗分支一致），不改全屏/桌面判定、`ambientNextAt` 6 秒顺延或其他低打扰逻辑。新壳 `A8A02428...`（`3,861,077 B`）同探针：`typing_cleared_by_tray=False`、`ambient_during_settings=0`、`ambient_after_close=0`，9 项断言全 True `PASS=True`。备份 `main.cpp.bak_v3656`（`999C7062...`，`240,391 B`）。回归：v3.5.149 设置窗保留输入、v3.5.145 设置窗环境暂停/关闭恢复、v3.5.151 隐藏安静、v3.5.152 隐藏渲染跳过、v3.5.154 跨天日记保留与排序/去重/30 天上限、v3.5.153 最小化恢复（首跑 fps 18.4 边缘，复跑全项 True）全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,477,693 B / 03E29084...`、sidecar 87 B、两份说明 `660,615 B / 59D6C3AA...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：仅覆盖任务栏/托盘两类 shell 窗口短暂前台，桌面 `Progman/WorkerW` 仍按原规则清输入避让；探针用 `SetForegroundWindow` 模拟，未用真实物理鼠标点击托盘；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **全屏应用前台时点任务栏/托盘，桌宠被弹出压在全屏应用上（改 `main.cpp`）**：新增 `_probe_fullscreen_tray_keep_v3657.py`，用真实顶层全屏 Tk backdrop 点击成为前台，等桌宠 `LowDisturb: fullscreen=1` 且主窗隐藏后，把 `Shell_TrayWnd` 设为前台跨过一次 0.35 秒轮询，再切普通窗口验证恢复。基线 v3.5.156 壳 `A8A02428...`：`fs_on=True`、`hidden_before=True`、`tray_fg=True` 但日志 `LowDisturb: fullscreen=0 class=Shell_TrayWnd`，`visible_with_tray=True`、`backdrop_alive=True`、`PASS=False`。修复：`main.cpp` 低打扰轮询 `trayClass` 分支在保留 `typing` 的同时，若 `lowDisturbFullscreen` 为真且 `lowDisturbFullscreenHwnd` 仍 `IsWindow`/`IsWindowVisible`/非 `IsIconic` 则保持 `fs=true`；原全屏窗口关闭或最小化则正常退出全屏隐藏并恢复显示，`Progman/WorkerW` 不改。新壳 `5FAEB9E4...`（`3,862,101 B`）同探针：`fs0_from_tray=False`、`tray_log=[]`、`visible_with_tray=False`、`backdrop_alive=True`、`fs0_on_leave=True`、`visible_after_leave=True`，10 项断言全 True `PASS=True`。备份 `main.cpp.bak_v3657`（`CB1DD4E0...`，`240,845 B`）。回归：v3.5.156 任务栏输入避让、v3.5.145 设置窗环境暂停/恢复、v3.5.149 设置窗保留输入、v3.5.151 隐藏安静、v3.5.152 隐藏渲染跳过、v3.5.154 跨天日记保留与排序/去重/30 天上限全 `PASS=True`；v3.5.153 最小化恢复首跑 `visible_fps_normal=False`（`fps_last=19.8` 边缘）复跑全项 True；`action_e2e.py` 退出 0。新资产：zip `9,479,039 B / 214594DB...`、sidecar 87 B、两份说明 `664,710 B / A9089903...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：用 `SetForegroundWindow(Shell_TrayWnd)` 模拟点任务栏/托盘，未做真实物理鼠标点击；只保护任务栏/托盘两类 shell 窗口，桌面 `Progman/WorkerW` 仍按原规则退出全屏隐藏；旧 v3.5.114 聚焦恢复探针本轮点击落在全屏 backdrop 上 `fg_target_before=False` 未作为判据；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
