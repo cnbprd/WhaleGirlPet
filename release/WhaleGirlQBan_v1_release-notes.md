@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.160-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.161-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复免打扰开关偏好 `dnd_state.txt` 原地截断的问题：切换免打扰时旧文件会先被清空再写入，现在改为同目录临时文件写完 `flush/close` 后 `MoveFileExW` 原子替换，写入失败保留旧状态并清理临时文件；读取时只接受精确的 `dnd=0/1`，`dnd=10` 等异常内容不再被误判为开启。只改壳 `shell_ui.cpp`，壳 `whale3d.exe` 变为 `4,028,566 B / 4CC334EF...`；模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复损坏的照顾状态日期向宠物日记注入假日期行的问题：`care_state.txt` 的 `day=` 以前直接信任，遇到 `day=bad day` 或 `day=2026-13-40` 时会在启动/退出时快照出一条假日期小结；现在只接受真实 `YYYY-MM-DD` 日历日期，异常值直接丢弃。只改壳 `pet_care.h`，壳 `whale3d.exe` 变为 `4,029,865 B / A998F6E3...`；模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,530,434 字节，约 9.53 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`7b13ae71a802a3cbcea923d06b51cca73f8e2192396f0023d2e497c920c7f73a`
+- 文件：`WhaleGirlQBan_v1.zip`（9,532,095 字节，约 9.53 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`2a1539ca4ac1de3a02594f6bd297150425a780188ea8bbce9e7208e0d76e28ec`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 7B13AE71A802A3CBCEA923D06B51CCA73F8E2192396F0023D2E497C920C7F73A
+# 输出应为 2A1539CA4AC1DE3A02594F6BD297150425A780188EA8BBCE9E7208E0D76E28EC
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.159-qban` 的变化
+## 相对 `v3.5.160-qban` 的变化
 
-- **免打扰开关状态原地截断（改 `shell_ui.cpp`）**：新增 `_probe_dnd_atomic_v3660.py`。`large` 案例预置约 64 MB 的 `dnd_state.txt`（`dnd=0` + 填充行），真实启动后投递 `WM_COMMAND 1022`（`ID_TRAY_DND`）打开免打扰，并在紧循环线程中监控文件大小；`parse` 案例预置 `dnd=10`。基线 v3.5.159 壳 `6F52E2FE...`：`large` `monitor_samples=122175`、`monitor_min_size=0`、`zero_samples=5`、`small_samples=120800`，最终 `dnd=1`（`final_size=7`），`large_atomic_ok=False`；`parse` 日志 `LowDisturb: dnd restored=1`、`restored_on_10=True`，`parse_strict_ok=False`；合计 `PASS=False`。修复：`shell_ui.cpp` 新增 `writeDndPrefAtomic(path, payload)`（同目录 `<target>.tmp.<pid>` 二进制写入、`flush`/`close` 双重检查、Windows `MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH)` 原子替换，任一步失败删除临时文件并保留旧状态）；`saveDndPref()` 改用原子写，失败打印 `LowDisturb: dnd save failed`、成功才打印 `dnd saved`；`loadDndPref()` 只接受去掉行尾空白后精确的 `0`/`1`，忽略 `dnd=10` 等异常内容并保持默认关闭。新壳 `4CC334EF...`（`4,028,566 B`）同探针：`large` `monitor_min_size=6`、`zero_samples=0`、`final_size=6`、内容 `dnd=1`；`parse` 不再输出 `restored=1`，`large_atomic_ok=True`、`parse_strict_ok=True`、`PASS=True`。备份 `shell_ui.cpp.bak_v3660`（`E7813E40...`，`85,194 B`）。回归：v3.5.134 Unicode 路径免打扰持久化 `reg_dnd_unicode_v3660` `PASS=True`（开→重启 `restored1`→关→重启 `restored0`）；v3.5.157 全屏/任务栏保持 `reg_fullscreen_tray_v3660` `PASS=True`；v3.5.156 托盘/输入避让 `reg_tray_typing_v3660` `PASS=True`；v3.5.92 托盘菜单免打扰文案与可见性 `reg_dnd_menu_v3660` `PASS=True`。新资产：zip `9,530,434 B / 7B13AE71...`、sidecar 87 B、两份说明 `677,483 B / 69DA5DB3...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：`large` 案例用 64 MB 旧文件放大截断窗口，正常约 6 字节的偏好文件仍走同一路径；未做真实断电/磁盘写满注入（写失败分支通过 `flush/close/MoveFileExW` 返回值与临时文件清理覆盖，未逐项故障注入）；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **损坏的照顾状态日期向宠物日记注入假日期行（改 `pet_care.h`）**：新增 `_probe_corrupt_day_v3661.py`，构造两份 `care_state.txt`（`day=bad day`、`day=2026-13-40`，均带当日计数），真实启动后 `WM_CLOSE` 退出写日记。基线 v3.5.160 壳 `4CC334EF...`：两例均 `line_count=2`、`bogus_count=1`，日记分别多出 `bad day Q版陪伴小结：喂食1次、洗澡1次…` 与 `2026-13-40 Q版陪伴小结：…`，`only_today_line=False`、`no_bogus_day_line=False`，`PASS=False`。修复：`pet_care.h` 新增 `isValidDayString`（恰好 10 字符 `YYYY-MM-DD`、数字位为 ASCII 数字、年份 1970..9999、月份 1..12、日号不超过当月天数且处理闰年 2 月 29 日）；`load()` 的 `day=` 分支改为合法才保留、否则清空，损坏值不会被 `ensureDay()` 快照成假日期行，合法历史日期行为不变。新壳 `A998F6E3...`（`4,029,865 B`）同探针两例均 `line_count=1`、`prefixes=['2026-12-24']`、`bogus_count=0`、`PASS=True`。备份 `pet_care.h.bak_v3661`（`041C17F6...`，`24,594 B`）。回归：`_test_care_behavior.py`、`_test_care_round2.py`、`_probe_care_full.py` 退出 0；v3.5.159 损坏等级 `reg_corrupt_care_v3661` `PASS=True`；v3.5.158 原子日记 `reg_atomic_diary_v3661` `PASS=True`（`monitor_min_size=121635960`、`small_samples=0`、`zero_samples=0`）；v3.5.154 跨天 `reg_diary_rollover_v3661` 与排序/去重/30 天上限 `probe_diary_order_cap_v3654` `PASS=True`；v3.5.132 Unicode 照顾路径 `reg_unicode_care_v3661` `PASS=True`。新资产：zip `9,532,095 B / 2A1539CA...`、sidecar 87 B、两份说明 `681,090 B / 6FE4FC77...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：本轮只覆盖两种损坏 `day` 字符串（非日期单词、越界月日），合法日期、正常跨天快照与 30 天裁剪由现有回归覆盖；未做真实磁盘损坏注入；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
