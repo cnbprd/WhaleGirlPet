@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "1b69e7fedf42d3de82e8ab3d61b39a7774b50f43",
-  "source_commit_subject": "fix(core): harden scene followNode lifetime, runtime input service binding, glTF node/skin refs (v0.190.0)",
-  "source_tag": "v0.190.0",
+  "source_commit": "f29b9a8ec2de28f9c11e5e25ea52d095f1d04915",
+  "source_commit_subject": "fix(core): v0.191.0 deep bug-audit hardening (projection/matLookAt/orbit/time/dynamics/resource/glTF animation+skin)",
+  "source_tag": "v0.191.0",
   "source_branch": "main",
-  "api_version": "0.190.0",
-  "api_version_int": 19000,
+  "api_version": "0.191.0",
+  "api_version_int": 19100,
   "c_abi_version": 1,
-  "built_at": "2026-12-24T01:52:23+08:00",
+  "built_at": "2026-12-24T07:08:15+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4137760,
-    "sha256": "5A099503AD113F56A0E6C5378F5936311F509F92C1E413810CD559155A754C97"
+    "bytes": 4139112,
+    "sha256": "E1F399152AD6030F5DAF537168BC3868BB5F421D51EF22F0C137043373735156"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 620180,
-    "sha256": "E02314B4326FBA429B2CBA1B3D197E4331F874E3BBF0F99BE7098EB27A78C2F8"
+    "bytes": 621084,
+    "sha256": "57895D337DE1648BE8756585BE862EE52FDE13A6D12C2F35BC0CBCEE88E40941"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

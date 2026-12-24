@@ -53,6 +53,10 @@ public:
     }
 
     ResourceHandle<T> Acquire(const std::string& rawPath) {
+        // 0.191: a successful Acquire/Adopt after a failed one used to leave
+        // the old error() text behind forever. Clear at entry; failures below
+        // set the new message.
+        error_.clear();
         const std::string path = normalizeKey(rawPath);
         auto it = byPath_.find(path);
         if (it != byPath_.end()) {
@@ -96,6 +100,7 @@ public:
     // the call counts as one load. If the path is already known the incoming
     // instance is dropped and the existing slot is shared instead.
     ResourceHandle<T> Adopt(const std::string& rawPath, std::unique_ptr<T> resource) {
+        error_.clear();
         const std::string path = normalizeKey(rawPath);
         if (!resource) {
             error_ = "adopt: null resource";

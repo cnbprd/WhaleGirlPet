@@ -222,13 +222,33 @@ inline Mat4 matPerspective(float fovy, float aspect, float nearZ, float farZ) {
 
 // Right-handed look-at, same semantics as the camera code this replaces.
 inline Mat4 matLookAt(const float eye[3], const float center[3], const float up[3]) {
+    // 0.191: non-finite inputs, eye == center (fl == 0) and up collinear with
+    // the view direction (sl == 0) used to divide by zero and return an all-NaN
+    // view matrix. Return identity for an undefined view and pick a stable
+    // fallback up axis for the collinear case.
+    for (int i = 0; i < 3; ++i) {
+        if (!std::isfinite(eye[i]) || !std::isfinite(center[i]) ||
+            !std::isfinite(up[i])) {
+            return matIdentity();
+        }
+    }
     float fx = center[0] - eye[0], fy = center[1] - eye[1], fz = center[2] - eye[2];
     const float fl = std::sqrt(fx * fx + fy * fy + fz * fz);
+    if (!(fl > 0.0f) || !std::isfinite(fl)) return matIdentity();
     fx /= fl; fy /= fl; fz /= fl;
     float sx = fy * up[2] - fz * up[1];
     float sy = fz * up[0] - fx * up[2];
     float sz = fx * up[1] - fy * up[0];
-    const float sl = std::sqrt(sx * sx + sy * sy + sz * sz);
+    float sl = std::sqrt(sx * sx + sy * sy + sz * sz);
+    if (!(sl > 0.0f) || !std::isfinite(sl)) {
+        const float ax = (std::fabs(fy) < 0.9f) ? 0.0f : 1.0f;
+        const float ay = (std::fabs(fy) < 0.9f) ? 1.0f : 0.0f;
+        sx = fy * 0.0f - fz * ay;
+        sy = fz * ax - fx * 0.0f;
+        sz = fx * ay - fy * ax;
+        sl = std::sqrt(sx * sx + sy * sy + sz * sz);
+        if (!(sl > 0.0f) || !std::isfinite(sl)) return matIdentity();
+    }
     sx /= sl; sy /= sl; sz /= sl;
     const float ux = sy * fz - sz * fy;
     const float uy = sz * fx - sx * fz;
