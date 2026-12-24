@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.182-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.183-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 DropIn/Wander 相关 5 个环境变量：`WHALE3D_DROPIN`/`WHALE3D_WANDER` 原先只有精确 `0` 或空串关闭（`false`/`off`/`0abc` 仍静默开启），`WHALE3D_DROPIN_TRACE`/`WHALE3D_WANDER_TRACE` 只要存在就开启追踪（`0`/`false` 也照开），`WHALE3D_WANDER_FRAMES` 用 `atoi`（`20abc` 静默变 20）。现在四个布尔量走 `readEnvBool`（默认关）、帧数走 `readIntEnv`（`[1,2147483647]` 默认 0），非法值记 `DropIn:`/`Wander: ignored invalid ... (fallback 0)`。只改 `hosts/win-shell/main.cpp`，壳 `4,042,860 B / E62E646C...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 4 个运行时/QA 布尔环境变量：`WHALE3D_NO_PRIORITY`/`WHALE3D_IK_PROBE`/`WHALE3D_SYNC_READBACK`/`WHALE3D_NO_SPRITE` 原先只要存在就生效，写 `0`/`false`/`off` 仍会静默跳过优先级提升、开启 IK 探针与同步回读、关闭精灵层。现在改为 `readEnvBool`（默认关），非法值记 `Priority:`/`IK:`/`Readback:`/`Sprite: ignored invalid ... (fallback 0)`。只改 `hosts/win-shell/main.cpp`，壳 `4,043,372 B / 2274E2DB...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,564,310 字节；SHA-256 `59809c74f2d200bbe8163ed1ad5d354ae6dd12d58f8502fb043123b9a22f85db`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,565,917 字节；SHA-256 `bab88ce1d93f060672c24679655e796a0b995d4f15420d367a19bef24a2e8c12`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.181-qban` 的变化
+## 相对 `v3.5.182-qban` 的变化
 
-- **DropIn/Wander 开关与追踪标志走 `readEnvBool`，帧数走 `readIntEnv`（改 `main.cpp` 顶部 `readEnv` 与 `main`）**：新增 `_probe_dropin_wander_env_v3682.py` 三十二例（读 `Wander: initial/speed/trace`、`DropIn: initial` 日志；`DROPIN_TRACE` 用 `DROPIN=1` 触发真实空投并数 `drop: y=` 行）。基线 v3.5.181 壳 `89AD8CF6...`：14 PASS / 18 FAIL、总 `PASS=False`——`dropin_false`/`off` 仍 `initial=1`，`dropin_0abc`/`abc` 仍 1 且无告警；`wander_false`/`off`/`0abc`/`abc` 仍 1；`wtrace_zero`/`false`/`abc` 仍 `trace=1`；`frames_20abc`/`abc`/`0`/`-5` 无告警；`dtrace_zero`/`false`/`abc` 仍输出 23–24 行 `drop: y=` 追踪。修复：在 `DropInState` 前前置声明 `readEnvBool`，`WHALE3D_DROPIN`/`WANDER`/`DROPIN_TRACE`/`WANDER_TRACE` 走 `readEnvBool("DropIn"/"Wander", ..., false)`（默认关）；`WHALE3D_WANDER_FRAMES` 走 `readIntEnv("Wander", ..., 0, 1, 2147483647)`；`DROPIN_GRAVITY`/`WANDER_SPEED` 既有范围校验不动。新壳 `E62E646C84D71F93796E1C723DD29F924F9A4C4928D05047E8FA197D72C777DC`（`4,042,860 B`，`ws_build_v3682`/`v3682b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3682`（`F3881F41...`，`257,214 B`）。修复后三十二例全 PASS（`actions\fixed_dropin_wander_env_v3682.summary.txt`）：`false`/`off` 与非法值均 `initial=0` 并带 `ignored invalid ... (fallback 0)`，`one`/`true` 仍为 1；`wtrace_zero`/`false`/`abc` 为 `trace=0`，`one`/`true` 为 1；`frames_valid_20` 无告警，`20abc`/`abc`/`0`/`-5` 各有 `Wander: ignored invalid WHALE3D_WANDER_FRAMES=<raw> (fallback 0)`；`dtrace_one`/`true` 输出 23–24 行 `drop: y=`，`dtrace_zero`/`false`/`abc` 为 0 行。回归 22 项：核心 12 项、`reg_fs_tray_keep_v3682`、`reg_ambient_pause_v3682`、`reg_nap_drop_env_v3682`、`reg_maximized_fs_v3682`、`reg_ambient_cadence_v3682`、`reg_nap_pose_env_v3682`、`reg_bool_env_v3682`、`reg_clip_fade_env_v3682` 与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3682.txt`）。新资产：zip `9,564,310 B / 59809C74...`、sidecar 87 B、两份说明 `764,857 B / 666E4AE9...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改这 5 个环境变量的解析与告警，`DROPIN=1`/`WANDER=1` 开启、`TRACE=1` 输出追踪、`WANDER_FRAMES=N`（N≥1）无头停止行为不变；`WHALE3D_TEST_DYNAMICS`/`TEST_BOUNDS`/`TEST_DRAG`/`CAM_HEAD`/`IK_PROBE` 及其余 `*_TRACE` 仍为存在即启用，不在本版范围；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **运行时/QA 布尔开关走 `readEnvBool`（改 `main.cpp` 四处）**：新增 `_probe_runtime_flags_v3683.py` 二十六例（读 `Process priority:`、`IK probe ` 行数、`Hit mask: async/sync`、`Sprite layer: ready` 与告警）。基线 v3.5.182 壳 `E62E646C...`：12 PASS / 14 FAIL、`PASS=False`——`prio_zero`/`false`/`off` 无优先级行、`prio_0abc`/`abc` 同样且无告警；`ik_zero`/`false` 仍 14 行 `IK probe`、`ik_abc` 仍 14 行且无告警；`rb_zero`/`false` 仍 `sync`、`rb_abc` 仍 `sync` 且无告警；`sprite_zero`/`false` 无 `Sprite layer: ready`、`sprite_abc` 同样缺失且无告警。修复：`NO_PRIORITY`/`NO_SPRITE`/`SYNC_READBACK` 取反、`IK_PROBE` 直用 `readEnvBool(..., false)`，helper 定义在四处调用之前无需前置声明。新壳 `2274E2DB...`（`4,043,372 B`，两次独立构建同哈希，干净 `HEAD` 副本）；备份 `main.cpp.bak_v3683`（`8A5FA3D2...`，`257,155 B`）。修复后 26/26 全 PASS：`false`/`off`/`0` 恢复优先级行与精灵层、关闭 IK 探针与同步回读，`0abc`/`abc` 带对应 `ignored invalid ... (fallback 0)`，`=1`/`true` 行为不变。回归 22 项核心 12 项与 8 项环境/全屏/计时探针、两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3683.txt`）。新资产：zip `9,565,917 B / bab88ce1...`、sidecar 87 B、两份说明 `769,977 B / E76521EE...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改这 4 个变量；`TEST_DYNAMICS`/`TEST_BOUNDS`/`TEST_DRAG`/`CAM_HEAD` 与其他 `*_TRACE`、`perf_stats.h` 的 `STAT`/`TRACE`/`TRACE_HITCH_MS`、`shell_ui.cpp` 的 `HOSTED`/`SWITCH` 仍存在即启用，不在本版范围；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
