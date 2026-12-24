@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.190-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.191-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧空投重力与漫步速度的浮点解析：`WHALE3D_DROPIN_GRAVITY`、`WHALE3D_WANDER_SPEED` 原先用 `std::atof`，虽有范围检查但只解析前缀，`40abc` 当 40、`120px` 当 120、`1e2junk` 当 100、`80.5ms` 当 80.5，静默覆盖默认且无告警。现在先 `parseFiniteFloatStrict` 整串解析再做原范围检查（重力 `40..100000`、速度 `30..2000`），前缀垃圾/空串/非有限/越界统一回退并记 `DropIn:`/`Wander: ignored invalid ...` 告警。只改 `main.cpp`，壳 `4,044,579 B / BEFFD175...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 CLI 图层浮点解析：`--layer=` 权重、`--layer-time=`、`--layer-speed=` 原先用 `std::atof`，只解析前缀——`0.5abc` 当 0.50、`1.5abc` 当 1.500 秒、`2abc` 当 2.00，`abc`/`nan`/`inf`/空串还会变成 0（权重清层、时间归零、速度冻结），`2.5` 静默钳到 1.00、`-1` 静默清层。现在权重改为 `parseFiniteFloatStrict` 整串有限解析并限 `[0,1]`，非法/越界记 `Layer: ignored invalid weight=... (fallback 1.000)` 并按 1.0 继续；时间与速度改整串有限解析，失败记 `Layer time:`/`Layer speed: ignored invalid ...` 并跳过。只改 `main.cpp`，壳 `4,045,432 B / 36CF9713...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,575,195 字节；SHA-256 `c7a5db203a0611b1c5cb8063bcda1df4351e763c46c416c258dc78ad6db1e6f6`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,576,392 字节；SHA-256 `d98479b96fc14536c31b177be2cf2d4e10c7cccc3f5b28aaec7f9703b3e88e30`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.189-qban` 的变化
+## 相对 `v3.5.190-qban` 的变化
 
-- **空投重力/漫步速度改为整串浮点解析（只改 `main.cpp`）**：新增 `_probe_gravity_wander_float_v3690.py` 三十四例（两变量各 17 例），可见 450×660 启动后读 `DropIn: initial=0 gravity=%.0f`、`Wander: initial=0 speed=%.1f trace=0` 与 `ignored invalid <NAME>=<raw>`。基线 v3.5.189 壳 `BD0659AD...`：26 PASS / 8 FAIL、`PASS=False`——`40abc`→40.0、`2600px`→2600.0、`1e2junk`→100.0、`80.5ms`→80.0、`120abc`→120.0、`88px`→88.0、`1.2e2px`→120.0、`75.5px`→75.5，全部无告警。修复：`DropInState` 前补 `parseFiniteFloatStrict` 前向声明，两个 `readEnv()` 改用 `parseFiniteFloatStrict` 后再按原范围判定，失败保留原告警与默认值。新壳 `BEFFD175CAECD04ED59831124237554066BD63E175C0BE18C6C585CACE59026A`（`4,044,579 B`，`ws_build_v3690`/`v3690b` 同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `9131FC01...`（`259,393 B`）→ `8E5ED7AB...`（`259,866 B`），备份 `main.cpp.bak_v3690`。修复后 34/34 PASS：合法 `40`/`100000`/`120`/`80`/`1e2` 与 `30`/`2000`/`120`/`90`/`1.2e2` 保持生效且无告警；`0`/越界/`1e30`/`nan`/`inf`/`abc`/空串及 8 个前缀垃圾全部回退 2600 或 88.0 并告警。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3690.txt`）。zip `9,575,195 B / c7a5db20...`、sidecar 87 B、两份说明 `801,833 B / 37B7B66B...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 `WHALE3D_DROPIN_GRAVITY`、`WHALE3D_WANDER_SPEED` 两处整串解析；`WHALE3D_TRACE`、`WHALE3D_MULTI_INSTANCE`、`WHALE3D_SWITCH` 不在本版；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **CLI 图层参数改为整串有限浮点解析（只改 `main.cpp`）**：新增 `_probe_layer_cli_float_v3691.py` 二十七例（权重 12、时间 7、速度 8；`--headless --frames=2` 直接验收），读 `Layer: clip=... weight=...`、`Layer time: ...s`、`Layer speed: ...` 与 `ignored invalid` 告警。基线 v3.5.190 壳 `BEFFD175...`：8 PASS / 19 FAIL、`PASS=False`——`0.5abc`/`0.5px`/`5e-1junk` 得 0.50 且无告警、`2.5` 得 1.00、`abc`/`nan`/`inf`/空串/`-1` 静默清层；`1.5abc` 得 1.500s、`1e2px` 得 1.600s、`abc`/`nan`/`inf` 得 0.000s；`2abc` 得 2.00、`1e2px` 得 4.00、`abc`/`nan`/`inf` 得 0.00 且均无告警。修复：权重 `parseFiniteFloatStrict` + `[0,1]`，非法/越界记 `Layer: ignored invalid weight=<raw> (fallback 1.000)` 并按 1.0 继续（`0` 仍清层）；`--layer-time=`/`--layer-speed=` 改 `parseFiniteFloatStrict`，失败分别记 `Layer time: ignored invalid value=<raw> (not a finite number)` / `Layer speed: ignored invalid value=<raw> (not a finite number)` 并跳过（合法负速反向、0 冻结与引擎 `[-4,4]` 钳制保持原样）。新壳 `36CF9713D7BB4BFD0C91752A7D0F1325F63E2724D00298AC6A869799D110212D`（`4,045,432 B`，`ws_build_v3691`/`v3691b` 同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `8E5ED7AB...`（`259,866 B`）→ `C32518F7...`（`261,220 B`），备份 `main.cpp.bak_v3691`。修复后 27/27 PASS：合法值保持生效且无告警；9 个权重异常全部回退 1.00 并告警；时间 5 个与速度 5 个异常全部跳过并告警。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3691.txt`）。zip `9,576,392 B / d98479b9...`、sidecar 87 B、两份说明 `805,931 B / 26E0441B...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 `--layer=` 权重、`--layer-time=`、`--layer-speed=` 三处；`--morph=`/`--viseme-track=`/`--frames=` 等其余 CLI 参数、`WHALE3D_SWITCH`、`WHALE3D_TEST_SPEAKING` 不在本版；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
