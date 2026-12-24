@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.158-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.159-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版把日记与照顾状态改为「先写临时文件再原子替换」：旧实现 `writeDiary()` / `save()` 直接 `trunc` 原文件，退出写日记过程中旧日记会短暂变成 0 字节/半截，写到一半崩溃或失败就会毁掉旧记录。现在完整写入同目录 `<target>.tmp.<pid>`，`flush`/`close` 后 Windows 用 `MoveFileExW(REPLACE_EXISTING|WRITE_THROUGH)` 一次替换，失败清理临时文件并保留旧文件。只改壳 `pet_care.h`，壳 `whale3d.exe` 变为 `4,024,982 B / CACA042D...`；模型/引擎/清单未改。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复损坏/手工编辑的 `care_state.txt` 里越界 `level`/`exp` 让一次普通喂食触发整数溢出、写出负经验/负等级或超过上限等级的问题。现在 `PetCare::load()` 会拒绝非有限数并夹紧等级、经验、金币与日计数，`addExp()` 增加等级上限守卫。只改壳 `pet_care.h`，壳 `whale3d.exe` 变为 `4,026,518 B / 6F52E2FE...`；模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,526,003 字节，约 9.53 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`cbaee1872caf9b5f7c7b29cf7ebc4962be64847ebd28b299825d1fd8f4988f09`
+- 文件：`WhaleGirlQBan_v1.zip`（9,528,114 字节，约 9.53 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`10c3b853792795744edc40db330ffe32834584c3f51d0f7b469389dc2a51717d`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 CBAEE1872CAF9B5F7C7B29CF7EBC4962BE64847EBD28B299825D1FD8F4988F09
+# 输出应为 10C3B853792795744EDC40DB330FFE32834584C3F51D0F7B469389DC2A51717D
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.157-qban` 的变化
+## 相对 `v3.5.158-qban` 的变化
 
-- **退出写日记时旧日记短暂变空/半截，写入中途失败会丢旧记录（改 `pet_care.h`）**：新增 `_probe_atomic_diary_v3658.py`，用 30 行 × 4 MB 的既有日记拉宽采样窗口，退出时紧循环 `stat` 日记大小。基线 v3.5.157 壳 `5FAEB9E4...`：`initial_size=125830090`、`monitor_samples=79853`、`monitor_min_size=0`、`monitor_small_samples=10482`、`monitor_zero_samples=4`、`no_transient_partial=False`、`PASS=False`（最终内容正确，但写入中途旧日记确实被清零再回填）。修复：`pet_care.h` 新增 `petCareWriteAtomic`，临时文件 `<target>.tmp.<pid>` 写完 `flush/close` 后 `MoveFileExW(..., MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)` 原子替换，失败清理临时文件并返回 false；`writeDiary()` 与 `save()` 都先拼完整内容再原子替换。新壳 `CACA042D...`（`4,024,982 B`）同探针：`monitor_samples=98256`、`monitor_min_size=121635960`、`monitor_small_samples=0`、`monitor_zero_samples=0`，6 项断言全 True `PASS=True`。备份 `pet_care.h.bak_v3658`（`936ECF8F...`，`20,592 B`）。回归：v3.5.154 跨天日记、v3.5.154 排序/去重/30 天上限、v3.5.155 日记失败退避约 60 秒恢复、v3.5.137 照顾状态保存 blocked/ok、v3.5.132 中文/Unicode 照顾路径、v3.5.157 全屏/托盘保持、v3.5.156 托盘输入避让全 `PASS=True`；`action_e2e.py` 退出 0；成功/失败路径均无 `.tmp.` 临时文件残留。新资产：zip `9,526,003 B / CBAEE187...`、sidecar 87 B、两份说明 `669,048 B / 4A178CD2...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：探针用大日记放大时间窗口来稳定采样，真实日记很小但原实现截断风险相同；原子替换只保证单文件完整，不提供日记+状态多文件事务；`WHALE3D_DND_FILE` 未纳入；未做真实断电/磁盘写满故障注入（用 blocked 目录验证写失败时旧文件保留与 FAIL 日志）；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
+- **损坏的照顾状态让等级/经验溢出，喂食写出负数等级（改 `pet_care.h`）**：新增 `_probe_corrupt_care_v3659.py`，构造 `level=50000000` 与 `level=2147483647` 两份 `care_state.txt`，真实启动后投递喂食 1017。基线 v3.5.158 壳 `CACA042D...`：`huge_level` 日志 `Care: feed ok: ... exp=-2115098856/-1794966996`、写回 `level=50000006`、`exp=-2115098856`；`max_int` 日志 `exp=6/100`、写回 `level=-2147483646`；两例 `level_sane=False`、`PASS=False`（本次运行未卡死，但状态已被污染并写回）。修复：`pet_care.h` 增加 `kMaxLevel=100000`、`kMaxCoins=1000000000`、`kMaxDayCount=10000000` 与 `loadInt`（非有限/越界夹紧），`load()` 拒绝 NaN/inf、越界 `level` 重置为 1、`exp/coins/日计数` 夹紧、`personality` 先夹再取模、时间戳仅接受有限值，解析后保证 `exp < expNeed()`；`addExp()` 增加 `level < kMaxLevel` 守卫并在上限夹紧经验、金币封顶。新壳 `6F52E2FE...`（`4,026,518 B`）同探针两例均 `feed_completed=True`、`ui_not_hung=True`、`level_sane=True`，日志 `exp=6/50`、写回 `level=1/exp=6`，6 项检查全 True `PASS=True`。备份 `pet_care.h.bak_v3659`（`3AF40B2D...`，`22,864 B`）。回归：`_test_care_behavior.py`、`_test_care_round2.py`、`_probe_care_full.py` 退出 0 且状态/日记正常；v3.5.158 原子日记探针 `reg_atomic_diary_v3659` `PASS=True`；v3.5.154 跨天日记与排序/去重/30 天上限、v3.5.137 保存 blocked/ok、v3.5.132 中文/Unicode 照顾路径全 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,528,114 B / 10C3B853...`、sidecar 87 B、两份说明 `673,314 B / 3E18339F...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：本轮只构造 `huge_level`/`max_int` 两种越界等级案例，非有限字段与日计数夹紧走同一路径但未逐项探针；正常状态文件行为不变；未做真实磁盘损坏注入；未测多显示器/混合 DPI；未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
