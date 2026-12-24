@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.171-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.172-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版补上 `WHALE3D_WANDER_SPEED` 与 `WHALE3D_DROPIN_GRAVITY` 的过低正值下限：v3.5.167 只堵住非有限和超大值，`0.000001`/`10` 这类极小正数仍能通过 `parsed > 0`，漫步在约 30 Hz 下每帧步长舍入为 0（原地踏步），空投重力 `0.000001` 让 1010 px 下坠约需 1.4 亿秒（窗口停在屏外 `y=-410`）。现在漫步仅接受 30–2000 px/s、空投重力仅接受 40–100000 px/s²，越界记 `ignored invalid` 并回退默认 88/2600。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,039,228 B / 9C80F3AE...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_LIE_*` 躺姿调试旋钮：13 个参数原来用 `std::atof()` 直接写入，没有整串校验和范围检查，`abc` 会被静默解析成 0（默认 `-85°` 变成 `0°`，躺平朝向明显错误），`1e308` 转 `float` 溢出为 `+inf`（日志 `angle=inf`/`dx=inf`，模型被推到屏外）。现在全部走 `readFiniteEnvFloat()`：整串有限浮点解析并限幅（角度 `[-360,360]`、位置/偏移 `[-10,10]`、尺寸 `[0,10]`），非法/溢出值记 `Lie: ignored invalid ... (fallback ...)` 并保留默认。只改 `hosts/win-shell/main.cpp`，壳 `whale3d.exe` 变为 `4,038,293 B / 3C10374E...`。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,547,776 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`e8ce40ae56c29365a72d50419495a1a3345e980dd53901714ac9566b6dcdf8f6`
+- 文件：`WhaleGirlQBan_v1.zip`（9,549,132 字节，约 9.55 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`9f79dc8ed25ae9833f54fa37972a31592e96178fdcb820d931d6dc59a59304c7`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 E8CE40AE56C29365A72D50419495A1A3345E980DD53901714AC9566B6DCDF8F6
+# 输出应为 9F79DC8ED25AE9833F54FA37972A31592E96178FDCB820D931D6DC59A59304C7
 ```
 
 ## ⚠️ 未签名说明
@@ -21,9 +21,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.170-qban` 的变化
+## 相对 `v3.5.171-qban` 的变化
 
-- **极小的正数环境调参值绕过 `>0` 下限校验（改 `main.cpp`）**：新增 `_probe_env_small_v3671.py`，六例覆盖过小值与正向对照。基线 v3.5.170 壳 `A5218698...`：`wander_tiny`（0.000001）与 `wander_below`（10）`dx_2s=0` 且无 `ignored invalid` 日志；`drop_tiny`（0.000001）与 `drop_below`（5）2.5 s 内 `landed=False`，窗口分别停在 `[1390,-410,1840,40]` 与 `[1390,-389,1840,61]`；正向对照 `wander_norm`（120）`dx_2s=240`、`drop_slow_ok`（40）`landed=True impact=284`，总 `PASS=False`。修复：两处 `readEnv()` 把下限从 `>0` 收紧为漫步 `>=30` 且 `<=2000` px/s、空投重力 `>=40` 且 `<=100000` px/s²，越界保留原 `ignored invalid ... (fallback 88.0/2600)` 日志。新壳 `9C80F3AE83FF0A333F14C57862E8AF3DD1895752506A832B845D92789F2EB645`（`4,039,228 B`，`ws_build_v3671`/`v3671b` 同哈希，基于 `HEAD` 的干净副本）；备份 `main.cpp.bak_v3671`（`0670E98A...`，`249,986 B`）。修复后：`wander_tiny` `dx_2s=180`、`wander_below` `dx_2s=-146` 均回退 88，`wander_norm` `dx_2s=240` 无非法日志；`drop_tiny`/`drop_below` 均回退 2600 并约 0.9 s 落地 `impact=2297`，`drop_slow_ok` 保持 `impact=285`；六例全 `PASS=True`（`actions\fixed_env_small_v3671.summary.txt`）。回归 11 项全 `PASS`/退出 0（`actions\regress_v3671.txt`）：`reg_future_day_v3671`、`reg_cooldown_pat_v3671`、`reg_dnd_atomic_v3671`、`_probe_diary_order_cap_v3654`、`reg_diary_rollover_v3671`、`reg_savedat_v3671`、`reg_drag_capture_v3671`、`reg_env_v3671`、`reg_care_meta_v3671`、`_test_care_behavior.py`、`_test_care_round2.py`。新资产：zip `9,547,776 B / E8CE40AE...`、sidecar 87 B、两份说明 `715,830 B / 8553CE9F...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只补 `main.cpp` 两个环境调参值下限，不改默认值，不影响 40/88/120 等合法值；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 金币夹紧未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`WHALE3D_LIE_*` 躺姿调试旋钮非法/溢出值（改 `main.cpp`）**：新增 `_probe_lie_env_v3672.py`，五例：`default`、`angle_junk`（`abc`）、`angle_huge`（`1e308`）、`dx_huge`（`1e308`）、`valid_angle`（`-60`）；深色背景 450×660、`WHALE3D_NAP_SECONDS=30`、`CARE=0`、`DYNAMICS=0`，`Hit mask ready` 后 1.0 s 发托盘命令 `WM_COMMAND 1026` 触发躺下，1.5 s 后截客户端图并与 `default` 图算 RGB 平均绝对差（阈值 2.5）。基线 v3.5.171 壳 `9C80F3AE...`：`default` diff `0.000`、`angle=-85.0` PASS；`angle_junk` diff `21.419`、日志 `angle=0.0` 且无非法告警，PASS=False；`angle_huge` diff `13.493`、日志 `angle=inf`，PASS=False；`dx_huge` diff `13.500`、日志 `dx=inf`，PASS=False；`valid_angle` diff `21.412`、`angle=-60.0` PASS；总 `PASS=False`。修复：在 `parseFiniteFloatStrict()` 之后新增 `readFiniteEnvFloat(tag, name, dst, lo, hi)`，未设置返回 false，整串 `strtod` 有限且落在范围才写入，否则记 `Lie: ignored invalid <NAME>=<raw> (fallback <当前值>)` 并保留默认；13 行 `atof` 全部替换为对 `ANGLE_DEG`（±360）、`DX/DY/ZZ_X/ZZ_Y/PILLOW_X/Y/BLANKET_X/Y`（±10）、`PILLOW_W/H/BLANKET_W/H`（0–10）的调用。新壳 `3C10374E791D88A8E089FA91C5D1CDB3A2805BCE8F31D1DA02ED9E82DF92F60B`（`4,038,293 B`，`ws_build_v3672`/`v3672b` 同哈希，基于 `HEAD` 的干净副本）；备份 `main.cpp.bak_v3672`（`3E1E6330...`，`250,538 B`）。修复后：`default` diff `0.000`；`angle_junk` diff `0.814`、`angle=-85.0`；`angle_huge` diff `0.828`、`angle=-85.0`；`dx_huge` diff `1.235`、`dx=-0.650`；三者均出现对应 `ignored invalid ... (fallback ...)` 日志；`valid_angle` 仍按 `-60°` 生效、diff `21.017`；五例全 `PASS=True`（`actions\fixed_lie_env_v3672.summary.txt`）。回归 11 项全 `PASS`/退出 0（`actions\regress_v3672.txt`）：`reg_future_day_v3672`、`reg_cooldown_pat_v3672`、`reg_dnd_atomic_v3672`、`_probe_diary_order_cap_v3654`、`reg_diary_rollover_v3672`、`reg_savedat_v3672`、`reg_drag_capture_v3672`、`reg_env_nonfinite_v3672`、`reg_care_meta_only_v3672`、`_test_care_behavior.py`、`_test_care_round2.py`。新资产：zip `9,549,132 B / 9F79DC8E...`、sidecar 87 B、两份说明 `720,184 B / F3A11A00...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只给躺姿调试旋钮补严格解析与限幅，不改默认躺姿参数，不影响合法 A/B 值（如 `-60`）；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 金币夹紧未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
