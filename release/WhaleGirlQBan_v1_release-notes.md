@@ -1,16 +1,16 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.149-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.150-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修设置窗打开期间会把已检测到的输入避让状态误清为 0：关闭设置窗回到文本编辑器后，在下一次 0.35 秒前台轮询之前漏出环境微动作。现在本进程窗口（设置窗）为前台时保留原 `typing` 状态。只改壳 `whale3d.exe`（`3,842,264 B / ACDE9C85...`）。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版增强 Q版 `surprised` 持续表情观感：在原有一次性 startle 冲量和面部 morph 之外，壳层在惊讶持有期间叠加轻微“绷直”拉伸姿态（竖 +5.0%、横/纵 -2.4%，10/s 进入、7/s 释放），`neutral@0` 或切换其他情绪后回正。只改壳 `whale3d.exe`（`3,844,386 B / 88518801...`），模型/引擎/清单未改。
 
 ## 下载与校验
 
-- 文件：`WhaleGirlQBan_v1.zip`（9,461,182 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
-- SHA-256：`de6433df03a1190e9de2784aa44e04181e6b15c080efed13c2f767e627bb740a`
+- 文件：`WhaleGirlQBan_v1.zip`（9,463,838 字节，约 9.46 MB，13 个文件 + 4 个目录条目 = 17 条目）
+- SHA-256：`86de7b79c339f716c2d89d6cf15f1a07f52d869f29f9b64d1ae2a738c1a119b9`
 - 校验（Windows PowerShell）：
 
 ```powershell
 Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
-# 输出应为 DE6433DF03A1190E9DE2784AA44E04181E6B15C080EFED13C2F767E627BB740A
+# 输出应为 86DE7B79C339F716C2D89D6CF15F1A07F52D869F29F9B64D1AE2A738C1A119B9
 ```
 
 ## ⚠️ 未签名说明
@@ -29,9 +29,9 @@ Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256
 
 `启动鲸鱼娘.bat`、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md` 及 4 个演示文件（共 17 条目）。
 
-## 相对 `v3.5.148-qban` 的变化
+## 相对 `v3.5.149-qban` 的变化
 
-- **设置窗打开期间误清输入避让，关闭回到输入窗口后漏出环境微动作（改 `main.cpp`）**：低打扰每 0.35 秒轮询前台窗口；设置窗是本进程窗口，轮询进入 `fgPid == GetCurrentProcessId()` 分支时 `typing` 保持局部默认 false，用户从 EDIT 打开设置窗后约 0.35 秒被误记 `LowDisturb: typing=0`。设置窗打开超过 6 秒后，关闭并回到 EDIT 时，下次轮询前约 0.35 秒内 `quietNow` 仍为 false，环境状态机仍在输入窗口前触发 `Ambient:`。基线探针 `_probe_settings_close_typing_v3649.py` 在 v3.5.148 壳 `45732AF9...` 上：`typing_cleared_on_open=True`，设置窗保持 7 秒后关闭并交还 EDIT，0.9 秒内出现 `Ambient: perk personality=小太阳`，`ambient_after_close=1`、`typing_state_after_close=0`、`PASS=False`。修复：本进程窗口为前台分支令 `typing = lowDisturbTyping`，保留此前检测到的输入避让状态；新壳 `ACDE9C85...` 同探针 `typing_cleared_on_open=False`、`ambient_during_settings=0`、`typing_state_after_close=1`、`ambient_after_close=0`、`PASS=True`。备份 `main.cpp.bak_v3649`（`20F5F3F8...`）。回归：v3.5.148 设置窗注视暂停、v3.5.147 打盹计时暂停（关闭后 `elapsed=7.2s`）、v3.5.146 设置窗跳过启动问好、v3.5.145 设置窗环境动作暂停、v3.5.144 设置窗自动漫步暂停（`dx_settings=0`）、v3.5.143 同名外部模型、v3.5.140 设置窗托盘退出全 `PASS=True`，`action_e2e.py` 退出 0。旧 `_probe_typing_v3634.py` 3.2 秒等待短于规则中“输入结束顺延 6 秒”，在 v3.5.148 与 v3.5.149 同样 `ambient_after_plain=0 PASS=False`（非本轮回归）；改用 7.5 秒等待的 `_probe_typing_defer_v3649.py` 得 `ambient_during_typing=0`、`ambient_after_plain=1`、`PASS=True`。新资产：zip `9,461,182 B / de6433df...`、sidecar 87 B、两份说明 `629,147 B / 7DA35688...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只保留设置窗/本进程窗口为前台时的 `typing` 判定，不改轮询周期、6 秒顺延、全屏/DND/环境状态机；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
+- **Q版 `surprised` 持续表情观感偏弱（改 `main.cpp`）**：此前 v3.5.11 的 `Emotion startle` 只是一次性 squash/回弹冲量，衰减后稳态只剩面部局部变化。新增 `_probe_surprised_strength_v3650.py` 在 `WHALE3D_DYNAMICS=0`、`WHALE3D_FACE=open`、450x660 下截 neutral → `surprised@0.90` 稳态 → happy/sad 对照 → `neutral@0` 释放：基线 v3.5.149 壳 `ACDE9C85...` 得 `surprised_vs_neutral_mean=2.753`、`pixels=8928`、轮廓高度 397→398 px（`height_gain=1`），happy `3.965`、sad `5.554`，`PASS=False`。修复：`main.cpp` 新增 `surprisePose` 平滑包络，在 `emotionFaceActive() && lastEmotionCommandIntensity > 0.001` 且 `emotionName()` 为 surprised/surprise/shock/shocked 时，对 `whaleNode` 基础变换叠加 `scaleY=1+0.050*pose`、`scaleX/Z=1-0.024*pose`，`neutral@0` 或切换情绪后释放回正；增加 `Surprise posture: on/off` 日志。新壳 `88518801...` 同探针得 `mean=12.533`、`pixels=34298`、轮廓 397→418 px（`height_gain=21`）、释放后 399 px（`delta=2`），happy `3.856`、sad `5.560` 未变，`PASS=True`。备份 `main.cpp.bak_v3650`（`58A182B4...`）。回归：`shock` 别名 startle、v3.5.113 设置窗惊讶表情/关怀窗口、v3.5.149 设置窗关闭后输入避让、v3.5.148 注视暂停、v3.5.147 打盹计时（关闭后 `elapsed=7.2s`）、v3.5.146 问好跳过、v3.5.145 环境暂停、v3.5.144 漫步暂停（`dx_settings=0`）、v3.5.143 外部模型、v3.5.140 托盘退出全 `PASS=True`；7.5 s typing 探针 `PASS=True`；`action_e2e.py` 退出 0。新资产：zip `9,463,838 B / 86DE7B79...`、sidecar 87 B、两份说明 `633,400 B / 404965D8...`；`content.json`/`wg3d.dll`/模型哈希不变。边界：只做壳层缩放映像，不改骨骼/碰撞/命中掩码（命中掩码随渲染同步）、模型权重或引擎；未测多显示器/混合 DPI，未接入代码签名；旧 v66/0.97 仅归档。
 
 更早版本的变化见下方历史章节。
 
