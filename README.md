@@ -6,7 +6,7 @@
 
 > **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
-> **最新测试版（2026-12-24）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.165-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.165-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,537,829 字节，约 9.46 MB，**未签名**，先核对 `.sha256`）；本版修复照顾升级事件缺失的问题：等级、经验和金币都正常变化，但表示“已升级”的 CareResult::leveled 从未置位，升级日志永远不输出；现在喂食、洗澡、玩球、打工、摸头在真实升级时都会置位并记录 `Care: level up`，正反对照与旧回归全过。
+> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.167-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.167-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,539,338 字节，约 9.46 MB，**未签名**，先核对 `.sha256`）；本版修复环境调节量超大值导致运动异常的问题：`WHALE3D_WANDER_SPEED` 与 `WHALE3D_DROPIN_GRAVITY` 只判断大于 0 就接受，`1e30` 这类有限超大值会让漫步步长整数溢出、窗口冻结在屏幕左缘，或让空投落地冲量冲到约 1.67e28；现在超出合理上限或非有限的值会被忽略并回退默认 88 px/s、2600，日志记录 `ignored invalid`，正反探针与旧回归全过。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -19,14 +19,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.165-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.167-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.165-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.167-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
   ·
   <a href="https://cnbprd.github.io/WhaleGirlPet/">在线预览</a>
   ·
@@ -49,12 +49,12 @@
 
 ## 下载
 
-**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.165-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.165-qban)（2026-12-24）
+**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.167-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.167-qban)（2026-12-25）
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,537,829 字节，约 9.46 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `4cb4b3874e57de5e931103d0bd612b0200cbd1f87d3b8015b2072af5211df638`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,539,338 字节，约 9.46 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `9ac571fd3bdfaa97b91a04181063392691510bb82c54bc9774f5e497b519493b`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状见 `feat/v3.3-observe` 分支的 `docs/code-signing.md`。
 
@@ -140,7 +140,7 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 
 ### 方式二：3D 运行（预编译）
 
-3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.165-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.165-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
+3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.167-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.167-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
 
 ```powershell
 # 解压便携包后
