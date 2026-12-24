@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.178-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.179-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 7 个布尔功能环境开关（`WHALE3D_CARE`/`CURSOR_GAZE`/`LOOKAT`/`WAVE`/`GREET`/`AMBIENT`/`LOWDISTURB`）：原先 `atoi(v) != 0` 只看数字前缀，`true`/`on`/`yes`/`false` 全被静默当成 0 关闭功能，`1abc` 被静默当成开启，且无任何告警（基线实测 `AMBIENT=true` 下 6 秒 0 次环境微动作、`LOWDISTURB=true` 真全屏无 `LowDisturb: fullscreen=1`、`CARE=on` 不加载状态）。现在整串解析 `1`/`true`/`yes`/`on` 与 `0`/`false`/`no`/`off`（不区分大小写），其余记一次 `<Tag>: ignored invalid <NAME>=<raw> (fallback 0|1)` 并回退场景默认。只改 `hosts/win-shell/main.cpp`，壳 `4,040,934 B / 35C4D705...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_CLIP_FADE` 的 `atof` 直写：基线实测 `abc`/`nan` 静默变成 0 秒硬切、`1abc` 变 1 秒、`1e308` 被钳成 2 秒，均无告警。现在整串有限解析，合法值保持 `[0,2]` 钳制、`0` 硬切、负数恢复默认；非法/非有限值记 `Clip fade: ignored invalid WHALE3D_CLIP_FADE=<raw> (fallback 0.180)` 并保留资产默认 0.18 秒。只改 `hosts/win-shell/main.cpp`，壳 `4,041,534 B / 7FAE3E74...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,558,234 字节；SHA-256 `4106cd734a6df6e93990d9b620c0164b358f18373a75784a9c8d4e82f48d0602`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,559,480 字节；SHA-256 `81071bb7ddbad0db9596c2e0c91e05642ea3ef2ae98bd238c83eda8376292bb9`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.177-qban` 的变化
+## 相对 `v3.5.178-qban` 的变化
 
-- **布尔功能开关整串解析（改 `main.cpp`，7 处 lambda 改 `readEnvBool`）**：新增 `_probe_bool_env_v3678.py` 九例（`MULTI_INSTANCE=1`）：`ambient_true`（`AMBIENT=true`，6 秒内应至少 1 次 `Ambient:`）、`ambient_zero`、`ambient_junk_abc`、`ambient_1abc`（应 0 次 + 告警）、`lowdisturb_true`（`LOWDISTURB=true` + 无边框 Tk 真全屏应出 `LowDisturb: fullscreen=1`）、`lowdisturb_junk`、`care_false`、`care_on`、`care_junk_abc`（看 `Care: state ... (new)` 与告警）。基线 v3.5.177 壳 `7F38ED0B...`：`ambient_true` 0 次、`ambient_junk_abc` 0 次无告警、`ambient_1abc` 3 次被静默开启、`lowdisturb_true` 无轮询行、`lowdisturb_junk` 无告警、`care_on`/`care_junk_abc` 无 `Care: state`；仅 `ambient_zero`/`care_false` PASS，7/9 FAIL，总 `PASS=False`。修复：新增 `parseBoolTokenStrict` 与 `readEnvBool(tag,name,fallback)`，忽略首尾空白后整串接受 `1/true/yes/on` 与 `0/false/no/off`（不区分大小写），否则记 `Tag: ignored invalid <NAME>=<raw> (fallback 0|1)` 用默认；`Care`/`Gaze`/`LookAt`/`Wave` 默认 true，`Ambient`/`LowDisturb` 默认 `!multiInstance`，`Greet` 保持 `multiInstance` 恒关。新壳 `35C4D705F2A7DAA0340634AE682E428C6843540022596B89AF4D5F3AE47C1279`（`4,040,934 B`，`ws_build_v3678`/`v3678b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3678`（`1BB17470...`，`253,909 B`）。修复后九例全 PASS：`ambient_true` 1 次、`ambient_1abc` 0 次 + `Ambient: ignored invalid WHALE3D_AMBIENT=1abc (fallback 0)`、`lowdisturb_true` 见 `fullscreen=1 class=TkTopLevel`、`care_on` 见 `Care: state ... (new)`、`care_false` 无状态无告警（`actions\fixed_bool_env_v3678.summary.txt`）。回归 21 项：核心 12 项、`reg_fs_tray_keep_v3678`、`reg_ambient_pause_v3678`、`reg_nap_drop_env_v3678`、`reg_maximized_fs_v3678`、`reg_ambient_cadence_v3678`、`reg_nap_pose_env_v3678`、`reg_bool_env_v3678` 与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3678.txt`）。新资产：zip `9,558,234 B / 4106CD73...`、sidecar 87 B、两份说明 `746,387 B / 95606CB6...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改解析与告警，合法 `0/1` 语义与自动化默认不变；空值静默用默认；`WHALE3D_MULTI_INSTANCE` 仍为 `atoi==1` 的测试约定；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`WHALE3D_CLIP_FADE` 整串解析（改 `main.cpp` 模型加载后环境块）**：新增 `_probe_clip_fade_env_v3679.py` 九例：`default`（不设）、`valid_05`、`valid_zero`（硬切）、`valid_negative`（`-1` 恢复默认）、`valid_clamp_1e30`（有限大值钳 2 秒）、`junk_abc`、`junk_1abc`、`nan`、`inf_1e308`，按 `Clip fade:` 日志判定。基线 v3.5.178 壳 `35C4D705...`：五个合法例 PASS；`junk_abc` 静默 `Clip fade: 0.000s (asset default 0.180s)`、`junk_1abc` 静默 `1.000s`、`nan` 静默 `0.000s`、`inf_1e308` 静默 `2.000s`，四例均无告警 FAIL，总 `PASS=False`。修复：`parseFiniteFloatStrict(rawFade, seconds)` 通过才调 `model.setClipFadeSeconds(seconds)` 并保留原日志格式，否则记 `Clip fade: ignored invalid WHALE3D_CLIP_FADE=<raw> (fallback <当前值>)` 并保留资产默认。新壳 `7FAE3E741D92D02335F0FBB51024E433952299C74A61DD53B4942CB0CEB11C20`（`4,041,534 B`，`ws_build_v3679`/`v3679b` 同哈希，基于 `HEAD` 的干净副本，未带入并行 `pet_care.h` 的 `kWork` 改动）；备份 `main.cpp.bak_v3679`（`8DD4DB2E...`，`255,135 B`）。修复后九例全 PASS：`0.5`→0.500s、`0`→0.000s、`-1`→0.180s、`1e30`→2.000s、四例非法均有 `ignored invalid ... (fallback 0.180)` 且无生效行（`actions\fixed_clip_fade_env_v3679.summary.txt`）。回归 22 项：核心 12 项、`reg_fs_tray_keep_v3679`、`reg_ambient_pause_v3679`、`reg_nap_drop_env_v3679`、`reg_maximized_fs_v3679`、`reg_ambient_cadence_v3679`、`reg_nap_pose_env_v3679`、`reg_bool_env_v3679`、`reg_clip_fade_env_v3679` 与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3679.txt`）。新资产：zip `9,559,480 B / 81071BB7...`、sidecar 87 B、两份说明 `750,487 B / FEF36875...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改环境变量解析与告警，`[0,2]` 钳制、`0` 硬切、负数恢复默认、有限大值钳到 2 秒均不变；设置窗过渡输入校验（v3.5.121–v3.5.129）不动；不涉及 `pet_care.h`、`shell_ui.cpp`、模型/引擎/清单；并行 `kWork` 未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
