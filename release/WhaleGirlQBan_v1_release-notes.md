@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.199-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.200-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 v3.5.198 的 `PetCare::parseStateDouble()` 仍接受 C99 十六进制浮点与内嵌 NUL：`hunger=0x1.8p2` 当 6、`level=0x2` 当 2、`coins=0x10` 当 16、`hunger=42<NUL>junk` 当 42。现在显式拒绝含 NUL 或 `0x`/`0X` 前缀的文本，四个新脏值均回退默认，合法小数与首尾空白不变；只改 `hosts/win-shell/pet_care.h`，壳 `4,034,000 B / 7154BE72...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `shell_ui.cpp` 的 `runRelaunchHelper()` 用 `strtoul` 解析 `--relaunch <old_pid>`：空串、`0abc`、`0x10`、`+0`、` 0` 被当成旧 PID 0 并直接启动新宠物；`-1` 与超长溢出被截成 4294967295 后仍启动。现在要求整串十进制数字且不超过 `0xFFFFFFFF`，非法参数输出 `bad old_pid=` 并返回 2，不等待也不启动新宠物；PID 0 仍为跳过等待哨兵；只改 `hosts/win-shell/shell_ui.cpp`，壳 `4,034,000 B / 2FE42872...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9580505 字节；SHA-256 `5ce36504033f56b3db580c37265770be38cfb759d3c90408003b075de3200302`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9581874 字节；SHA-256 `f9da32f1cb68efaa5275f6669c2c399752f899cbd28061c401cba23ec52fea06`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.198-qban` 的变化
+## 相对 `v3.5.199-qban` 的变化
 
-- **照顾状态严格解析再收紧（只改 `pet_care.h`）**：新增 `_probe_care_strict_v3699.py` 二十三例（原十九例 + `hex_hunger`/`hex_level`/`hex_coins`/`nul_tail` 四例）。基线 v3.5.198 壳 `AA9628FE...`：19 PASS / 4 FAIL、`PASS=False`——`hunger=0x1.8p2` 存成 `5.996`、`level=0x2` 写成 `2`、`coins=0x10` 写成 `16`、`hunger=42<NUL>junk` 存成 `41.997`；原十九例全过。修复：`parseStateDouble()` 开头拒绝空串或含 NUL（`s.find('\0') != npos`），跳过首部空白及可选 `+`/`-` 后若为 `0x`/`0X` 前缀返回 quiet NaN，其余沿用 `strtod` + 行尾空白 + 整串末尾 + `isfinite`；非法字段回退当前值/默认，`level` 合法越界仍重置 1。干净 `ws_src_v3699`/`ws_build_v3699`/`ws_build_v3699b` 两次独立构建同哈希 `7154BE72ADF7E260C600558A2AA648B28BD20C6339ED2862D958CF1C0784533B`（`4,034,000 B`）；`pet_care.h` 干净提交版 `FF8B9E3C...`（`29,358 B`，blob `9eae83fc...`），备份 `pet_care.h.bak_v3699`（`338F2778...`，`28,981 B`）；引擎提交未纳入并行会话 v3.5.166 `work()` 金币 clamp 4 行。修复后 `fixed_care_strict_v3699` 与包内 `pkg_care_strict_v3699` 均 23/23 PASS（四个新脏值回退 `hunger≈80`/`level=1`/`coins=30`，`valid_spaces` 仍加载 `55.5/60.25/4/12/123/2`）。回归 23 项 `actions\regress_v3699.txt`：106 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`（仅 `overlay`、`restore_focus` 既有全屏环境 flake；`maximized_fullscreen` 批跑因 `max_fg=False` 失败，立即重跑 `PASS=True`，见 `actions\regress_v3699_retry_maximized.txt`）。zip `9580505 B / 5ce36504...`、sidecar 87 B、两份说明 `840940 B / C1E4CBC1...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只验照顾状态数字字段解析与退出写回；未改照顾动作、离线衰减算法、`save()` 格式、`wg3d.dll`/模型/UI；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`--relaunch` 旧 PID 改为整串 DWORD 校验（只改 `shell_ui.cpp`）**：新增 `_probe_relaunch_pid_v3700.py` 八例（`valid_zero` 正对照 + 七个非法参数，模型路径指向不存在文件让误启动子进程立即退出）。基线 v3.5.199 壳 `7154BE72...`：1 PASS / 7 FAIL、`PASS=False`——空串、`0abc`、`0x10`、`+0`、` 0` 全部被 `strtoul` 当旧 PID 0 并 `started new pet`（rc=0）；`-1` 与 `999999999999999999999abc` 被截成 `4294967295`、`old process already gone` 后仍启动新宠物（rc=0）。修复：`runRelaunchHelper()` 要求 `argv[2]` 非空、每个字符均为 `'0'..'9'`、累计值不超过 `0xFFFFFFFF`；不通过输出 `relaunch helper: bad old_pid=<raw>` 并返回 2，不等待、不终止旧进程、不 `CreateProcessW`；PID `0` 仍为跳过等待哨兵，合法 PID 逻辑不变。干净 `ws_src_v3700`/`ws_build_v3700`/`ws_build_v3700b` 两次独立构建同哈希 `2FE4287279F8565D6DCC1E226EF3D0B9A197A00792ABE6E327837B4315C5DB32`（`4,034,000 B`）；`shell_ui.cpp` 规范化（LF）`BC0EABAE...`（`89,066 B`，Git blob `76bf9459...`），旧版 `FB13287B...`（`88,267 B`）。修复后 `fixed_relaunch_pid_v3700` 与包内 `pkg_relaunch_pid_v3700` 均 8/8 PASS（七个非法参数全部 `rc=2`、无 `started new pet`，测试后无残留进程）。回归 23 项 `actions\regress_v3700.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，仅 `_probe_fullscreen_overlay_v3656.py` 与 `_probe_fullscreen_restore_focus_v3614.py` 既有全屏环境 flake。zip `9581874 B / f9da32f1...`、sidecar 87 B、两份说明 `844382 B / 3E0163F7...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `--relaunch` 命令行参数校验；未改正常重启流程、模型路径参数、环境变量继承、照顾/离线/UI/`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
