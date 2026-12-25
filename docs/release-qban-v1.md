@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.201-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.202-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `main.cpp` 的 `parseFiniteDoubleStrict()`/`parseFiniteFloatStrict()` 仍接受 C99 十六进制浮点：`WHALE3D_NAP_DROP=0x1p-2` 被当成 0.25、`0X1.8P-2` 被当成 0.375、`--fixed-dt=0x1p-4` 被当成 0.0625、`--light=0x1p-1,0,0` 被静默接受。现在两函数在 `strtod` 前跳过首部空白与可选符号后拒绝 `0x`/`0X` 前缀，非法值记 `ignored invalid` 并回退默认；只改 `hosts/win-shell/main.cpp`，壳 `4,034,559 B / 3E6332C7...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪 JSON 解析：`jsonNumber()` 直接把 `intensity` 后的任意前缀交给 `strtof`，`0.5junk`/`0x1p-1`/`.5`/`+0.5` 都被当成 0.5；`jsonBool()` 只做前缀比较，`speaking=truejunk` 被当成 true。现在 `jsonNumber()` 按 JSON 数字语法解析并要求分隔符，`jsonBool()` 要求 `true`/`false` 后有分隔符，非法字段回退包内默认；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,035,071 B / 504AD8A5...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9583241 字节；SHA-256 `397630d378e10e84ab9cb07136a9fc9cfb4e3911eac8df5845608e66602a752e`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9585121 字节；SHA-256 `8afac883c81ab7a67408fe07560ad6b08f992ad5c5fa56bdf195af1913e6b17d`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.200-qban` 的变化
+## 相对 `v3.5.201-qban` 的变化
 
-- **严格浮点解析拒绝 C99 十六进制浮点（只改 `main.cpp`）**：新增 `_probe_hex_float_v3701.py` 六例（`nap_valid_025` 与 `cli_dt_dec` 正对照 + `0x1p-2`/`0X1.8P-2`/`0x1p-4`/`0x1p-1,0,0`）。基线 v3.5.200 壳 `2FE42872...`：2/6 PASS、`PASS=False`——`WHALE3D_NAP_DROP=0x1p-2` 当 0.25（`dropBase=0.250`、无告警）、`0X1.8P-2` 当 0.375；`--fixed-dt=0x1p-4` 当 0.0625（`fixed-step ... step=0.062500`、无 CLI 警告）；`--light=0x1p-1,0,0` 被接受且无 `CLI: ignored invalid` 警告。修复：`parseFiniteDoubleStrict()` 与 `parseFiniteFloatStrict()` 在 `strtod` 前先跳过首部空白与可选 `+`/`-`，若紧接着是 `0` 后跟 `x`/`X` 则返回 false，其余整串/行尾空白/`isfinite` 检查不变。干净 `ws_src_v3701`/`ws_build_v3701`/`ws_build_v3701b` 两次独立构建同哈希 `3E6332C7E36D4D9E7A7015B9AC1D5FF74BA6BDC94C2EEA458676CCFB99972704`（`4,034,559 B`）；`main.cpp` 规范化（LF）`84D2F30F...`（`266,564 B`，Git blob `f7b5641...`）。修复后 `fixed_hex_float_v3701`、包内 `pkg_hex_float_v3701` 与回下载 `dl_pkg_hex_float_v3701` 均 6/6 PASS：两个十六进制 `WHALE3D_NAP_DROP` 均回退 `0.160` 并记 `Nap: ignored invalid ...`；`--fixed-dt=0x1p-4` 记 `CLI: ignored invalid --fixed-dt=0x1p-4 ...` 且 `fixed-step` 回到 `0.016667`；`--light=0x1p-1,0,0` 记 `CLI: ignored invalid --light=0x1p-1,0,0 ...`；正对照 `0.25` 与 `--fixed-dt=0.05`（`step=0.050000`）不变。回归 23 项 `actions\regress_v3701.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为 `_probe_fullscreen_overlay_v3656.py` 与 `_probe_fullscreen_restore_focus_v3614.py` 既有全屏环境 flake。zip `9583241 B / 397630d3...`、sidecar 87 B、两份说明 `848003 B / 727F3C38...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `main.cpp` 的两个严格浮点解析函数；未改合法小数/指数解析、`parseIntTokenStrict`、`parseBoolTokenStrict`、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **UDP 情绪 JSON 严格数字/布尔解析（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_json_v3702.py` 七例（`valid_float_05` 与 `valid_speaking_true` 正对照 + `intensity=0.5junk`/`0x1p-1`/`.5`/`+0.5` 与 `speaking=truejunk,level=0.4`）。基线 v3.5.201 壳 `3E6332C7...`：2/7 PASS、`PASS=False`——四个非法 `intensity` 全记成 `intensity=0.50`，`speaking=truejunk` 记成 `speaking=1 level=0.40`。修复：新增 `isJsonDelimiter()`（`,`/`}`/`]`/TAB/CR/LF/空格/串尾）；`jsonNumber()` 先按 JSON 数字语法扫描（可选 `-`、无前导零整数、可选小数、可选指数，拒绝 `+`/`.5`/前导零/hex/NaN/Inf），要求后随分隔符，再对令牌 `strtof` 并检查整令牌消费、`errno==0`、`isfinite`；`jsonBool()` 要求 `true`/`false` 后为分隔符。非法字段保持默认（`intensity` 1.00；`speaking` false 后 `level` 0.00）。干净 `ws_src_v3702`/`ws_build_v3702`/`ws_build_v3702b` 两次独立构建同哈希 `504AD8A5B859C4A52091108F6E52BFC470E5B9B4DF80737FBB3F7AD4A936D77D`（`4,035,071 B`）；`emotion_bus.cpp` 规范化（LF）`741A3A76...`（`10,668 B`，Git blob `4e5db81...`）。修复后 `fixed_emotion_json_v3702`、包内 `pkg_emotion_json_v3702` 与回下载 `dl_pkg_emotion_json_v3702` 均 7/7 PASS：四个非法 `intensity` 均 `1.00`；`bool_junk` 为 `speaking=0 level=0.00`；正对照 `0.50` 与 `speaking=1 level=0.40` 不变。回归 23 项 `actions\regress_v3702.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为 `_probe_fullscreen_overlay_v3656.py` 与 `_probe_fullscreen_restore_focus_v3614.py` 既有全屏环境 flake。zip `9585121 B / 8afac883...`、sidecar 87 B、两份说明 `851428 B / 51D9096C...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `emotion_bus.cpp` 的 `jsonNumber()`/`jsonBool()` 边界校验；未改合法数字/布尔解析、`jsonString`/`jsonObject`、情绪应用逻辑、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
