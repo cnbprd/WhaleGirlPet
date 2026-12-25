@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.191-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.192-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 CLI 图层浮点解析：`--layer=` 权重、`--layer-time=`、`--layer-speed=` 原先用 `std::atof`，只解析前缀——`0.5abc` 当 0.50、`1.5abc` 当 1.500 秒、`2abc` 当 2.00，`abc`/`nan`/`inf`/空串还会变成 0（权重清层、时间归零、速度冻结），`2.5` 静默钳到 1.00、`-1` 静默清层。现在权重改为 `parseFiniteFloatStrict` 整串有限解析并限 `[0,1]`，非法/越界记 `Layer: ignored invalid weight=... (fallback 1.000)` 并按 1.0 继续；时间与速度改整串有限解析，失败记 `Layer time:`/`Layer speed: ignored invalid ...` 并跳过。只改 `main.cpp`，壳 `4,045,432 B / 36CF9713...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧剩余 CLI 数值参数：`--frames=` 原先用 `std::atoi`，`2abc`/`5px`/`2e1`/`4.9` 被当成 2/5/2/4，`abc`/空串/`0`/`-2` 静默保持 60，`100001` 直接接受；`--pick-test=`、`--gaze-test=`、`--light=`、`--camera=` 原先用 `std::sscanf("%f,...")`，前缀垃圾或字段不足时提前停止（`--pick-test=0.5abc,0.5junk` 输出 `pick: miss (0.50, 0.00)`，`0.2,inf` 输出 `pick: tail3 index=27 dist=nan`，` 0.2 , 0.3 ` 只读第一项）。现在 `--frames=` 改用 `parseIntTokenStrict` 限 `1..100000`，其余四个改用 `parseFloatTupleStrict` 严格整串有限元组；非法值在 `initLog()` 后记 `CLI: ignored invalid ...` 并回退默认或保持未设置。只改 `main.cpp`，壳 `4,029,536 B / 6437CB1F...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,576,392 字节；SHA-256 `d98479b96fc14536c31b177be2cf2d4e10c7cccc3f5b28aaec7f9703b3e88e30`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,569,908 字节；SHA-256 `f05bcc900cbec2a2ab30648b4d15c24a7dd489a2473df7f29ddbaf10b6f912af`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,9 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.190-qban` 的变化
+## 相对 `v3.5.191-qban` 的变化
 
-- **CLI 图层参数改为整串有限浮点解析（只改 `main.cpp`）**：新增 `_probe_layer_cli_float_v3691.py` 二十七例（权重 12、时间 7、速度 8；`--headless --frames=2` 直接验收），读 `Layer: clip=... weight=...`、`Layer time: ...s`、`Layer speed: ...` 与 `ignored invalid` 告警。基线 v3.5.190 壳 `BEFFD175...`：8 PASS / 19 FAIL、`PASS=False`——`0.5abc`/`0.5px`/`5e-1junk` 得 0.50 且无告警、`2.5` 得 1.00、`abc`/`nan`/`inf`/空串/`-1` 静默清层；`1.5abc` 得 1.500s、`1e2px` 得 1.600s、`abc`/`nan`/`inf` 得 0.000s；`2abc` 得 2.00、`1e2px` 得 4.00、`abc`/`nan`/`inf` 得 0.00 且均无告警。修复：权重 `parseFiniteFloatStrict` + `[0,1]`，非法/越界记 `Layer: ignored invalid weight=<raw> (fallback 1.000)` 并按 1.0 继续（`0` 仍清层）；`--layer-time=`/`--layer-speed=` 改 `parseFiniteFloatStrict`，失败分别记 `Layer time: ignored invalid value=<raw> (not a finite number)` / `Layer speed: ignored invalid value=<raw> (not a finite number)` 并跳过（合法负速反向、0 冻结与引擎 `[-4,4]` 钳制保持原样）。新壳 `36CF9713D7BB4BFD0C91752A7D0F1325F63E2724D00298AC6A869799D110212D`（`4,045,432 B`，`ws_build_v3691`/`v3691b` 同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `8E5ED7AB...`（`259,866 B`）→ `C32518F7...`（`261,220 B`），备份 `main.cpp.bak_v3691`。修复后 27/27 PASS：合法值保持生效且无告警；9 个权重异常全部回退 1.00 并告警；时间 5 个与速度 5 个异常全部跳过并告警。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3691.txt`）。zip `9,576,392 B / d98479b9...`、sidecar 87 B、两份说明 `805,931 B / 26E0441B...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 `--layer=` 权重、`--layer-time=`、`--layer-speed=` 三处；`--morph=`/`--viseme-track=`/`--frames=` 等其余 CLI 参数、`WHALE3D_SWITCH`、`WHALE3D_TEST_SPEAKING` 不在本版；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **剩余 CLI 数值参数改为严格整串解析（只改 `main.cpp`）**：新增 `_probe_cli_tuple_frames_v3692.py` 三十六例（`--frames` 13、`--pick-test` 14、`--gaze-test`/`--light`/`--camera` 9 条告警探测）；`--frames` 用 `--no-render` 读 `headless done frames=N`，`--pick-test` 用 `--headless --frames=4` 读 stderr `pick:` 与日志告警。基线 v3.5.191 壳 `36CF9713...`：11 PASS / 25 FAIL、`PASS=False`——`f_prefix_2abc` 得 2、`f_prefix_5px` 得 5、`f_sci_2e1` 得 2、`f_decimal_4_9` 得 4、`f_over_max`（100001）被接受，`abc`/空串/`0`/`-2` 静默保持 60 无告警；`p_valid_spaces` 得 `(0.20, 0.00)`；7 个前缀/缺字段 pick 用例全部被接受；`p_nan_first`/`p_inf_second` 均输出 `pick: tail3 index=27 dist=nan`；gaze/light/camera 6 例无告警。修复：在 `parseFiniteFloatStrict` 后新增 `parseFloatTupleStrict(text, out, count)`，要求恰好 `count` 个逗号分隔整串有限浮点（允许逗号两侧空白、科学计数法，拒绝缺项/多项/前缀垃圾/`nan`/`inf`/空项）；`--frames=` 改用 `parseIntTokenStrict` 限 `1..100000`；无效值排队到 `cliWarnings`，在 `initLog()` 后输出 `CLI: ignored invalid ...` 并保持默认或未设置。新壳 `6437CB1F9CA56E3C6A18776A3B89C0367AB9B2F5C9DA23CEB0BC33A32E541EB0`（`4,029,536 B`，`ws_build_v3692`/`v3692b` 同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `C32518F7...`（`261,220 B`）→ `78339989...`（`264,631 B`），备份 `main.cpp.bak_v3692`。修复后 36/36 PASS：`--frames=2`/`+3`/` 8`/`7 ` 生效 2/3/8/7 无告警，其余 9 例回退 60 并告警；pick 合法 5 例坐标正确无告警，9 个异常值全部无 `pick:` 并记 `need 2 finite floats`；gaze/light/camera 合法值无告警，6 个异常值均记对应告警。回归 22 项：核心 12 项、8 项环境/全屏/计时探针与两份 care 测试全 PASS；`overlay`/`restore_focus` 仍为既有环境 flake（`actions\regress_v3692.txt`）。zip `9,569,908 B / f05bcc90...`、sidecar 87 B、两份说明 `810,688 B / 2A5641DB...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 `--frames=`、`--pick-test=`、`--gaze-test=`、`--light=`、`--camera=`；`--morph=`/`--viseme-track=` 的 `atof` 与 `--duration=`/`--fixed-dt=`/`--ortho-height=`/`--form2-scale=`/`--form2-y=` 的 `parseSeconds` 前缀解析不在本版；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
