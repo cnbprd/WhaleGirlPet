@@ -83,6 +83,10 @@ inline Mat4 matMultiply(const Mat4& a, const Mat4& b) {
 }
 
 inline Mat4 matFromArray(const float* src) {
+    // v0.208: a NULL array used to be passed straight to memcpy (crash on the
+    // public header-only API). Treat a missing array as the identity matrix,
+    // matching the non-finite fallbacks used by the other inline builders.
+    if (!src) return matIdentity();
     Mat4 r{};
     std::memcpy(r.m, src, sizeof(r.m));
     return r;
@@ -90,6 +94,10 @@ inline Mat4 matFromArray(const float* src) {
 
 inline Mat4 matTranslate(float x, float y, float z) {
     Mat4 r = matIdentity();
+    // v0.208: NaN/Inf components used to be written verbatim and poisoned
+    // world matrices (SceneNode::updateWorld, draw submissions). Ignore the
+    // whole operation when any component is non-finite.
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return r;
     r.m[12] = x;
     r.m[13] = y;
     r.m[14] = z;
@@ -98,6 +106,8 @@ inline Mat4 matTranslate(float x, float y, float z) {
 
 inline Mat4 matScale(float x, float y, float z) {
     Mat4 r = matIdentity();
+    // v0.208: see matTranslate; non-finite scale collapses/poisons the basis.
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return r;
     r.m[0] = x;
     r.m[5] = y;
     r.m[10] = z;
@@ -318,6 +328,9 @@ inline Mat4 matPerspective(float fovy, float aspect, float nearZ, float farZ) {
 
 // Right-handed look-at, same semantics as the camera code this replaces.
 inline Mat4 matLookAt(const float eye[3], const float center[3], const float up[3]) {
+    // v0.208: NULL eye/center/up triples used to dereference at the finite
+    // loop below. An undefined view returns identity, like non-finite input.
+    if (!eye || !center || !up) return matIdentity();
     // 0.191: non-finite inputs, eye == center (fl == 0) and up collinear with
     // the view direction (sl == 0) used to divide by zero and return an all-NaN
     // view matrix. Return identity for an undefined view and pick a stable

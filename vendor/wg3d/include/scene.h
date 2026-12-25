@@ -266,8 +266,25 @@ public:    Scene() = default;
                        SceneNode* parent = nullptr, NodeId id = 0) {
         NodeId assigned = id;
         if (assigned == 0) {
-            assigned = nextId_;
-            if (nextId_ != std::numeric_limits<NodeId>::max()) ++nextId_;
+            if (nextId_ != std::numeric_limits<NodeId>::max()) {
+                assigned = nextId_;
+                ++nextId_;
+            } else {
+                // v0.208: an explicit UINT64_MAX-1 id pushed nextId_ to the
+                // reserved UINT64_MAX value. Every later auto node then got
+                // that same id, so findById() only ever reached the first one.
+                // Reuse the smallest free id below the reserved sentinel
+                // instead of handing out a duplicate stable id.
+                for (NodeId candidate = 1;
+                     candidate < std::numeric_limits<NodeId>::max();
+                     ++candidate) {
+                    if (!findById(candidate)) {
+                        assigned = candidate;
+                        break;
+                    }
+                }
+                if (assigned == 0) assigned = std::numeric_limits<NodeId>::max();
+            }
         } else if (assigned >= nextId_ &&
                    assigned != std::numeric_limits<NodeId>::max()) {
             // 0.180: an explicit UINT64_MAX id used to wrap nextId_ to 0, so
