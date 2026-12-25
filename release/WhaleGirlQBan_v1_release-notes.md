@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.216-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.217-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪 JSON 负零未规范化：`strtof("-0")`/`strtof("-0.0")` 得到 IEEE-754 负零，与 `0.0f` 比较相等，`std::clamp()` 保留符号位，导致 `intensity:-0` 打印 `-0.00`、`gaze.weight:-0.0` 打印 `@-0.00`、`card_ttl_ms:-0.0` 打印 `-0ms`、`speaking:true,level:-0` 打印 `level=-0.00`、`performance.sway_amp:-0` 打印 `-0.00`。现于 `jsonNumber()` 在 `isnan`/`±inf` 饱和之后增加零规范化，把任何来源的零统一为 `+0.0f`；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,043,239 B / 427C990D...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的忽略情绪日志 raw 回显截断：`main.cpp` 用 `Emotion ignored: %s (raw %.80s)` 按字节截断，`sanitizeRawForLog()` 虽把控制字节/坏 UTF-8 转义并保留合法 UTF-8，但未在 80 字节处按字符边界收口，中文/emoji 从第 78/79 字节开始或在 `\x00` 转义处被切成半个 UTF-8 序列/半个转义，整行日志不再是合法 UTF-8。现于 `sanitizeRawForLog()` 内按完整 ASCII 字节、UTF-8 序列或 `\xNN` 转义收在 80 字节内；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,043,239 B / E918FFDB...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9606076 字节；SHA-256 `1d3c4d46b58031c4115f098b283402a6a702def9775009964524648a3e85b9f0`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9607256 字节；SHA-256 `0697f02a1207f57d407db5c4a4e8d8f950fa5d0247259a0accd9af08d7f50663`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.215-qban` 的变化
+## 相对 `v3.5.216-qban` 的变化
 
-- **JSON 负零规范化（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_negzero_v3716.py` 八例（三正对照 `control_plain_valid`、`control_positive_zero`、`control_negative_nonzero_clamped` + 五反例 `negative_zero_intensity`、`negative_zero_gaze_weight`、`negative_zero_card_ttl`、`negative_zero_level_speaking`、`negative_zero_performance_sway`）。基线 v3.5.215 壳 `883467B4...`：3/8 PASS、`PASS=False`——五例分别记录 `intensity=-0.00`、`gaze=0.50,-0.25@-0.00`、`card_ttl=-0ms`、`level=-0.00`、`perf=1.00x/1.00/-0.00/0.00/1.00x/1.00x`，三正对照正常。修复：`jsonNumber()` 在 `isnan` 拒绝与 `±inf` 饱和后增加 `out = (saturated == 0.0f) ? 0.0f : saturated;`，所有数值字段统一得到 `+0.0f`；字段 clamp、默认值、`±FLT_MAX` 饱和均未改。干净 `ws_src_v3716`/`ws_build_v3716`/`ws_build_v3716b` 两次独立构建同哈希 `427C990DF8E49D8B2D8BA2A9AE29848AED4D3D21E779D65626C5BE3B7BA1B242`（`4,043,239 B`）；`emotion_bus.cpp` 规范化（LF）`81611A77...`（`25,863 B`，Git blob `fd5e8de6...`）。修复后 `fixed_emotion_negzero_v3716`、包内 `pkg_emotion_negzero_v3716` 均 8/8 PASS；前 14 版 `trailing` 8/8、`envelope` 8/8、`overflow` 8/8、`underflow` 8/8、`escaped_key` 8/8、`raw_log` 8/8、`utf8` 9/9、`toplevel_brackets` 8/8、`brackets` 8/8、`scope` 9/9、`control` 9/9、`unicode` 7/7、`shape` 8/8、`json` 7/7 探针在 fixed/pkg 重跑全过。回归 24 项 `actions\regress_v3716.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9606076 B / 1d3c4d46...`、sidecar 87 B、两份说明 `911066 B / 8EA32EE3...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `jsonNumber()` 的零规范化；未改 `validateFrameEnvelope()`、`isJsonWhitespace()`/`skipJsonWhitespace()`、`jsonString()`/`jsonBool()`/`decodeJsonKey()`/`findJsonValue()`/`jsonObject()` 既有解析与容错、字段默认与 clamp 上下限、`±FLT_MAX` 饱和、情绪应用逻辑、`main.cpp`、日志格式、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。`out.raw` 文本回显不改写；根未闭合畸形帧仍走 v3.5.214 末尾 `}` 判定。
+- **忽略日志 raw 回显按 UTF-8/转义边界收口（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_utf8_log_v3717.py` 八例（三正对照 `control_short_utf8`、`control_exact_80_ascii`、`control_over_80_ascii` + 五反例 `cut_2byte_at_80`、`cut_3byte_at_80`、`cut_4byte_at_79`、`cut_escape_nul_at_79`、`cut_escape_nul_at_80`）。基线 v3.5.216 壳 `427C990D...`：3/8 PASS、`PASS=False`——五反例日志片段分别以 `\xc3`、`\xe9`、`\xf0\x9f`、`\x`、`\` 收尾，整份新日志 `decode("utf-8")` 失败或 raw 回显与完整 token 前缀不一致。修复：`sanitizeRawForLog()` 增加 `kMaxRawLogBytes = 80`，按完整 ASCII 字节/UTF-8 序列/`\xNN` 转义追加，超限即停（UTF-8 超限先 `resize` 回退），`out.raw` 永不超 80 字节且不在 token 中间截断。干净 `ws_src_v3717`/`ws_build_v3717`/`ws_build_v3717b` 两次独立构建同哈希 `E918FFDBF6F185F518876243A02C1E31411300D32119266ADB3F9A630345CA42`（`4,043,239 B`）；`emotion_bus.cpp` 规范化（LF）`97D6527C...`（`25,829 B`，Git blob `34ec7fc5...`）。修复后 `fixed_emotion_utf8_log_v3717`、包内 `pkg_emotion_utf8_log_v3717` 均 8/8 PASS；前 15 版 `negzero` 8/8、`trailing` 8/8、`envelope` 8/8、`overflow` 8/8、`underflow` 8/8、`escaped_key` 8/8、`raw_log` 8/8、`utf8` 9/9、`toplevel_brackets` 8/8、`brackets` 8/8、`scope` 9/9、`control` 9/9、`unicode` 7/7、`shape` 8/8、`json` 7/7 探针在 fixed/pkg 重跑全过。回归 24 项 `actions\regress_v3717.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9607256 B / 0697f02a...`、sidecar 87 B、两份说明 `915080 B / 3DC0254A...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `sanitizeRawForLog()` 的 80 字节 token 边界收口；未改 `validateFrameEnvelope()`、`findJsonValue()`、`jsonObject()`、`jsonString()`、`jsonNumber()`、`jsonBool()`、`decodeJsonKey()`、字段默认/clamp、情绪应用逻辑、`main.cpp`、日志格式串 `%.80s`、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
