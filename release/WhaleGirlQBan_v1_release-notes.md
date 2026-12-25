@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.198-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.199-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `pet_care.h` 的照顾状态读取仍用 `std::atof(val.c_str())`：带尾巴的数值（`hunger=42abc` 当 42、`level=3x` 当 3、`coins=123abc` 当 123、`lastPlay=<过去>junk` 仍加载冷却、`savedAt=<过去>junk` 仍触发离线衰减）被静默接受，纯字母垃圾（`mood=abc`/`clean=xyz`）被静默当成 0 并可能清零清洁/心情/能量。现在新增 `parseStateDouble()` 只接受整串有限浮点（允许首尾空白，拒绝尾巴、空串与 NaN/Inf），非法字段保留当前值/默认值，`level` 仅在合法数值范围内生效（越界仍按旧规则重置为 1）；只改 `hosts/win-shell/pet_care.h`，壳 `4,033,488 B / AA9628FE...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 v3.5.198 的 `PetCare::parseStateDouble()` 仍接受 C99 十六进制浮点与内嵌 NUL：`hunger=0x1.8p2` 当 6、`level=0x2` 当 2、`coins=0x10` 当 16、`hunger=42<NUL>junk` 当 42。现在显式拒绝含 NUL 或 `0x`/`0X` 前缀的文本，四个新脏值均回退默认，合法小数与首尾空白不变；只改 `hosts/win-shell/pet_care.h`，壳 `4,034,000 B / 7154BE72...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9579279 字节；SHA-256 `d3e244c9b659824fd17cebe12841eba3e4e668f8588ced8493c913e907249b0c`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9580505 字节；SHA-256 `5ce36504033f56b3db580c37265770be38cfb759d3c90408003b075de3200302`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.197-qban` 的变化
+## 相对 `v3.5.198-qban` 的变化
 
-- **照顾状态读取改为整串有限浮点解析（只改 `pet_care.h`）**：新增 `_probe_care_junk_v3698.py` 十九例，每例把 `WHALE3D_CARE_FILE` 指到临时照顾状态文件，启动可见宠物、等 `Care: state` 后关闭并读回退出写出的状态。基线 v3.5.197 壳 `3A6C1CB5...`：1 PASS / 18 FAIL、`PASS=False`——`hunger=42abc` 存成 `42.000`、`level=3x` 存成 `3`、`exp=12abc` 存成 `12`、`coins=123abc` 存成 `123`、`personality=2junk` 存成 `2`、五个 `day*=Njunk` 保留 `N`、`lastPlay/lastWork/lastPat=<now-5>junk` 存成有效冷却、`savedAt=<now-3600>junk` 触发 12 分钟离线衰减（`hunger=76.997 clean=83.558 mood=78.799 energy=82.838`）；`clean=abc`/`mood=notanumber`/`energy=??` 被写成 `0.000`；只有 `valid_spaces` 正对照通过。修复：新增 `PetCare::parseStateDouble()`（`std::strtod` 后跳过行尾空白并要求到字符串末尾、`std::isfinite`，否则 quiet NaN），`load()` 改用它；非法字段由 `dOk`/`loadInt` 回退保留当前值或默认值，`level` 仅在 `dOk` 为真时按原范围规则生效（合法但越界仍重置为 1），并 `#include <limits>`。干净 `ws_src_v3698`/`ws_build_v3698`/`ws_build_v3698b` 两次独立构建同哈希 `AA9628FEDA3465ADE395B83F9DCDB15AD628407F7B540CA3EB817E1895BCF59E`（`4,033,488 B`）；`pet_care.h` HEAD `C0C8E3B9...`（`27,774 B`）→ 干净提交版 `1823361B...`（`28,728 B`），备份 `pet_care.h.bak_v3698`（工作树版 `A58164CC...`）；引擎提交未纳入并行会话的 v3.5.166 `work()` 金币 clamp 4 行改动。修复后 `fixed_care_junk_v3698` 与包内 `pkg_care_junk_v3698` 均 19/19 PASS（18 个脏值全部回退默认，`valid_spaces` 仍加载 `55.5/60.25/4/12/123/2`）。回归 23 项 `actions\regress_v3698.txt`：107 `PASS=True` / 2 `PASS=False`，仅 `overlay`、`restore_focus` 为既有环境 flake；新增 `_probe_corrupt_care_v3659.py` 通过。zip `9579279 B / d3e244c9...`、sidecar 87 B、两份说明 `837472 B / A5AAE0A9...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只验照顾状态读取与退出写回；未改照顾动作、离线衰减算法、`save()` 格式、`wg3d.dll`/模型/UI；不改变既有 `savedAt` 未来/负值处理；并行 `pet_care.h` 工作树改动未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **照顾状态严格解析再收紧（只改 `pet_care.h`）**：新增 `_probe_care_strict_v3699.py` 二十三例（原十九例 + `hex_hunger`/`hex_level`/`hex_coins`/`nul_tail` 四例）。基线 v3.5.198 壳 `AA9628FE...`：19 PASS / 4 FAIL、`PASS=False`——`hunger=0x1.8p2` 存成 `5.996`、`level=0x2` 写成 `2`、`coins=0x10` 写成 `16`、`hunger=42<NUL>junk` 存成 `41.997`；原十九例全过。修复：`parseStateDouble()` 开头拒绝空串或含 NUL（`s.find('\0') != npos`），跳过首部空白及可选 `+`/`-` 后若为 `0x`/`0X` 前缀返回 quiet NaN，其余沿用 `strtod` + 行尾空白 + 整串末尾 + `isfinite`；非法字段回退当前值/默认，`level` 合法越界仍重置 1。干净 `ws_src_v3699`/`ws_build_v3699`/`ws_build_v3699b` 两次独立构建同哈希 `7154BE72ADF7E260C600558A2AA648B28BD20C6339ED2862D958CF1C0784533B`（`4,034,000 B`）；`pet_care.h` 干净提交版 `FF8B9E3C...`（`29,358 B`，blob `9eae83fc...`），备份 `pet_care.h.bak_v3699`（`338F2778...`，`28,981 B`）；引擎提交未纳入并行会话 v3.5.166 `work()` 金币 clamp 4 行。修复后 `fixed_care_strict_v3699` 与包内 `pkg_care_strict_v3699` 均 23/23 PASS（四个新脏值回退 `hunger≈80`/`level=1`/`coins=30`，`valid_spaces` 仍加载 `55.5/60.25/4/12/123/2`）。回归 23 项 `actions\regress_v3699.txt`：106 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`（仅 `overlay`、`restore_focus` 既有全屏环境 flake；`maximized_fullscreen` 批跑因 `max_fg=False` 失败，立即重跑 `PASS=True`，见 `actions\regress_v3699_retry_maximized.txt`）。zip `9580505 B / 5ce36504...`、sidecar 87 B、两份说明 `840940 B / C1E4CBC1...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只验照顾状态数字字段解析与退出写回；未改照顾动作、离线衰减算法、`save()` 格式、`wg3d.dll`/模型/UI；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
