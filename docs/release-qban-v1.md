@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.197-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.198-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_MULTI_INSTANCE` 仍按 `std::atoi(v) == 1` 判定：`true`/`yes`/`on` 被当成 0，第二实例静默退出；`1abc`/`01` 被 `atoi` 解析成 1，反而绕过单实例互斥锁打开第二个桌宠/托盘；`2`/`abc`/` true! `/`yes no` 等非法非空值静默按单实例回退且零告警。现在 `main.cpp` 启动处用整串布尔解析（`1`/`true`/`yes`/`on` 开启、`0`/`false`/`no`/`off` 关闭，去首尾空白且忽略大小写，空串静默关闭），非空非法值记 `Main: ignored invalid WHALE3D_MULTI_INSTANCE=<raw> (fallback 0)` 并回退单实例；窗口位置与照顾存档路径直接复用启动解析结果；`shell_ui.cpp` 的 `dndPrefPath()` 改用同语义本地 `multiInstanceEnabled()`。只改 `main.cpp` 与 `shell_ui.cpp`，壳 `4,033,697 B / 3A6C1CB5...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `pet_care.h` 的照顾状态读取仍用 `std::atof(val.c_str())`：带尾巴的数值（`hunger=42abc` 当 42、`level=3x` 当 3、`coins=123abc` 当 123、`lastPlay=<过去>junk` 仍加载冷却、`savedAt=<过去>junk` 仍触发离线衰减）被静默接受，纯字母垃圾（`mood=abc`/`clean=xyz`）被静默当成 0 并可能清零清洁/心情/能量。现在新增 `parseStateDouble()` 只接受整串有限浮点（允许首尾空白，拒绝尾巴、空串与 NaN/Inf），非法字段保留当前值/默认值，`level` 仅在合法数值范围内生效（越界仍按旧规则重置为 1）；只改 `hosts/win-shell/pet_care.h`，壳 `4,033,488 B / AA9628FE...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,577,589 字节；SHA-256 `beb64f82cc4d447a50aefc9fedf30c2564c6ac8927f323d640b19386b44a9c40`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9579279 字节；SHA-256 `d3e244c9b659824fd17cebe12841eba3e4e668f8588ced8493c913e907249b0c`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.196-qban` 的变化
+## 相对 `v3.5.197-qban` 的变化
 
-- **`WHALE3D_MULTI_INSTANCE` 改为严格整串布尔并显式告警非法值（改 `main.cpp` 与 `shell_ui.cpp`）**：新增 `_probe_multi_instance_tokens_v3697.py` 十六例，每例以同一取值依次启动可见实例 A、B（450×660，`CARE=0`/`GREET=0`/`AMBIENT=0`/`LOWDISTURB=0`/`WANDER=0`/`FACE=open`），多实例期望 B 存活并有窗口且 `Hit mask ready`，单实例期望 B 以 rc=0 静默退出且无窗口，非法值还期望 A 日志含 `Main: ignored invalid WHALE3D_MULTI_INSTANCE=`。基线 v3.5.196 壳 `4044768F...`：6 PASS / 10 FAIL、`PASS=False`——仅 `1`/`0`/`false`/`OFF`/`no`/空串通过；`true`/`TRUE`/` yes `/`on` 四例 B 被静默拒绝；`1abc`/`01` 两例 B 存活且出现窗口（互斥锁被绕过）；`2`/`abc`/` true! `/`yes no` 四例行为回退但零告警。修复：`main.cpp` 启动处复用 `parseBoolTokenStrict` 解析一次，非空非法值把 `Main: ignored invalid WHALE3D_MULTI_INSTANCE=<raw> (fallback 0)` 推入 `cliWarnings`（`initLog()` 后输出一次）并按单实例回退；窗口位置与照顾存档路径不再 `getenv`/`atoi`，直接复用 `multiInstance`；`shell_ui.cpp` 新增匿名命名空间 `multiInstanceEnabled()` 供 `dndPrefPath()` 使用同一语义。新壳 `3A6C1CB52221646058E67FCF5958F75114D1408CD72E1526FDDB935874A3B512`（`4,033,697 B`，`ws_build_v3697`/`v3697b` 两次独立构建同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `2FB7F1D4...`（`270,636 B`）→ `D7A9D55F...`（`271,152 B`），`shell_ui.cpp` `82663C48...`（`89,478 B`）→ `B7D9C19F...`（`90,270 B`），备份 `*.bak_v3697`。修复后 `fixed_multi_tokens_v3697` 与包内 `pkg_multi_tokens_v3697` 均 16/16 PASS。回归 22 项：106 `PASS=True` / 2 `PASS=False`，仅 `overlay`、`restore_focus` 为既有环境 flake（`actions\regress_v3697.txt`）。zip `9,577,589 B / beb64f82...`、sidecar 87 B、两份说明 `832,875 B / 5BB5F355...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：已在可见双实例路径实测 `Local\WhaleGirlPet3D` 互斥锁；未覆盖跨用户会话/远程会话；多实例仍使用临时窗口位置/临时照顾/DND（现在 `true`/`yes`/`on` 同样按多实例生效）；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **照顾状态读取改为整串有限浮点解析（只改 `pet_care.h`）**：新增 `_probe_care_junk_v3698.py` 十九例，每例把 `WHALE3D_CARE_FILE` 指到临时照顾状态文件，启动可见宠物、等 `Care: state` 后关闭并读回退出写出的状态。基线 v3.5.197 壳 `3A6C1CB5...`：1 PASS / 18 FAIL、`PASS=False`——`hunger=42abc` 存成 `42.000`、`level=3x` 存成 `3`、`exp=12abc` 存成 `12`、`coins=123abc` 存成 `123`、`personality=2junk` 存成 `2`、五个 `day*=Njunk` 保留 `N`、`lastPlay/lastWork/lastPat=<now-5>junk` 存成有效冷却、`savedAt=<now-3600>junk` 触发 12 分钟离线衰减（`hunger=76.997 clean=83.558 mood=78.799 energy=82.838`）；`clean=abc`/`mood=notanumber`/`energy=??` 被写成 `0.000`；只有 `valid_spaces` 正对照通过。修复：新增 `PetCare::parseStateDouble()`（`std::strtod` 后跳过行尾空白并要求到字符串末尾、`std::isfinite`，否则 quiet NaN），`load()` 改用它；非法字段由 `dOk`/`loadInt` 回退保留当前值或默认值，`level` 仅在 `dOk` 为真时按原范围规则生效（合法但越界仍重置为 1），并 `#include <limits>`。干净 `ws_src_v3698`/`ws_build_v3698`/`ws_build_v3698b` 两次独立构建同哈希 `AA9628FEDA3465ADE395B83F9DCDB15AD628407F7B540CA3EB817E1895BCF59E`（`4,033,488 B`）；`pet_care.h` HEAD `C0C8E3B9...`（`27,774 B`）→ 干净提交版 `1823361B...`（`28,728 B`），备份 `pet_care.h.bak_v3698`（工作树版 `A58164CC...`）；引擎提交未纳入并行会话的 v3.5.166 `work()` 金币 clamp 4 行改动。修复后 `fixed_care_junk_v3698` 与包内 `pkg_care_junk_v3698` 均 19/19 PASS（18 个脏值全部回退默认，`valid_spaces` 仍加载 `55.5/60.25/4/12/123/2`）。回归 23 项 `actions\regress_v3698.txt`：107 `PASS=True` / 2 `PASS=False`，仅 `overlay`、`restore_focus` 为既有环境 flake；新增 `_probe_corrupt_care_v3659.py` 通过。zip `9579279 B / d3e244c9...`、sidecar 87 B、两份说明 `837472 B / A5AAE0A9...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只验照顾状态读取与退出写回；未改照顾动作、离线衰减算法、`save()` 格式、`wg3d.dll`/模型/UI；不改变既有 `savedAt` 未来/负值处理；并行 `pet_care.h` 工作树改动未纳入；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
