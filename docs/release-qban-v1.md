@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.218-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.219-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪帧字符串外高位字节漏检：`validateFrameEnvelope()` 在字符串外只拒绝 `< 0x20` 控制字节，对 `>= 0x80` 字节直接忽略，导致字段间夹入裸 `0xFF`/`0x80`、截断/超长 UTF-8 或游离 `é` 时仍被接受并触发情绪。现于字符串外同时拒绝 `>= 0x80` 字节（字符串内校验不变）；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,043,239 B / 9C0A2EFB...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪帧字符串外大写字母与符号垃圾漏检：v3.5.218 已拒绝控制字节与 `>= 0x80` 字节，但 `X`、`!`、`/* 注释 */`、Python 风格 `True` 与裸反斜杠仍被直接跳过并触发情绪。新增 `isJsonOutsideStringByte()`，字符串外拒绝大写字母（指数 `E` 除外）与符号垃圾；为兼容旧帧 `0.5junk`/`0x1p-1`/`truejunk` 的字段级回退仍放行小写 `a-z`；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,043,239 B / 4A8C9534...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9608112 字节；SHA-256 `bfd8db29833d89e6d9b1a0e1198ac72fab57da15a8de3ec60c8c9e6fedb75ce4`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9609258 字节；SHA-256 `4ebaa8f5f3232f034cf489f3612acbff5d85e5f9ba6f39937166d220613d99be`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.217-qban` 的变化
+## 相对 `v3.5.218-qban` 的变化
 
-- **情绪帧字符串外拒绝高位字节（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_outside_bytes_v3718.py` 八例（三正对照 `control_plain_valid`、`control_raw_utf8_in_string_valid`、`control_whitespace_outside_valid` + 五反例 `negative_lone_ff_between_fields`、`negative_lone_continuation_80`、`negative_valid_utf8_eacute_outside`、`negative_truncated_e9b2_outside`、`negative_overlong_c0af_outside`）。基线 v3.5.217 壳 `E918FFDB...`：3/8 PASS、`PASS=False`——三正对照正常；五反例全部被接受并输出 `Emotion: happy ... source=src_v3718_negative_*`。修复：`validateFrameEnvelope()` 字符串外条件由 `uc < 0x20u` 扩为 `uc < 0x20u || uc >= 0x80u`，字符串内校验不变。干净 `ws_src_v3718`/`ws_build_v3718`/`ws_build_v3718b` 两次独立构建同哈希 `9C0A2EFB900B820A72B4FD88ADABD23D7C0824797C7CA6B380446FC0A0454FDF`（`4,043,239 B`）；`emotion_bus.cpp` 工作树 CRLF `9D8A91D7...`（`27,594 B`，735 对 CRLF、0 bare LF），规范化（LF）`01E39E54181DC3F96109C6204A2176B8C7AE46E02D6A79657BB435CD1156E351`（`26,859 B`，Git blob `50b3013a...`）。修复后 `fixed_emotion_outside_bytes_v3718`、包内 `pkg_emotion_outside_bytes_v3718` 均 8/8 PASS；五反例均无 `Emotion: happy` 行，三正对照正常。前 16 版 `utf8_log` 8/8、`negzero` 8/8、`trailing` 8/8、`envelope` 8/8、`overflow` 8/8、`underflow` 8/8、`escaped_key` 8/8、`raw_log` 8/8、`utf8` 9/9、`toplevel_brackets` 8/8、`brackets` 8/8、`scope` 9/9、`control` 9/9、`unicode` 7/7、`shape` 8/8、`json` 7/7 探针在 fixed/pkg 重跑全过。回归 23 项 `actions\regress_v3718.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9608112 B / bfd8db29...`、sidecar 87 B、两份说明 `918891 B / D6821488...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `validateFrameEnvelope()` 字符串外的 `>= 0x80` 拒绝；未改字符串内 UTF-8 校验、`findJsonValue()`、`jsonObject()`、`jsonString()`、`jsonNumber()`、`jsonBool()`、`decodeJsonKey()`、字段默认/clamp、情绪应用逻辑、`main.cpp`、日志格式、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **情绪帧字符串外拒绝大写字母与符号垃圾（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_ascii_garbage_v3719.py` 八例（三正对照 `control_plain_valid`、`control_numbers_and_bools_valid`、`control_whitespace_valid` + 五反例 `negative_stray_letter_X`、`negative_stray_bang`、`negative_slash_star_comment`、`negative_capital_True`、`negative_bare_backslash`）。基线 v3.5.218 壳 `9C0A2EFB...`：3/8 PASS、`PASS=False`——三正对照正常；五反例全部被接受并输出 `Emotion: happy ... source=src_v3719_negative_*`。修复：新增 `isJsonOutsideStringByte(unsigned char)`：小写 `a-z` 全部放行（兼容旧帧 `0.5junk`/`0x1p-1`/`truejunk` 的字段级回退），放行 `" { } [ ] : , - + . E` 与 `0-9`，其余大写字母（`E` 除外）与符号拒绝；`validateFrameEnvelope()` 改为 `!isJsonOutsideStringByte(uc)`，字符串内校验不变。中间版本曾用严格白名单 `" { } [ ] : , - + . e E 0-9 t r u e f a l s n`，旧 `_probe_emotion_json_v3702.py` 因 `0.5junk`/`0x1p-1`/`truejunk` 整帧被拒仅 4/7，故撤回为小写全放行、只拒大写（`E` 除外）与符号。干净 `ws_src_v3719`/`ws_build_v3719`/`ws_build_v3719b` 两次独立构建同哈希 `4A8C9534279EAA01B8B32410D30DC3CFE395475AD43E581235832A3BE20E2D71`（`4,043,239 B`）；`emotion_bus.cpp` 工作树 CRLF `71E24AD6904F2C64B3026C791B97F842AF70ED54F09DBEE637039C864F6E304F`（`28,230 B`，750 对 CRLF、0 bare LF），规范化（LF）`270BD9A453922BC5353C83DBF7080AFADDABBA31FE3E28F6752D6C1D2A7C98D0`（`27,480 B`，Git blob `d350019a...`）。修复后 `fixed_emotion_ascii_garbage_v3719`、包内 `pkg_emotion_ascii_garbage_v3719`、回下载 `dl_pkg_emotion_ascii_garbage_v3719` 均 8/8 PASS；五反例均无 `Emotion: happy` 行，三正对照正常。前 17 版 `outside_bytes` 8/8、`utf8_log` 8/8、`negzero` 8/8、`trailing` 8/8、`envelope` 8/8、`overflow` 8/8、`underflow` 8/8、`escaped_key` 8/8、`raw_log` 8/8、`utf8` 9/9、`toplevel_brackets` 8/8、`brackets` 8/8、`scope` 9/9、`control` 9/9、`unicode` 7/7、`shape` 8/8、`json` 7/7 探针在 fixed/pkg/dl 重跑全过。回归 23 项 `actions\regress_v3719.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9609258 B / 4ebaa8f5...`、sidecar 87 B、两份说明 `923225 B / F76A9083...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只收紧 `validateFrameEnvelope()` 字符串外字符集；为兼容旧帧字段级回退仍放行任意小写 `a-z`，因此字符串外夹入纯小写字母垃圾仍可能被接受，本版封堵的是大写字母（`E` 除外）与符号垃圾。未改字符串内校验、`findJsonValue()`、`jsonObject()`、`jsonString()`、`jsonNumber()`、`jsonBool()`、`decodeJsonKey()`、字段默认/clamp、情绪应用逻辑、`main.cpp`、日志格式、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
