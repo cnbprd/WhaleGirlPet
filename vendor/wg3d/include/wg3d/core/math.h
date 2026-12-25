@@ -15,6 +15,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <limits>
 
 namespace wg {
 
@@ -232,7 +233,15 @@ static inline float finiteProjectionTerm(double value) {
     const double maxFloat = static_cast<double>(3.4028234663852886e+38f);
     if (value > maxFloat) return 3.4028234663852886e+38f;
     if (value < -maxFloat) return -3.4028234663852886e+38f;
-    return static_cast<float>(value);
+    const float result = static_cast<float>(value);
+    // v0.204: a tiny finite scale (e.g. 1/(1e38*1e38)) rounded to +0 in
+    // float while its sibling axis stayed 1e-38, collapsing the projection to
+    // a singular matrix (m[0] == 0). Saturate non-zero underflow to the
+    // smallest subnormal of the same sign, mirroring the overflow clamp above.
+    if (result == 0.0f && value != 0.0) {
+        return std::copysign(std::numeric_limits<float>::denorm_min(), value);
+    }
+    return result;
 }
 
 // Column-major orthographic projection, same clip convention as matPerspective
@@ -304,21 +313,49 @@ inline Mat4 matLookAt(const float eye[3], const float center[3], const float up[
         }
     }
     float fx = center[0] - eye[0], fy = center[1] - eye[1], fz = center[2] - eye[2];
-    const float fl = std::sqrt(fx * fx + fy * fy + fz * fz);
-    if (!(fl > 0.0f) || !std::isfinite(fl)) return matIdentity();
-    fx /= fl; fy /= fl; fz /= fl;
+    float fl = std::sqrt(fx * fx + fy * fy + fz * fz);
+    if (!(fl > 0.0f) || !std::isfinite(fl)) {
+        // v0.204: finite eye/center such as 0..1e20 overflow the float squared
+        // sum, and opposite FLT_MAX endpoints overflow the float difference,
+        // even though the view direction is well-defined. Recompute the basis
+        // direction in double; normal inputs keep the exact legacy float path.
+        const double dx = static_cast<double>(center[0]) - static_cast<double>(eye[0]);
+        const double dy = static_cast<double>(center[1]) - static_cast<double>(eye[1]);
+        const double dz = static_cast<double>(center[2]) - static_cast<double>(eye[2]);
+        const double dl = std::sqrt(dx * dx + dy * dy + dz * dz);
+        if (!(dl > 0.0) || !std::isfinite(dl)) return matIdentity();
+        fx = static_cast<float>(dx / dl);
+        fy = static_cast<float>(dy / dl);
+        fz = static_cast<float>(dz / dl);
+    } else {
+        fx /= fl; fy /= fl; fz /= fl;
+    }
     float sx = fy * up[2] - fz * up[1];
     float sy = fz * up[0] - fx * up[2];
     float sz = fx * up[1] - fy * up[0];
     float sl = std::sqrt(sx * sx + sy * sy + sz * sz);
     if (!(sl > 0.0f) || !std::isfinite(sl)) {
-        const float ax = (std::fabs(fy) < 0.9f) ? 0.0f : 1.0f;
-        const float ay = (std::fabs(fy) < 0.9f) ? 1.0f : 0.0f;
-        sx = fy * 0.0f - fz * ay;
-        sy = fz * ax - fx * 0.0f;
-        sz = fx * ay - fy * ax;
-        sl = std::sqrt(sx * sx + sy * sy + sz * sz);
-        if (!(sl > 0.0f) || !std::isfinite(sl)) return matIdentity();
+        // v0.204: a finite huge up vector overflowed the float cross product
+        // and squared sum, dropping a perfectly valid right vector. Retry in
+        // double before falling back to the collinear-up axis chooser.
+        const double dsx = static_cast<double>(fy) * up[2] - static_cast<double>(fz) * up[1];
+        const double dsy = static_cast<double>(fz) * up[0] - static_cast<double>(fx) * up[2];
+        const double dsz = static_cast<double>(fx) * up[1] - static_cast<double>(fy) * up[0];
+        const double dsl = std::sqrt(dsx * dsx + dsy * dsy + dsz * dsz);
+        if (dsl > 0.0 && std::isfinite(dsl)) {
+            sx = static_cast<float>(dsx / dsl);
+            sy = static_cast<float>(dsy / dsl);
+            sz = static_cast<float>(dsz / dsl);
+            sl = 1.0f;
+        } else {
+            const float ax = (std::fabs(fy) < 0.9f) ? 0.0f : 1.0f;
+            const float ay = (std::fabs(fy) < 0.9f) ? 1.0f : 0.0f;
+            sx = fy * 0.0f - fz * ay;
+            sy = fz * ax - fx * 0.0f;
+            sz = fx * ay - fy * ax;
+            sl = std::sqrt(sx * sx + sy * sy + sz * sz);
+            if (!(sl > 0.0f) || !std::isfinite(sl)) return matIdentity();
+        }
     }
     sx /= sl; sy /= sl; sz /= sl;
     const float ux = sy * fz - sz * fy;

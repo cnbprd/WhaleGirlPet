@@ -31,21 +31,38 @@ struct OrbitCamera {
         // violate its precondition. Ignore non-finite input, skip non-finite
         // steps and clamp to a normalised finite range.
         if (!std::isfinite(dt) || !std::isfinite(wheel)) return;
-        const float yawStep = in.axis(keyYawNeg, keyYawPos) * rotateSpeed * dt;
-        const float pitchStep = in.axis(keyPitchNeg, keyPitchPos) * rotateSpeed * dt;
-        if (std::isfinite(yawStep)) {
-            // v0.200: a finite yawStep (e.g. 1.8e38 with a huge frame delta)
-            // could still overflow `yaw += yawStep` to Inf, making sin/cos in
-            // eye() NaN. Accumulate in double and wrap to (-pi, pi].
-            const double twoPi = 6.283185307179586476925286766559;
-            const double pi = 3.1415926535897932384626433832795;
-            const double stepMod =
-                std::fmod(static_cast<double>(yawStep), twoPi);
-            const double baseYaw = std::isfinite(yaw) ? static_cast<double>(yaw) : 0.0;
-            double next = std::fmod(baseYaw + stepMod, twoPi);
-            if (next > pi) next -= twoPi;
-            else if (next <= -pi) next += twoPi;
-            yaw = static_cast<float>(next);
+        const bool rotFinite = std::isfinite(rotateSpeed);
+        const float yawStep = rotFinite
+                                  ? in.axis(keyYawNeg, keyYawPos) * rotateSpeed * dt
+                                  : 0.0f;
+        const float pitchStep = rotFinite
+                                    ? in.axis(keyPitchNeg, keyPitchPos) * rotateSpeed * dt
+                                    : 0.0f;
+        // v0.204: a finite speed and a huge finite dt/wheel overflowed the
+        // float product to +/-Inf before the isfinite() guards, so yaw/pitch/
+        // zoom were silently ignored instead of wrapping or clamping. Keep the
+        // float product for normal ranges (bit-identical) and fall back to the
+        // double product only when it overflowed.
+        if (rotFinite) {
+            const double yawStepD =
+                static_cast<double>(in.axis(keyYawNeg, keyYawPos)) *
+                static_cast<double>(rotateSpeed) * static_cast<double>(dt);
+            const double yawUsed =
+                std::isfinite(yawStep) ? static_cast<double>(yawStep) : yawStepD;
+            if (std::isfinite(yawUsed)) {
+                // v0.200: a finite yawStep (e.g. 1.8e38 with a huge frame delta)
+                // could still overflow `yaw += yawStep` to Inf, making sin/cos in
+                // eye() NaN. Accumulate in double and wrap to (-pi, pi].
+                const double twoPi = 6.283185307179586476925286766559;
+                const double pi = 3.1415926535897932384626433832795;
+                const double stepMod =
+                    std::fmod(yawUsed, twoPi);
+                const double baseYaw = std::isfinite(yaw) ? static_cast<double>(yaw) : 0.0;
+                double next = std::fmod(baseYaw + stepMod, twoPi);
+                if (next > pi) next -= twoPi;
+                else if (next <= -pi) next += twoPi;
+                yaw = static_cast<float>(next);
+            }
         }
         // v0.202: non-finite pitch/distance bounds skipped the clamp entirely
         // (the old `isfinite(lo) && isfinite(hi)` guard), so a huge finite
@@ -59,7 +76,23 @@ struct OrbitCamera {
             pitchHi = 1.2f;
         }
         double nextPitch = std::isfinite(pitch) ? static_cast<double>(pitch) : 0.15;
-        if (std::isfinite(pitchStep)) nextPitch += static_cast<double>(pitchStep);
+        if (rotFinite) {
+            double pitchStepUsed = 0.0;
+            bool hasPitchStep = false;
+            if (std::isfinite(pitchStep)) {
+                pitchStepUsed = static_cast<double>(pitchStep);
+                hasPitchStep = true;
+            } else {
+                const double pitchStepD =
+                    static_cast<double>(in.axis(keyPitchNeg, keyPitchPos)) *
+                    static_cast<double>(rotateSpeed) * static_cast<double>(dt);
+                if (std::isfinite(pitchStepD)) {
+                    pitchStepUsed = pitchStepD;
+                    hasPitchStep = true;
+                }
+            }
+            if (hasPitchStep) nextPitch += pitchStepUsed;
+        }
         if (!std::isfinite(nextPitch)) {
             nextPitch = pitchStep > 0.0f ? static_cast<double>(pitchHi)
                                          : static_cast<double>(pitchLo);
@@ -69,6 +102,21 @@ struct OrbitCamera {
                        static_cast<double>(pitchHi)));
 
         const float zoomStep = wheel * zoomSpeed;
+        double zoomUsed = 0.0;
+        bool hasZoom = false;
+        if (std::isfinite(zoomSpeed)) {
+            if (std::isfinite(zoomStep)) {
+                zoomUsed = static_cast<double>(zoomStep);
+                hasZoom = true;
+            } else {
+                const double zoomStepD =
+                    static_cast<double>(wheel) * static_cast<double>(zoomSpeed);
+                if (std::isfinite(zoomStepD)) {
+                    zoomUsed = zoomStepD;
+                    hasZoom = true;
+                }
+            }
+        }
         float distLo = std::min(minDistance, maxDistance);
         float distHi = std::max(minDistance, maxDistance);
         if (!std::isfinite(distLo) || !std::isfinite(distHi)) {
@@ -76,10 +124,10 @@ struct OrbitCamera {
             distHi = 12.0f;
         }
         double nextDist = std::isfinite(distance) ? static_cast<double>(distance) : 4.6;
-        if (std::isfinite(zoomStep)) nextDist -= static_cast<double>(zoomStep);
+        if (hasZoom) nextDist -= zoomUsed;
         if (!std::isfinite(nextDist)) {
-            nextDist = zoomStep > 0.0f ? static_cast<double>(distLo)
-                                       : static_cast<double>(distHi);
+            nextDist = zoomUsed > 0.0 ? static_cast<double>(distLo)
+                                      : static_cast<double>(distHi);
         }
         distance = static_cast<float>(
             std::clamp(nextDist, static_cast<double>(distLo),

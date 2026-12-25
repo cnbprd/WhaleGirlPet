@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "4410ed5020e390307eaa01c275089514ea6ed78d",
-  "source_commit_subject": "release: v0.203.0 quatSlerp/Camera/OrbitCamera/blink finite-edge hardening",
-  "source_tag": "v0.203.0",
+  "source_commit": "b8315ab2de0c0cded091cb5a9eb81c0906c96fa2",
+  "source_commit_subject": "release: v0.204.0 projection underflow saturation, matLookAt double fallback and OrbitCamera speed overflow fallback",
+  "source_tag": "v0.204.0",
   "source_branch": "main",
-  "api_version": "0.203.0",
-  "api_version_int": 20300,
+  "api_version": "0.204.0",
+  "api_version_int": 20400,
   "c_abi_version": 1,
-  "built_at": "2026-12-25T11:14:06+08:00",
+  "built_at": "2026-12-25T12:40:18+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4195149,
-    "sha256": "D678D90BF349C932011C907B2D037701D316EB874A52CD242C94C6BBB6502513"
+    "sha256": "E75305EEE423F232C79BD093ABED6A9E3962F9E6E793A8F8D55AFD21F935E0CF"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 636200,
-    "sha256": "905FB89D7D5E5A1D52632EFF6F410E96BE74E35F5FE2110FC20D154A1D52AD16"
+    "sha256": "17858864D03BE636A429A7947CE3F4B6F4342AD20DACF08F94DB0F582A5A0650"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
