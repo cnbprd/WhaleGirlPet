@@ -40,31 +40,61 @@ struct OrbitCamera {
             const double pi = 3.1415926535897932384626433832795;
             const double stepMod =
                 std::fmod(static_cast<double>(yawStep), twoPi);
-            double next = std::fmod(static_cast<double>(yaw) + stepMod, twoPi);
+            const double baseYaw = std::isfinite(yaw) ? static_cast<double>(yaw) : 0.0;
+            double next = std::fmod(baseYaw + stepMod, twoPi);
             if (next > pi) next -= twoPi;
             else if (next <= -pi) next += twoPi;
             yaw = static_cast<float>(next);
         }
-        if (std::isfinite(pitchStep)) pitch += pitchStep;
-        const float pitchLo = std::min(minPitch, maxPitch);
-        const float pitchHi = std::max(minPitch, maxPitch);
-        if (std::isfinite(pitchLo) && std::isfinite(pitchHi)) {
-            pitch = std::clamp(pitch, pitchLo, pitchHi);
+        // v0.202: non-finite pitch/distance bounds skipped the clamp entirely
+        // (the old `isfinite(lo) && isfinite(hi)` guard), so a huge finite
+        // pitchStep or zoomStep could overflow the field to Inf and make
+        // eye()'s sin/cos NaN. Fall back to the documented defaults when the
+        // bounds are non-finite and accumulate/clamp in double.
+        float pitchLo = std::min(minPitch, maxPitch);
+        float pitchHi = std::max(minPitch, maxPitch);
+        if (!std::isfinite(pitchLo) || !std::isfinite(pitchHi)) {
+            pitchLo = -1.2f;
+            pitchHi = 1.2f;
         }
+        double nextPitch = std::isfinite(pitch) ? static_cast<double>(pitch) : 0.15;
+        if (std::isfinite(pitchStep)) nextPitch += static_cast<double>(pitchStep);
+        if (!std::isfinite(nextPitch)) {
+            nextPitch = pitchStep > 0.0f ? static_cast<double>(pitchHi)
+                                         : static_cast<double>(pitchLo);
+        }
+        pitch = static_cast<float>(
+            std::clamp(nextPitch, static_cast<double>(pitchLo),
+                       static_cast<double>(pitchHi)));
+
         const float zoomStep = wheel * zoomSpeed;
-        if (std::isfinite(zoomStep)) distance -= zoomStep;
-        const float distLo = std::min(minDistance, maxDistance);
-        const float distHi = std::max(minDistance, maxDistance);
-        if (std::isfinite(distLo) && std::isfinite(distHi)) {
-            distance = std::clamp(distance, distLo, distHi);
+        float distLo = std::min(minDistance, maxDistance);
+        float distHi = std::max(minDistance, maxDistance);
+        if (!std::isfinite(distLo) || !std::isfinite(distHi)) {
+            distLo = 1.0f;
+            distHi = 12.0f;
         }
+        double nextDist = std::isfinite(distance) ? static_cast<double>(distance) : 4.6;
+        if (std::isfinite(zoomStep)) nextDist -= static_cast<double>(zoomStep);
+        if (!std::isfinite(nextDist)) {
+            nextDist = zoomStep > 0.0f ? static_cast<double>(distLo)
+                                       : static_cast<double>(distHi);
+        }
+        distance = static_cast<float>(
+            std::clamp(nextDist, static_cast<double>(distLo),
+                       static_cast<double>(distHi)));
     }
 
     wg::Vec3 eye() const {
-        const float cp = std::cos(pitch);
-        return wg::Vec3{target.x + distance * std::sin(yaw) * cp,
-                        target.y + distance * std::sin(pitch),
-                        target.z + distance * std::cos(yaw) * cp};
+        // v0.202: keep eye() finite even if a caller hand-wrote a bad yaw/
+        // pitch/distance into the public fields without calling update().
+        const float safeYaw = std::isfinite(yaw) ? yaw : 0.0f;
+        const float safePitch = std::isfinite(pitch) ? pitch : 0.15f;
+        const float safeDistance = std::isfinite(distance) ? distance : 4.6f;
+        const float cp = std::cos(safePitch);
+        return wg::Vec3{target.x + safeDistance * std::sin(safeYaw) * cp,
+                        target.y + safeDistance * std::sin(safePitch),
+                        target.z + safeDistance * std::cos(safeYaw) * cp};
     }
 
     // Writes the pose into a scene camera; center/up stay authored by the camera.

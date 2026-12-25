@@ -105,6 +105,8 @@ inline Mat4 matScale(float x, float y, float z) {
 
 inline Mat4 matRotateY(float radians) {
     Mat4 r = matIdentity();
+    // v0.202: sin/cos(non-finite) produced NaN in the rotation matrix.
+    if (!std::isfinite(radians)) return r;
     const float c = std::cos(radians);
     const float s = std::sin(radians);
     r.m[0] = c;
@@ -116,6 +118,25 @@ inline Mat4 matRotateY(float radians) {
 
 inline Mat4 matFromQuat(float x, float y, float z, float w) {
     Mat4 r = matIdentity();
+    // v0.202: a large finite quaternion squared to Inf in float (e.g. 1e20)
+    // and a non-unit quaternion produced a non-orthonormal / NaN matrix.
+    // Normalise in double (only when needed, so unit quats keep the exact
+    // legacy bits), and treat non-finite or zero input as identity.
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) ||
+        !std::isfinite(w)) {
+        return r;
+    }
+    double qx = x, qy = y, qz = z, qw = w;
+    const double len2 = qx * qx + qy * qy + qz * qz + qw * qw;
+    if (!(len2 > 0.0) || !std::isfinite(len2)) return r;
+    if (std::fabs(len2 - 1.0) > 1e-4) {
+        const double inv = 1.0 / std::sqrt(len2);
+        qx *= inv; qy *= inv; qz *= inv; qw *= inv;
+    }
+    x = static_cast<float>(qx);
+    y = static_cast<float>(qy);
+    z = static_cast<float>(qz);
+    w = static_cast<float>(qw);
     const float xx = x * x, yy = y * y, zz = z * z;
     const float xy = x * y, xz = x * z, yz = y * z;
     const float wx = w * x, wy = w * y, wz = w * z;
