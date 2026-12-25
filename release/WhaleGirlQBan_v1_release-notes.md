@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.195-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.196-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_TEST_SPEAKING` 只按环境变量是否存在判断：只要变量出现就调用 `model.setSpeaking(true, level)`，`=0`/`=0.0`/`=false`/`=off`/`=no` 与空串都不在 `(0,1]` 内，于是各记一条 `Test: ignored invalid WHALE3D_TEST_SPEAKING=... (fallback 1.000)` 后以 1.000 开启说话；`=true`/`=on`/`=yes` 同样被当成非法数字告警。现在对原值去首尾空白后整串判断：空串、`0`、`false`、`no`、`off` 与数值 `0`（如 `0.0`）静默关闭，不调用 `setSpeaking`，记 `Test speaking: off (WHALE3D_TEST_SPEAKING=<raw>)`；`true`/`yes`/`on` 按级别 1.00 开启且不再告警；`1`/`0.5`/`0.01`/`1e-1` 等 `[0.01,1]` 数值仍按原级别生效；`0.5abc`/`abc`/`1abc`/`0abc`/`-1`/`2`/`0.001`/`nan`/`inf`/`0.5 1` 等非法值仍记原告警并以 1.00 开启。未设置时仍不输出任何 `Test speaking:` 行。只改 `main.cpp`，壳 `4,034,124 B / 3AED51AF...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_SWITCH` 只在换模时精确 `strcmp(switchMode, "relaunch") == 0`：`RELAUNCH`/` relaunch `/`relaunch1`/`relaunch mode`/显式 `inplace`/拼写错误均静默落入原地模型切换，零校验零告警，启动阶段也不解析。现在新增 `resolveSwitchModeEnv()` 并经头文件导出 `shellUiSwitchModeRelaunch()`，在 `initLog()` 后启动即调用一次、`ShellUi::init`/`applySettings()` 复用缓存结果：原值去首尾空白后要求恰好一个大小写不敏感词——`relaunch` 走重启换模并记 `ShellUi: model switch mode=relaunch`；`inplace`/`in-place`/`in_place` 记 `mode=in-place`；空串/未设置静默原地；其余值记 `ShellUi: ignored invalid WHALE3D_SWITCH=<raw> (fallback in-place)` 并回退原地路径。改 `shell_ui.cpp`/`shell_ui.h` 与 `main.cpp` 启动调用，壳 `4,034,382 B / 4044768F...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9575477 字节；SHA-256 `567cd55472c11ad35c493248651ba8aa9a6fd59539b81abcb1dea0c6c37d0bb1`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,576,642 字节；SHA-256 `f6fb5eedd83df0207f22bda47fa935ff54b179dae032da41c71994fdc48a1e1a`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,9 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.194-qban` 的变化
+## 相对 `v3.5.195-qban` 的变化
 
-- **`WHALE3D_TEST_SPEAKING` 改为整串解析并按取值决定开关（只改 `main.cpp`）**：新增 `_probe_test_speaking_env_v3695.py` 二十六例，统一 `--headless --frames=1`（不能加 `--no-render`，该路径在模型加载与说话注入之前就返回）读日志 `Test speaking: level/off` 与 `Test: ignored invalid WHALE3D_TEST_SPEAKING=`。基线 v3.5.194 壳 `E704BB0C...`：16 PASS / 10 FAIL、`PASS=False`——未设置无 `Test speaking:` 行；`1`/`0.5`/`0.01`/`1e-1`/` 0.5 ` 正确且无告警；`0.5abc`/`abc`/`1abc`/`0abc`/`-1`/`2`/`nan`/`inf`/`0.001`/`0.5 1` 保持告警回退 1.000；失败的 10 例为 `empty`、`0`、`0.0`、`false`、`OFF`、`no`、` 0 `、`true`、`ON`、`yes`，全部输出 `Test speaking: level 1.00` 且各带 1 条 `Test: ignored invalid WHALE3D_TEST_SPEAKING=... (fallback 1.000)`。修复：去首尾空白后整串判断（词不分大小写），空串/`0`/`false`/`no`/`off` 与数值 `0` 不调用 `setSpeaking`、无告警，记 `Test speaking: off (WHALE3D_TEST_SPEAKING=<raw>)`；`true`/`yes`/`on` 按 1.00 开启且无告警；`[0.01,1]` 有限数值按该级别；其余沿用原告警并以 1.00 开启。新壳 `3AED51AF684C91CABB3C5F4FDB38ED53ABC597AE149E67D192126A8E775D734F`（`4,034,124 B`，`ws_build_v3695`/`v3695b` 两次独立构建同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `AA1D56B0...`（`268,647 B`）→ `DF38DED1...`（`270,446 B`），备份 `main.cpp.bak_v3695`。修复后 `fixed_test_speaking_env_v3695` 与包内 `pkg_test_speaking_env_v3695` 均 26/26 PASS。回归 22 项：106 `PASS=True` / 2 `PASS=False`，仅 `overlay`、`restore_focus` 为既有环境 flake（`actions\regress_v3695.txt`）。zip `9575477 B / 567cd554...`、sidecar 87 B、两份说明 `823686 B / 03F5D1B0...`；`wg3d.dll`/模型/`content.json` 哈希不变。边界：只改 `WHALE3D_TEST_SPEAKING` 判定块；旧临时探针 `_probe_qa_float_env_v3684.py` 的 `speak_zero` 期望被本版有意取代（不在 22 项回归清单内）；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`WHALE3D_SWITCH` 改为启动即整串解析并把非法值显式告警（改 `shell_ui.cpp`/`shell_ui.h` 与 `main.cpp` 启动调用）**：新增 `_probe_switch_env_v3696.py` 二十例，统一 `--headless --frames=1`，读 `ShellUi: model switch mode=relaunch|in-place` 与 `ShellUi: ignored invalid WHALE3D_SWITCH=`。基线 v3.5.195 壳 `3AED51AF...`：3 PASS / 17 FAIL、`PASS=False`——仅 `unset`/`empty`/`spaces` 通过；`relaunch`、`RELAUNCH`、` relaunch `、`relaunch\t`、`Relaunch`、`inplace`、`in-place`、`IN_PLACE`、` in-place `、`relaunch1`、`relauch`、`relaunch mode`、`relaunch 1`、`force`、`1`、`true`、`in_placee` 全部 rc=0 且零 mode 行、零告警。修复：内部 `resolveSwitchModeEnv()` 只解析一次（去首尾空白、按空白分词、转小写），`relaunch` 返回真并记 mode=relaunch，`inplace`/`in-place`/`in_place` 记 mode=in-place，空串/纯空白/未设置静默返回假，其余（多词、尾巴、拼写错误）记 `ignored invalid WHALE3D_SWITCH=<raw> (fallback in-place)` 并回退原地；`applySettings()` 不再直接 `getenv`/`strcmp`。新壳 `4044768F401B420283A754E43642E51E5231FB0F5EF063CA0D2E64EC973D7DA6`（`4,034,382 B`，`ws_build_v3696`/`v3696b` 两次独立构建同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`shell_ui.cpp` `9CF272CE...`（`87,970 B`）→ `82663C48...`（`89,478 B`），`shell_ui.h` 新增声明（`10,421 B / C622197C...`），`main.cpp` `DF38DED1...`（`270,446 B`）→ `2FB7F1D4...`（`270,636 B`），备份 `*.bak_v3696`。修复后 `fixed_switch_env_v3696` 与包内 `pkg_switch_env_v3696` 均 20/20 PASS。回归 22 项：106 `PASS=True` / 2 `PASS=False`，仅 `overlay`、`restore_focus` 为既有环境 flake（`actions\regress_v3696.txt`）。zip `9,576,642 B / f6fb5eed...`、sidecar 87 B、两份说明 `828,266 B / 9F975E71...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：`relaunch` 的 v3.5.127 预检+重启换模语义不变，只做大小写/空白归一化并显式告警非法值；`WHALE3D_MULTI_INSTANCE` 仍为既有 `atoi==1` 测试约定；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
