@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.208-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.209-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪 JSON 顶层扫描括号失配：`findJsonValue()` 此前只做整数 depth 加减，畸形嵌套字段里的杂散 `]`/错配 `}` 会提前结束扫描，吞掉后续顶层 `emotion`/`source`/`card`/`performance`。现在改用显式括号栈并忽略杂散闭合符恢复；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,038,285 B / F391A611...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪 JSON 原始 UTF-8 校验：`jsonString()` 此前把任意 `>=0x20` 的字节原样写进字符串，孤立续字节、截断多字节、超长编码、UTF-8 代理码与越界码位会进入 `card`/`source` 与日志。现在按 RFC 3629 校验每个原始 UTF-8 序列；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,038,797 B / 5590A614...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9593993 字节；SHA-256 `96105da4e51aa20044198b069fba25c3abd10fed0e8606855732996b5d28df0d`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9595233 字节；SHA-256 `c43d3b066d94cb588b74e64b4aea7c7d6375a97b14a5508c60d65aacffd14cc7`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.207-qban` 的变化
+## 相对 `v3.5.208-qban` 的变化
 
-- **UDP 情绪 JSON 顶层扫描括号栈（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_toplevel_brackets_v3708.py` 八例（3 个正对照 + 5 个畸形嵌套字段前置反例）。基线 v3.5.207 壳 `271E38B7...`：3/8 PASS、`PASS=False`——`extra_close_bracket_before_source`（`"gaze":{...0.8]},` 后接 source/card）记成 `source=unknown card=-`（应探针 source 与 `card=ok`）；`extra_close_bracket_before_emotion`（畸形 gaze 排在 `emotion` 之前）整包被丢弃、无 `Emotion:` 日志；`extra_array_close_before_source`（`"arr":[1,2]]},`）、`array_brace_mismatch_before_source`（`"arr":[1,2}]},`）、`perf_extra_bracket_before_source`（`"performance":{"sway_amp":0.5]},`）同样丢失后续 `source`/`card`；三个正对照通过。修复：`findJsonValue()` 改用显式 `std::string brackets` 栈，初始 `}`，仅 `brackets.size() == 1` 时匹配顶层键；`{` 压 `}`、`[` 压 `]`；闭合符仅在匹配栈顶时弹栈，弹空返回 false，不匹配的杂散闭合符忽略；`jsonObject()` 严格括号栈不变。干净 `ws_src_v3708`/`ws_build_v3708`/`ws_build_v3708b` 两次独立构建同哈希 `F391A6115FE74C604DF39750B559EADA3B51DEE348DBC1A61ABD96B711DBCA42`（`4,038,285 B`）；`emotion_bus.cpp` 规范化（LF）`26C40C1F...`（`16,928 B`，Git blob `1595d8e...`）。修复后 `fixed_emotion_toplevel_brackets_v3708`、包内 `pkg_emotion_toplevel_brackets_v3708` 均 8/8 PASS；前六版括号（8/8）、作用域（9/9）、控制字符（9/9）、Unicode（7/7）、形态（8/8）、数字/布尔（7/7）探针在 fixed/pkg 重跑全过。回归 23 项 `actions\regress_v3708.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9593993 B / 96105da4...`、sidecar 87 B、两份说明 `875834 B / 7AA3FA7A...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `emotion_bus.cpp` 的 `findJsonValue()` 顶层括号扫描；未改 `jsonObject()` 严格括号栈、字段值语法（字符串转义、控制字符、Unicode 解码、数字、布尔）、`parseFrame()` 默认值、情绪应用逻辑、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。杂散闭合符采用忽略恢复；未闭合数组仍会吞掉其后的字段。
+- **UDP 情绪 JSON 原始 UTF-8 校验（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_utf8_v3709.py` 九例（`valid_raw_utf8_card`=鲸鱼🐳、`valid_raw_utf8_source`=来源测试、`valid_emoji_source`=🐳 三个正对照 + `card_lone_ff`、`card_lone_continuation_80`、`source_truncated_e9b2`、`source_overlong_c0af`、`source_utf8_surrogate_eda080`、`source_out_of_range_f4908080` 六个反例）。基线 v3.5.208 壳 `F391A611...`：3/9 PASS、`PASS=False`——非法 `card` 记成 `card=\ufffd`（应 `-`），非法 `source` 记成 1～4 个 `\ufffd`（应 `unknown`），三个合法 UTF-8 正对照正常。修复：新增 `readRawUtf8()`：ASCII `<0x20` 拒绝；2 字节起始 `C2..DF`（最小 `0x80`）、3 字节 `E0..EF`（最小 `0x800`）、4 字节 `F0..F4`（最小 `0x10000`），其余起始字节（`80..BF`、`C0/C1`、`F5..FF`）拒绝；校验剩余字节数、续字节 `80..BF`、码位不小于最小码位、`<=U+10FFFF`、非 `D800..DFFF` 后原样追加。`jsonString()` 普通字符分支调用该函数，`\uXXXX` 解码不变。干净 `ws_src_v3709`/`ws_build_v3709`/`ws_build_v3709b` 两次独立构建同哈希 `5590A614615BDFDE938BC3E22ACAFC2D95A996579228B599A1BDB2E0E8EA53A1`（`4,038,797 B`）；`emotion_bus.cpp` 规范化（LF）`FD0F7405...`（`18,294 B`，Git blob `10eae6b...`）。修复后 `fixed_emotion_utf8_v3709`、包内 `pkg_emotion_utf8_v3709` 均 9/9 PASS；前七版 `toplevel_brackets` 8/8、`brackets` 8/8、`scope` 9/9、`control` 9/9、`unicode` 7/7、`shape` 8/8、`json` 7/7 探针在 fixed/pkg 重跑全过。回归 23 项 `actions\regress_v3709.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9595233 B / c43d3b06...`、sidecar 87 B、两份说明 `879934 B / 362E5023...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只给 `emotion_bus.cpp` 的 `jsonString()` 原始字节分支加 UTF-8 校验；未改 `\uXXXX` 解码/控制字符保留策略、`findJsonValue()`/`jsonObject()` 括号扫描、`jsonNumber()`/`jsonBool()` 语法、`parseFrame()` 默认值、情绪应用逻辑、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。键名仍按原始字节匹配，不支持转义键名；整包信封完整性校验未在本版扩大。
 
 更早版本的变化见下方历史章节。
 
