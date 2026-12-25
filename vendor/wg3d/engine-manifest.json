@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "c9a15b4fb6fc3941af94fc1e1bba9365c693fc48",
-  "source_commit_subject": "fix(v0.208): preserve non-finite Transform sentinel so camera follow keeps last valid eye",
-  "source_tag": "v0.208.0",
+  "source_commit": "14cf952899ae2576f364646b9b554075f6efeff0",
+  "source_commit_subject": "fix(core): v0.209.0 deep bug hardening",
+  "source_tag": "v0.209.0",
   "source_branch": "main",
-  "api_version": "0.208.0",
-  "api_version_int": 20800,
+  "api_version": "0.209.0",
+  "api_version_int": 20900,
   "c_abi_version": 1,
-  "built_at": "2026-12-25T23:33:56+08:00",
+  "built_at": "2026-12-26T03:23:11+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4198955,
-    "sha256": "5CCEB9080DD55C5852AB582EE61CCF6C46EE2D8EB477EC10E360BCE743304C36"
+    "bytes": 4202748,
+    "sha256": "0AB090287E544D5E3A0E9EF9C9959E9DC4D4EBC063FB3725BF8F1BD045294137"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 636156,
-    "sha256": "50C49867F7FC30D5CD291E65E5C56D1919D5495657AF37EE710E170A726283DF"
+    "bytes": 635268,
+    "sha256": "B89C13CD97A0267012FC391B7464F745F64D9A6E7C57A67DAC34B63C3FBC9131"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

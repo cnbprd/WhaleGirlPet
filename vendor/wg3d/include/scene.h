@@ -269,9 +269,10 @@ inline void Camera::syncFromNode() {
 }
 
 class WG3D_STABLE Scene {
-public:    Scene() = default;
+public:
+    Scene() = default;
 
-    SceneNode& root() { return root_; }
+    SceneNode& root() { return *root_; }
 
     // Parent defaults to the root: top-level characters are siblings there,
     // each with its own transform. `id == 0` asks for the next monotonic id;
@@ -308,7 +309,7 @@ public:    Scene() = default;
         auto node = std::make_unique<SceneNode>(name, renderer, assigned);
         SceneNode& ref =
             parent ? parent->addChild(std::move(node))
-                   : root_.addChild(std::move(node));
+                   : root_->addChild(std::move(node));
         drawList_.clear();
         groups_.clear();
         return ref;
@@ -317,17 +318,17 @@ public:    Scene() = default;
     // Nodes are addressed by name, not by a pointer captured at construction:
     // scene.json and gameplay code both refer to "camera_follow" or "prop_1"
     // long after addNode() returned. First match wins in depth-first order.
-    SceneNode* find(const std::string& name) { return findIn(root_, name); }
+    SceneNode* find(const std::string& name) { return findIn(*root_, name); }
     const SceneNode* find(const std::string& name) const {
-        return findIn(root_, name);
+        return findIn(*root_, name);
     }
 
     // Stable-id lookup. id 0 is the implicit root and is never returned.
     SceneNode* findById(NodeId id) {
-        return id == 0 ? nullptr : findByIdIn(root_, id);
+        return id == 0 ? nullptr : findByIdIn(*root_, id);
     }
     const SceneNode* findById(NodeId id) const {
-        return id == 0 ? nullptr : findByIdIn(root_, id);
+        return id == 0 ? nullptr : findByIdIn(*root_, id);
     }
 
     // Remove a node (and its subtree) by name. The scene never owns the
@@ -336,12 +337,12 @@ public:    Scene() = default;
     // them from the remaining nodes. A camera following a removed node is
     // detached first so syncFromNode() cannot dereference freed memory.
     bool removeNode(const std::string& name) {
-        SceneNode* target = findIn(root_, name);
+        SceneNode* target = findIn(*root_, name);
         if (!target) return false;
         if (camera_.followNode && subtreeContains(*target, camera_.followNode)) {
             camera_.followNode = nullptr;
         }
-        if (!removeFrom(root_, name)) return false;
+        if (!removeFrom(*root_, name)) return false;
         drawList_.clear();
         groups_.clear();
         // A removed renderer must not stay in the pointer-keyed mesh index:
@@ -371,10 +372,10 @@ public:    Scene() = default;
     const Camera& camera() const { return camera_; }
 
     void updateWorld() {
-        root_.updateWorld(wg::matIdentity(), false);
+        root_->updateWorld(wg::matIdentity(), false);
         drawList_.clear();
         groups_.clear();
-        collect(root_);
+        collect(*root_);
     }
 
     // Nodes that have a renderer and are visible, in insertion order. Valid
@@ -383,7 +384,7 @@ public:    Scene() = default;
 
     int nodeCount() const {
         int n = 0;
-        count(root_, n);
+        count(*root_, n);
         return n;
     }
 
@@ -474,7 +475,13 @@ private:
         }
     }
 
-    SceneNode root_{"root", nullptr};
+    // v0.209: the root lives at a stable heap address. A value member moved the
+    // root's children to the destination Scene while their parent_ pointers
+    // still named the moved-from root, so every scene = buildScene(...) left
+    // top-level nodes with a dangling parent. Owning the root through a
+    // unique_ptr keeps its address stable across move construction/assignment.
+    std::unique_ptr<SceneNode> root_ =
+        std::make_unique<SceneNode>("root", nullptr);
     Camera camera_;
     std::vector<SceneNode*> drawList_;
     std::vector<DrawGroup> groups_;

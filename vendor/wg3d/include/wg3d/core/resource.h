@@ -85,6 +85,10 @@ public:
         // slot was never returned to freeList_ and the exception escaped; the
         // next Acquire allocated a fresh slot, leaking one Slot for every
         // throwing load. Catch, record error_ and recycle the slot instead.
+        // v0.209: do not keep `s` across the loader call. A loader that
+        // re-enters Acquire can grow slots_ and reallocate the vector, which
+        // left the outer `s` reference dangling and corrupted the heap when
+        // the outer load committed its fields.
         try {
             res = loader_(path, err);
         } catch (const std::exception& e) {
@@ -100,13 +104,17 @@ public:
             return ResourceHandle<T>{};
         }
         ++loadCount_;
-        s.resource = std::move(res);
-        s.path = path;
-        s.refCount = 1;
+        Slot& slot = slots_[index];
+        slot.resource = std::move(res);
+        slot.path = path;
+        slot.refCount = 1;
         byPath_[path] = index;
+        // A re-entrant child acquire may have recorded an error; this outer
+        // Acquire succeeded, so it must not leave that stale error behind.
+        error_.clear();
         ResourceHandle<T> h;
         h.index = index;
-        h.generation = s.generation;
+        h.generation = slot.generation;
         return h;
     }
 
