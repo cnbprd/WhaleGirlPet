@@ -39,11 +39,25 @@ struct WG3D_STABLE Transform {
 
     // T * R * S, so scale is applied first, then rotation, then translation.
     wg::Mat4 localMatrix() const {
-        const wg::Mat4 t =
-            wg::matTranslate(position.x, position.y, position.z);
+        // v0.208: matTranslate/matScale reject non-finite arguments so direct
+        // callers cannot poison a matrix by accident. A Transform is different:
+        // a non-finite position/scale is an explicit poison sentinel that
+        // downstream guards must still see. Camera::syncFromNode (v0.206)
+        // holds the last valid eye when the followed node's world translation
+        // is non-finite; composing through the sanitized helpers turned that
+        // into an identity translation and silently snapped the camera to the
+        // origin. Keep the raw affine terms here so bad transforms stay
+        // visibly non-finite instead of turning into valid origin transforms.
+        wg::Mat4 t = wg::matIdentity();
+        t.m[12] = position.x;
+        t.m[13] = position.y;
+        t.m[14] = position.z;
         const wg::Mat4 r =
             wg::matFromQuat(rotation.x, rotation.y, rotation.z, rotation.w);
-        const wg::Mat4 s = wg::matScale(scale.x, scale.y, scale.z);
+        wg::Mat4 s = wg::matIdentity();
+        s.m[0] = scale.x;
+        s.m[5] = scale.y;
+        s.m[10] = scale.z;
         return wg::matMultiply(wg::matMultiply(t, r), s);
     }
 };
