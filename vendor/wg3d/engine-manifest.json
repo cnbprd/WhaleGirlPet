@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "b8315ab2de0c0cded091cb5a9eb81c0906c96fa2",
-  "source_commit_subject": "release: v0.204.0 projection underflow saturation, matLookAt double fallback and OrbitCamera speed overflow fallback",
-  "source_tag": "v0.204.0",
+  "source_commit": "2544f94f4bf496b634baafa331ad390605012f2f",
+  "source_commit_subject": "release: v0.205.0 ortho height/scale overflow saturation and clip-layer extreme blend double fallback",
+  "source_tag": "v0.205.0",
   "source_branch": "main",
-  "api_version": "0.204.0",
-  "api_version_int": 20400,
+  "api_version": "0.205.0",
+  "api_version_int": 20500,
   "c_abi_version": 1,
-  "built_at": "2026-12-25T12:40:18+08:00",
+  "built_at": "2026-12-25T14:56:23+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4195149,
-    "sha256": "E75305EEE423F232C79BD093ABED6A9E3962F9E6E793A8F8D55AFD21F935E0CF"
+    "bytes": 4200527,
+    "sha256": "34077F84C483C0EBD31C630A1FF8B8A28BC54435D9C40199148B84BCFDAC1EEC"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 636200,
-    "sha256": "17858864D03BE636A429A7947CE3F4B6F4342AD20DACF08F94DB0F582A5A0650"
+    "sha256": "BBFCAA76BC9C32A5A6A82098D3916618222012F5DADF5E7BABDA26DE5D468FEC"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

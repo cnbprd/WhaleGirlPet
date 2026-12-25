@@ -96,7 +96,32 @@ struct WG3D_STABLE Camera {
         if (projectionType == ProjectionType::Orthographic) {
             const float height =
                 (orthoHeight > 0.0f && std::isfinite(orthoHeight)) ? orthoHeight : 1.15f;
-            return wg::matOrthographic(height / scale, aspect, nearZ, farZ);
+            const float scaledHeight = height / scale;
+            if (scaledHeight > 0.0f && std::isfinite(scaledHeight)) {
+                return wg::matOrthographic(scaledHeight, aspect, nearZ, farZ);
+            }
+            // v0.205: finite height/scale overflowed to +Inf or underflowed to
+            // 0 here; matOrthographic then treated the effective half-height as
+            // invalid and silently substituted 1.0, jumping the ortho framing
+            // to a default-sized box. Saturated float gives matOrthographic a
+            // valid box for depth, then m[0]/m[5] are recomputed from the
+            // double effective height so both focal axes saturate monotonically.
+            const double heightD = static_cast<double>(height);
+            const double scaleD = static_cast<double>(scale);
+            const double scaledD = heightD / scaleD;
+            const double maxF =
+                static_cast<double>(std::numeric_limits<float>::max());
+            const double minF =
+                static_cast<double>(std::numeric_limits<float>::denorm_min());
+            const float clamped = scaledD > maxF
+                ? std::numeric_limits<float>::max()
+                : (scaledD < minF ? std::numeric_limits<float>::denorm_min()
+                                  : static_cast<float>(scaledD));
+            wg::Mat4 p = wg::matOrthographic(clamped, aspect, nearZ, farZ);
+            p.m[0] = wg::finiteProjectionTerm(
+                1.0 / (scaledD * static_cast<double>(aspect)));
+            p.m[5] = wg::finiteProjectionTerm(1.0 / scaledD);
+            return p;
         }
         const float defaultFovY = 35.0f * 3.14159265f / 180.0f;
         const float fov =
