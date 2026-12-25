@@ -6,7 +6,7 @@
 
 > **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
-> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.192-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.192-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9,569,908 字节，约 9.56 MB，**未签名**，先核对 `.sha256`）；本版收紧剩余 CLI 数值参数：`--frames=` 原先用 `std::atoi`，`2abc`/`5px`/`2e1`/`4.9` 被当成 2/5/2/4，`abc`/空串/`0`/`-2` 静默保持 60，`100001` 直接接受；`--pick-test=`、`--gaze-test=`、`--light=`、`--camera=` 原先用 `std::sscanf("%f,...")`，前缀垃圾或字段不足时提前停止（`--pick-test=0.5abc,0.5junk` 输出 `pick: miss (0.50, 0.00)`，`0.2,inf` 输出 `pick: tail3 index=27 dist=nan`，` 0.2 , 0.3 ` 只读第一项）。现在 `--frames=` 改用 `parseIntTokenStrict` 限 `1..100000`，其余四个改用 `parseFloatTupleStrict` 严格整串有限元组；非法值在 `initLog()` 后记 `CLI: ignored invalid ...` 并回退默认或保持未设置，合法值保持原样；三十六例正反探针全过，旧回归通过。
+> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.193-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.193-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9572131 字节，约 9.56 MB，**未签名**，先核对 `.sha256`）；本版收紧 `parseSeconds` 的五个 CLI 秒数/分数参数：`--duration=`、`--fixed-dt=`、`--ortho-height=`、`--form2-scale=`、`--form2-y=` 原先用无尾指针检查的 `std::strtod` 前缀解析——`--duration=1abc` 当 1 秒、`--fixed-dt=1/60abc` 当 1/60、`--ortho-height=2abc` 当 2.0、`--form2-scale=0.72abc` 当 0.72、`--form2-y=-0.5abc` 当 -0.5，`1/2/3` 忽略第二个斜杠当 0.5，`1/2abc` 当 0.5，`nan`/`inf`/`1/0`/空串/越界值静默保持默认且无告警。现在改为 `parseSecondsStrict`：裸值须为整串有限 double，分数须恰好一个 `/`、分子分母整串有限、分母 >0、商有限，再按原范围校验；非法/越界记 `CLI: ignored invalid --<flag>=<raw> ...` 并保留默认。合法值（含 `1/2`、`1/60`、`3/2`、`-0.5` 与边界）保持原样；六十四例正反探针全过，旧回归通过。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -19,14 +19,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.192-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.193-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.192-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.193-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
   ·
   <a href="https://cnbprd.github.io/WhaleGirlPet/">在线预览</a>
   ·
@@ -49,12 +49,12 @@
 
 ## 下载
 
-**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.192-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.192-qban)（2026-12-25）
+**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.193-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.193-qban)（2026-12-25）
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9,569,908 字节，约 9.56 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `f05bcc900cbec2a2ab30648b4d15c24a7dd489a2473df7f29ddbaf10b6f912af`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9572131 字节，约 9.56 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `650dbebfb6830930abbf1d02d30170e400cf8f63595dce2129ac6e82c598abe3`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状见 `feat/v3.3-observe` 分支的 `docs/code-signing.md`。
 
@@ -140,7 +140,7 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 
 ### 方式二：3D 运行（预编译）
 
-3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.192-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.192-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
+3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.193-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.193-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
 
 ```powershell
 # 解压便携包后
