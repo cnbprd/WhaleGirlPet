@@ -222,9 +222,17 @@ private:
 inline void Camera::syncFromNode() {
     if (!followNode) return;
     const wg::Mat4& w = followNode->worldMatrix();
-    eye.x = w.m[12];
-    eye.y = w.m[13];
-    eye.z = w.m[14];
+    // v0.206: a non-finite node transform (or overflowed world matrix) used
+    // to copy NaN/Inf into eye and make viewMatrix() silently fall back to
+    // identity. Commit only when all three world translation terms are finite;
+    // otherwise keep the last valid eye.
+    const float x = w.m[12];
+    const float y = w.m[13];
+    const float z = w.m[14];
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return;
+    eye.x = x;
+    eye.y = y;
+    eye.z = z;
 }
 
 class WG3D_STABLE Scene {

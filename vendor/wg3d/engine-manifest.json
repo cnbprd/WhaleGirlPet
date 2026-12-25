@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "2544f94f4bf496b634baafa331ad390605012f2f",
-  "source_commit_subject": "release: v0.205.0 ortho height/scale overflow saturation and clip-layer extreme blend double fallback",
-  "source_tag": "v0.205.0",
+  "source_commit": "5330dac77ecdd00e945e911fe142ca6ff447e723",
+  "source_commit_subject": "release: v0.206.0 matInvert relative threshold, Camera syncFromNode non-finite guard, setLightDir CPU normalization",
+  "source_tag": "v0.206.0",
   "source_branch": "main",
-  "api_version": "0.205.0",
-  "api_version_int": 20500,
+  "api_version": "0.206.0",
+  "api_version_int": 20600,
   "c_abi_version": 1,
-  "built_at": "2026-12-25T14:56:23+08:00",
+  "built_at": "2026-12-25T17:19:44+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4200527,
-    "sha256": "34077F84C483C0EBD31C630A1FF8B8A28BC54435D9C40199148B84BCFDAC1EEC"
+    "bytes": 4202027,
+    "sha256": "1B5CDD0D4A8F865EEF4D9D0B06020AAAA0721F73CFDAE5021A509695F1F304B4"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 636200,
-    "sha256": "BBFCAA76BC9C32A5A6A82098D3916618222012F5DADF5E7BABDA26DE5D468FEC"
+    "bytes": 636156,
+    "sha256": "46D6DD302EA655951276E9CA07839D87766EB24B5B2687A9F72E8B2A71D318AC"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

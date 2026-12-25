@@ -103,8 +103,10 @@ public:
     void setMaterialOverride(int slot);
     // 0.122.0 readback for hosts/preview tools.
     int materialOverride() const;
-    // Key light direction in world space; the shader normalizes it. Default is
-    // the value the draw loop used to hardcode. Non-finite input is ignored.
+    // Key light direction in world space. v0.206 normalizes finite non-zero
+    // input in double on the CPU so the shader never has to square a huge
+    // vector or divide by zero. Default is the value the draw loop used to
+    // hardcode. Non-finite and zero-length input is ignored.
     void setLightDir(float x, float y, float z);
 
     // 0.97.0 toon shading. Call after load(); both setters return false when
