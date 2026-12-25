@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.214-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.215-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪帧外壳校验：此前 `parseFrame()` 只按字段查找、从不校验整帧，`skipJsonWhitespace()` 又把 `VT`/`FF` 当空白，导致缺少外层 `}` 的截断帧、对象后的垃圾/注释文本、以 `VT` 开头的帧、字符串外夹 `FF`/裸 `NUL` 的帧仍被接受并应用情绪。现新增 `validateFrameEnvelope()` 与 `isJsonWhitespace()`，只把 SP/TAB/LF/CR 当空白，字符串外裸控制字节与末尾非 `}` 的帧整帧拒绝，畸形嵌套括号仍保留既有容错；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,042,215 B / D81EA4F2...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪顶层对象尾随内容：v3.5.214 的 `validateFrameEnvelope()` 只看末尾字节是否为 `}`，导致对象闭合后的额外 `}`、第二个对象、垃圾/数字/注释后再补 `}` 的帧仍被接受并应用情绪。现改为跳过外层 `{` 后维护容错括号栈：顶层对象一旦闭合，后续只允许 SP/TAB/LF/CR，任何其他字节整帧拒绝；畸形嵌套括号仍保持既有容错；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,042,239 B / 883467B4...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9603779 字节；SHA-256 `c799ec9d84a2ee031c1072ec03e6f2caa64152c8eec07023946a7697d2eb0356`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9605025 字节；SHA-256 `182b1cb6cbd86e9101ffec3448011fa138e593a33da1ab5c937063746cbd381e`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.213-qban` 的变化
+## 相对 `v3.5.214-qban` 的变化
 
-- **帧外壳与 JSON 空白校验（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_envelope_v3714.py` 八例（正对照 `control_plain_valid`、`control_outer_whitespace` + 反例 `truncated_missing_close_brace`、`trailing_garbage_after_close`、`trailing_comment_text`、`leading_vt_whitespace`、`ff_between_fields`、`nul_between_fields`）。基线 v3.5.213 壳 `16839390...`：2/8 PASS、`PASS=False`——六个坏帧全部被接受并记 `Emotion: happy intensity=0.50 ...`。修复：新增 `isJsonWhitespace()`（仅 SP/TAB/LF/CR），`skipJsonWhitespace()` 改用它；新增 `validateFrameEnvelope()` 在 `parseFrame()` 开头调用：跳过合法空白后首字节须为 `{`，整帧扫描时跟踪字符串/转义，字符串外 `<0x20` 且非 JSON 空白的裸控制字节拒绝，结束时字符串须闭合且末尾非空白字节须为 `}`；不做完整括号配平以保留 `findJsonValue()`/`jsonObject()` 对畸形嵌套括号的既有容错。干净 `ws_src_v3714`/`ws_build_v3714`/`ws_build_v3714b` 两次独立构建同哈希 `D81EA4F2729D555B79B8935D85EF97468F815FA5AC9B8D670CE918351B2A2D04`（`4,042,215 B`）；`emotion_bus.cpp` 规范化（LF）`5E208621...`（`24,811 B`，Git blob `2ecc4aa8...`）。修复后 `fixed_emotion_envelope_v3714`、包内 `pkg_emotion_envelope_v3714` 均 8/8 PASS；前 12 版 `overflow` 8/8、`underflow` 8/8、`escaped_key` 8/8、`raw_log` 8/8、`utf8` 9/9、`toplevel_brackets` 8/8、`brackets` 8/8、`scope` 9/9、`control` 9/9、`unicode` 7/7、`shape` 8/8、`json` 7/7 探针在 fixed/pkg 重跑全过。回归 23 项 `actions\regress_v3714.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9603779 B / c799ec9d...`、sidecar 87 B、两份说明 `902993 B / 7820E148...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `emotion_bus.cpp` 的 `isJsonWhitespace()`/`validateFrameEnvelope()`/`skipJsonWhitespace()` 与 `parseFrame()` 开头调用；未改 `jsonNumber()`/`jsonString()`/`jsonBool()`/`decodeJsonKey()`/`findJsonValue()`/`jsonObject()` 既有解析与容错、字段默认与截断逻辑、情绪应用逻辑、`main.cpp`、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。外壳校验只要求末尾非空白字节为 `}` 且字符串外无非法控制字节；对象闭合后仍以 `}` 结尾的额外内容不在本版拒绝范围。
+- **顶层对象闭合后的尾随内容（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_trailing_v3715.py` 八例（正对照 `control_plain_valid`、`control_nested_object_valid` + 反例 `trailing_extra_close_brace`、`trailing_extra_close_brace_ws`、`trailing_second_object`、`trailing_garbage_then_brace`、`trailing_number_then_brace`、`trailing_comment_then_brace`）。基线 v3.5.214 壳 `D81EA4F2...`：2/8 PASS、`PASS=False`——六个坏帧全部被接受并记 `Emotion: happy intensity=0.50 ...`；两个正对照正常。修复：`validateFrameEnvelope()` 跳过外层 `{` 后维护容错括号栈（`{` 压 `}`、`[` 压 `]`，仅匹配栈顶才弹栈，错配闭合符惰性保留以兼容旧探针）；栈第一次空即顶层对象闭合，之后遇到任何非 SP/TAB/LF/CR 字节立即拒绝；根对象从未闭合的旧畸形帧仍保留末尾 `}` 判定。干净 `ws_src_v3715`/`ws_build_v3715`/`ws_build_v3715b` 两次独立构建同哈希 `883467B408F741E2641DB8963D818D3CBBA251EB29B5160066F7E643CF6C0474`（`4,042,239 B`）；`emotion_bus.cpp` 规范化（LF）`AD0EAA5E...`（`25,569 B`，Git blob `5255f0e0...`）。修复后 `fixed_emotion_trailing_v3715`、包内 `pkg_emotion_trailing_v3715` 均 8/8 PASS；前 13 版 `envelope` 8/8、`overflow` 8/8、`underflow` 8/8、`escaped_key` 8/8、`raw_log` 8/8、`utf8` 9/9、`toplevel_brackets` 8/8、`brackets` 8/8、`scope` 9/9、`control` 9/9、`unicode` 7/7、`shape` 8/8、`json` 7/7 探针在 fixed/pkg 重跑全过。回归 23 项 `actions\regress_v3715.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9605025 B / 182b1cb6...`、sidecar 87 B、两份说明 `907056 B / 30E29348...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `validateFrameEnvelope()`；未改 `isJsonWhitespace()`/`skipJsonWhitespace()`/`parseFrame()` 调用点、`jsonNumber()`/`jsonString()`/`jsonBool()`/`decodeJsonKey()`/`findJsonValue()`/`jsonObject()` 既有解析与容错、字段默认与截断逻辑、情绪应用逻辑、`main.cpp`、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。根对象未曾闭合的畸形帧仍走 v3.5.214 末尾 `}` 判定；`-0.00` 显示规范化未处理。
 
 更早版本的变化见下方历史章节。
 
