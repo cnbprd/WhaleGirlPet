@@ -254,9 +254,17 @@ inline Mat4 matOrthographic(float halfHeight, float aspect, float nearZ, float f
     // the same defaults as matPerspective.
     if (!std::isfinite(nearZ)) nearZ = 0.1f;
     if (!std::isfinite(farZ)) farZ = 100.0f;
+    // v0.207: finite but degenerate clip planes (near == far) made span zero
+    // and left m10 = m14 = 0 — a collapsed depth row. Fall back to the same
+    // defaults instead of emitting a non-invertible projection.
+    double span = static_cast<double>(farZ) - static_cast<double>(nearZ);
+    if (span == 0.0) {
+        nearZ = 0.1f;
+        farZ = 100.0f;
+        span = static_cast<double>(farZ) - static_cast<double>(nearZ);
+    }
     const double halfWidth = static_cast<double>(halfHeight) *
                              static_cast<double>(aspect);
-    const double span = static_cast<double>(farZ) - static_cast<double>(nearZ);
     Mat4 m = matIdentity();
     m.m[0] = finiteProjectionTerm(1.0 / halfWidth);
     m.m[5] = finiteProjectionTerm(1.0 / static_cast<double>(halfHeight));
@@ -282,6 +290,14 @@ inline Mat4 matPerspective(float fovy, float aspect, float nearZ, float farZ) {
     if (!(aspect > 0.0f) || !std::isfinite(aspect)) aspect = 1.0f;
     if (!std::isfinite(nearZ)) nearZ = 0.1f;
     if (!std::isfinite(farZ)) farZ = 100.0f;
+    // v0.207: near == far, near <= 0 or far < near are outside the perspective
+    // clip contract. The old code still produced a matrix (zero depth row for
+    // near == far, a near plane at the eye for near == 0); fall back to the
+    // authored defaults so the result stays a real depth range.
+    if (!(nearZ > 0.0f) || !(farZ > nearZ)) {
+        nearZ = 0.1f;
+        farZ = 100.0f;
+    }
     Mat4 r{};
     const double f = 1.0 / std::tan(static_cast<double>(fovy) * 0.5);
     const double span = static_cast<double>(nearZ) - static_cast<double>(farZ);

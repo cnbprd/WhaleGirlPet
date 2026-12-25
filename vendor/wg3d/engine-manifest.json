@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "5330dac77ecdd00e945e911fe142ca6ff447e723",
-  "source_commit_subject": "release: v0.206.0 matInvert relative threshold, Camera syncFromNode non-finite guard, setLightDir CPU normalization",
-  "source_tag": "v0.206.0",
+  "source_commit": "a420f6f803e8b16dc3501c5fb575f72718e3e44a",
+  "source_commit_subject": "release: v0.207.0 degenerate clip fallback, SceneNode/DrawParams tint guards, ResourceManager exception slot reclaim, createTexture2D size check",
+  "source_tag": "v0.207.0",
   "source_branch": "main",
-  "api_version": "0.206.0",
-  "api_version_int": 20600,
+  "api_version": "0.207.0",
+  "api_version_int": 20700,
   "c_abi_version": 1,
-  "built_at": "2026-12-25T17:19:44+08:00",
+  "built_at": "2026-12-25T20:01:58+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
     "bytes": 4202027,
-    "sha256": "1B5CDD0D4A8F865EEF4D9D0B06020AAAA0721F73CFDAE5021A509695F1F304B4"
+    "sha256": "8E1BF0CDCA208E399C77449065D1358656BD0FC0FF961FB68B023ED3E3ABAB85"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 636156,
-    "sha256": "46D6DD302EA655951276E9CA07839D87766EB24B5B2687A9F72E8B2A71D318AC"
+    "sha256": "9AD56A55BF45C3F4765E8422AAC7C8443C780280058CD3BA654F5CDC904716D3"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",

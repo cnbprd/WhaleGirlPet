@@ -93,12 +93,24 @@ struct WG3D_STABLE Camera {
         if (!(aspect > 0.0f) || !std::isfinite(aspect)) aspect = 1.0f;
         const float scale =
             (framingScale > 0.0f && std::isfinite(framingScale)) ? framingScale : 1.0f;
+        // v0.207: degenerate clip planes (near == far, near <= 0, far < near)
+        // bypassed the non-finite fallbacks and collapsed the depth row
+        // (m10 = m14 = 0). Commit only a finite near > 0, far > near pair so
+        // every focal/depth branch below receives real clip planes.
+        float nearClip = nearZ;
+        float farClip = farZ;
+        if (!std::isfinite(nearClip)) nearClip = 0.1f;
+        if (!std::isfinite(farClip)) farClip = 100.0f;
+        if (!(nearClip > 0.0f) || !(farClip > nearClip)) {
+            nearClip = 0.1f;
+            farClip = 20.0f;
+        }
         if (projectionType == ProjectionType::Orthographic) {
             const float height =
                 (orthoHeight > 0.0f && std::isfinite(orthoHeight)) ? orthoHeight : 1.15f;
             const float scaledHeight = height / scale;
             if (scaledHeight > 0.0f && std::isfinite(scaledHeight)) {
-                return wg::matOrthographic(scaledHeight, aspect, nearZ, farZ);
+                return wg::matOrthographic(scaledHeight, aspect, nearClip, farClip);
             }
             // v0.205: finite height/scale overflowed to +Inf or underflowed to
             // 0 here; matOrthographic then treated the effective half-height as
@@ -117,7 +129,7 @@ struct WG3D_STABLE Camera {
                 ? std::numeric_limits<float>::max()
                 : (scaledD < minF ? std::numeric_limits<float>::denorm_min()
                                   : static_cast<float>(scaledD));
-            wg::Mat4 p = wg::matOrthographic(clamped, aspect, nearZ, farZ);
+            wg::Mat4 p = wg::matOrthographic(clamped, aspect, nearClip, farClip);
             p.m[0] = wg::finiteProjectionTerm(
                 1.0 / (scaledD * static_cast<double>(aspect)));
             p.m[5] = wg::finiteProjectionTerm(1.0 / scaledD);
@@ -139,13 +151,13 @@ struct WG3D_STABLE Camera {
             // 1e6x jump at scale ~1e-9. Once the angle saturates, only the
             // x/y focal terms depend on fovY; derive them directly from the
             // double focal length so tiny scales stay monotonic.
-            wg::Mat4 p = wg::matPerspective(defaultFovY, aspect, nearZ, farZ);
+            wg::Mat4 p = wg::matPerspective(defaultFovY, aspect, nearClip, farClip);
             const double focal = static_cast<double>(scale) / tanHalf;
             p.m[0] = wg::finiteProjectionTerm(focal / static_cast<double>(aspect));
             p.m[5] = wg::finiteProjectionTerm(focal);
             return p;
         }
-        return wg::matPerspective(scaledFovY, aspect, nearZ, farZ);
+        return wg::matPerspective(scaledFovY, aspect, nearClip, farClip);
     }
 
     wg::Mat4 viewProjection(float aspect) const {
@@ -166,7 +178,14 @@ public:
     // nodes with different tints/material overrides; the host applies these
     // when it builds DrawParams instead of keeping a parallel node->style table.
     const float* tint() const { return tint_; }
+    // v0.207: a NULL buffer used to dereference on the first component and a
+    // NaN/Inf tint was copied straight into SceneNode::tint(), then into the
+    // draw baseColor uniform. Ignore the whole call, matching Model::setTint.
     void setTint(const float tint[4]) {
+        if (!tint) return;
+        for (int i = 0; i < 4; ++i) {
+            if (!std::isfinite(tint[i])) return;
+        }
         for (int i = 0; i < 4; ++i) tint_[i] = tint[i];
     }
     int material() const { return material_; }

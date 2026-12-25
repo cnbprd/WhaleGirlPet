@@ -11,6 +11,7 @@
 // Sharing one asset between two objects must show loadCount == 1, refCount == 2.
 
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <future>
 #include <memory>
@@ -78,7 +79,21 @@ public:
         Slot& s = slots_[index];
         ++s.generation;
         std::string err;
-        std::unique_ptr<T> res = loader_(path, err);
+        std::unique_ptr<T> res;
+        // v0.207: Acquire popped `index` off freeList_ before calling the
+        // loader. If the loader threw (a custom loader, bad_alloc, etc.) the
+        // slot was never returned to freeList_ and the exception escaped; the
+        // next Acquire allocated a fresh slot, leaking one Slot for every
+        // throwing load. Catch, record error_ and recycle the slot instead.
+        try {
+            res = loader_(path, err);
+        } catch (const std::exception& e) {
+            err = e.what();
+            res.reset();
+        } catch (...) {
+            err = "loader threw an unknown exception";
+            res.reset();
+        }
         if (!res) {
             error_ = err.empty() ? ("load failed: " + path) : err;
             freeList_.push_back(index);
