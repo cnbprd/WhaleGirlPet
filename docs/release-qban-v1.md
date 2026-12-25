@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.200-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.201-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `shell_ui.cpp` 的 `runRelaunchHelper()` 用 `strtoul` 解析 `--relaunch <old_pid>`：空串、`0abc`、`0x10`、`+0`、` 0` 被当成旧 PID 0 并直接启动新宠物；`-1` 与超长溢出被截成 4294967295 后仍启动。现在要求整串十进制数字且不超过 `0xFFFFFFFF`，非法参数输出 `bad old_pid=` 并返回 2，不等待也不启动新宠物；PID 0 仍为跳过等待哨兵；只改 `hosts/win-shell/shell_ui.cpp`，壳 `4,034,000 B / 2FE42872...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `main.cpp` 的 `parseFiniteDoubleStrict()`/`parseFiniteFloatStrict()` 仍接受 C99 十六进制浮点：`WHALE3D_NAP_DROP=0x1p-2` 被当成 0.25、`0X1.8P-2` 被当成 0.375、`--fixed-dt=0x1p-4` 被当成 0.0625、`--light=0x1p-1,0,0` 被静默接受。现在两函数在 `strtod` 前跳过首部空白与可选符号后拒绝 `0x`/`0X` 前缀，非法值记 `ignored invalid` 并回退默认；只改 `hosts/win-shell/main.cpp`，壳 `4,034,559 B / 3E6332C7...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9581874 字节；SHA-256 `f9da32f1cb68efaa5275f6669c2c399752f899cbd28061c401cba23ec52fea06`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9583241 字节；SHA-256 `397630d378e10e84ab9cb07136a9fc9cfb4e3911eac8df5845608e66602a752e`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.199-qban` 的变化
+## 相对 `v3.5.200-qban` 的变化
 
-- **`--relaunch` 旧 PID 改为整串 DWORD 校验（只改 `shell_ui.cpp`）**：新增 `_probe_relaunch_pid_v3700.py` 八例（`valid_zero` 正对照 + 七个非法参数，模型路径指向不存在文件让误启动子进程立即退出）。基线 v3.5.199 壳 `7154BE72...`：1 PASS / 7 FAIL、`PASS=False`——空串、`0abc`、`0x10`、`+0`、` 0` 全部被 `strtoul` 当旧 PID 0 并 `started new pet`（rc=0）；`-1` 与 `999999999999999999999abc` 被截成 `4294967295`、`old process already gone` 后仍启动新宠物（rc=0）。修复：`runRelaunchHelper()` 要求 `argv[2]` 非空、每个字符均为 `'0'..'9'`、累计值不超过 `0xFFFFFFFF`；不通过输出 `relaunch helper: bad old_pid=<raw>` 并返回 2，不等待、不终止旧进程、不 `CreateProcessW`；PID `0` 仍为跳过等待哨兵，合法 PID 逻辑不变。干净 `ws_src_v3700`/`ws_build_v3700`/`ws_build_v3700b` 两次独立构建同哈希 `2FE4287279F8565D6DCC1E226EF3D0B9A197A00792ABE6E327837B4315C5DB32`（`4,034,000 B`）；`shell_ui.cpp` 规范化（LF）`BC0EABAE...`（`89,066 B`，Git blob `76bf9459...`），旧版 `FB13287B...`（`88,267 B`）。修复后 `fixed_relaunch_pid_v3700` 与包内 `pkg_relaunch_pid_v3700` 均 8/8 PASS（七个非法参数全部 `rc=2`、无 `started new pet`，测试后无残留进程）。回归 23 项 `actions\regress_v3700.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，仅 `_probe_fullscreen_overlay_v3656.py` 与 `_probe_fullscreen_restore_focus_v3614.py` 既有全屏环境 flake。zip `9581874 B / f9da32f1...`、sidecar 87 B、两份说明 `844382 B / 3E0163F7...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `--relaunch` 命令行参数校验；未改正常重启流程、模型路径参数、环境变量继承、照顾/离线/UI/`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **严格浮点解析拒绝 C99 十六进制浮点（只改 `main.cpp`）**：新增 `_probe_hex_float_v3701.py` 六例（`nap_valid_025` 与 `cli_dt_dec` 正对照 + `0x1p-2`/`0X1.8P-2`/`0x1p-4`/`0x1p-1,0,0`）。基线 v3.5.200 壳 `2FE42872...`：2/6 PASS、`PASS=False`——`WHALE3D_NAP_DROP=0x1p-2` 当 0.25（`dropBase=0.250`、无告警）、`0X1.8P-2` 当 0.375；`--fixed-dt=0x1p-4` 当 0.0625（`fixed-step ... step=0.062500`、无 CLI 警告）；`--light=0x1p-1,0,0` 被接受且无 `CLI: ignored invalid` 警告。修复：`parseFiniteDoubleStrict()` 与 `parseFiniteFloatStrict()` 在 `strtod` 前先跳过首部空白与可选 `+`/`-`，若紧接着是 `0` 后跟 `x`/`X` 则返回 false，其余整串/行尾空白/`isfinite` 检查不变。干净 `ws_src_v3701`/`ws_build_v3701`/`ws_build_v3701b` 两次独立构建同哈希 `3E6332C7E36D4D9E7A7015B9AC1D5FF74BA6BDC94C2EEA458676CCFB99972704`（`4,034,559 B`）；`main.cpp` 规范化（LF）`84D2F30F...`（`266,564 B`，Git blob `f7b5641...`）。修复后 `fixed_hex_float_v3701`、包内 `pkg_hex_float_v3701` 与回下载 `dl_pkg_hex_float_v3701` 均 6/6 PASS：两个十六进制 `WHALE3D_NAP_DROP` 均回退 `0.160` 并记 `Nap: ignored invalid ...`；`--fixed-dt=0x1p-4` 记 `CLI: ignored invalid --fixed-dt=0x1p-4 ...` 且 `fixed-step` 回到 `0.016667`；`--light=0x1p-1,0,0` 记 `CLI: ignored invalid --light=0x1p-1,0,0 ...`；正对照 `0.25` 与 `--fixed-dt=0.05`（`step=0.050000`）不变。回归 23 项 `actions\regress_v3701.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为 `_probe_fullscreen_overlay_v3656.py` 与 `_probe_fullscreen_restore_focus_v3614.py` 既有全屏环境 flake。zip `9583241 B / 397630d3...`、sidecar 87 B、两份说明 `848003 B / 727F3C38...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `main.cpp` 的两个严格浮点解析函数；未改合法小数/指数解析、`parseIntTokenStrict`、`parseBoolTokenStrict`、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
