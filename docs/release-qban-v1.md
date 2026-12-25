@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.225-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.226-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪帧 512 字节接收上限：`pollAll()` 用 512 B 缓冲 `recvfrom`，513–1500 B 合法长帧及长 `card`/`performance` 帧被截断/丢弃且无 `Emotion:` 日志。现在 `kMaxPacket` 扩到 65535（覆盖 UDP 最大载荷）并复用整包缓冲，读取完整数据报后再走原有全部校验；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,049,208 B / 782E20A8...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的嵌套 JSON 校验递归栈溢出：`validateJsonObjectSyntax()`/`validateJsonArraySyntax()`/`validateJsonValueSyntax()` 互递归无深度上限，一条本地 UDP 帧在 `lean` 内放 10000 层对象即递归约 20000 个栈帧，进程以 `0xC00000FD`（`3221225725`）崩溃。现在增加 `kMaxJsonNestingDepth = 64`，超限嵌套值按畸形回退默认（gaze/lean `(0.00,0.00)@0.00`、performance `1.00x`），情绪帧本身仍应用；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,049,217 B / 3E6CF088...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9618805 字节；SHA-256 `4377172c36bf2ecf0231d66dcf6630c0575803f5ee86b546e3f2d806360d3a8e`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9620315 字节；SHA-256 `080f8753a34f8ede128f812ffdb861be9d7c8b323d30fb6f695550b9979042d9`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.224-qban` 的变化
+## 相对 `v3.5.225-qban` 的变化
 
-- **UDP 接收缓冲扩大（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_oversize_frame_v3725.py` 九例：`control_short_valid`、`control_exact_512_valid`、`boundary_513_valid`、`boundary_1024_valid`、`boundary_1500_valid`、`large_card_600_valid`、`large_performance_700_valid`、`negative_oversize_duplicate_root`、`negative_oversize_missing_root_close`。基线 v3.5.224 壳 `306A5DC1...`：4/9 PASS、`PASS=False`——短帧与恰好 512 B 被接受，513/1024/1500/600/700 B 五个合法帧均 `emotion_lines=0`；两个反例因整包被丢而碰巧无情绪行。修复：`kMaxPacket` 512→65535，`pollAll()` 循环外一次分配 `std::vector<char> buffer(kMaxPacket + 1, '\0')` 复用，`recvfrom(sock, buffer.data(), kMaxPacket, ...)` 读完整包后 `parseFrame(std::string(buffer.data(), n), frame)`；JSON 校验逻辑不变。干净 `ws_src_v3725`/`ws_src_v3725b`/`ws_build_v3725`/`ws_build_v3725b` 两次独立构建同哈希 `782E20A80A9FCE01F65C0AC7FB9845136EF9C07B5123D342731F547452BD0C66`（`4,049,208 B`）；`emotion_bus.cpp` 工作树 CRLF `E9DA1781CA47AE6505607B3DFE47FFCA2AC62D6F5AFFC7766496A4ED6C640A62`（`36,993 B`，943 对 CRLF、0 bare LF），规范化（LF）`8A8F0ABCE9703419A162100B6E9316DA2F9EC2E7A608214FB2CAE057674142A6`（`36,050 B`，Git blob `f330f41f...`）。修复后 `fixed_`/`pkg_`/`dl_pkg_emotion_oversize_frame_v3725` 均 9/9 PASS：513–1500 B 五帧均被接受并输出 `Emotion: happy ... source=src_v3725_*`，600 B 长 `card` 帧保留 `c` 串、700 B 帧 `perf=1.25x`；600 B 重复根键帧与缺根闭合帧仍无情绪行。全部 24 个探针在 fixed/pkg/dl 全过：`oversize_frame` 9/9、`nested_duplicate_keys` 9/9、`duplicate_keys` 9/9、`nested_member_syntax` 9/9、`root_separators` 9/9、`toplevel_stray_bracket` 9/9、`ascii_garbage` 8/8、`outside_bytes` 8/8、`utf8_log` 8/8、`negzero` 8/8、`trailing` 8/8、`envelope` 8/8、`overflow` 8/8、`underflow` 8/8、`escaped_key` 8/8、`raw_log` 8/8、`utf8` 9/9、`toplevel_brackets` 8/8、`brackets` 8/8、`scope` 9/9、`control` 9/9、`unicode` 7/7、`shape` 8/8、`json` 7/7。回归 23 项 `actions\regress_v3725.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9618805 B / 4377172c...`、sidecar 87 B、两份说明 `950677 B / 824CA63E...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只扩大接收缓冲并复用，不改字段解析/校验/情绪应用逻辑；`main.cpp`、日志格式、UDP 端口与绑定、主循环、CLI/环境变量解析、UI、`wg3d.dll` 未改；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **嵌套校验深度上限（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_deep_nesting_v3726.py` 九例：四正对照 `control_plain_gaze_valid`、`control_gaze_nested_array_depth6_valid`、`control_performance_nested_array_depth6_valid`、`boundary_gaze_nested_array_depth16_valid` + 五超深用例 `negative_deep_gaze_array_30000`、`negative_deep_lean_object_10000`、`negative_deep_performance_array_25000`、`negative_deep_gaze_object_8000`、`negative_deep_performance_object_8000`。基线 v3.5.225 壳 `782E20A8...`：4/9 PASS、`PASS=False`——四正对照正常；`negative_deep_lean_object_10000` 发送后无 `Emotion:` 行且进程 `exited_code=3221225725`（`0xC00000FD` 栈溢出）；其余四个超深用例被当作合法嵌套值接受并应用字段（`gaze=(0.50,0.00)@1.00`/`perf=1.25`），无深度防线。修复：`validateJsonObjectSyntax()`/`validateJsonArraySyntax()`/`validateJsonValueSyntax()` 增加 `int depth` 参数与入口 `if (depth > kMaxJsonNestingDepth) return false;`，递归传 `depth + 1`，`jsonObject()` 从 `0` 起算；深度在值与容器入口各计一次，64 约允许 32 层容器嵌套（6/16 层正对照仍通过），超限嵌套值使 `readPose()`/`readPerformance()` 回退默认，emotion/source 等顶层字段仍应用；根信封校验为迭代循环未改。干净 `ws_src_v3726`/`ws_src_v3726b`/`ws_build_v3726`/`ws_build_v3726b` 两次独立构建同哈希 `3E6CF088B34CDBAC1E27BED2C267B51C58D173A8DDC3308391A4A8990763C50F`（`4,049,217 B`）；`emotion_bus.cpp` 工作树 CRLF `5AFEEB796958430D14A6AE83AB7181C36EFA10F9BA7A4001ECD5AB0BBE4A1AB7`（`37,829 B`，955 对 CRLF、0 bare LF），规范化（LF）`6A02B9F43DCF35791BE6C9AE4650EDB0E2A4437CC2FBC9B3089238F5B639F6EB`（`36,874 B`，Git blob `43936793...`）。修复后 `fixed_emotion_deep_nesting_v3726`、`pkg_`、`dl_pkg_` 均 9/9 PASS：四正对照 gaze/perf 保持，五超深用例全部存活并输出 `Emotion: happy ... source=src_v3726_*`，gaze/lean 回退 `(0.00,0.00)@0.00`、performance 回退 `1.00x`。全部 25 个探针在 fixed/pkg/dl 三组全过（含 v3.5.225 oversize 9/9、v3.5.224 nested_duplicate_keys 9/9 等全部历史探针；摘要均 `PASS=True`）。回归 23 项 `actions\regress_v3726.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9620315 B / 080f8753...`、sidecar 87 B、两份说明 `955731 B / 5698C32A...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只在嵌套容器语法校验增加深度上限，不改字段解析/取值/校验/情绪应用逻辑；根信封仍为迭代扫描；`main.cpp`、日志格式、UDP 端口与绑定、主循环、CLI/环境变量解析、UI、`wg3d.dll` 未改；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
