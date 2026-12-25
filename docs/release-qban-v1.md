@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.196-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.197-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_SWITCH` 只在换模时精确 `strcmp(switchMode, "relaunch") == 0`：`RELAUNCH`/` relaunch `/`relaunch1`/`relaunch mode`/显式 `inplace`/拼写错误均静默落入原地模型切换，零校验零告警，启动阶段也不解析。现在新增 `resolveSwitchModeEnv()` 并经头文件导出 `shellUiSwitchModeRelaunch()`，在 `initLog()` 后启动即调用一次、`ShellUi::init`/`applySettings()` 复用缓存结果：原值去首尾空白后要求恰好一个大小写不敏感词——`relaunch` 走重启换模并记 `ShellUi: model switch mode=relaunch`；`inplace`/`in-place`/`in_place` 记 `mode=in-place`；空串/未设置静默原地；其余值记 `ShellUi: ignored invalid WHALE3D_SWITCH=<raw> (fallback in-place)` 并回退原地路径。改 `shell_ui.cpp`/`shell_ui.h` 与 `main.cpp` 启动调用，壳 `4,034,382 B / 4044768F...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_MULTI_INSTANCE` 仍按 `std::atoi(v) == 1` 判定：`true`/`yes`/`on` 被当成 0，第二实例静默退出；`1abc`/`01` 被 `atoi` 解析成 1，反而绕过单实例互斥锁打开第二个桌宠/托盘；`2`/`abc`/` true! `/`yes no` 等非法非空值静默按单实例回退且零告警。现在 `main.cpp` 启动处用整串布尔解析（`1`/`true`/`yes`/`on` 开启、`0`/`false`/`no`/`off` 关闭，去首尾空白且忽略大小写，空串静默关闭），非空非法值记 `Main: ignored invalid WHALE3D_MULTI_INSTANCE=<raw> (fallback 0)` 并回退单实例；窗口位置与照顾存档路径直接复用启动解析结果；`shell_ui.cpp` 的 `dndPrefPath()` 改用同语义本地 `multiInstanceEnabled()`。只改 `main.cpp` 与 `shell_ui.cpp`，壳 `4,033,697 B / 3A6C1CB5...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9,576,642 字节；SHA-256 `f6fb5eedd83df0207f22bda47fa935ff54b179dae032da41c71994fdc48a1e1a`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9,577,589 字节；SHA-256 `beb64f82cc4d447a50aefc9fedf30c2564c6ac8927f323d640b19386b44a9c40`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.195-qban` 的变化
+## 相对 `v3.5.196-qban` 的变化
 
-- **`WHALE3D_SWITCH` 改为启动即整串解析并把非法值显式告警（改 `shell_ui.cpp`/`shell_ui.h` 与 `main.cpp` 启动调用）**：新增 `_probe_switch_env_v3696.py` 二十例，统一 `--headless --frames=1`，读 `ShellUi: model switch mode=relaunch|in-place` 与 `ShellUi: ignored invalid WHALE3D_SWITCH=`。基线 v3.5.195 壳 `3AED51AF...`：3 PASS / 17 FAIL、`PASS=False`——仅 `unset`/`empty`/`spaces` 通过；`relaunch`、`RELAUNCH`、` relaunch `、`relaunch\t`、`Relaunch`、`inplace`、`in-place`、`IN_PLACE`、` in-place `、`relaunch1`、`relauch`、`relaunch mode`、`relaunch 1`、`force`、`1`、`true`、`in_placee` 全部 rc=0 且零 mode 行、零告警。修复：内部 `resolveSwitchModeEnv()` 只解析一次（去首尾空白、按空白分词、转小写），`relaunch` 返回真并记 mode=relaunch，`inplace`/`in-place`/`in_place` 记 mode=in-place，空串/纯空白/未设置静默返回假，其余（多词、尾巴、拼写错误）记 `ignored invalid WHALE3D_SWITCH=<raw> (fallback in-place)` 并回退原地；`applySettings()` 不再直接 `getenv`/`strcmp`。新壳 `4044768F401B420283A754E43642E51E5231FB0F5EF063CA0D2E64EC973D7DA6`（`4,034,382 B`，`ws_build_v3696`/`v3696b` 两次独立构建同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`shell_ui.cpp` `9CF272CE...`（`87,970 B`）→ `82663C48...`（`89,478 B`），`shell_ui.h` 新增声明（`10,421 B / C622197C...`），`main.cpp` `DF38DED1...`（`270,446 B`）→ `2FB7F1D4...`（`270,636 B`），备份 `*.bak_v3696`。修复后 `fixed_switch_env_v3696` 与包内 `pkg_switch_env_v3696` 均 20/20 PASS。回归 22 项：106 `PASS=True` / 2 `PASS=False`，仅 `overlay`、`restore_focus` 为既有环境 flake（`actions\regress_v3696.txt`）。zip `9,576,642 B / f6fb5eed...`、sidecar 87 B、两份说明 `828,266 B / 9F975E71...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：`relaunch` 的 v3.5.127 预检+重启换模语义不变，只做大小写/空白归一化并显式告警非法值；`WHALE3D_MULTI_INSTANCE` 仍为既有 `atoi==1` 测试约定；未接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`WHALE3D_MULTI_INSTANCE` 改为严格整串布尔并显式告警非法值（改 `main.cpp` 与 `shell_ui.cpp`）**：新增 `_probe_multi_instance_tokens_v3697.py` 十六例，每例以同一取值依次启动可见实例 A、B（450×660，`CARE=0`/`GREET=0`/`AMBIENT=0`/`LOWDISTURB=0`/`WANDER=0`/`FACE=open`），多实例期望 B 存活并有窗口且 `Hit mask ready`，单实例期望 B 以 rc=0 静默退出且无窗口，非法值还期望 A 日志含 `Main: ignored invalid WHALE3D_MULTI_INSTANCE=`。基线 v3.5.196 壳 `4044768F...`：6 PASS / 10 FAIL、`PASS=False`——仅 `1`/`0`/`false`/`OFF`/`no`/空串通过；`true`/`TRUE`/` yes `/`on` 四例 B 被静默拒绝；`1abc`/`01` 两例 B 存活且出现窗口（互斥锁被绕过）；`2`/`abc`/` true! `/`yes no` 四例行为回退但零告警。修复：`main.cpp` 启动处复用 `parseBoolTokenStrict` 解析一次，非空非法值把 `Main: ignored invalid WHALE3D_MULTI_INSTANCE=<raw> (fallback 0)` 推入 `cliWarnings`（`initLog()` 后输出一次）并按单实例回退；窗口位置与照顾存档路径不再 `getenv`/`atoi`，直接复用 `multiInstance`；`shell_ui.cpp` 新增匿名命名空间 `multiInstanceEnabled()` 供 `dndPrefPath()` 使用同一语义。新壳 `3A6C1CB52221646058E67FCF5958F75114D1408CD72E1526FDDB935874A3B512`（`4,033,697 B`，`ws_build_v3697`/`v3697b` 两次独立构建同哈希、干净 `HEAD` 副本、`pet_care.h` `C0C8E3B9...`）；`main.cpp` `2FB7F1D4...`（`270,636 B`）→ `D7A9D55F...`（`271,152 B`），`shell_ui.cpp` `82663C48...`（`89,478 B`）→ `B7D9C19F...`（`90,270 B`），备份 `*.bak_v3697`。修复后 `fixed_multi_tokens_v3697` 与包内 `pkg_multi_tokens_v3697` 均 16/16 PASS。回归 22 项：106 `PASS=True` / 2 `PASS=False`，仅 `overlay`、`restore_focus` 为既有环境 flake（`actions\regress_v3697.txt`）。zip `9,577,589 B / beb64f82...`、sidecar 87 B、两份说明 `832,875 B / 5BB5F355...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：已在可见双实例路径实测 `Local\WhaleGirlPet3D` 互斥锁；未覆盖跨用户会话/远程会话；多实例仍使用临时窗口位置/临时照顾/DND（现在 `true`/`yes`/`on` 同样按多实例生效）；未接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
