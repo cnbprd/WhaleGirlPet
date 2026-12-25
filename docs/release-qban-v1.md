@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.203-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.204-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪 JSON 字符串/对象解析：`jsonObject()` 只找下一个 `{`，`gaze:null` 会复用后续 `lean` 对象或把 `performance` 当成 gaze（权重 1.00）；`jsonString()` 只找下一个 `"`，`card:null`/`source:null` 会取到下一个键名，`emotion:null` 被当成 `intensity` 仍入队，转义引号被截断在反斜杠处，字符串里的 `}` 会提前闭合对象。现在字段只在 `"key":` 后匹配，字符串要求 `"` 开头并处理转义，对象要求 `{` 开头且忽略字符串内花括号；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,034,189 B / A3F8941A...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 的 UDP 情绪 JSON 转义：`jsonString()` 此前把 `\uXXXX` 原样保留，Python 默认 `ensure_ascii` 生成的中文 source/card 会记成 `\u9cb8\u9c7c`，emoji 代理对 `\ud83d\udc33` 不解码，孤立代理和坏十六进制仍被接受。现在 `\uXXXX` 按 UTF-8 解码（含代理对），非法转义回退空字段；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,036,749 B / 7942CDCB...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9586295 字节；SHA-256 `edef100d377f66df74e373e15abbd1e3492de675a26ca46e709dca55731e82e0`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9588651 字节；SHA-256 `403e622d008c66e91774ae39f7318a9f13e186ba4613373650f62e0d902c3695`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.202-qban` 的变化
+## 相对 `v3.5.203-qban` 的变化
 
-- **UDP 情绪 JSON 字段形态与转义修正（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_shape_v3703.py` 八例（`valid_pose` 正对照 + `gaze:null` 后接 `lean`/`performance`、`card:null` 后接 `source`、`source:null` 后接 `note`、`emotion:null`、转义引号、`performance` 字符串内 `}`）。基线 v3.5.202 壳 `504AD8A5...`：1/8 PASS、`PASS=False`——`{"gaze":null,"lean":{"x":0.5,"y":-0.25,"weight":0.8}}` 让 gaze 也成 `(0.50,-0.25)@0.80`；`{"gaze":null,"performance":{"sway_amp":0.5}}` 让 gaze 成 `(0.00,0.00)@1.00`；`"card":null,"card_ttl_ms":0` 记成 `card=card_ttl_ms`；`"source":null,"note":"x"` 记成 `source=note`；`{"emotion":null,...}` 被解析成 `Emotion ignored: intensity`；`source="a\"b"`/`card="hi \"there\""` 截成 `a\`/`hi \`；`performance` 内 `"}"` 让 `sway_amp:0.5` 回落 1.00。修复：`skipJsonWhitespace()` + `findJsonValue()` 只在 `"key"` 后接可选空白与 `:` 时定位并跳到值首；`jsonString()` 要求 `"` 开头、跳过反斜杠转义并解码 `\"`/`\\`/`\/`；`jsonObject()` 要求 `{` 开头并在计数时忽略字符串内部花括号；`jsonNumber()`/`jsonBool()` 复用同一定位器。干净 `ws_src_v3703`/`ws_build_v3703`/`ws_build_v3703b` 两次独立构建同哈希 `A3F8941A534EAC7F89AAD164A3BAA02495B9FB3EC7D4FE4E7DDC1C424BA05228`（`4,034,189 B`）；`emotion_bus.cpp` 规范化（LF）`267D64E2...`（`11,813 B`，Git blob `d65e512...`）。修复后 `fixed_emotion_shape_v3703`、包内 `pkg_emotion_shape_v3703` 与回下载 `dl_pkg_emotion_shape_v3703` 均 8/8 PASS；上一版 `_probe_emotion_json_v3702.py` 重跑 `7/7 PASS`。回归 23 项 `actions\regress_v3703.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9586295 B / edef100d...`、sidecar 87 B、两份说明 `855830 B / 5E147396...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `emotion_bus.cpp` 的 JSON 字段定位、字符串读取与对象括号扫描；未改数字/布尔语法、情绪应用逻辑、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **UDP 情绪 JSON 的 \uXXXX 解码（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_unicode_v3704.py` 七例（`valid_ascii` 与 `quote_backslash` 正对照 + 中文 source/card、emoji 代理对、孤立高代理、坏十六进制）。基线 v3.5.203 壳 `A3F8941A...`：2/7 PASS、`PASS=False`——`"source":"\u9cb8\u9c7c"` 记成 `source=\u9cb8\u9c7c`（应 `鲸鱼`），`"card":"\u9cb8\u9c7c\u5a18"` 记成字面转义（应 `鲸鱼娘`），`\ud83d\udc33` 不解码成 `🐳`，`bad\ud83dok` 与 `bad\u12G4ok` 被原样接受（应回退 `unknown`）。修复：新增 `jsonHexValue()`/`readJsonHex4()`/`appendUtf8()`；`jsonString()` 校验四位十六进制并把 `\uXXXX` 转 UTF-8，高代理 `D800-DBFF` 要求低代理 `\uDC00-DFFF` 并合成 U+10000 以上码点；孤立代理、坏十六进制、未知转义返回 false（字段回退空）；`\b`/`\f`/`\n`/`\r`/`\t` 仍保留两字符以防向单行日志注入换行。干净 `ws_src_v3704`/`ws_build_v3704`/`ws_build_v3704b` 两次独立构建同哈希 `7942CDCB469B05473FA580B1E5F977C3E2BF2512BEC020F353A48A69ED09E798`（`4,036,749 B`）；`emotion_bus.cpp` 规范化（LF）`A1274DCC...`（`14,159 B`，Git blob `5b94cf1...`）。修复后 `fixed_emotion_unicode_v3704`、包内 `pkg_emotion_unicode_v3704`、回下载 `dl_pkg_emotion_unicode_v3704` 均 7/7 PASS；前两版 `_probe_emotion_shape_v3703.py`（8/8）与 `_probe_emotion_json_v3702.py`（7/7）重跑全过。回归 23 项 `actions\regress_v3704.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9588651 B / 403e622d...`、sidecar 87 B、两份说明 `859657 B / D1B0A57C...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `emotion_bus.cpp` 的 `jsonString()` 与三个转义辅助函数；未改字段定位、对象括号扫描、数字/布尔语法、情绪应用逻辑、UDP 监听、主循环、CLI/环境变量解析、照顾存档、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
