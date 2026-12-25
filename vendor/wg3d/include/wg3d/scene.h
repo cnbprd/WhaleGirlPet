@@ -104,10 +104,21 @@ struct WG3D_STABLE Camera {
         // Keep both axes on the same scale. matPerspective computes
         // f = 1 / tan(fovy / 2); dividing tan() by scale multiplies both the
         // horizontal and vertical projection terms by scale.
-        float scaledFovY = 2.0f * std::atan(std::tan(fov * 0.5f) / scale);
+        const double tanHalf = std::tan(static_cast<double>(fov) * 0.5);
+        float scaledFovY = static_cast<float>(
+            2.0 * std::atan(tanHalf / static_cast<double>(scale)));
         if (!(scaledFovY > 0.0f && scaledFovY < 3.14159265f) ||
             !std::isfinite(scaledFovY)) {
-            scaledFovY = defaultFovY;
+            // v0.203: a tiny finite framingScale rounded scaledFovY to float
+            // pi and fell back to the authored 35 degrees, a discontinuous
+            // 1e6x jump at scale ~1e-9. Once the angle saturates, only the
+            // x/y focal terms depend on fovY; derive them directly from the
+            // double focal length so tiny scales stay monotonic.
+            wg::Mat4 p = wg::matPerspective(defaultFovY, aspect, nearZ, farZ);
+            const double focal = static_cast<double>(scale) / tanHalf;
+            p.m[0] = wg::finiteProjectionTerm(focal / static_cast<double>(aspect));
+            p.m[5] = wg::finiteProjectionTerm(focal);
+            return p;
         }
         return wg::matPerspective(scaledFovY, aspect, nearZ, farZ);
     }

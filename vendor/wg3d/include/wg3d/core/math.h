@@ -185,6 +185,37 @@ inline Quat quatSlerp(Quat a, Quat b, float t) {
     }
     const float theta0 = std::acos(std::min(1.0f, std::max(-1.0f, dot)));
     const float theta = theta0 * t;
+    // v0.203: a finite huge phase (e.g. FLT_MAX) could overflow `theta0 * t`
+    // to Inf; sin/cos(Inf) then produced a NaN quaternion (all four
+    // components). Fall back to a double/fmod-wrapped angle only when the
+    // float product overflowed, so normal phases keep the exact legacy bits.
+    if (!std::isfinite(theta)) {
+        const double kTwoPi = 6.283185307179586476925286766559;
+        const double theta0d =
+            std::acos(std::min(1.0, std::max(0.0, static_cast<double>(dot))));
+        const double thetaD = std::fmod(theta0d * static_cast<double>(t), kTwoPi);
+        const double sinTheta = std::sin(thetaD);
+        const double cosTheta = std::cos(thetaD);
+        const double sinTheta0 = std::sin(theta0d);
+        if (std::fabs(sinTheta0) > 1e-8 &&
+            std::isfinite(sinTheta) && std::isfinite(cosTheta)) {
+            const double s0 = cosTheta - static_cast<double>(dot) * sinTheta / sinTheta0;
+            const double s1 = sinTheta / sinTheta0;
+            const Quat q{static_cast<float>(static_cast<double>(a.x) * s0 +
+                                            static_cast<double>(b.x) * s1),
+                         static_cast<float>(static_cast<double>(a.y) * s0 +
+                                            static_cast<double>(b.y) * s1),
+                         static_cast<float>(static_cast<double>(a.z) * s0 +
+                                            static_cast<double>(b.z) * s1),
+                         static_cast<float>(static_cast<double>(a.w) * s0 +
+                                            static_cast<double>(b.w) * s1)};
+            if (std::isfinite(q.x) && std::isfinite(q.y) &&
+                std::isfinite(q.z) && std::isfinite(q.w)) {
+                return q;
+            }
+        }
+        return a;
+    }
     const float sinTheta = std::sin(theta);
     const float sinTheta0 = std::sin(theta0);
     const float s0 = std::cos(theta) - dot * sinTheta / sinTheta0;

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include "input.h"
 #include "../scene.h"
@@ -88,19 +89,44 @@ struct OrbitCamera {
     wg::Vec3 eye() const {
         // v0.202: keep eye() finite even if a caller hand-wrote a bad yaw/
         // pitch/distance into the public fields without calling update().
+        // v0.203: target is a public field too; a non-finite component
+        // propagated straight into eye()/applyTo(), and a finite huge target
+        // plus a finite huge distance overflowed the float sum to +/-Inf.
         const float safeYaw = std::isfinite(yaw) ? yaw : 0.0f;
         const float safePitch = std::isfinite(pitch) ? pitch : 0.15f;
         const float safeDistance = std::isfinite(distance) ? distance : 4.6f;
+        const float tx = std::isfinite(target.x) ? target.x : 0.0f;
+        const float ty = std::isfinite(target.y) ? target.y : 1.0f;
+        const float tz = std::isfinite(target.z) ? target.z : 0.0f;
         const float cp = std::cos(safePitch);
-        return wg::Vec3{target.x + safeDistance * std::sin(safeYaw) * cp,
-                        target.y + safeDistance * std::sin(safePitch),
-                        target.z + safeDistance * std::cos(safeYaw) * cp};
+        const double ex = static_cast<double>(tx) +
+                          static_cast<double>(safeDistance) *
+                              static_cast<double>(std::sin(safeYaw)) *
+                              static_cast<double>(cp);
+        const double ey = static_cast<double>(ty) +
+                          static_cast<double>(safeDistance) *
+                              static_cast<double>(std::sin(safePitch));
+        const double ez = static_cast<double>(tz) +
+                          static_cast<double>(safeDistance) *
+                              static_cast<double>(std::cos(safeYaw)) *
+                              static_cast<double>(cp);
+        const double maxFloat =
+            static_cast<double>(std::numeric_limits<float>::max());
+        auto saturate = [maxFloat](double v) -> float {
+            if (!std::isfinite(v)) return 0.0f;
+            if (v > maxFloat) return std::numeric_limits<float>::max();
+            if (v < -maxFloat) return -std::numeric_limits<float>::max();
+            return static_cast<float>(v);
+        };
+        return wg::Vec3{saturate(ex), saturate(ey), saturate(ez)};
     }
 
     // Writes the pose into a scene camera; center/up stay authored by the camera.
     void applyTo(Camera& cam) const {
         cam.eye = eye();
-        cam.center = target;
+        cam.center = wg::Vec3{std::isfinite(target.x) ? target.x : 0.0f,
+                              std::isfinite(target.y) ? target.y : 1.0f,
+                              std::isfinite(target.z) ? target.z : 0.0f};
         cam.up = wg::Vec3{0.0f, 1.0f, 0.0f};
     }
 };
