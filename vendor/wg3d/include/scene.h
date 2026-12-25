@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -217,6 +218,9 @@ public:
     void setVisible(bool visible) { visible_ = visible; }
 
     SceneNode& addChild(std::unique_ptr<SceneNode> child) {
+        // 0.210: adding an empty unique_ptr dereferenced null before this
+        // check. Reject it without touching parent_ or children_.
+        if (!child) throw std::invalid_argument("SceneNode::addChild: null child");
         child->parent_ = this;
         SceneNode& ref = *child;
         children_.push_back(std::move(child));

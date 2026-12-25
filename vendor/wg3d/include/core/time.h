@@ -10,13 +10,19 @@
 
 class FixedStep {
 public:
+    // 0.210: a finite step below 1 ns (~1e9 Hz) cannot be subtracted from a
+    // normal frame accumulator (the subtraction is a no-op), so advance()
+    // counted maxSteps without consuming time and dropped the whole frame.
+    // Reject numerically unusable steps and fall back to 60 Hz.
+    static constexpr double kMinStepSeconds = 1e-9;
+
     explicit FixedStep(double hz = 60.0) : step_(1.0 / 60.0) {
         // 0.191: +Inf or subnormal frequencies produced a zero/inf step and
         // made alpha() NaN or every advance() drop its time. Keep only a
         // finite positive frequency with a finite step.
         if (hz > 0.0 && std::isfinite(hz)) {
             const double step = 1.0 / hz;
-            if (step > 0.0 && std::isfinite(step)) step_ = step;
+            if (step >= kMinStepSeconds && std::isfinite(step)) step_ = step;
         }
     }
 
@@ -25,7 +31,7 @@ public:
     // on the same phase as an older build use this.
     static FixedStep fromSeconds(double step) {
         FixedStep f(60.0);
-        if (step > 0.0 && std::isfinite(step)) f.step_ = step;
+        if (step >= kMinStepSeconds && std::isfinite(step)) f.step_ = step;
         return f;
     }
 

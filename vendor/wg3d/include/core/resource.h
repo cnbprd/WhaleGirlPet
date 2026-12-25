@@ -161,9 +161,15 @@ public:
 
     // Signature is async-shaped from day one; this version completes inline so
     // callers written against the future API do not have to change later.
+    // v0.210: run Acquire() now and return an already-ready future.
+    // std::async(std::launch::deferred, [this, path]) deferred the call until
+    // future::get(), after ResourceManager could already be destroyed; the
+    // captured raw `this` was then dereferenced (probe aborted with UAF). A
+    // promise keeps the exact future API without tying the work to `this`.
     std::future<ResourceHandle<T>> AcquireAsync(std::string path) {
-        return std::async(std::launch::deferred,
-                          [this, path] { return Acquire(path); });
+        std::promise<ResourceHandle<T>> completed;
+        completed.set_value(Acquire(path));
+        return completed.get_future();
     }
 
     bool Release(ResourceHandle<T> h) {
