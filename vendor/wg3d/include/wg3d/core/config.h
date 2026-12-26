@@ -7,6 +7,8 @@
 
 #include <string>
 
+#include "time.h"
+
 struct Config {
     // Simulation
     double fixedDt = 1.0 / 60.0;
@@ -34,8 +36,12 @@ struct Config {
     // Returns false and fills `why` when a value cannot be simulated. Kept as a
     // method so a bad CLI value fails once, at load, not per frame.
     bool validate(std::string& why) const {
-        if (!(fixedDt > 0.0) || fixedDt > 0.1) {
-            why = "fixedDt must be in (0, 0.1]";
+        // v0.214: FixedStep::fromSeconds() silently falls back to 60 Hz for a
+        // step below kMinStepSeconds (1e-9). Accepting such a fixedDt here let
+        // validate() pass while the runtime simulated a different step.
+        if (!(fixedDt > 0.0) || fixedDt > 0.1 ||
+            fixedDt < FixedStep::kMinStepSeconds) {
+            why = "fixedDt must be in [1e-9, 0.1]";
             return false;
         }
         if (maxStepsPerFrame < 1 || maxStepsPerFrame > 64) {

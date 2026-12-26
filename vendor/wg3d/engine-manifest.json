@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "d3000bcdbcba7f0636bb9e66ee9b9289eac18bb3",
-  "source_commit_subject": "release: v0.213.0 deep bug-audit hardening (morph synthesis, scene ownership, resource release re-entry, one-shot endpoints, animation events)",
-  "source_tag": "v0.213.0",
+  "source_commit": "4cad97ae9d68198271e110cf8a6f2b00a1fe5f24",
+  "source_commit_subject": "release: v0.214.0 deep bug-audit hardening (forced blink morphs, triggerBlink smile/reschedule, tiny fixedDt, one-shot seek)",
+  "source_tag": "v0.214.0",
   "source_branch": "main",
-  "api_version": "0.213.0",
-  "api_version_int": 21300,
+  "api_version": "0.214.0",
+  "api_version_int": 21400,
   "c_abi_version": 1,
-  "built_at": "2026-12-26T14:51:31+08:00",
+  "built_at": "2026-12-26T16:59:24+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4210856,
-    "sha256": "D274EAE879528046FA87E8AEE09C305E34BAAFBEEE46F3BC889685725AA0BCF9"
+    "bytes": 4208224,
+    "sha256": "BE45E4AD3A8D56330F6DFD44FD264B86214415D1D4DF91CD684063A89EBE5246"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
-    "bytes": 638780,
-    "sha256": "A81517BB25E6FBA104FDD2A6C5AECA569806D1D1EDDB703945862907BDE7F51D"
+    "bytes": 638736,
+    "sha256": "8C61C0D3907319755CE3E65E7C66AD8B6A0155441CE075B7A845551577120238"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
