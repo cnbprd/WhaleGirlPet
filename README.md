@@ -6,7 +6,7 @@
 
 > **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
-> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.229-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.229-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9627200 字节，约 9.63 MB，**未签名**，先核对 `.sha256`）；本版收紧 `content_manifest.cpp` 的 `content.json` 校验：此前只要求 `files` 有三条并比对角色命中的哈希，未拒绝重复路径、未要求 `cards.atlas`/`cards.manifest`/`model.path` 指向三个不同文件，也未校验 `cards.ids` 的字符串/非空/唯一性；篡改包把三色都指向模型文件，或写重复/空/非字符串卡片 id，仍打印 `verified package hashes` 并开窗。现在拒绝重复 `files[].path`、要求三个角色互不相同、卡片 id 必须为非空唯一字符串；只改 `hosts/win-shell/content_manifest.cpp`，八例可见探针基线 v3.5.228 2/8、修复后与包内均 8/8 PASS，前 27 版探针重跑全过，旧回归通过。
+> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.230-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.230-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9629165 字节，约 9.63 MB，**未签名**，先核对 `.sha256`）；本版修复 `--node2=<scene.json>` 的对象 0 校验：`main.cpp` 约定对象 0 是 CLI 已加载的主模型、只取变换从不使用其 `model`，但 `scene_json.h` 的 `loadSceneJson()` 对每个对象统一要求 `model` 非空，省略或写空 `model` 的对象 0 会让整份场景被拒（`Scene: scene: object missing model: main`），对象 0 变换不生效、后续带合法模型的 companion 也一并丢失，且第二对象缺模型时错报成 `main`。现在清空入口旧对象，仅 companion（下标 > 0）要求 `model`，对象 0 可省略/为空并正常应用变换；只改 `hosts/win-shell/scene_json.h`，六例无头探针基线 v3.5.229 2/6、修复后与包内均 6/6 PASS，旧 scene unicode 探针 ascii/unicode 均过，前 28 版探针重跑全过，旧回归通过。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -19,14 +19,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.229-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.230-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.229-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.230-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
   ·
   <a href="https://cnbprd.github.io/WhaleGirlPet/">在线预览</a>
   ·
@@ -49,12 +49,12 @@
 
 ## 下载
 
-**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.229-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.229-qban)（2026-12-25）
+**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.230-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.230-qban)（2026-12-25）
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9627200 字节，约 9.63 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `a61240c5723e07ab3ff00ceaf5be28199ab4c6897b6ac51ae9f997c73d82466a`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9629165 字节，约 9.63 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `2842a8ae8733400ae27f32574884540d602bfc408a1dd3907d4c57d85d3b2a03`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状见 `feat/v3.3-observe` 分支的 `docs/code-signing.md`。
 
@@ -140,7 +140,7 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 
 ### 方式二：3D 运行（预编译）
 
-3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.229-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.229-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
+3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.230-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.230-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
 
 ```powershell
 # 解压便携包后
