@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.228-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.229-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `sprite.cpp` 的 `WHALE3D_SPRITE_TRACE` 内部残留存在性判断：v3.5.189 只严格化了 `main.cpp`，`SpriteLayer::draw()` 仍用 `getenv` 判存在，写 `0`/`false`/`no`/`off`/空串或非法 token 时主日志 `Sprite rect:` 已关，内部 `Sprite draw card=...` 仍打印且每次绘制的 GL `getError()` 仍轮询。现新增 `spriteTraceEnabled()` 按 `main.cpp` 同语义整词严格解析（`1/true/yes/on` 开，`0/false/no/off`/空串/非法值关，不重复告警）；只改 `hosts/win-shell/sprite.cpp`，壳 `4,051,620 B / 7DAC7238...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版收紧 `content_manifest.cpp` 的 `content.json` 校验：此前只检查 `files` 有 3 条并核对各角色命中的哈希，未禁止重复路径、未要求 `cards.atlas`/`cards.manifest`/`model.path` 指向三个不同文件，也未校验 `cards.ids` 的字符串/非空/唯一性；篡改包把三色都指向模型文件、或写重复/空/非字符串卡片 id，仍打印 `verified package hashes` 并打开桌宠。现拒绝重复 `files[].path`、要求三个角色互不相同、卡片 id 必须为非空唯一字符串；只改 `hosts/win-shell/content_manifest.cpp`，壳 `4,055,510 B / 0D6B5402...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9624772 字节；SHA-256 `52a7ccf5eebf10e23cd790c863415b6d8b181d5e6ee3e0977f626992d6065dc9`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9627200 字节；SHA-256 `a61240c5723e07ab3ff00ceaf5be28199ab4c6897b6ac51ae9f997c73d82466a`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.227-qban` 的变化
+## 相对 `v3.5.228-qban` 的变化
 
-- **`SpriteLayer::draw()` 严格跟随 `WHALE3D_SPRITE_TRACE`（只改 `sprite.cpp`）**：新增 `_probe_sprite_trace_env_v3728.py` 十五例（可见 450x660 + `WHALE3D_CARD=action/wave`）：absent、5 个应开值 `1`/`true`/`yes`/`on`/`"  TRUE  "`、6 个关闭值 `0`/`false`/`no`/`off`/空串/`"  OFF  "`、3 个非法值 `0abc`/`abc`/`true1`。基线 v3.5.227 壳 `B6A5AABE...`：6/15 PASS、`PASS=False`——absent 与五个开启例正常；六个关闭值全部 `rect=0 draw=1`（`Sprite draw card=action/wave ...` 仍输出）；三个非法值 `rect=0 draw=1 warns=1`，主开关已告警一次但内部仍开启。修复：`sprite.cpp` 匿名命名空间新增 `spriteTraceEnabled()`，首次调用按 `main.cpp` `parseBoolTokenStrict()` 同语义整词解析（前后空白忽略、大小写不敏感；`1/true/yes/on` 真，`0/false/no/off`/空串/多余字符假；不重复告警，非法值告警仍由 `main.cpp` `readEnvBool` 每进程一条）。首次 `Sprite draw card=` 日志与每次绘制的 GL `getError()` 检查均改用该缓存结果；GL 状态保存/恢复、纹理、卡片数据、渲染路径未改。两次 clean 构建 `ws_build_v3728`/`ws_build_v3728b` 同哈希 `7DAC72381F3166A9E3C2FDA36625B2D3CDAD3C1B3B2D6EEDB04FCBDFD4B39EDD`（`4,051,620 B`）；`sprite.cpp` 工作树 CRLF `15C7B342F7558EBFCCDBA5E6A292B15848283261E1279A454E3C87DD06BAB1AB`（`15,854 B`，444 对 CRLF、0 bare LF），规范化 LF `5726A247556E336CA8AC6CA60B677C438D25D1EC9FAD027E28A56818F1FD1D4E`（`15,410 B`，444 行）。修复后 `fixed_sprite_trace_env_v3728`、`pkg_`、`dl_pkg_` 均 15/15 PASS：absent 与开启值 `rect/draw` 为 0/0 或 1/1，六个关闭值 `rect=0 draw=0 warns=0`，三个非法值 `rect=0 draw=0 warns=1`。全部 27 个探针在 fixed/pkg/dl 三组全过（含 v3.5.227 嵌套字符串 11/11 等 26 个历史探针）。回归 23 项 `actions\regress_v3728.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9624772 B / 52a7ccf5...`、sidecar 87 B、两份说明 `965685 B / 70E62C885A8B2908B7A48F5F3458CFEBAC32D395EDCE16FD3DA3648681CF8617...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `sprite.cpp` 内部 `WHALE3D_SPRITE_TRACE` 判定并对齐 `main.cpp` 语义；不改渲染、GL 状态、卡片、`main.cpp`、日志格式、UDP/情绪总线、主循环、CLI/环境变量解析、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`content_manifest::validate()` 收紧包内哈希校验（只改 `content_manifest.cpp`）**：新增 `_probe_content_manifest_roles_v3729.py` 八例（可见 450x660 启动包根 `content.json`）：`control_valid_root` 与 `control_corrupt_model_sha` 两个控制例；六个负例为 `negative_alias_all_model`（`files` 三条同一模型路径且三色同指模型）、`negative_alias_atlas_manifest`（`files` 含重复 atlas 路径且 `cards.manifest` 指 atlas）、`negative_alias_roles_three_files`（`files` 三条虽不同但 `cards.atlas=model`、`cards.manifest=atlas`）、`negative_duplicate_card_ids`、`negative_empty_card_id`、`negative_nonstring_card_id`。基线 v3.5.228 壳 `7DAC7238...`（`4,051,620 B`）为 2/8 PASS、`PASS=False`：两个控制例正常；六个负例全部 `verified=True failed=False window=True exit=None`，即真实 atlas 与 2D 卡片清单未被哈希仍报 `verified package hashes` 并开窗。修复：循环中拒绝重复 `files[].path`（`content.json duplicate file entry: ...`）；`cards.ids` 逐项要求 JSON 字符串、非空、唯一（`content.json card id must be a string` / `card id is empty` / `duplicate card id: ...`）；结尾要求 `atlas`/`cardManifest`/`modelPath` 两两不同（`content.json card/model roles must be distinct files`）。合法包与 `cards.count=1, ids=["test_card"]` 控制例仍通过，未要求与真实 manifest 的 id 集合比对。两次 clean 构建 `ws_build_v3729`/`ws_build_v3729b` 同哈希 `0D6B5402A9BDADBB5443F97AB429EBB6D5A31A2343A781FCE0E0B813F2EE8939`（`4,055,510 B`）；`content_manifest.cpp` 工作树 CRLF `9AE13763E4B3451721F5C6BCC5867AED3AD4851B6C46B2DB75D6CC0AF11754C1`（`9,354 B`，239 对 CRLF、0 bare LF），规范化 LF `F5D532C4184C2528B5A5D501563EA64F48C3F76B1A95D26EACE488C939109D7A`（`9,115 B`，239 行）。修复后 `fixed_content_manifest_roles_v3729` 8/8 PASS：两个控制例如旧，六个负例均 `failed=True verified=False window=False exit_code=1` 并分别给出上述错误；全部 28 个探针在 fixed/pkg/dl 三组全过。回归 23 项 `actions\regress_v3729.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9627200 B / a61240c5...`、sidecar 87 B、两份说明 `970285 B / 7F33A6DEF7F8B351F3FD0FC76D7622A1E5DB210475D903701F51C333C05BA345...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `content_manifest.cpp` 的清单校验；不要求 id 集合与真实卡片清单一致（保留 3d 根布局与 `cards.count=1` 测试包兼容）、不改 `sprite_manifest.cpp`、资产哈希格式、运行时加载、窗口/渲染/情绪/照护逻辑、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
