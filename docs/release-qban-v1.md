@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.235-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.236-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `--node2=<scene.json>` 伴生对象 `model` 路径遍历：`scene_json.h loadSceneJson()` 只检查 `model` 非空，`main.cpp resolveAssetPath()` 接受 `..` 与绝对路径，`../../outside.wgm`、`assets/../../../outside.wgm` 或绝对路径都能加载包外 `.wgm` 模型。现在下标 > 0 的 `model` 拒绝前导 `/`/`\`、含 `..` 与 `:`，报 `scene: object unsafe model path: <name>`，合法包内相对路径不受影响；只改 `hosts/win-shell/scene_json.h`，壳 `4,058,142 B / DFEE0EA3...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 2D 卡片清单分数数值被静默截断：`sprite_manifest.cpp` 用 `.get<int>()` 读取 `sheet_size` 与卡片 `rect`，nlohmann 把 JSON 小数 `static_cast` 成整数，`sheet_size=[1024.9,512.9]`、`rect=[35.9,4.9,90,152]` 或 `[35,4,90.9,152.9]` 截断后仍通过包哈希校验并 `Sprite layer: ready`。现在这些字段必须是 JSON 整数 token，否则报 `sheet_size must be two integers` / `card rect must be four integers: <id>`；只改 `hosts/win-shell/sprite_manifest.cpp`，壳 `4,058,214 B / 601CABE6...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9636928 字节；SHA-256 `e60941e51842c1c56f706fd856869496b587ed7c2988a9d2976c147ae2ac8b4a`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9638226 字节；SHA-256 `ebd0065d6ff7af2d7c0ada46a1e6fa4c552b375c312c2370faeadcfa7e377600`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.234-qban` 的变化
+## 相对 `v3.5.235-qban` 的变化
 
-- **`scene.json` 伴生对象 `model` 路径遍历改为拒绝（只改 `scene_json.h`）**：新增 `_probe_scene_json_model_traversal_v3735.py` 四例无头探针（`--headless --frames=2 --fixed-dt=0.016667 --node2=<scene.json>`，复制发布包并把 `whale_girl_qban.wgm` 放到包外 `scratch\outside.wgm`）：`control_relative`（`assets/models/whale_girl_qban.wgm`）、`parent_escape`（`../../outside.wgm`）、`nested_escape`（`assets/../../../outside.wgm`）、`absolute_escape`（`<scratch>/outside.wgm`）。基线 v3.5.234 壳 `013C44D3...`（`4,057,154 B`）为 1/4 PASS、`PASS=False`：控制例 `opened=True companion=True count=2`；三个逃逸例均加载成功并输出 `Scene: main (main) ...`、`Scene: companion from scene.json ...`、`Scene: 2 nodes`，无拒绝错误。修复：`loadSceneJson()` 对 `objIndex > 0` 的 `model` 拒绝前导 `/`/`\`、`..` 与 `:`，返回 `scene: object unsafe model path: <name>`；对象 0 `model` 规则与 `scene: object missing model` 不受影响。`fixed_v3735_scene_json_model_traversal_v3735` 4/4 PASS：控制例照旧 2 节点；三个逃逸例均整份拒绝、`opened=False companion=False count=1`、`exit_code=0`、`headless_done=True`，仅 `Scene: scene: object unsafe model path: companion` 与默认 `Scene: 1 nodes`。两次 clean 构建 `ws_build_v3735`/`ws_build_v3735b` 同哈希 `DFEE0EA394A010693BE402D36D214ED1BA54D84C59479448FEEC824413AAA5B9`（`4,058,142 B`）；`scene_json.h` 工作树 CRLF `F0F63E7FD214353261EC215C764EB9D54D6455C29351526A2DCC08446722E105`（`5,364 B`，132 对 CRLF、0 bare LF），规范化 LF `E5D0C035384FDA82611D04434BA925DCE699C51041BC520B66AB0A4F93C93FA5`（`5,232 B`，132 行），Git blob `f3f3792c6e6c95415713ec35fe9801612874f2f8`。全部 34 个探针在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3735.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9636928 B / e60941e5...`、sidecar 87 B、两份说明 `998726 B / 993B2F5B...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `scene_json.h` 的伴生对象 `model` 安全路径检查与注释；不改对象 0 `model` 规则、`main.cpp` 的 `resolveAssetPath`/加载、场景有限性检查、`sprite_manifest`/`content_manifest`、情绪/照护逻辑、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **2D 卡片清单 `sheet_size`/`rect` 要求整数 token（只改 `sprite_manifest.cpp`）**：新增 `_probe_sprite_manifest_fractional_numbers_v3736.py` 四例可见探针（450×660，复制发布包后改写 `assets/2d_bridge/manifest.json` 并重算 `content.json` 清单 `bytes`/`sha256` 与 `cards.manifest_sha256`）：`control_integer`、`fractional_sheet_size`（`[1024.9,512.9]`）、`fractional_rect_xy`（`expression/angry` 的 `rect=[35.9,4.9,90,152]`）、`fractional_rect_wh`（`[35,4,90.9,152.9]`）。基线 v3.5.235 壳 `DFEE0EA3...`（`4,058,142 B`）为 1/4 PASS、`PASS=False`：控制例通过，三个分数场景均 `window=True content_ok=True sprite_ready=True manifest_err=None`（日志 `Content manifest: verified package hashes` 后 `Sprite layer: ready`）。修复：`parseJson()` 要求 `sheet_size[0..1]` 与 `rect[0..3]` 全部 `is_number_integer()`，否则沿用 `sheet_size must be two integers` / `card rect must be four integers: <id>`。`fixed_v3736_sprite_manifest_fractional_numbers_v3736` 4/4 PASS：控制例照旧 ready；三个分数场景均 `content_ok=True sprite_ready=False`，日志 `Sprite overlay init failed: sheet_size must be two integers` / `card rect must be four integers: expression/angry` 与对应 `Sprite layer unavailable`。两次 clean 构建 `ws_build_v3736`/`ws_build_v3736b` 同哈希 `601CABE60D96D90330312EDC21F04F0D40A0BB63E015E35192EF2A73737ED732`（`4,058,214 B`）；`sprite_manifest.cpp` 工作树 CRLF `42156E21A9FF8032B918BC36553EA123F07C78C9AD345A53169988DAED0480E2`（`4,711 B`，119 对 CRLF、0 bare LF），规范化 LF `B8A3E7C8EF47A730EE60CB34719FA925B86F3C3617525770F99830E84A26CEA8`（`4,592 B`，119 行），Git blob `b921aab49f60f1f973c1c729e4fa49539ca195d2`。全部 35 个探针在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3736.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9638226 B / ebd0065d...`、sidecar 87 B、两份说明 `1003331 B / 98FBEACD...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `sprite_manifest.cpp` 的 `sheet_size`/`rect` 整数 token 检查与注释；不改 `sheet` 路径检查、`rect` 边界/溢出检查、`content_manifest`/`sprite.cpp` 的加载与 UV 计算、场景/情绪/照护逻辑、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
