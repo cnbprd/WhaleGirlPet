@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.234-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.235-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 2D 卡片清单 `sheet` 路径遍历：`sprite_manifest.cpp parseJson()` 对 `sheet` 只检查非空，`sprite.cpp` 直接拼接 `assetBase + sheet` 加载图集，自洽篡改包可用 `../outside_atlas.png`、`assets/../../outside_atlas.png` 或 `..\outside_atlas.png` 读取包外图片并仍通过 `Content manifest: verified package hashes`。现在按 `content.json` 的 `safeRelativePath` 同规则拒绝前导 `/`/`\`、含 `..` 与 `:`，报 `sheet path unsafe: <sheet>`；只改 `hosts/win-shell/sprite_manifest.cpp`，壳 `4,057,154 B / 013C44D3...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `--node2=<scene.json>` 伴生对象 `model` 路径遍历：`scene_json.h loadSceneJson()` 只检查 `model` 非空，`main.cpp resolveAssetPath()` 接受 `..` 与绝对路径，`../../outside.wgm`、`assets/../../../outside.wgm` 或绝对路径都能加载包外 `.wgm` 模型。现在下标 > 0 的 `model` 拒绝前导 `/`/`\`、含 `..` 与 `:`，报 `scene: object unsafe model path: <name>`，合法包内相对路径不受影响；只改 `hosts/win-shell/scene_json.h`，壳 `4,058,142 B / DFEE0EA3...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9635247 字节；SHA-256 `010526499121f89e840e4f63cd95dd4930f94374823b1d230bf68fbf6af47841`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9636928 字节；SHA-256 `e60941e51842c1c56f706fd856869496b587ed7c2988a9d2976c147ae2ac8b4a`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.233-qban` 的变化
+## 相对 `v3.5.234-qban` 的变化
 
-- **2D 卡片清单 `sheet` 路径遍历改为拒绝（只改 `sprite_manifest.cpp`）**：新增 `_probe_sprite_manifest_sheet_traversal_v3734.py` 四例可见探针（450×660，复制发布包后改写 `assets/2d_bridge/manifest.json` 的 `sheet` 并重算 `content.json` 清单 `bytes`/`sha256` 与 `cards.manifest_sha256`，包上一级放 `outside_atlas.png`）：`control_normal`、`parent_escape`（`../outside_atlas.png`）、`nested_escape`（`assets/../../outside_atlas.png`）、`backslash_escape`（`..\outside_atlas.png`）。基线 v3.5.233 壳 `C2D4D0FD...`（`4,056,642 B`）为 1/4 PASS、`PASS=False`：控制例通过，三个逃逸例均 `window=True content_ok=True sprite_ready=True manifest_err=None`（日志 `Content manifest: verified package hashes` 后 `Sprite layer: ready`）。修复：`parseJson()` 在 `sheet` 非空检查后拒绝前导 `/`/`\`、含 `..` 或 `:`，返回 `sheet path unsafe: <sheet_rel>`；空值仍报 `sheet path missing`，合法相对路径不受影响。`fixed_v3734_sprite_manifest_sheet_traversal_v3734` 4/4 PASS：控制例照旧 ready；三个逃逸例均 `content_ok=True sprite_ready=False`，日志 `Sprite overlay init failed: sheet path unsafe: <sheet>` 与 `Sprite layer unavailable: sheet path unsafe: <sheet>`。两次 clean 构建 `ws_build_v3734`/`ws_build_v3734b` 同哈希 `013C44D36FFDBD20FCE989CABB7F3F735AC86C8993DBE173796E6A8AED5E75C4`（`4,057,154 B`）；`sprite_manifest.cpp` 工作树 CRLF `5080D4AA3518D1E6E85A0E8949E1D238E7B5686B52E0F138069048DC2DD06356`（`4,210 B`，112 对 CRLF、0 bare LF），规范化 LF `70FA54D1FAA0EBD651234D41B19B37B4BE255745B71F02071B9B93376F9594B7`（`4,098 B`，112 行），Git blob `48ac885c3dfcc82c953af6a213f1529d988d51b5`。全部 33 个探针在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3734.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9635247 B / 01052649...`、sidecar 87 B、两份说明 `994284 B / 67370902...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `sprite_manifest.cpp` 的 `sheet` 安全路径检查与注释；不改 `sprite.cpp` 路径拼接/图集加载、`content_manifest.cpp` 的 `safeRelativePath` 或包哈希校验、`rect`/`frame`/`fps` 字段规则、场景/情绪/照护逻辑、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`scene.json` 伴生对象 `model` 路径遍历改为拒绝（只改 `scene_json.h`）**：新增 `_probe_scene_json_model_traversal_v3735.py` 四例无头探针（`--headless --frames=2 --fixed-dt=0.016667 --node2=<scene.json>`，复制发布包并把 `whale_girl_qban.wgm` 放到包外 `scratch\outside.wgm`）：`control_relative`（`assets/models/whale_girl_qban.wgm`）、`parent_escape`（`../../outside.wgm`）、`nested_escape`（`assets/../../../outside.wgm`）、`absolute_escape`（`<scratch>/outside.wgm`）。基线 v3.5.234 壳 `013C44D3...`（`4,057,154 B`）为 1/4 PASS、`PASS=False`：控制例 `opened=True companion=True count=2`；三个逃逸例均加载成功并输出 `Scene: main (main) ...`、`Scene: companion from scene.json ...`、`Scene: 2 nodes`，无拒绝错误。修复：`loadSceneJson()` 对 `objIndex > 0` 的 `model` 拒绝前导 `/`/`\`、`..` 与 `:`，返回 `scene: object unsafe model path: <name>`；对象 0 `model` 规则与 `scene: object missing model` 不受影响。`fixed_v3735_scene_json_model_traversal_v3735` 4/4 PASS：控制例照旧 2 节点；三个逃逸例均整份拒绝、`opened=False companion=False count=1`、`exit_code=0`、`headless_done=True`，仅 `Scene: scene: object unsafe model path: companion` 与默认 `Scene: 1 nodes`。两次 clean 构建 `ws_build_v3735`/`ws_build_v3735b` 同哈希 `DFEE0EA394A010693BE402D36D214ED1BA54D84C59479448FEEC824413AAA5B9`（`4,058,142 B`）；`scene_json.h` 工作树 CRLF `F0F63E7FD214353261EC215C764EB9D54D6455C29351526A2DCC08446722E105`（`5,364 B`，132 对 CRLF、0 bare LF），规范化 LF `E5D0C035384FDA82611D04434BA925DCE699C51041BC520B66AB0A4F93C93FA5`（`5,232 B`，132 行），Git blob `f3f3792c6e6c95415713ec35fe9801612874f2f8`。全部 34 个探针在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3735.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9636928 B / e60941e5...`、sidecar 87 B、两份说明 `998726 B / 993B2F5B...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `scene_json.h` 的伴生对象 `model` 安全路径检查与注释；不改对象 0 `model` 规则、`main.cpp` 的 `resolveAssetPath`/加载、场景有限性检查、`sprite_manifest`/`content_manifest`、情绪/照护逻辑、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
