@@ -217,14 +217,31 @@ public:
     bool visible() const { return visible_; }
     void setVisible(bool visible) { visible_ = visible; }
 
+    // v0.212: reject ownership cycles and bound tree depth. Both are checked
+    // before any state changes, so a rejected addChild leaves both trees intact.
+    static constexpr size_t kMaxTreeDepth = 1024;
+
     SceneNode& addChild(std::unique_ptr<SceneNode> child) {
         // 0.210: adding an empty unique_ptr dereferenced null before this
         // check. Reject it without touching parent_ or children_.
         if (!child) throw std::invalid_argument("SceneNode::addChild: null child");
-        child->parent_ = this;
-        SceneNode& ref = *child;
+        // 0.212: adding a subtree under one of its own descendants used to
+        // store each unique_ptr inside the other, leaking the whole cycle and
+        // leaving parent_ loops for every later traversal. containsNode is
+        // iterative so rejecting a deep chain cannot itself overflow.
+        if (containsNode(*child, this)) {
+            throw std::invalid_argument("SceneNode::addChild: would create a cycle");
+        }
+        // 0.212: unbounded depth overflowed the call stack in updateWorld(),
+        // find/collect/count and the recursive unique_ptr destructor. Bound
+        // the chain at kMaxTreeDepth edges; a rejected link changes nothing.
+        if (depthAbove(this) + 1 + subtreeHeight(*child) > kMaxTreeDepth) {
+            throw std::invalid_argument("SceneNode::addChild: tree depth limit exceeded");
+        }
+        SceneNode* raw = child.get();
         children_.push_back(std::move(child));
-        return ref;
+        raw->parent_ = this;
+        return *raw;
     }
 
     SceneNode* parent() const { return parent_; }
@@ -234,6 +251,49 @@ public:
 
 private:
     friend class Scene;
+
+    static bool containsNode(const SceneNode& root, const SceneNode* target) {
+        if (!target) return false;
+        std::vector<const SceneNode*> stack;
+        stack.push_back(&root);
+        while (!stack.empty()) {
+            const SceneNode* node = stack.back();
+            stack.pop_back();
+            if (node == target) return true;
+            for (const auto& child : node->children_) {
+                if (child) stack.push_back(child.get());
+            }
+        }
+        return false;
+    }
+
+    static size_t depthAbove(const SceneNode* node) {
+        size_t depth = 0;
+        for (const SceneNode* p = node->parent_; p; p = p->parent_) {
+            ++depth;
+            if (depth > kMaxTreeDepth) return depth;
+        }
+        return depth;
+    }
+
+    static size_t subtreeHeight(const SceneNode& root) {
+        struct Frame {
+            const SceneNode* node;
+            size_t depth;
+        };
+        size_t maxDepth = 0;
+        std::vector<Frame> stack;
+        stack.push_back({&root, 0});
+        while (!stack.empty()) {
+            const Frame frame = stack.back();
+            stack.pop_back();
+            if (frame.depth > maxDepth) maxDepth = frame.depth;
+            for (const auto& child : frame.node->children_) {
+                if (child) stack.push_back({child.get(), frame.depth + 1});
+            }
+        }
+        return maxDepth;
+    }
 
     void updateWorld(const wg::Mat4& parentWorld, bool hasParent) {
         const wg::Mat4 local = transform_.localMatrix();
@@ -292,10 +352,14 @@ public:
         if (assigned != 0 && findById(assigned)) {
             throw std::invalid_argument("Scene::addNode: duplicate node id");
         }
+        // v0.212: compute the post-insert nextId_ but commit it only after
+        // addChild succeeds. A depth/cycle rejection used to leave nextId_
+        // advanced even though no node entered the tree.
+        NodeId nextAfter = nextId_;
         if (assigned == 0) {
-            if (nextId_ != std::numeric_limits<NodeId>::max()) {
-                assigned = nextId_;
-                ++nextId_;
+            if (nextAfter != std::numeric_limits<NodeId>::max()) {
+                assigned = nextAfter;
+                ++nextAfter;
             } else {
                 // v0.208: an explicit UINT64_MAX-1 id pushed nextId_ to the
                 // reserved UINT64_MAX value. Every later auto node then got
@@ -312,16 +376,17 @@ public:
                 }
                 if (assigned == 0) assigned = std::numeric_limits<NodeId>::max();
             }
-        } else if (assigned >= nextId_ &&
+        } else if (assigned >= nextAfter &&
                    assigned != std::numeric_limits<NodeId>::max()) {
             // 0.180: an explicit UINT64_MAX id used to wrap nextId_ to 0, so
             // the next auto-assigned node got id 0 (reserved for root).
-            nextId_ = assigned + 1;
+            nextAfter = assigned + 1;
         }
         auto node = std::make_unique<SceneNode>(name, renderer, assigned);
         SceneNode& ref =
             parent ? parent->addChild(std::move(node))
                    : root_->addChild(std::move(node));
+        nextId_ = nextAfter;
         drawList_.clear();
         groups_.clear();
         return ref;
