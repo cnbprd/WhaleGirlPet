@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.231-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.232-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_NAP_*_AXIS` 不忽略首尾空白：`main.cpp` 的 `readEnvAxis()` 只认 `raw[1] == '\0'`，而其它环境变量解析器都跳过首尾空格/制表符/CR/LF，导致 `WHALE3D_NAP_AXIS=" z "`、`"\tY\r\n"`、`WHALE3D_NAP_ARM_AXIS=" y "`、`WHALE3D_NAP_FOREARM_AXIS=" Z "` 被拒并记 `Nap: ignored invalid ...`、回退到 `x`。现先裁剪首尾空白再校验单个 x/y/z，非法值仍告警回退；只改 `hosts/win-shell/main.cpp`，壳 `4,056,094 B / 6AF08789...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 2D 卡片清单 `rect` 边界检查的有符号整数溢出：`sprite_manifest.cpp` 的 `parseJson()` 用 `x + w > sheet_w || y + h > sheet_h` 校验，`x=2147483640, w=90`（或 `2147483647 + 1`，`y`/`h` 同理）会回绕成负数、绕过 `card outside atlas`，越界卡片被接受并生成错误 UV；`content.json` 只校验清单哈希，自洽篡改包仍显示 `Content manifest: verified package hashes` 并 `Sprite layer: ready`。现在加法前先提升为 `long long`，越界稳定报 `card outside atlas: <id>`；只改 `hosts/win-shell/sprite_manifest.cpp`，壳 `4,056,094 B / 5A3397F1...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9630873 字节；SHA-256 `a4610a09e9e08c54cabaaa10aaf5e86b0c1001cd63b9861ec40f3dec4ae9add0`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9632295 字节；SHA-256 `38ecbecc82cb17f78f3e2c56d8609e38f5f110cd4fb87e76effd731978d54ee1`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.230-qban` 的变化
+## 相对 `v3.5.231-qban` 的变化
 
-- **`WHALE3D_NAP_*_AXIS` 忽略首尾空白（只改 `main.cpp` 的 `readEnvAxis()`）**：新增 `_probe_nap_axis_env_whitespace_v3731.py` 八例可见探针（tray nap 1025，`WHALE3D_NAP_SECONDS=30`）：`valid_default`、`axis_space_padded`（`" z "`）、`axis_tab_newline`（`"\tY\r\n"`）、`arm_space_padded`（`" y "`）、`fore_space_padded`（`" Z "`）、`axis_q_padded`（`" q "`）、`axis_double_char`（`"xy"`）、`axis_q`（`"q"`）。基线 v3.5.230 壳 `50D89E04...`（`4,056,022 B`）为 4/8 PASS、`PASS=False`：四个带空白的合法轴场景均把轴回退为 `x` 并记 `Nap: ignored invalid WHALE3D_NAP_*_AXIS=... (fallback x)`。修复：先跳过首尾空格/制表符/CR/LF，去空白后恰为单个 x/y/z（大小写不敏感）才接受；双字符、内部空白、`q` 仍告警回退，空串/未设置仍静默回退；告警日志仍打印原始 `raw`。`fixed_v3731_nap_axis_env_whitespace_v3731` 8/8 PASS：`axis=z`、`axis=y`、`arm=y-0.60*1`、`fore=z0.00*1` 且无告警；`" q "` 仍告警并回退。旧 `_probe_nap_pose_env_v3677.py` 在新壳 8/8 PASS（10 项自定义仍生效，6 个非法场景仍告警回退）。两次 clean 构建 `ws_build_v3731`/`ws_build_v3731b` 同哈希 `6AF0878994641F78412F269D28CD1D3ED8C9B2EA84E4E538792E9276D6C69247`（`4,056,094 B`）；`main.cpp` 工作树 CRLF `DE6BBA029C9592719737D0AA136EE546C6E864290764C2E57C4A15934A7508CE`（`272,378 B`，5,233 对 CRLF、0 bare LF），规范化 LF `6C3E181A09FE128B829BFB779221946EFF8C6BE1BD828EB31EB4EB0A3C9725A2`（`267,145 B`，5,233 行），Git blob `c340f711a4ebb7722cdb53988e497dc2a0d60bfb`。全部 30 个探针（新探针 + 29 个历史探针）在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3731.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9630873 B / a4610a09...`、sidecar 87 B、两份说明 `979923 B / 19B420A2...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `readEnvAxis()` 的空白裁剪；不改轴变量名/默认值/大小写规则、告警文案、其它 `WHALE3D_NAP_*` 浮点/布尔解析、坐姿算法、渲染/情绪/照护逻辑、UI、`scene_json.h`、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **2D 卡片清单 `rect` 边界检查改为 `long long` 加法（只改 `sprite_manifest.cpp`）**：新增 `_probe_sprite_manifest_rect_overflow_v3732.py` 五例可见探针：复制发布包后篡改 `assets/2d_bridge/manifest.json` 中 `expression/angry` 的 `rect`，并重算 `content.json` 的 `bytes`/`sha256` 与 `cards.manifest_sha256`，以验证自洽篡改包仍必须被清单解析拒绝。场景：`control_normal`、`x_overflow`（`[2147483640,4,90,152]`）、`y_overflow`（`[35,2147483640,90,152]`）、`x_max`（`[2147483647,4,1,152]`）、`y_max`（`[35,2147483647,90,1]`）。基线 v3.5.231 壳 `6AF08789...`（`4,056,094 B`）为 1/5 PASS、`PASS=False`：四个溢出场景均 `content_ok=True sprite_ready=True manifest_err=None`，`Content manifest: verified package hashes` 后直接 `Sprite layer: ready (overlay ...)`。修复：`static_cast<long long>(x) + w > parsed.sheet_w || static_cast<long long>(y) + h > parsed.sheet_h`；`w`/`h > 0`、`x`/`y >= 0` 先判，通过后 `x + w <= sheet_w <= INT_MAX`，后续 `rect.u1`/`rect.v1` 的 `x + w` 不再溢出。`fixed_v3732_sprite_manifest_rect_overflow_v3732` 5/5 PASS：控制例照旧 ready；四个溢出例均 `content_ok=True sprite_ready=False manifest_err=expression/angry`，日志 `Sprite overlay init failed: card outside atlas: expression/angry` 与 `Sprite layer unavailable: card outside atlas: expression/angry`。两次 clean 构建 `ws_build_v3732`/`ws_build_v3732b` 同哈希 `5A3397F147F889873555F5DE324C171A4A58FEF7B80E78660788B7E6FA4C96D2`（`4,056,094 B`）；`sprite_manifest.cpp` 工作树 CRLF `C1EC2CE0BD84DDFB3BA144BBD403D14BBFCF9F919FCFAAF50F0ED3C865867682`（`3,642 B`，102 对 CRLF、0 bare LF），规范化 LF `FA7176BBC21C5E481F5633FBD755D4723262F3AB050B1EBB83737BD59071F3FF`（`3,540 B`，102 行），Git blob `3b222096b72387cf13c7ab4b7450608e6d73fb7d`。全部 31 个探针（新探针 + 30 个历史探针）在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3732.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9632295 B / 38ecbecc...`、sidecar 87 B、两份说明 `984450 B / BF469ED9...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `sprite_manifest.cpp` 的矩形边界加法宽度；不改清单结构/字段校验、错误文案、图集尺寸校验、`content.json` 哈希校验、2D 精灵渲染/情绪/照护逻辑、UI、`main.cpp`、`scene_json.h`、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
