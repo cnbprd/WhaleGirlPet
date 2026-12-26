@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.233-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.234-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `--node2=<scene.json>` 非有限数值被静默接受：`scene_json.h` 的 `loadSceneJson()` 用 `get<float>()` 读取 `translation`/`rotationY`/`scale`/`color`，不校验 `std::isfinite`，`1e39` 这类合法 JSON 数字溢出成 `inf` 后仍加载场景（日志 `t=(inf,0.00,0.00)` / `yaw=inf`，或把 `inf` 缩放/颜色静默写入节点与材质）。现在逐字段检查有限性，非有限值整份拒绝并报 `scene: object non-finite <field>: <name>`；只改 `hosts/win-shell/scene_json.h`，壳 `4,056,642 B / C2D4D0FD...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 2D 卡片清单 `sheet` 路径遍历：`sprite_manifest.cpp parseJson()` 对 `sheet` 只检查非空，`sprite.cpp` 直接拼接 `assetBase + sheet` 加载图集，自洽篡改包可用 `../outside_atlas.png`、`assets/../../outside_atlas.png` 或 `..\outside_atlas.png` 读取包外图片并仍通过 `Content manifest: verified package hashes`。现在按 `content.json` 的 `safeRelativePath` 同规则拒绝前导 `/`/`\`、含 `..` 与 `:`，报 `sheet path unsafe: <sheet>`；只改 `hosts/win-shell/sprite_manifest.cpp`，壳 `4,057,154 B / 013C44D3...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9633943 字节；SHA-256 `499a3cb0ad6051270e75cbef144ae12dd8b279e403c1952f9f62f2d19ab18d08`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9635247 字节；SHA-256 `010526499121f89e840e4f63cd95dd4930f94374823b1d230bf68fbf6af47841`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.232-qban` 的变化
+## 相对 `v3.5.233-qban` 的变化
 
-- **`scene.json` 变换/颜色非有限值改为整份拒绝（只改 `scene_json.h`）**：新增 `_probe_scene_json_nonfinite_v3733.py` 七例无头探针（`--node2=<scene.json>`）：`control_valid`、`translation_overflow`（`1e39`）、`translation_neg_overflow`（`-1e39`）、`rotation_overflow`（`rotationY=1e39`）、`scale_overflow`（`scale=1e39`）、`color_rgb_overflow`（companion `color=[1e39,0.5,0.5]`）、`color_alpha_overflow`（`[0.25,0.5,0.75,1e39]`）。基线 v3.5.232 壳 `5A3397F1...`（`4,056,094 B`）为 1/7 PASS、`PASS=False`：`translation`/`rotationY` 场景输出 `t=(inf,...)`/`yaw=inf` 仍加载，`scale` 与 RGB/alpha 溢出场景静默加载并 `Scene: 2 nodes`。修复：新增 `#include <cmath>`，解析后对 `translation[0..2]`、`rotationY`、`scale`、`color[0..3]` 逐个 `std::isfinite`，不通过分别返回 `scene: object non-finite translation|rotationY|scale|color: <name>`。`fixed_v3733_scene_json_nonfinite_v3733` 7/7 PASS：控制例照旧 `Scene: main (main) t=(0.10,0.20,0.30) yaw=30.0`、`Scene: companion from scene.json ...`、`Scene: 2 nodes`；六个溢出例均 `opened=False`、`count=1`、`exit_code=0`、`headless_done=True`，仅输出对应 `Scene: scene: object non-finite ...` 错误与默认 `Scene: 1 nodes`。两次 clean 构建 `ws_build_v3733`/`ws_build_v3733b` 同哈希 `C2D4D0FD34CA12D9E2155012D1D56A2537842AD03C701ACA0119A3CC142D5ADE`（`4,056,642 B`）；`scene_json.h` 工作树 CRLF `F05195C22EF2F2C2FD0C3A4B8A8B4E5F0F537470A2DEF76A96A7E6909746BE6E`（`4,778 B`，122 对 CRLF、0 bare LF），规范化 LF `16ACE62F2D826CA78294D391D7531022577F691A2341D97A484C0F6430AE668C`（`4,656 B`，122 行），Git blob `eb9156838c548111872a011b915f62d9e46cc3cf`。全部 32 个探针（新探针 + 31 个历史探针）在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3733.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9633943 B / 499a3cb0...`、sidecar 87 B、两份说明 `989589 B / 22E3B9AC...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `scene_json.h` 的 `translation`/`rotationY`/`scale`/`color` 有限性检查与 `<cmath>`；不改对象 0 `model` 规则、`main.cpp` 场景加载/变换应用、非 JSON 的 `--node2=<.wgm>` 路径、数值范围/负缩放策略、渲染/情绪/照护逻辑、UI、`sprite_manifest.cpp`、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **2D 卡片清单 `sheet` 路径遍历改为拒绝（只改 `sprite_manifest.cpp`）**：新增 `_probe_sprite_manifest_sheet_traversal_v3734.py` 四例可见探针（450×660，复制发布包后改写 `assets/2d_bridge/manifest.json` 的 `sheet` 并重算 `content.json` 清单 `bytes`/`sha256` 与 `cards.manifest_sha256`，包上一级放 `outside_atlas.png`）：`control_normal`、`parent_escape`（`../outside_atlas.png`）、`nested_escape`（`assets/../../outside_atlas.png`）、`backslash_escape`（`..\outside_atlas.png`）。基线 v3.5.233 壳 `C2D4D0FD...`（`4,056,642 B`）为 1/4 PASS、`PASS=False`：控制例通过，三个逃逸例均 `window=True content_ok=True sprite_ready=True manifest_err=None`（日志 `Content manifest: verified package hashes` 后 `Sprite layer: ready`）。修复：`parseJson()` 在 `sheet` 非空检查后拒绝前导 `/`/`\`、含 `..` 或 `:`，返回 `sheet path unsafe: <sheet_rel>`；空值仍报 `sheet path missing`，合法相对路径不受影响。`fixed_v3734_sprite_manifest_sheet_traversal_v3734` 4/4 PASS：控制例照旧 ready；三个逃逸例均 `content_ok=True sprite_ready=False`，日志 `Sprite overlay init failed: sheet path unsafe: <sheet>` 与 `Sprite layer unavailable: sheet path unsafe: <sheet>`。两次 clean 构建 `ws_build_v3734`/`ws_build_v3734b` 同哈希 `013C44D36FFDBD20FCE989CABB7F3F735AC86C8993DBE173796E6A8AED5E75C4`（`4,057,154 B`）；`sprite_manifest.cpp` 工作树 CRLF `5080D4AA3518D1E6E85A0E8949E1D238E7B5686B52E0F138069048DC2DD06356`（`4,210 B`，112 对 CRLF、0 bare LF），规范化 LF `70FA54D1FAA0EBD651234D41B19B37B4BE255745B71F02071B9B93376F9594B7`（`4,098 B`，112 行），Git blob `48ac885c3dfcc82c953af6a213f1529d988d51b5`。全部 33 个探针在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3734.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9635247 B / 01052649...`、sidecar 87 B、两份说明 `994284 B / 67370902...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `sprite_manifest.cpp` 的 `sheet` 安全路径检查与注释；不改 `sprite.cpp` 路径拼接/图集加载、`content_manifest.cpp` 的 `safeRelativePath` 或包哈希校验、`rect`/`frame`/`fps` 字段规则、场景/情绪/照护逻辑、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
