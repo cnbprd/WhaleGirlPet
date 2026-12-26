@@ -693,6 +693,39 @@ public:
     float clipLayerTimeAt(int index) const;
     float clipLayerSpeedAt(int index) const;
 
+    // v0.215.0: clip root motion. When enabled on a joint (normally the
+    // skeleton root, e.g. "root" or "mixamorig:Hips"), the horizontal (X/Z)
+    // translation the active clip advances on that joint is extracted from the
+    // pose every update instead of moving the skeleton: the joint stays
+    // anchored at the translation it had when extraction started, while the
+    // extracted delta accumulates for the host to apply to its own transform.
+    // Vertical (Y) motion is never extracted and remains in the pose, so jumps
+    // and hip bob keep working. Joint names are matched like the
+    // setClipLayer() masks (case-insensitive, an optional "prefix:" is ignored
+    // and a suffix match is accepted; an exact match wins).
+    //   setClipRootMotionJoint(name) - enable extraction on the named joint.
+    //       Returns false and leaves any existing binding untouched when the
+    //       name is empty or does not resolve, or the model is not
+    //       self-animating. Enabling or rebinding discards the pending delta.
+    //   clearClipRootMotion() - disable extraction and discard pending state.
+    //   clipRootMotionJoint() - the bound joint name, "" when disabled.
+    //   consumeClipRootMotion(dx, dy, dz) - write the pending delta accumulated
+    //       since the previous consume, reset it to zero, and return true when
+    //       it was non-zero; outputs are always written (0,0,0 when nothing is
+    //       pending) and dy is always 0.
+    // Extraction restarts with a zero offset and no jump after setClip(),
+    // nextClip(), playClipOnce(), a queued clip hand-off and setClipTime().
+    // A loop wrap (a phase jump larger than half the clip), a base crossfade
+    // in progress, or the host-driven gait blend suspends extraction for that
+    // frame and restarts the baseline, so none of them produces a teleport
+    // delta. Layers that drive the bound joint contribute to its sampled
+    // translation like any other animation source. cloneInstance() copies the
+    // binding and starts the clone with fresh (zero) root-motion state.
+    bool setClipRootMotionJoint(const std::string& jointName);
+    void clearClipRootMotion();
+    const char* clipRootMotionJoint() const;
+    bool consumeClipRootMotion(float& dx, float& dy, float& dz);
+
     // Two-bone IK (0.72.0). The three joints must form an actual parent chain
     // (parents[mid] == root, parents[end] == mid). Target and joint positions
     // are in model space, before the scene/node transform. The solver preserves
