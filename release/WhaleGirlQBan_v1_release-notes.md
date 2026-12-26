@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.227-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.228-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `emotion_bus.cpp` 嵌套字符串校验缺失：`validateJsonStringSyntax()` 原来只从开引号盲扫到下一个未转义 `"`，反斜杠仅跳过两字节，不校验转义合法性、`\uXXXX` 十六进制/代理对、裸控制字节与 UTF-8；`gaze.meta` 等被忽略字符串字段里的非法转义 `\q`、坏 `\u12G4`、孤立代理、裸 LF/NUL 或非法 UTF-8 仍让整个嵌套对象被接受并应用 `x`/`y`/`weight`/`breath_rate`。现在按 RFC 8259 严格校验，畸形嵌套值回退默认（gaze/lean `(0.00,0.00)@0.00`、performance `1.00x`），情绪帧仍应用；只改 `hosts/win-shell/emotion_bus.cpp`，壳 `4,050,891 B / B6A5AABE...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `sprite.cpp` 的 `WHALE3D_SPRITE_TRACE` 内部残留存在性判断：v3.5.189 只严格化了 `main.cpp`，`SpriteLayer::draw()` 仍用 `getenv` 判存在，写 `0`/`false`/`no`/`off`/空串或非法 token 时主日志 `Sprite rect:` 已关，内部 `Sprite draw card=...` 仍打印且每次绘制的 GL `getError()` 仍轮询。现新增 `spriteTraceEnabled()` 按 `main.cpp` 同语义整词严格解析（`1/true/yes/on` 开，`0/false/no/off`/空串/非法值关，不重复告警）；只改 `hosts/win-shell/sprite.cpp`，壳 `4,051,620 B / 7DAC7238...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9622668 字节；SHA-256 `1bbf94e70417f3aad559176cb7b4056c42be642fcee24401b9bcda33100dc99a`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9624772 字节；SHA-256 `52a7ccf5eebf10e23cd790c863415b6d8b181d5e6ee3e0977f626992d6065dc9`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.226-qban` 的变化
+## 相对 `v3.5.227-qban` 的变化
 
-- **嵌套字符串 RFC 8259 校验（只改 `emotion_bus.cpp`）**：新增 `_probe_emotion_nested_string_syntax_v3727.py` 十一例：四正对照 `control_plain_gaze_valid`、`control_gaze_escaped_strings_valid`（合法短转义/`\u9cb8\u9c7c`/代理对 `\ud83d\udc33`）、`control_performance_escaped_meta_valid`、`control_gaze_array_strings_valid` + 七负例 `negative_gaze_invalid_escape`（`bad\q`）、`negative_gaze_raw_newline`、`negative_gaze_raw_nul`、`negative_gaze_invalid_utf8`、`negative_gaze_bad_unicode_escape`（`\u12G4`）、`negative_gaze_lone_surrogate`（`\ud83d`）、`negative_performance_bad_escape`。基线 v3.5.226 壳 `3E6CF088...`：4/11 PASS、`PASS=False`——四正对照正常；六个 gaze 负例全部被应用 `gaze=(0.50,-0.25)@0.80`、`negative_performance_bad_escape` 被应用 `perf=1.25`，七例存活且输出 `Emotion: happy`。修复：`validateJsonStringSyntax()` 只接受 `\" \\ \/ \b \f \n \r \t` 与 `\uXXXX`；`readJsonHex4()` 校验十六进制，高代理 `0xD800–0xDBFF` 必须紧跟 `\u` 低代理 `0xDC00–0xDFFF`，孤立高/低代理拒绝；裸字节 `< 0x20` 拒绝；非 ASCII 字节复用 `readRawUtf8()` 严格校验（拒绝孤立续字节、过长编码、UTF-8 代理、超 `U+10FFFF`、截断）。超深/重复键等此前防线不变，仅影响该嵌套对象；`readPose()`/`readPerformance()` 回退默认，emotion/source 等顶层字段仍应用；根信封与 `decodeJsonKey()` 未改。两次独立 clean 构建 `ws_build_v3727`/`ws_build_v3727b` 同哈希 `B6A5AABE932DFEA3418A17A560A53D37A2EEF534220D68E88212085CE10CA76A`（`4,050,891 B`）；`emotion_bus.cpp` 工作树 CRLF `504BFA201DB9C1DCB75943B8AC570FBE30A93011D352960ECFC5CA6D23AFF607`（`39,741 B`，993 对 CRLF、0 bare LF），规范化（LF）`42FBB9D09945020884F4084C0E7C222EE07865BEE778DEA337F01DF65DDC9D51`（`38,748 B`，993 行，Git blob `ef0858bd...`）。修复后 `fixed_emotion_nested_string_syntax_v3727`、`pkg_`、`dl_pkg_` 均 11/11 PASS：四正对照 gaze `(0.50,-0.25)@0.80` / perf `1.25x` 保持，七负例全部存活并回退 gaze `(0.00,0.00)@0.00`、perf `1.00`。全部 26 个探针在 fixed/pkg/dl 三组全过（含 v3.5.226 deep_nesting 9/9 等全部历史探针；摘要均 `PASS=True`）。回归 23 项 `actions\regress_v3727.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9622668 B / 1bbf94e7...`、sidecar 87 B、两份说明 `961202 B / 02BA3345...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改嵌套字符串语法校验，不改字段解析/取值/校验/情绪应用逻辑；根信封仍为迭代扫描与既有规则；`main.cpp`、日志格式、UDP 端口与绑定、主循环、CLI/环境变量解析、UI、`wg3d.dll` 未改；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`SpriteLayer::draw()` 严格跟随 `WHALE3D_SPRITE_TRACE`（只改 `sprite.cpp`）**：新增 `_probe_sprite_trace_env_v3728.py` 十五例（可见 450x660 + `WHALE3D_CARD=action/wave`）：absent、5 个应开值 `1`/`true`/`yes`/`on`/`"  TRUE  "`、6 个关闭值 `0`/`false`/`no`/`off`/空串/`"  OFF  "`、3 个非法值 `0abc`/`abc`/`true1`。基线 v3.5.227 壳 `B6A5AABE...`：6/15 PASS、`PASS=False`——absent 与五个开启例正常；六个关闭值全部 `rect=0 draw=1`（`Sprite draw card=action/wave ...` 仍输出）；三个非法值 `rect=0 draw=1 warns=1`，主开关已告警一次但内部仍开启。修复：`sprite.cpp` 匿名命名空间新增 `spriteTraceEnabled()`，首次调用按 `main.cpp` `parseBoolTokenStrict()` 同语义整词解析（前后空白忽略、大小写不敏感；`1/true/yes/on` 真，`0/false/no/off`/空串/多余字符假；不重复告警，非法值告警仍由 `main.cpp` `readEnvBool` 每进程一条）。首次 `Sprite draw card=` 日志与每次绘制的 GL `getError()` 检查均改用该缓存结果；GL 状态保存/恢复、纹理、卡片数据、渲染路径未改。两次 clean 构建 `ws_build_v3728`/`ws_build_v3728b` 同哈希 `7DAC72381F3166A9E3C2FDA36625B2D3CDAD3C1B3B2D6EEDB04FCBDFD4B39EDD`（`4,051,620 B`）；`sprite.cpp` 工作树 CRLF `15C7B342F7558EBFCCDBA5E6A292B15848283261E1279A454E3C87DD06BAB1AB`（`15,854 B`，444 对 CRLF、0 bare LF），规范化 LF `5726A247556E336CA8AC6CA60B677C438D25D1EC9FAD027E28A56818F1FD1D4E`（`15,410 B`，444 行）。修复后 `fixed_sprite_trace_env_v3728`、`pkg_`、`dl_pkg_` 均 15/15 PASS：absent 与开启值 `rect/draw` 为 0/0 或 1/1，六个关闭值 `rect=0 draw=0 warns=0`，三个非法值 `rect=0 draw=0 warns=1`。全部 27 个探针在 fixed/pkg/dl 三组全过（含 v3.5.227 嵌套字符串 11/11 等 26 个历史探针）。回归 23 项 `actions\regress_v3728.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9624772 B / 52a7ccf5...`、sidecar 87 B、两份说明 `965685 B / 70E62C885A8B2908B7A48F5F3458CFEBAC32D395EDCE16FD3DA3648681CF8617...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `sprite.cpp` 内部 `WHALE3D_SPRITE_TRACE` 判定并对齐 `main.cpp` 语义；不改渲染、GL 状态、卡片、`main.cpp`、日志格式、UDP/情绪总线、主循环、CLI/环境变量解析、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
