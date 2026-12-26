@@ -1,10 +1,10 @@
-# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.230-qban` · Pre-release）
+# 鲸鱼娘 Q版 3D 桌宠 v1（`v3.5.231-qban` · Pre-release）
 
-> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `--node2=<scene.json>` 的对象 0 校验：`main.cpp` 约定对象 0 是 CLI 已加载主模型、只取变换从不使用其 `model`，但 `scene_json.h` 的 `loadSceneJson()` 对每个对象统一要求 `model` 非空，导致省略或写空 `model` 的对象 0 让整份场景被拒（`Scene: scene: object missing model: main`），对象 0 变换不生效、后续合法 companion 一并丢失，第二对象缺模型时也错报成 `main`。现清空入口旧对象，仅 companion（下标 > 0）要求 `model`，对象 0 可省略/为空；只改 `hosts/win-shell/scene_json.h`，壳 `4,056,022 B / 50D89E04...`。
+> 全年龄 Q版 3D 鲸鱼女仆；Pre-release 测试版，**未签名**。本版修复 `WHALE3D_NAP_*_AXIS` 不忽略首尾空白：`main.cpp` 的 `readEnvAxis()` 只认 `raw[1] == '\0'`，而其它环境变量解析器都跳过首尾空格/制表符/CR/LF，导致 `WHALE3D_NAP_AXIS=" z "`、`"\tY\r\n"`、`WHALE3D_NAP_ARM_AXIS=" y "`、`WHALE3D_NAP_FOREARM_AXIS=" Z "` 被拒并记 `Nap: ignored invalid ...`、回退到 `x`。现先裁剪首尾空白再校验单个 x/y/z，非法值仍告警回退；只改 `hosts/win-shell/main.cpp`，壳 `4,056,094 B / 6AF08789...`。
 
 ## 下载与校验
 
-- `WhaleGirlQBan_v1.zip`：9629165 字节；SHA-256 `2842a8ae8733400ae27f32574884540d602bfc408a1dd3907d4c57d85d3b2a03`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
+- `WhaleGirlQBan_v1.zip`：9630873 字节；SHA-256 `a4610a09e9e08c54cabaaa10aaf5e86b0c1001cd63b9861ec40f3dec4ae9add0`（sidecar 87 B，`Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对）。
 
 ## ⚠️ 未签名说明
 
@@ -14,10 +14,10 @@
 
 17 条目：启动脚本、`3d/whale3d.exe`、`SDL3.dll`、`wg3d.dll`（0.168.0）、QBan 模型、2D 图集与清单、`content.json`、`Q版说明.md`、4 个演示文件。
 
-## 相对 `v3.5.229-qban` 的变化
+## 相对 `v3.5.230-qban` 的变化
 
-- **`--node2=<scene.json>` 对象 0 不再强制 `model`（只改 `scene_json.h`）**：新增 `_probe_scene_json_first_model_v3730.py` 六例无头探针（`--headless --frames=2 --fixed-dt=0.016667 --node2=<scene.json>`）：`control_explicit_model`、`first_no_model`、`first_empty_model`、`first_no_model_with_companion`、`second_no_model_error`、`no_objects_error`。基线 v3.5.229 壳 `0D6B5402...`（`4,055,510 B`）为 2/6 PASS、`PASS=False`：两个控制例通过；省略/空 `model` 的对象 0 两例及带 companion 例均只输出 `Scene: scene: object missing model: main` 与 `Scene: 1 nodes`（`opened=False missing=main`），第二对象缺模型例也错报 `missing=main`。修复：`loadSceneJson()` 进入先 `out.objects.clear()`；以 `out.objects.size()` 记下标，仅 `objIndex > 0` 要求 `model` 非空；对象 0 的 `model` 可省略/为空/带合法值，运行时照旧只应用变换。`fixed_scene_json_first_model_v3730` 6/6 PASS：对象 0 变换分别为 `t=(0.10,0.20,0.30) yaw=30.0` 与 `t=(-0.25,0.00,0.15) yaw=-45.0`；带 companion 例输出 main + `Scene: companion from scene.json t=(-0.62,0.00,-0.35) yaw=25.0` + `Scene: 2 nodes`；第二对象缺模型报 `companion`；空 `objects` 仍报 `scene: no objects`；旧 `_probe_unicode_scene_json_v3639.py` 的 `ascii`/`unicode` 两模式均 `PASS=True`。两次 clean 构建 `ws_build_v3730`/`ws_build_v3730b` 同哈希 `50D89E0458E56D5893B55E542E0C465CFFFE41BF782BBE95B3401DB3FA75D34F`（`4,056,022 B`）；`scene_json.h` 工作树 CRLF `A236A08B61DDA95047CD3EA95989C865DCF7CE5F3B0A39518EBBAF5E2B38CB56`（`3,579 B`，99 对 CRLF、0 bare LF），规范化 LF `053C3172013D0EF8AA76F796261E96DDCA5523B3C5D64DC3E9A5030BF8994AAB`（`3,480 B`，99 行）。全部 29 个探针在 fixed/pkg/dl 三组全过。回归 23 项 `actions\regress_v3730.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9629165 B / 2842a8ae...`、sidecar 87 B、两份说明 `975301 B / 160F120225147C12323C23166BD39F9A103E23A2603381C9A8F5FBA1F290AE88...`；`wg3d.dll`/模型/`content.json` 哈希不变。
-- **边界**：只改 `scene_json.h` 的对象 0 `model` 条件与入口清空；不改 `main.cpp` 场景加载/变换应用、非 JSON 的 `--node2=<.wgm>` 路径、场景数值范围校验（未收紧 `translation`/`scale` 有限性）、渲染/情绪/照护逻辑、UI、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
+- **`WHALE3D_NAP_*_AXIS` 忽略首尾空白（只改 `main.cpp` 的 `readEnvAxis()`）**：新增 `_probe_nap_axis_env_whitespace_v3731.py` 八例可见探针（tray nap 1025，`WHALE3D_NAP_SECONDS=30`）：`valid_default`、`axis_space_padded`（`" z "`）、`axis_tab_newline`（`"\tY\r\n"`）、`arm_space_padded`（`" y "`）、`fore_space_padded`（`" Z "`）、`axis_q_padded`（`" q "`）、`axis_double_char`（`"xy"`）、`axis_q`（`"q"`）。基线 v3.5.230 壳 `50D89E04...`（`4,056,022 B`）为 4/8 PASS、`PASS=False`：四个带空白的合法轴场景均把轴回退为 `x` 并记 `Nap: ignored invalid WHALE3D_NAP_*_AXIS=... (fallback x)`。修复：先跳过首尾空格/制表符/CR/LF，去空白后恰为单个 x/y/z（大小写不敏感）才接受；双字符、内部空白、`q` 仍告警回退，空串/未设置仍静默回退；告警日志仍打印原始 `raw`。`fixed_v3731_nap_axis_env_whitespace_v3731` 8/8 PASS：`axis=z`、`axis=y`、`arm=y-0.60*1`、`fore=z0.00*1` 且无告警；`" q "` 仍告警并回退。旧 `_probe_nap_pose_env_v3677.py` 在新壳 8/8 PASS（10 项自定义仍生效，6 个非法场景仍告警回退）。两次 clean 构建 `ws_build_v3731`/`ws_build_v3731b` 同哈希 `6AF0878994641F78412F269D28CD1D3ED8C9B2EA84E4E538792E9276D6C69247`（`4,056,094 B`）；`main.cpp` 工作树 CRLF `DE6BBA029C9592719737D0AA136EE546C6E864290764C2E57C4A15934A7508CE`（`272,378 B`，5,233 对 CRLF、0 bare LF），规范化 LF `6C3E181A09FE128B829BFB779221946EFF8C6BE1BD828EB31EB4EB0A3C9725A2`（`267,145 B`，5,233 行），Git blob `c340f711a4ebb7722cdb53988e497dc2a0d60bfb`。全部 30 个探针（新探针 + 29 个历史探针）在 fixed/pkg/dl 三组计数见发布记录，摘要无 `PASS=False`；旧回归 23 项 `actions\regress_v3731.txt`：107 `PASS=True` / 2 `PASS=False`、`rc_nonzero=0`，失败为既有全屏环境 flake。zip `9630873 B / a4610a09...`、sidecar 87 B、两份说明 `979923 B / 19B420A2...`；`wg3d.dll`/模型/`content.json` 哈希不变。
+- **边界**：只改 `readEnvAxis()` 的空白裁剪；不改轴变量名/默认值/大小写规则、告警文案、其它 `WHALE3D_NAP_*` 浮点/布尔解析、坐姿算法、渲染/情绪/照护逻辑、UI、`scene_json.h`、`wg3d.dll`；不接入代码签名；旧 v66/0.97 成人线仅归档。
 
 更早版本的变化见下方历史章节。
 
