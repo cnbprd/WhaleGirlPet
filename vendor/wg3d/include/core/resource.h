@@ -195,8 +195,12 @@ public:
         Slot& s = slots_[h.index];
         if (s.generation != h.generation || s.refCount == 0) return false;
         if (--s.refCount > 0) return true;
+        // v0.213: make the slot, path map and free list consistent before the
+        // resource destructor runs, and keep the resource alive in a local so
+        // re-entrant Acquire() can recycle this slot (or grow slots_) without
+        // leaving a dangling Slot& behind for path.clear()/freeList_.
+        std::unique_ptr<T> doomed = std::move(s.resource);
         byPath_.erase(s.path);
-        s.resource.reset();
         s.path.clear();
         freeList_.push_back(h.index);
         ++unloadCount_;

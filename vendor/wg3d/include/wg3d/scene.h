@@ -14,6 +14,7 @@
 // one camera; callers only supply the aspect ratio.
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <memory>
@@ -343,6 +344,21 @@ public:
     // an explicit id is preserved so scene.json round-trips do not renumber.
     SceneNode& addNode(const std::string& name, MeshRenderer* renderer,
                        SceneNode* parent = nullptr, NodeId id = 0) {
+        // v0.213: a parent from another Scene used to graft the new node into
+        // that other tree while advancing this Scene's nextId_. Reject before
+        // touching either tree or the id counter.
+        if (parent) {
+            const SceneNode* top = parent;
+            size_t steps = 0;
+            while (top->parent_ && steps < SceneNode::kMaxTreeDepth) {
+                top = top->parent_;
+                ++steps;
+            }
+            if (top != root_.get()) {
+                throw std::invalid_argument(
+                    "Scene::addNode: parent belongs to another scene");
+            }
+        }
         NodeId assigned = id;
         // v0.211: an explicit duplicate id used to add a second node with the
         // same stable id; findById() only reached the first and save/load/

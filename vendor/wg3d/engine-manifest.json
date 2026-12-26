@@ -2,24 +2,24 @@
   "engine": "WhaleGirl3DEngine",
   "source_visibility": "private",
   "source_repo": "git@github.com:cnbprd/WhaleGirl3DEngine.git",
-  "source_commit": "91873fc2d8ba4853575dfec4ff14f6fea5ad68de",
-  "source_commit_subject": "release: v0.212.0 engine-core hardening (Scene cycle/depth limits + addNode rollback, readback context guards, drawInstanced gate, setClip/setFace atomicity)",
-  "source_tag": "v0.212.0",
+  "source_commit": "d3000bcdbcba7f0636bb9e66ee9b9289eac18bb3",
+  "source_commit_subject": "release: v0.213.0 deep bug-audit hardening (morph synthesis, scene ownership, resource release re-entry, one-shot endpoints, animation events)",
+  "source_tag": "v0.213.0",
   "source_branch": "main",
-  "api_version": "0.212.0",
-  "api_version_int": 21200,
+  "api_version": "0.213.0",
+  "api_version_int": 21300,
   "c_abi_version": 1,
-  "built_at": "2026-12-26T11:01:56+08:00",
+  "built_at": "2026-12-26T14:51:31+08:00",
   "built_by": "cnbprd",
   "runtime": {
     "path": "vendor/wg3d/bin/wg3d.dll",
-    "bytes": 4207408,
-    "sha256": "A4595D2CF3E27F7B886CB9D065DAD504F07FCD6C414BEB7CAA0DE61E23EA30F4"
+    "bytes": 4210856,
+    "sha256": "D274EAE879528046FA87E8AEE09C305E34BAAFBEEE46F3BC889685725AA0BCF9"
   },
   "import_library": {
     "path": "vendor/wg3d/lib/libwg3d.dll.a",
     "bytes": 638780,
-    "sha256": "15A116585F5785F9700E1E0CA66B7286C106F411FA9830811D529ED319E66214"
+    "sha256": "A81517BB25E6FBA104FDD2A6C5AECA569806D1D1EDDB703945862907BDE7F51D"
   },
   "include_layout": {
     "canonical": "wg3d/ (public contract headers)",
