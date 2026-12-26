@@ -6,7 +6,7 @@
 
 > **默认分支说明（2026-12-03）**：`main` 现在是 **MIT 历史归档分支**，已移除 3D 引擎/应用层源码与 3D 构建脚本，只保留运行说明、资源和历史文档。3D 引擎源码在私有仓库；新版本在 `feat/v3.3-observe` / 后续 Release，代码按 `LICENSE` 的 PolyForm Noncommercial 授权。旧 `v3.2.0-sprite` 及更早 tag 仍按 MIT，已发布副本无法收回。见 [`LICENSE-SCOPE.md`](LICENSE-SCOPE.md)。
 
-> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.226-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.226-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9620315 字节，约 9.62 MB，**未签名**，先核对 `.sha256`）；本版修复 `emotion_bus.cpp` 的嵌套 JSON 校验递归栈溢出：`validateJsonObjectSyntax()`/`validateJsonArraySyntax()`/`validateJsonValueSyntax()` 互递归没有深度上限，一条 ≤65507 B 的本地 UDP 情绪帧在 `lean` 里放 10000 层 `{"a":...}` 即递归约 20000 个栈帧，壳进程以 `0xC00000FD`（栈溢出）崩溃，8000–30000 层嵌套也会被当作合法嵌套值应用；现在增加 `kMaxJsonNestingDepth = 64`，三处递归入口按 `depth` 超限即拒绝，`gaze`/`lean`/`performance` 超深嵌套值按畸形回退默认（`(0.00,0.00)@0.00` / `1.00x`），情绪帧本身仍应用；只改 `hosts/win-shell/emotion_bus.cpp`，九例可见探针基线 v3.5.225 4/9、修复后与包内均 9/9 PASS，前 24 版探针重跑全过，旧回归通过。
+> **最新测试版（2026-12-25）**：全年龄 **Q版 3D 鲸鱼女仆**已收口，并作为 **Pre-release [`v3.5.227-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.227-qban)** 公开测试（`WhaleGirlQBan_v1.zip`，9622668 字节，约 9.62 MB，**未签名**，先核对 `.sha256`）；本版修复 `emotion_bus.cpp` 的嵌套字符串校验缺失：`validateJsonStringSyntax()` 原来从开引号盲扫到下一个未转义 `"`，反斜杠只跳两字节，不校验转义合法性、`\uXXXX` 十六进制与代理对、裸控制字节或 UTF-8，导致 `gaze.meta` 等被忽略字符串字段里的非法转义 `\q`、坏 `\u12G4`、孤立代理、裸 LF/NUL 或非法 UTF-8 仍让整个嵌套对象被接受并应用 `x`/`y`/`weight`/`breath_rate`；现在按 RFC 8259 严格校验嵌套字符串（仅合法短转义、合法 `\uXXXX` 与代理对，拒绝裸控制字节与非法 UTF-8），畸形嵌套值回退默认（gaze/lean `(0.00,0.00)@0.00`、performance `1.00x`），情绪帧本身仍应用；只改 `hosts/win-shell/emotion_bus.cpp`，十一例可见探针基线 v3.5.226 4/11、修复后与包内均 11/11 PASS，前 25 版探针重跑全过，旧回归通过。
 
 <p align="center">
   <img src="assets/ui/pet_flat_256.png" width="220" alt="项目应用图标：Q 版鲸鱼娘（透明底）">
@@ -19,14 +19,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.226-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.227-qban"><img src="https://img.shields.io/github/v/release/cnbprd/WhaleGirlPet?include_prereleases&style=flat&logo=github&color=6e40c9" alt="Latest Pre-release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D22128?style=flat" alt="License"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/stargazers"><img src="https://img.shields.io/github/stars/cnbprd/WhaleGirlPet?style=flat" alt="Stars"></a>
   <a href="https://github.com/cnbprd/WhaleGirlPet/discussions"><img src="https://img.shields.io/badge/Discussions-open-2f6f4f?style=flat" alt="Discussions"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.226-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
+  <a href="https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.227-qban"><strong>下载最新测试版（Q版 3D）</strong></a>
   ·
   <a href="https://cnbprd.github.io/WhaleGirlPet/">在线预览</a>
   ·
@@ -49,12 +49,12 @@
 
 ## 下载
 
-**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.226-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.226-qban)（2026-12-25）
+**当前推荐测试版（全年龄 Q版 3D，Pre-release）**：[`v3.5.227-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.227-qban)（2026-12-25）
 
 | 文件 | 用途 |
 |---|---|
-| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9620315 字节，约 9.62 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
-| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `080f8753a34f8ede128f812ffdb861be9d7c8b323d30fb6f695550b9979042d9`） |
+| `WhaleGirlQBan_v1.zip` | 全年龄 Q版 3D 便携包（9622668 字节，约 9.62 MB，13 个文件 + 目录条目（含 content.json））；解压后运行 `启动鲸鱼娘.bat` 或 `3d\whale3d.exe` |
+| `WhaleGirlQBan_v1.zip.sha256` | 压缩包校验值（SHA256 应为 `1bbf94e70417f3aad559176cb7b4056c42be642fcee24401b9bcda33100dc99a`） |
 
 该预发布包与包内 `whale3d.exe` 均为**未签名（NotSigned）**；请先 `Get-FileHash .\WhaleGirlQBan_v1.zip -Algorithm SHA256` 核对，再解压运行。Q版包含私有专有组件 `wg3d.dll` 与 PolyForm Noncommercial 应用层，不符合 SignPath Foundation 免费签名条款；签名现状见 `feat/v3.3-observe` 分支的 `docs/code-signing.md`。
 
@@ -140,7 +140,7 @@ We do not use a self-signed certificate as a substitute for a trusted signature.
 
 ### 方式二：3D 运行（预编译）
 
-3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.226-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.226-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
+3D 引擎源码已移入私有仓库，默认分支不再提供 `3d\build.ps1` 或 `model.cpp`。请从当前 Q版 [Pre-release `v3.5.227-qban`](https://github.com/cnbprd/WhaleGirlPet/releases/tag/v3.5.227-qban) 下载便携包，直接运行其中的 `whale3d.exe`（历史稳定版 `v3.2.0-sprite` 仍在下方提供）。
 
 ```powershell
 # 解压便携包后
