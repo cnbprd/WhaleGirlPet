@@ -284,6 +284,14 @@ public:
     SceneNode& addNode(const std::string& name, MeshRenderer* renderer,
                        SceneNode* parent = nullptr, NodeId id = 0) {
         NodeId assigned = id;
+        // v0.211: an explicit duplicate id used to add a second node with the
+        // same stable id; findById() only reached the first and save/load/
+        // buildScene all reject such a scene. Reject before touching nextId_
+        // or the tree. id 0 stays the auto-assign request, and a first
+        // explicit UINT64_MAX is still accepted (save/load still reject it).
+        if (assigned != 0 && findById(assigned)) {
+            throw std::invalid_argument("Scene::addNode: duplicate node id");
+        }
         if (assigned == 0) {
             if (nextId_ != std::numeric_limits<NodeId>::max()) {
                 assigned = nextId_;

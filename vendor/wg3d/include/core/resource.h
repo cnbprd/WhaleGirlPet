@@ -104,6 +104,24 @@ public:
             return ResourceHandle<T>{};
         }
         ++loadCount_;
+        // v0.211: a loader that re-enters Acquire() for the SAME path installs
+        // its own slot and byPath_ entry before returning. The outer call used
+        // to overwrite byPath_[path] with its preallocated slot, orphaning the
+        // inner resource from the path map (liveCount reached 0 while a handle
+        // still resolved, and the next Acquire loaded a duplicate resource).
+        // Share the already-installed slot and recycle the outer slot instead.
+        const auto installed = byPath_.find(path);
+        if (installed != byPath_.end()) {
+            const uint32_t installedIndex = installed->second;
+            Slot& existing = slots_[installedIndex];
+            ++existing.refCount;
+            freeList_.push_back(index);
+            error_.clear();
+            ResourceHandle<T> h;
+            h.index = installedIndex;
+            h.generation = existing.generation;
+            return h;
+        }
         Slot& slot = slots_[index];
         slot.resource = std::move(res);
         slot.path = path;
